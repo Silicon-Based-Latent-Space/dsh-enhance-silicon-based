@@ -176,6 +176,16 @@ var client = (() => {
     const keys = Object.keys(extra);
     if (keys.length) throw new Error(`Unsupported settings options: ${keys.join(", ")}. Use rows or switches.`);
   }
+  function normalizeOptions(field, options) {
+    if (!Array.isArray(options) || !options.length) throw new TypeError(`Invalid options: ${field}`);
+    const ids = /* @__PURE__ */ new Set();
+    return Array.from(options, ({ id, label, ...extra }) => {
+      rejectExtra(extra);
+      if (typeof id !== "string" || !id || ids.has(id)) throw new Error(`Invalid or duplicate option: ${field}`);
+      ids.add(id);
+      return { id, label };
+    });
+  }
   function fields(rows, local) {
     if (!Array.isArray(rows)) throw new TypeError("Expected settings rows");
     const seen = /* @__PURE__ */ new Set();
@@ -185,14 +195,10 @@ var client = (() => {
       seen.add(field);
       if (!local) return { field, label, hint };
       if (typeof onChange !== "function") throw new TypeError(`Missing settings writer: ${field}`);
-      if (options !== void 0 && (!Array.isArray(options) || !options.length)) throw new TypeError(`Invalid options: ${field}`);
-      const ids = /* @__PURE__ */ new Set();
-      const choices = options && Array.from(options, ({ id, label: label2, ...extra2 }) => {
-        rejectExtra(extra2);
-        if (typeof id !== "string" || !id || ids.has(id)) throw new Error(`Invalid or duplicate option: ${field}`);
-        ids.add(id);
-        return { id, label: label2 };
-      });
+      if (options !== void 0 && typeof options !== "function" && (!Array.isArray(options) || !options.length)) {
+        throw new TypeError(`Invalid options: ${field}`);
+      }
+      const choices = options === void 0 ? void 0 : typeof options === "function" ? () => normalizeOptions(field, options()) : normalizeOptions(field, options);
       return { field, label, hint, options: choices, onChange };
     });
   }
@@ -345,12 +351,13 @@ var client = (() => {
     const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
     return rows.map(({ field, label, hint, options, onChange }) => {
       const value = snapshot?.[field];
-      const valid = options ? typeof value === "string" : typeof value === "boolean";
+      const choices = typeof options === "function" ? options() : options;
+      const valid = choices ? typeof value === "string" : typeof value === "boolean";
       return h2(SettingRow, {
         key: field,
         label: text(label, field),
         hint: text(hint, "", { reducedMotion }),
-        options: options?.map((item) => ({ id: item.id, label: text(item.label, item.id) })),
+        options: choices?.map((item) => ({ id: item.id, label: text(item.label, item.id) })),
         value: valid ? value : false,
         disabled: !valid,
         onChange

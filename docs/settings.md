@@ -26,6 +26,7 @@ ctx.inject(['siliconSettings'], child => {
 - `getSnapshot()` 读取时不写入。数据未变时返回同一对象，如 `{ enabled: true, theme: 'auto' }`。`subscribe(notify)` 返回取消订阅函数。配置插件负责调用 React Hook 和清理订阅。
 - `field` 在组内唯一，行按数组顺序展示。`title`、`label`、`hint` 和选项文案只接受纯文本或返回纯文本的函数。动态说明可使用 `hint: ({ reducedMotion }) => …`，参考 [氛围](../packages/composer-effects-silicon-based/src/setting.js)。
 - 布尔字段渲染为开关。带 `options` 的行渲染为单选菜单，选项 `id` 使用稳定字符串，当前字段值必须匹配其中一项。`onChange(next)` 收到布尔值或选项 ID。
+- `options` 可以是数组，也可以是返回数组的函数 `options: () => [{ id, label }, …]`，供加载之后才有内容的选项使用（例如模型目录）。数组在注册时校验；函数的返回值在每次渲染时按同一规则校验。函数依赖的数据变化后，请通过 `store` 通知订阅者并让 `getSnapshot()` 返回新对象，配置页会重新渲染并采集新选项。见 [提示词优化](../packages/prompt-optimizer-silicon-based/src/settings.js)。
 - 面板、行和选项均不接受自定义 UI。注册 `Content`、渲染函数、样式、类名等额外字段会报错。文本函数返回的 React 节点不会渲染。需要新控件时扩展配置插件。
 - 独立标签使用 `registerTab`，可参考[模型选择器的图标开关](../packages/model-picker-silicon-based/src/main.js)。两种位置都按 `order` 升序排列，`id` 在各自列表内唯一。`child.effect` 在插件卸载时移除注册。
 

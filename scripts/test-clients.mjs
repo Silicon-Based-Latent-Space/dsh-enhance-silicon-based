@@ -51,6 +51,12 @@ const cases = [
     slots: ['conversation.input.overlay', 'conversation.input.dock'],
     menus: 0,
   },
+  {
+    dir: 'prompt-optimizer-silicon-based',
+    name: 'prompt-optimizer-silicon-based',
+    slots: ['conversation.input.dock', 'conversation.input.right'],
+    menus: 0,
+  },
 ]
 
 for (const expected of cases) {

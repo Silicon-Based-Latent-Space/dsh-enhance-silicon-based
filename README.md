@@ -22,6 +22,7 @@
 | --- | --- |
 | ⏪ [回溯](./packages/rewind-silicon-based/) | 从指定消息回溯对话，可同时恢复文件。**撤销的消息将永久删除。** |
 | 📊 [Mermaid](./packages/mermaid-silicon-based/) | 离线渲染 AI 回复中的图表，支持缩放、查看源码和导出 SVG、PNG。 |
+| ✨ [提示词优化](./packages/prompt-optimizer-silicon-based/) | 一键把输入框草稿改写得清晰、具体、可执行。先预览再替换，替换后可撤回。 |
 | 🎛️ [模型选择器](./packages/model-picker-silicon-based/) | 跨供应商搜索和切换模型，自动匹配模型图标。 |
 | ❄️ [氛围](./packages/composer-effects-silicon-based/) | 为输入框添加落雪、冰霜等动效。 |
 | ⚙️ [更好的 DSH 配置](./packages/config-silicon-based/) | 在一个页面管理各插件的设置。 |
@@ -44,6 +45,16 @@
 
 </details>
 
+<details>
+<summary>提示词优化</summary>
+
+- 点击发送栏的「优化」，或使用快捷键 `Ctrl/⌘ + Alt + E`（桌面端 `Ctrl/⌘ + Shift + E`，可在快捷键设置中修改），把草稿改写成更清晰、具体、可执行的提示词。结果先流式预览，点「替换输入框」才会写回草稿，从不自动发送；替换后可「撤回」恢复原稿，在替换结果上继续编辑后撤回自动失效。
+- 方向支持 默认 / 更精简 / 更详细 / 结构化：在结果面板切换方向即重新生成，默认方向在「DSH 配置(硅基) → 提示词优化」设置。
+- 保留原意与输入语言，不编造事实；`@` 引用、`/` 命令、附件与代码块不会丢：命令前缀被拆出、引用与代码块以占位符保护，替换时按原结构写回（引用仍是芯片、命令仍是命令）。失败、超时或取消都不改动原稿，可重试。
+- 设置项：优化方向、优化模型（默认跟随当前会话）、回退模型、提示语言、模式（快速 / 完整）、推理强度、最大输出 Token、超时、采样温度、输出上限自适应与携带上下文开关。完整模式额外给出诊断分析；主路由零产出失败时可自动切换回退模型；结果面板的「测试连接」按同一路由发一次探活调用。
+
+</details>
+
 ## 界面预览
 
 | Mermaid · 对话内图表 |
@@ -61,7 +72,7 @@
 ## 兼容性
 
 - 回溯仅适配 DSH `0.3.0-rc.4`，依赖该版本内部的会话释放机制。无法确认写锁或会话状态时会阻止回溯对话。
-- Mermaid 需要 DeepSeek Harness `^0.3.0-rc.4`，配置插件需要 `^0.3.0-rc.3`，其余插件支持 `^0.3.0-rc.2`。
+- Mermaid 需要 DeepSeek Harness `^0.3.0-rc.4`，配置插件需要 `^0.3.0-rc.3`，提示词优化需要 `^0.3.0-rc.4`，其余插件支持 `^0.3.0-rc.2`。
 - 仅面向 DSH 的 Web 界面（包括桌面应用中的 Web 界面）。
 
 ## 安装
@@ -72,6 +83,7 @@
    - `packages/delete-session-silicon-based`
    - `packages/rewind-silicon-based`
    - `packages/model-picker-silicon-based`
+   - `packages/prompt-optimizer-silicon-based`
    - `packages/composer-effects-silicon-based`
    - `packages/config-silicon-based`
    - `packages/mermaid-silicon-based`
@@ -85,6 +97,7 @@
 ## 数据与边界
 
 - 插件不增加第三方服务、账号或遥测。模型选择器沿用 DSH 已有的模型目录和 `/model` 状态。回溯插件在本地运行，无需调用模型。
+- 提示词优化通过宿主已配置的模型路由发起一次真实计费的模型调用，接口只接受登录后的宿主所有者。默认携带当前会话最近对话（≤8 条 / 1600 字符）作为意图参考，可在设置中关闭；草稿只随本次请求发送，不会被插件保存，偏好保存在 profile 配置中。
 - 回溯插件从启用检查点起，在当前 DSH 配置目录下的 `rewind-silicon-based` 中保存本地 SQLite 快照。快照可能包含敏感文本。仅支持当前工作区内通过 DSH 文件工具写入、编辑、移动或删除的普通 UTF-8 文件，单文件不超过 4 MiB。命令行、外部编辑、符号链接、远程文件和二进制文件不在恢复范围内。检查点过期或记录不完整时无法恢复相应区间。
 - 删除仅支持使用绝对路径的本地 JSONL 存储（含 Zstd 压缩）。插件逐个移除会话日志，并尝试清理锁文件和空目录。遇到未知文件、符号链接、其他实例的写锁或无法确认活动状态时会停止。
 - DSH 尚未提供正式删除接口。其他窗口、内存中的会话和搜索索引可能暂时保留旧内容。若删除结果未知，请先刷新列表核对。
@@ -102,6 +115,7 @@ dsh-enhance-silicon-based/
 │   ├── rewind-silicon-based/           [硅基]回溯
 │   ├── delete-session-silicon-based/   [硅基]删除会话
 │   ├── model-picker-silicon-based/     [硅基]模型选择器
+│   ├── prompt-optimizer-silicon-based/ [硅基]提示词优化
 │   ├── config-silicon-based/           [硅基]更好的 DSH 配置
 │   ├── mermaid-silicon-based/          [硅基]Mermaid
 │   └── composer-effects-silicon-based/ [硅基]氛围
@@ -136,7 +150,7 @@ ctx.inject(['siliconSettings'], child => {
 })
 ```
 
-独立标签页使用 `registerTab`，宿主开关可用 `form` 配合 `switches`。`child.effect` 在卸载时移除注册。整个页面由配置插件绘制，旧的 `Content` 自绘入口已移除。请一并更新配置插件和接入插件。
+独立标签页使用 `registerTab`，宿主开关可用 `form` 配合 `switches`。`child.effect` 在卸载时移除注册。整个页面由配置插件绘制，旧的 `Content` 自绘入口已移除。选项 `options` 也可以传函数，用于之后才加载的选项（如提示词优化的模型目录）。请一并更新配置插件和接入插件。
 
 ## 许可证
 

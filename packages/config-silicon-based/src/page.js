@@ -96,10 +96,11 @@ function PreferenceRows({ panel: { store, rows }, useMediaQuery }) {
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   return rows.map(({ field, label, hint, options, onChange }) => {
     const value = snapshot?.[field]
-    const valid = options ? typeof value === 'string' : typeof value === 'boolean'
+    const choices = typeof options === 'function' ? options() : options
+    const valid = choices ? typeof value === 'string' : typeof value === 'boolean'
     return h(SettingRow, {
       key: field, label: text(label, field), hint: text(hint, '', { reducedMotion }),
-      options: options?.map(item => ({ id: item.id, label: text(item.label, item.id) })),
+      options: choices?.map(item => ({ id: item.id, label: text(item.label, item.id) })),
       value: valid ? value : false, disabled: !valid, onChange,
     })
   })

@@ -263,6 +263,37 @@ test('分栏和独立标签均拒绝自绘入口，标题、说明与菜单只�
   assert.equal(choices[0].children[0], 'auto')
 })
 
+test('选项函数在渲染时取值，数据变化后配置页读到新选项并拒绝非法返回', () => {
+  const { service, render } = fixture()
+  let list = [{ id: 'a', label: () => 'A' }]
+  let version = 0
+  const store = { subscribe: () => () => {}, getSnapshot: () => ({ pick: version > 0 ? 'b' : 'a' }) }
+  service.registerGeneralSection({
+    id: 'dynamic', order: 10, title: () => '动态选项', store,
+    rows: [{ field: 'pick', label: 'Pick', options: () => list, onChange() {} }],
+  })
+  render().dropdown.props.onClick()
+  assert.deepEqual(render().choices.map(node => node.children[0]), ['A'])
+  list = [{ id: 'a', label: () => 'A' }, { id: 'b', label: () => 'B' }]
+  version = 1
+  const next = render()
+  assert.deepEqual(next.choices.map(node => node.children[0]), ['A', 'B'])
+  assert.equal(next.dropdown.children[0], 'B')
+  for (const options of [
+    () => [],
+    () => [{ id: 'x', label: 'X' }, { id: 'x', label: 'Y' }],
+    () => [{ id: 'x', label: 'X', style: {} }],
+  ]) {
+    const bad = fixture()
+    bad.service.registerGeneralSection({
+      id: 'bad', title: () => '坏选项',
+      store: { subscribe: () => () => {}, getSnapshot: () => ({ pick: 'x' }) },
+      rows: [{ field: 'pick', label: 'Pick', options, onChange() {} }],
+    })
+    assert.throws(() => bad.render(), /Unsupported settings|Invalid options|Invalid or duplicate option/)
+  }
+})
+
 test('通用固定在首位，同一插件可同时注册独立标签和分栏，按各自顺序卸载', async () => {
   const { service, render, writes } = fixture()
   assert.equal(render().active, '通用')

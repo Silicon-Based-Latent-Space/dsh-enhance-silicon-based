@@ -54,6 +54,13 @@ const expected = [
     en: '[Silicon-based] Atmosphere',
     forbidden: ['ModelPicker', 'DeleteSession', 'MODEL_NS', 'delete-session-silicon-based', 'model-picker-silicon-based'],
   },
+  {
+    dir: 'prompt-optimizer-silicon-based',
+    name: 'prompt-optimizer-silicon-based',
+    zh: '[硅基]提示词优化',
+    en: '[Silicon-based] Prompt optimizer',
+    forbidden: ['Rewind', 'ModelPicker', 'DeleteSession', 'ComposerEffects', 'SCE_NS', 'MODEL_NS'],
+  },
 ]
 
 const rootManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
@@ -84,12 +91,15 @@ for (const pkg of expected) {
     && manifest.exports?.['./locale/*.json'] === './locale/*.json' && manifest.exports?.['./icon'] === './icon.svg')
   const settings = pkg.dir === 'config-silicon-based'
   const rewind = pkg.dir === 'rewind-silicon-based'
+  const prompt = pkg.dir === 'prompt-optimizer-silicon-based'
+  const inject = manifest.dsh?.client?.inject ?? []
   check('每个包只带自己需要的 client 依赖',
-    manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-locale')
-    && (settings || rewind) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-settings')
-    && !settings === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-conversation')
-    && (pkg.dir === 'mermaid-silicon-based' || rewind) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-chat')
-    && (pkg.dir === 'model-picker-silicon-based') === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-model-selection'))
+    inject.includes('@deepseek-ai/dsh-client-locale')
+    && (settings || rewind || prompt) === inject.includes('@deepseek-ai/dsh-client-ui-settings')
+    && !settings === inject.includes('@deepseek-ai/dsh-client-ui-conversation')
+    && (pkg.dir === 'mermaid-silicon-based' || rewind) === inject.includes('@deepseek-ai/dsh-client-ui-chat')
+    && (pkg.dir === 'model-picker-silicon-based' || prompt) === inject.includes('@deepseek-ai/dsh-client-ui-model-selection')
+    && prompt === inject.includes('@deepseek-ai/dsh-client-shortcuts'))
 
   const brandIcon = fs.readFileSync(path.join(ROOT, 'assets', 'icon.svg'))
   const pkgIcon = fs.readFileSync(path.join(pkgRoot, 'icon.svg'))
