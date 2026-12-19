@@ -24,7 +24,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 | 📊 [Mermaid](./packages/mermaid-silicon-based/) | Render diagrams offline in AI replies, zoom in, view source, or export SVG and PNG. |
 | 🎛️ [Model picker](./packages/model-picker-silicon-based/) | Find and switch models across providers with automatically matched icons. |
 | ✨ [Prompt optimizer](./packages/prompt-optimizer-silicon-based/) | Click the wand beside Send to rewrite the prompt in your composer more clearly. |
-| ❄️ [Atmosphere](./packages/composer-effects-silicon-based/) | Add animated snow, frost and other effects to the composer. |
+| ❄️ [Atmosphere](./packages/composer-effects-silicon-based/) | Add animated snow, frost and other effects to the composer, including Christmas and Spring Festival atmospheres. |
 | ⚙️ [DSH Silicon-based settings](./packages/settings-silicon-based/) | Manage settings for supported plugins in one place. |
 | 🗑️ [Delete session](./packages/delete-session-silicon-based/) | Permanently delete local session logs. **This cannot be undone.** |
 
@@ -90,6 +90,7 @@ When installing directly from Git, point each package at its own subdirectory in
 - Deletion supports local JSONL storage with an absolute root path, including Zstd compression. It removes individual logs and attempts to clean up the lock file and empty directory. Unknown files, symbolic links, another instance’s write lock, or an inconclusive activity check stop deletion.
 - DSH has no official deletion API. Other windows, in-memory sessions and search indexes may temporarily retain old content. If the outcome is unknown, refresh the list to check it first.
 - The model picker's provider-rail width and icon preference, atmosphere selection, the bottom-left menu choice (DSH Silicon-based menu or the original one) and Mermaid display preferences are stored in browser `localStorage`.
+- The Atmosphere plugin includes Christmas (Santa Claus, a Christmas tree, baubles and golden snow) and Spring Festival (lanterns, firecrackers, a red–gold cloud band and golden embers) atmospheres as effects only. They are not shown automatically by date and are not listed in the **Ambient effects** menu, so users cannot switch to them manually. For development or testing, temporarily set `dsh.silicon-based.composer-effects.environment` in browser `localStorage` to `christmas` or `spring-festival` to preview them; set it back to `off`, `snow-frost` or `rain` to return to the normal atmosphere.
 - The **Turn off the Auto review confirmation dialog** switch in **DSH Silicon-based settings → General → Auto review** is off by default and stored in browser `localStorage`. With it on, switching to Auto review from the access mode menu or `/permission` takes effect directly without the experimental-risk dialog; Full access confirmations are unchanged.
 - Mermaid 13 generates static SVGs in a local Web Worker with interactive links and external images disabled. Each diagram is limited to 50,000 UTF-16 code units, 500 nodes and 600 edges. Exceeding a limit or a 10-second timeout restores the source. The plugin controls the diagram theme.
 - The model picker replaces DSH’s built-in model menu. Disable it to access Agent Team settings or menu items added by other plugins.

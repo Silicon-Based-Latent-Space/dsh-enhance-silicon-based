@@ -8,6 +8,38 @@ import { Config } from '../packages/composer-effects-silicon-based/index.js'
 const source = readFileSync(new URL('../packages/composer-effects-silicon-based/client.js', import.meta.url), 'utf8')
 const storageKey = 'dsh.silicon-based.composer-effects.environment'
 
+function flatten(items) {
+  return (Array.isArray(items) ? items : [items]).flatMap(item => {
+    if (Array.isArray(item)) return flatten(item)
+    return item === null || item === undefined || item === false ? [] : [item]
+  })
+}
+
+function walk(node, visit) {
+  if (Array.isArray(node)) {
+    for (const item of node) walk(item, visit)
+    return
+  }
+  if (!node || typeof node !== 'object') return
+  visit(node)
+  if (node.children) walk(node.children, visit)
+}
+
+function classTokens(node) {
+  return String(node?.props?.className ?? '').split(/\s+/).filter(Boolean)
+}
+
+const hasClass = (node, name) => classTokens(node).includes(name)
+const classNameContains = (node, text) => String(node?.props?.className ?? '').includes(text)
+const cssOf = node => node.children[0].children[0]
+const contentOf = node => flatten(node.children.at(-1).children)
+
+function collectIds(node) {
+  const ids = []
+  walk(node, item => { if (typeof item.props?.id === 'string') ids.push(item.props.id) })
+  return ids
+}
+
 function fixture(initial, form = { getSnapshot: () => ({ status: 'ready', value: {} }), subscribe: () => () => {} }) {
   let definition, dictionaries, subscribe, measure, connect, registration
   let language = 'zh'
@@ -96,6 +128,21 @@ test('未知效果 id 回退到默认落雪与冰霜', () => {
     const f = fixture(value)
     const expected = value === 'off' ? 'off' : value === 'rain' ? 'rain' : 'snow-frost'
     assert.equal(f.settings().value, expected, value)
+  }
+})
+
+test('节日氛围可临时启用但不进入用户选项，也不按日期自动展示', () => {
+  for (const id of ['christmas', 'spring-festival']) {
+    const f = fixture(id)
+    assert.equal(f.settings().value, id)
+    for (const lang of ['zh', 'en']) {
+      assert.deepEqual(Array.from(f.settings(lang).options, option => option.id), ['off', 'snow-frost', 'rain'], `${id} ${lang}`)
+    }
+    assert.equal(f.overlay().props['data-sce-effect'], id)
+    assert.ok(f.sky())
+    f.choose('rain')
+    assert.equal(f.saved.get(storageKey), 'rain')
+    assert.equal(f.overlay().props['data-sce-effect'], 'rain')
   }
 })
 
@@ -216,4 +263,103 @@ test('存储失败仍可关闭，跨窗口同步和高度监听均可释放', ()
   assert.equal(updates, 2)
   unsubscribe()
   assert.equal(f.events.size, 0)
+})
+
+test('圣诞氛围包含圣诞老人和圣诞树，复用落雪与冰霜样式与动画', () => {
+  const f = fixture('christmas')
+  const overlay = f.overlay()
+  assert.equal(overlay.props['data-sce-effect'], 'christmas')
+  const edge = overlay.children[1]
+  assert.equal(edge.type, 'div')
+  assert.ok(hasClass(edge, 'sce-xmas-edge'))
+  const edgeNodes = []
+  walk(edge, node => edgeNodes.push(node))
+  const edgeSvg = name => edgeNodes.find(node => node.type === 'svg' && hasClass(node, name))
+  for (const name of ['sce-crest', 'sce-xmas-tree', 'sce-xmas-santa']) {
+    assert.ok(edgeSvg(name), name)
+  }
+  assert.ok(edgeSvg('sce-crest').children.length >= 1)
+  assert.ok(edgeSvg('sce-xmas-tree').children.length >= 3, 'sce-xmas-tree has artwork')
+  assert.ok(edgeSvg('sce-xmas-santa').children.length >= 3, 'sce-xmas-santa has artwork')
+  for (const node of edgeNodes) {
+    const d = node.props?.d
+    if (typeof d === 'string') assert.doesNotMatch(d, /NaN|Infinity/)
+  }
+
+  const content = contentOf(overlay)
+  const frost = content.filter(node => node.type === 'svg' && hasClass(node, 'sce-frost'))
+  assert.equal(frost.length, 3)
+  for (const corner of ['tr', 'bl', 'br']) {
+    const svg = frost.find(node => hasClass(node, `sce-frost-${corner}`))
+    assert.ok(svg, corner)
+    for (const { props: { d } } of svg.children) {
+      assert.match(d, /^M/)
+      assert.doesNotMatch(d, /NaN|Infinity/)
+    }
+  }
+  assert.equal(content.filter(node => node.type === 'i' && hasClass(node, 'sce-xmas-ornament')).length, 9)
+  assert.equal(content.filter(node => node.type === 'i' && hasClass(node, 'sce-xmas-spark')).length, 11)
+
+  const overlayCss = cssOf(overlay)
+  assert.match(overlayCss, /@keyframes sce-frost-reveal/)
+  assert.match(overlayCss, /sce-xmas-sway/)
+  assert.match(overlayCss, /sce-xmas-tree/)
+  assert.match(overlayCss, /sce-xmas-santa/)
+
+  const sky = f.sky()
+  const skyNodes = contentOf(sky)
+  assert.equal(skyNodes.filter(node => node.type === 'i' && hasClass(node, 'sce-xmas-flake')).length, 40)
+  assert.equal(skyNodes.filter(node => node.type === 'i' && hasClass(node, 'sce-xmas-starfall')).length, 10)
+  assert.equal(skyNodes.length, 50)
+  const skyCss = cssOf(sky)
+  assert.match(skyCss, /@keyframes sce-dust-fall/)
+  assert.match(skyCss, /sce-xmas-star-fall/)
+  assert.equal(f.sky().children.at(-1).children[0], sky.children.at(-1).children[0])
+  assert.equal(f.overlay().children.at(-1).children[0], overlay.children.at(-1).children[0])
+})
+
+test('春节氛围包含灯笼和爆竹，云边与飘落粒子按需渲染', () => {
+  const f = fixture('spring-festival')
+  const overlay = f.overlay()
+  assert.equal(overlay.props['data-sce-effect'], 'spring-festival')
+  const edge = overlay.children[1]
+  assert.equal(edge.type, 'svg')
+  assert.ok(hasClass(edge, 'sce-cny-cloud'))
+
+  const content = contentOf(overlay)
+  assert.ok(content.some(node => node.type === 'div' && hasClass(node, 'sce-cny-glow')))
+  const lanterns = content.filter(node => node.type === 'svg' && classNameContains(node, 'sce-cny-lantern'))
+  assert.equal(lanterns.length, 2)
+  const ids = []
+  for (const side of ['left', 'right']) {
+    const lantern = lanterns.find(node => classNameContains(node, `sce-cny-lantern-${side}`))
+    assert.ok(lantern, side)
+    const own = collectIds(lantern)
+    assert.ok(own.includes(`sce-cny-body-${side}`), side)
+    assert.ok(own.includes(`sce-cny-gold-${side}`), side)
+    ids.push(...own)
+  }
+  assert.equal(new Set(ids).size, ids.length)
+  const crackers = content.filter(node => node.type === 'svg' && hasClass(node, 'sce-cny-crackers'))
+  assert.equal(crackers.length, 1)
+  assert.ok(crackers[0].children.length >= 4)
+  assert.equal(content.filter(node => node.type === 'i' && hasClass(node, 'sce-cny-spark')).length, 9)
+  assert.equal(content.length, 13)
+
+  const overlayCss = cssOf(overlay)
+  assert.match(overlayCss, /sce-cny-sway/)
+  assert.match(overlayCss, /sce-cny-lantern/)
+  assert.match(overlayCss, /sce-cny-crackers/)
+
+  const sky = f.sky()
+  const skyNodes = contentOf(sky)
+  const skyCount = name => skyNodes.filter(node => node.type === 'i' && hasClass(node, name)).length
+  assert.equal(skyCount('sce-cny-dust'), 30)
+  assert.equal(skyCount('sce-cny-petal'), 10)
+  assert.equal(skyCount('sce-cny-star'), 7)
+  assert.equal(skyNodes.length, 47)
+  const skyCss = cssOf(sky)
+  assert.match(skyCss, /sce-cny-dust-fall/)
+  assert.match(skyCss, /sce-cny-petal-fall/)
+  assert.match(skyCss, /sce-cny-star-fall/)
 })

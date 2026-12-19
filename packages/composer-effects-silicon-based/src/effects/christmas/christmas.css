@@ -1,0 +1,243 @@
+/* Christmas: warm gold, red and green over the snow-frost card. */
+.sce-root[data-sce-effect="christmas"],
+.sce-sky {
+  --sce-xmas-red: light-dark(#cf3d44, #f0716d);
+  --sce-xmas-gold: light-dark(#c49232, #f0c66a);
+  --sce-xmas-green: light-dark(#2f7c5a, #60bd8e);
+  --sce-xmas-cream: light-dark(#f1e6cf, #f9f1e0);
+  --sce-xmas-snow: light-dark(#f8fbff, #ffffff);
+}
+
+/* snow.css paints the frost and crest from --sce-blue and --sce-snow. */
+.sce-root[data-sce-effect="christmas"] {
+  --sce-blue: light-dark(#8fb3e2, #c3dcfb);
+  --sce-snow: var(--sce-xmas-snow);
+}
+
+.sce-root[data-sce-effect="christmas"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 20px;
+  background: linear-gradient(transparent, var(--dsw-alias-bg-base));
+}
+
+.sce-root[data-sce-effect="christmas"] .sce-crest {
+  fill: color-mix(in srgb, var(--sce-xmas-snow) 82%, var(--sce-xmas-gold));
+  fill-opacity: .5;
+  stroke: color-mix(in srgb, var(--sce-xmas-gold) 62%, var(--sce-xmas-snow));
+  stroke-opacity: .85;
+}
+
+/* Edge scene: a fir tree and Santa stand on the snow crest above the card. */
+.sce-xmas-edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+}
+
+.sce-xmas-tree,
+.sce-xmas-santa {
+  position: absolute;
+  bottom: 0;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 1.5px 2.5px rgba(16, 24, 40, .26));
+}
+
+.sce-xmas-tree {
+  right: 172px;
+  height: 54px;
+  width: auto;
+}
+
+.sce-xmas-santa {
+  right: 118px;
+  height: 38px;
+  width: 40px;
+  animation: sce-xmas-santa-bob 3.6s ease-in-out infinite alternate;
+}
+
+/* Baubles twinkle softly through a staggered phase set per circle. */
+.sce-xmas-bauble {
+  animation: sce-xmas-bauble-twinkle 2.4s ease-in-out var(--sce-delay, 0s) infinite alternate;
+}
+
+@keyframes sce-xmas-bauble-twinkle {
+  from {
+    opacity: .68;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.sce-xmas-tree-star {
+  animation: sce-xmas-star-pulse 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes sce-xmas-star-pulse {
+  from {
+    opacity: .82;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sce-xmas-santa-bob {
+  from {
+    transform: translateY(1px);
+  }
+
+  to {
+    transform: translateY(-1px);
+  }
+}
+
+/* Ornaments: a gold thread with a cap and a glossy bauble hanging from it. */
+.sce-xmas-ornament {
+  position: absolute;
+  top: 0;
+  left: var(--sce-x);
+  width: 1px;
+  height: var(--sce-len);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--sce-xmas-gold) 30%, transparent),
+    var(--sce-xmas-gold)
+  );
+  transform-origin: 50% 0;
+  animation: sce-xmas-sway var(--sce-dur) ease-in-out var(--sce-delay) infinite alternate;
+}
+
+.sce-xmas-ornament::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(var(--sce-xmas-gold), color-mix(in srgb, var(--sce-xmas-gold) 65%, #201014));
+}
+
+.sce-xmas-ornament::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: var(--sce-size);
+  height: var(--sce-size);
+  border-radius: 50%;
+  transform: translate(-50%, -1px);
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .85) 0 9%, transparent 34%),
+    radial-gradient(circle at 46% 42%, var(--sce-tone), color-mix(in srgb, var(--sce-tone) 55%, #201014));
+  box-shadow:
+    0 0 5px color-mix(in srgb, var(--sce-tone) 42%, transparent),
+    0 1px 2px color-mix(in srgb, #201014 35%, transparent);
+  animation: sce-xmas-glow calc(var(--sce-dur) * .55) ease-in-out var(--sce-delay) infinite alternate;
+}
+
+@keyframes sce-xmas-sway {
+  from {
+    transform: rotate(-2.2deg);
+  }
+
+  to {
+    transform: rotate(2.2deg);
+  }
+}
+
+@keyframes sce-xmas-glow {
+  from {
+    filter: brightness(.95);
+  }
+
+  to {
+    filter: brightness(1.1);
+  }
+}
+
+/* Sparkles and sky stars share the four-point silhouette and warm sheen. */
+.sce-xmas-spark,
+.sce-xmas-starfall {
+  position: absolute;
+  width: var(--sce-size);
+  height: var(--sce-size);
+  background: linear-gradient(135deg, var(--sce-xmas-cream), var(--sce-xmas-gold));
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity: 0;
+}
+
+.sce-xmas-spark {
+  top: var(--sce-y);
+  left: var(--sce-x);
+  animation: sce-xmas-twinkle var(--sce-dur) ease-in-out var(--sce-delay) infinite both;
+}
+
+@keyframes sce-xmas-twinkle {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(.4) rotate(0deg);
+  }
+
+  50% {
+    opacity: .8;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+/* Sky flakes reuse flakes.css's sce-dust-fall; the tint turns them gold. */
+.sce-xmas-flake {
+  position: absolute;
+  top: 0;
+  left: var(--sce-x);
+  width: var(--sce-size);
+  height: var(--sce-size);
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--sce-tint, var(--sce-xmas-snow));
+  opacity: 0;
+  animation: sce-dust-fall var(--sce-dur) linear var(--sce-delay) infinite both;
+}
+
+.sce-xmas-starfall {
+  top: 0;
+  left: var(--sce-x);
+  animation: sce-xmas-star-fall var(--sce-dur) linear var(--sce-delay) infinite both;
+}
+
+@keyframes sce-xmas-star-fall {
+  0% {
+    transform: translate3d(0, -12px, 0) rotate(0deg) scale(.5);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: var(--sce-o);
+  }
+
+  50% {
+    transform: translate3d(calc(var(--sce-drift) * .5), calc(var(--sce-sky-h) * .5 + 2px), 0) rotate(90deg) scale(1);
+  }
+
+  88% {
+    opacity: var(--sce-o);
+  }
+
+  100% {
+    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0) rotate(180deg) scale(.65);
+    opacity: 0;
+  }
+}

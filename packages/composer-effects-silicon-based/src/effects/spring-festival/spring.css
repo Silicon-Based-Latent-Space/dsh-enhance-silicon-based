@@ -1,0 +1,300 @@
+.sce-root[data-sce-effect="spring-festival"],
+.sce-sky {
+  --sce-cny-red: light-dark(#c9252d, #f26b63);
+  --sce-cny-deep: light-dark(#9e1b24, #d44a48);
+  --sce-cny-gold: light-dark(#c9952f, #f3cb6e);
+  --sce-cny-light: light-dark(#ecd08a, #ffe3a6);
+  --sce-cny-blush: light-dark(#e8635c, #ff9a8a);
+}
+
+/* Cloud bank along the card's top edge, mirroring the snow crest. */
+.sce-cny-cloud {
+  position: absolute;
+  bottom: 0;
+  left: 30px;
+  width: calc(100% - 60px);
+  height: 14px;
+  display: block;
+  fill: color-mix(in srgb, var(--sce-cny-red) 58%, transparent);
+  stroke: var(--sce-cny-gold);
+  stroke-opacity: .85;
+  stroke-width: .8;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--sce-cny-gold) 48%, transparent));
+}
+
+/* Lantern light pooling at the top and warm red gathering at the base. */
+.sce-cny-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 0, color-mix(in srgb, var(--sce-cny-gold) 13%, transparent), transparent 70%),
+    radial-gradient(ellipse 90% 45% at 50% 100%, color-mix(in srgb, var(--sce-cny-red) 9%, transparent), transparent 75%);
+}
+
+.sce-cny-lantern {
+  position: absolute;
+  top: 0;
+  width: var(--sce-size);
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 0;
+  animation: sce-cny-sway var(--sce-dur) ease-in-out var(--sce-delay) infinite alternate;
+  filter:
+    drop-shadow(0 2px 5px color-mix(in srgb, var(--sce-cny-red) 45%, transparent))
+    drop-shadow(0 0 3px color-mix(in srgb, var(--sce-cny-gold) 32%, transparent));
+}
+
+.sce-cny-lantern-left {
+  left: 10px;
+}
+
+.sce-cny-lantern-right {
+  right: 22px;
+}
+
+.sce-cny-lantern .cord {
+  stroke: var(--sce-cny-gold);
+  stroke-width: 1;
+  opacity: .85;
+}
+
+.sce-cny-lantern .rib {
+  fill: none;
+  stroke: rgba(255, 224, 180, .38);
+  stroke-width: .7;
+}
+
+.sce-cny-lantern .shine {
+  fill: rgba(255, 228, 200, .3);
+}
+
+.sce-cny-lantern .emblem-core {
+  fill: rgba(130, 20, 20, .55);
+}
+
+.sce-cny-lantern .knot {
+  fill: var(--sce-cny-gold);
+}
+
+.sce-cny-lantern .tassel {
+  fill: none;
+  stroke: var(--sce-cny-gold);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+@keyframes sce-cny-sway {
+  from {
+    transform: rotate(-2.8deg);
+  }
+
+  to {
+    transform: rotate(2.8deg);
+  }
+}
+
+/* Firecracker string (鞭炮) hanging between the right lantern and the center. */
+.sce-cny-crackers {
+  position: absolute;
+  top: 0;
+  right: 64px;
+  width: 22px;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 0;
+  animation: sce-cny-sway var(--sce-dur) ease-in-out var(--sce-delay) infinite alternate;
+  filter: drop-shadow(0 2px 5px color-mix(in srgb, var(--sce-cny-red) 45%, transparent));
+}
+
+.sce-cny-crackers .crackers-cord,
+.sce-cny-crackers .crackers-string {
+  fill: none;
+  stroke: var(--sce-cny-gold);
+  stroke-linecap: round;
+}
+
+.sce-cny-crackers .crackers-cord {
+  stroke-width: 1;
+  opacity: .9;
+}
+
+.sce-cny-crackers .crackers-string {
+  stroke-width: .8;
+  opacity: .55;
+}
+
+.sce-cny-crackers .cracker-body {
+  stroke: rgba(108, 12, 18, .55);
+  stroke-width: .45;
+}
+
+.sce-cny-crackers .cracker-fuse {
+  fill: none;
+  stroke: var(--sce-cny-light);
+  stroke-width: .8;
+  stroke-linecap: round;
+  opacity: .85;
+}
+
+.sce-cny-crackers .crackers-knot {
+  fill: var(--sce-cny-gold);
+}
+
+.sce-cny-crackers .crackers-tassel {
+  fill: none;
+  stroke: var(--sce-cny-gold);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.sce-cny-crackers .fuse-spark {
+  fill: var(--sce-cny-light);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sce-cny-fuse-pulse 1.15s ease-in-out infinite;
+  filter: drop-shadow(0 0 3px var(--sce-cny-gold));
+}
+
+@keyframes sce-cny-fuse-pulse {
+  0%, 100% {
+    opacity: .55;
+    transform: scale(.72) rotate(0deg);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.12) rotate(20deg);
+  }
+}
+
+/* Gilded sparkles twinkling inside the card. */
+.sce-cny-spark {
+  position: absolute;
+  left: var(--sce-x);
+  top: var(--sce-y);
+  width: var(--sce-size);
+  height: var(--sce-size);
+  background: linear-gradient(135deg, var(--sce-cny-light), var(--sce-cny-gold));
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity: 0;
+  animation: sce-cny-twinkle var(--sce-dur) ease-in-out var(--sce-delay) infinite both;
+}
+
+@keyframes sce-cny-twinkle {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(.35) rotate(0deg);
+  }
+
+  50% {
+    opacity: .85;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+/* Sky fall: embers, plum petals and gold stars share one paint rule. */
+.sce-cny-dust,
+.sce-cny-petal,
+.sce-cny-star {
+  position: absolute;
+  top: 0;
+  left: var(--sce-x);
+  opacity: 0;
+}
+
+.sce-cny-dust {
+  width: var(--sce-size);
+  height: var(--sce-size);
+  border-radius: 50%;
+  background: var(--sce-tint, var(--sce-cny-gold));
+  box-shadow: 0 0 4px color-mix(in srgb, var(--sce-tint, var(--sce-cny-gold)) 70%, transparent);
+  animation: sce-cny-dust-fall var(--sce-dur) linear var(--sce-delay) infinite both;
+}
+
+@keyframes sce-cny-dust-fall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+    opacity: 0;
+  }
+
+  8%, 86% {
+    opacity: var(--sce-o);
+  }
+
+  100% {
+    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 14px), 0);
+    opacity: 0;
+  }
+}
+
+.sce-cny-petal {
+  width: var(--sce-size);
+  height: calc(var(--sce-size) * .72);
+  border-radius: 70% 20% 70% 20%;
+  background: linear-gradient(135deg, var(--sce-tint), color-mix(in srgb, var(--sce-tint) 55%, transparent));
+  animation: sce-cny-petal-fall var(--sce-dur) linear var(--sce-delay) infinite both;
+}
+
+@keyframes sce-cny-petal-fall {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+
+  8% {
+    opacity: var(--sce-o);
+  }
+
+  25% {
+    transform: translate3d(calc(var(--sce-drift) * .25 + var(--sce-sway)), calc(var(--sce-sky-h) * .25), 0) rotate(83deg);
+  }
+
+  50% {
+    transform: translate3d(calc(var(--sce-drift) * .5 - var(--sce-sway)), calc(var(--sce-sky-h) * .5), 0) rotate(165deg);
+  }
+
+  75% {
+    transform: translate3d(calc(var(--sce-drift) * .75 + var(--sce-sway) * .6), calc(var(--sce-sky-h) * .75), 0) rotate(248deg);
+  }
+
+  86% {
+    opacity: var(--sce-o);
+  }
+
+  100% {
+    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0) rotate(330deg);
+    opacity: 0;
+  }
+}
+
+.sce-cny-star {
+  width: var(--sce-size);
+  height: var(--sce-size);
+  background: linear-gradient(135deg, var(--sce-cny-light), var(--sce-cny-gold));
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: sce-cny-star-fall var(--sce-dur) ease-in-out var(--sce-delay) infinite both;
+}
+
+@keyframes sce-cny-star-fall {
+  0% {
+    transform: translate3d(0, -12px, 0) rotate(0deg) scale(.5);
+    opacity: 0;
+  }
+
+  8% {
+    opacity: var(--sce-o);
+  }
+
+  50% {
+    transform: translate3d(calc(var(--sce-drift) * .5), calc(var(--sce-sky-h) * .5), 0) rotate(90deg) scale(1);
+  }
+
+  86% {
+    opacity: var(--sce-o);
+  }
+
+  100% {
+    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 14px), 0) rotate(180deg) scale(.65);
+    opacity: 0;
+  }
+}
