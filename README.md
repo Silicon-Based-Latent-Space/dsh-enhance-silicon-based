@@ -24,6 +24,7 @@
 | 📊 [Mermaid](./packages/mermaid-silicon-based/) | 离线渲染 AI 回复中的图表，支持缩放、查看源码和导出 SVG、PNG。 |
 | 🎛️ [模型选择器](./packages/model-picker-silicon-based/) | 跨供应商搜索和切换模型，自动匹配模型图标。 |
 | ✨ [提示词优化](./packages/prompt-optimizer-silicon-based/) | 点击发送按钮左侧的魔法棒，把输入框里的提示词改写得更清晰。 |
+| 💬 [输入预测](./packages/composer-predict-silicon-based/) | 助手回复后，在空输入框预览下一条消息。按 `Tab` 填入可编辑草稿。 |
 | ❄️ [氛围](./packages/composer-effects-silicon-based/) | 为输入框添加落雪、冰霜等动效。 |
 | ⚙️ [DSH 硅基配置](./packages/settings-silicon-based/) | 在一个页面管理各插件的设置。 |
 | 🗑️ [删除会话](./packages/delete-session-silicon-based/) | 永久删除本地会话记录，**无法撤销**。 |
@@ -62,7 +63,7 @@
 ## 兼容性
 
 - 回溯仅适配 DSH `0.3.0-rc.4`，依赖该版本内部的会话释放机制。无法确认写锁或会话状态时会阻止回溯对话。
-- Mermaid、提示词优化需要 DeepSeek Harness `^0.3.0-rc.4`，配置插件需要 `^0.3.0-rc.3`，其余插件支持 `^0.3.0-rc.2`。
+- Mermaid、提示词优化、输入预测需要 DeepSeek Harness `^0.3.0-rc.4`，配置插件需要 `^0.3.0-rc.3`，其余插件支持 `^0.3.0-rc.2`。
 - 仅面向 DSH 的 Web 界面（包括桌面应用中的 Web 界面）。
 
 ## 安装
@@ -74,6 +75,7 @@
    - `packages/rewind-silicon-based`
    - `packages/model-picker-silicon-based`
    - `packages/prompt-optimizer-silicon-based`
+   - `packages/composer-predict-silicon-based`
    - `packages/composer-effects-silicon-based`
    - `packages/settings-silicon-based`
    - `packages/mermaid-silicon-based`
@@ -86,6 +88,7 @@
 
 - 插件不增加第三方服务、账号或遥测。模型选择器沿用 DSH 已有的模型目录和 `/model` 状态。回溯插件在本地运行，无需调用模型。
 - 提示词优化会把你点击时的草稿文本发送给当前模型，或在「DSH 硅基配置 → 通用 → 提示词优化」中指定的模型。结果只写回输入框，不会自动发送，也不会新建对话。优化偏好保存在浏览器 `localStorage`。暂只支持纯文本草稿，结果返回前草稿若被修改则不会覆盖。
+- 输入预测每次会将近期用户和助手的对话文本发给当前会话的模型，额外消耗一次模型调用。建议只缓存在页面内存中，不会自动发送。可在「DSH 硅基配置 → 通用 → 输入预测」关闭，开关沿用独立版的 `localStorage` 偏好。请先停用独立版，避免重复调用。
 - 回溯插件从启用检查点起，在当前 DSH 配置目录下的 `rewind-silicon-based` 中保存本地 SQLite 快照。快照可能包含敏感文本。仅支持当前工作区内通过 DSH 文件工具写入、编辑、移动或删除的普通 UTF-8 文件，单文件不超过 4 MiB。命令行、外部编辑、符号链接、远程文件和二进制文件不在恢复范围内。检查点过期或记录不完整时无法恢复相应区间。
 - 删除仅支持使用绝对路径的本地 JSONL 存储（含 Zstd 压缩）。插件逐个移除会话日志，并尝试清理锁文件和空目录。遇到未知文件、符号链接、其他实例的写锁或无法确认活动状态时会停止。
 - DSH 尚未提供正式删除接口。其他窗口、内存中的会话和搜索索引可能暂时保留旧内容。若删除结果未知，请先刷新列表核对。
@@ -105,6 +108,7 @@ dsh-enhance-silicon-based/
 │   ├── delete-session-silicon-based/   [硅基]删除会话
 │   ├── model-picker-silicon-based/     [硅基]模型选择器
 │   ├── prompt-optimizer-silicon-based/ [硅基]提示词优化
+│   ├── composer-predict-silicon-based/ [硅基]输入预测
 │   ├── settings-silicon-based/         DSH 硅基配置
 │   ├── mermaid-silicon-based/          [硅基]Mermaid
 │   └── composer-effects-silicon-based/ [硅基]氛围

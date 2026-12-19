@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "[Silicon-based] Composer Predict",
+    "description": "After an assistant reply, predict your next message from the current conversation and show it as ghost text inside the composer; press Tab to turn it into a draft."
+  }
+}
