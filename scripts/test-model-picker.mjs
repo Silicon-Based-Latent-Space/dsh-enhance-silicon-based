@@ -3,6 +3,43 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { fixture, groups, route } from './model-picker-fixture.mjs'
 
+test('多选模式：行勾选就地切换、面板保持打开，listbox 标记可多选', () => {
+  const toggled = []
+  const f = fixture({ current: null }, {
+    pickerProps: {
+      multiple: true, selectedRoutes: [], multipleLabel: '0 models',
+      onToggleRoute: r => toggled.push(r),
+    },
+  })
+  assert.equal(f.all('list')[0].props['aria-multiselectable'], true)
+  assert.equal(f.one('trigger')['aria-expanded'], true)
+  const rows = f.all('row')
+  rows.find(r => r.props['aria-label'] === 'Proxy · MiniMax').props.onClick()
+  f.refresh()
+  assert.equal(toggled.length, 1)
+  assert.equal(toggled[0].provider, 'all')
+  assert.equal(toggled[0].model, 'mini')
+  assert.equal(f.calls.length, 0, 'multi-select must not submit a single-model write')
+  assert.equal(f.one('trigger')['aria-expanded'], true, 'panel stays open for more picks')
+  f.dispose()
+})
+
+test('多选模式：已选路由显示勾选，触发器显示计数文案', () => {
+  const f = fixture({ current: null }, {
+    pickerProps: {
+      multiple: true, selectedRoutes: [{ provider: 'all', model: 'mini' }],
+      multipleLabel: '1 models', onToggleRoute: () => {},
+    },
+  })
+  const rows = f.all('row')
+  assert.equal(rows.find(r => r.props['aria-label'] === 'Proxy · MiniMax').props['aria-selected'], true)
+  assert.equal(rows.find(r => r.props['aria-label'] === 'Proxy · DeepSeek Flash').props['aria-selected'], false)
+  assert.equal(f.all('check').length, 1)
+  const label = f.all('trigger')[0].children.find(c => c.props?.style?.overflow === 'hidden')
+  assert.equal(label.children[0], '1 models')
+  f.dispose()
+})
+
 test('StepFun 按型号、路由和供应商匹配随主题变色的圆标，保留原图五处镂空', () => {
   const source = readFileSync(new URL('../packages/model-picker-silicon-based/assets/stepfun-model-icon.svg', import.meta.url), 'utf8')
   const [path] = [...source.matchAll(/<path d="([^"]+)"/g)].map(match => match[1])

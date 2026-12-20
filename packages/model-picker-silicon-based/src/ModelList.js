@@ -8,13 +8,16 @@ const h = React.createElement
 export function ModelList({
   visibleGroups, showHeadings, selectedIndex, activeIndex, highlight, highlightedRef, unsetLabel,
   anchorName, rowsBusy, chooseModel, initialLoading, showEmpty, hasProviders, t,
+  multiple = false, selectedKeys,
 }) {
   const { showModelIcons } = React.useSyncExternalStore(pickerPreferences.subscribe, pickerPreferences.getSnapshot)
   const rows = []
   let rowIndex = 0
   function option(label, group, model) {
     const index = rowIndex++
-    const selected = index === selectedIndex
+    const selected = multiple
+      ? Boolean(model) && selectedKeys.has(`${group.id}\0${model.id}`)
+      : index === selectedIndex
     return h('button', {
       key: model ? JSON.stringify([group.id, model.id]) : 'unset',
       id: `${anchorName}-row-${index}`,
@@ -42,7 +45,7 @@ export function ModelList({
 
   return h(
     'div',
-    { className: 'lmp-list', id: `${anchorName}-models`, role: 'listbox', 'aria-label': t('title') },
+    { className: 'lmp-list', id: `${anchorName}-models`, role: 'listbox', 'aria-label': t('title'), 'aria-multiselectable': multiple || undefined },
     initialLoading ? h('div', { className: 'lmp-status', role: 'status' }, t('loading')) : null,
     showEmpty ? h('div', { className: 'lmp-status', role: 'status' }, t(hasProviders ? 'noResults' : 'empty')) : null,
     ...rows,
