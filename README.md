@@ -23,6 +23,7 @@
 | ⏪ [回溯](./packages/rewind-silicon-based/) | 从指定消息回溯对话，可同时恢复文件。**撤销的消息将永久删除。** |
 | 📊 [Mermaid](./packages/mermaid-silicon-based/) | 离线渲染 AI 回复中的图表，支持缩放、查看源码和导出 SVG、PNG。 |
 | 🎛️ [模型选择器](./packages/model-picker-silicon-based/) | 跨供应商搜索和切换模型，自动匹配模型图标。 |
+| 🐳 [更好的子智能体](./packages/subagents-silicon-based/) | 在侧栏「子智能体」中管理运行限制、默认模型和授权清单，创建可重复委派的自定义子智能体。 |
 | ✨ [提示词优化](./packages/prompt-optimizer-silicon-based/) | 点击发送按钮左侧的魔法棒，把输入框里的提示词改写得更清晰。 |
 | 💬 [输入预测](./packages/composer-predict-silicon-based/) | 助手回复后，在空输入框预览下一条消息。按 `Tab` 填入可编辑草稿。 |
 | ❄️ [氛围](./packages/composer-effects-silicon-based/) | 为输入框添加落雪、冰霜等动效。 |
@@ -63,7 +64,7 @@
 ## 兼容性
 
 - 回溯仅适配 DSH `0.3.0-rc.4`，依赖该版本内部的会话释放机制。无法确认写锁或会话状态时会阻止回溯对话。
-- Mermaid、提示词优化、输入预测需要 DeepSeek Harness `^0.3.0-rc.4`，配置插件需要 `^0.3.0-rc.3`，其余插件支持 `^0.3.0-rc.2`。
+- Mermaid、提示词优化、输入预测和更好的子智能体需要 DeepSeek Harness `^0.3.0-rc.4`，配置插件需要 `^0.3.0-rc.3`，其余插件支持 `^0.3.0-rc.2`。
 - 仅面向 DSH 的 Web 界面（包括桌面应用中的 Web 界面）。
 
 ## 安装
@@ -74,6 +75,7 @@
    - `packages/delete-session-silicon-based`
    - `packages/rewind-silicon-based`
    - `packages/model-picker-silicon-based`
+   - `packages/subagents-silicon-based`
    - `packages/prompt-optimizer-silicon-based`
    - `packages/composer-predict-silicon-based`
    - `packages/composer-effects-silicon-based`
@@ -83,6 +85,15 @@
 3. 刷新界面，即可看到各包独立的名称和说明。
 
 如果从 Git 地址直接安装，每个包要指向仓库内的对应子目录，并固定到完整提交；安装仓库根目录不会得到任何插件。
+
+## 使用子智能体
+
+1. 在侧栏打开「子智能体」→「自定义子智能体」，点击「新建」。在弹框里填写名称、说明和系统提示词，按需选择头像、模型与权限后保存。
+2. 「默认子智能体」始终置顶，可以编辑名称、头像、提示词、模型和权限，不能删除或修改说明。原有的默认模型在这里设置，改名后仍可通过固定 ID `default` 选用它。
+3. 主会话可用 `list_subagent_templates` 查看模板 ID、名称和说明。调用 `subagent` 或 `subagent_fork` 时，传入模板 ID 或唯一名称。没有合适的专用模板时，传 `template: "default"` 或省略 `template`。指定不存在的模板会报错。修改或删除模板不会改写已有会话的提示词。
+4. 新建会话依次尝试显式指定的模型、专用模板模型、默认子智能体的模型和父模型。继承对话时使用专用模板模型或父模型。关闭「模型授权」时，主会话只能显式指定父模型。开启后，显式选择和专用模板指定的模型都须在授权清单内。默认模型独立生效。
+5. 模板可以继承或收紧父会话权限，超出父权限的委派会被拒绝。子会话保留 DSH 的非交互审批策略。
+6. `send_message` 可继续已结束的子会话。`wait_agent` 等待下一步的收件箱输入，收到消息或超时就返回。`@` 引用只提供上下文。
 
 ## 数据与边界
 
@@ -96,6 +107,8 @@
 - 「DSH 硅基配置 → 通用 → 自动审查」中的「关闭[自动审查]确认弹窗」开关默认关闭，偏好保存在浏览器 `localStorage`。启用后，从访问模式菜单或 `/permission` 切换到自动审查会直接生效，不再显示实验风险确认；完全权限的确认不受影响。
 - Mermaid 13 在本地 Web Worker 中生成静态 SVG，禁用交互链接与外部图片。单图上限为 50,000 个 UTF-16 代码单元、500 个节点、600 条边，超限或绘制超过 10 秒时回退至源码。图表主题以插件设置为准。
 - 模型选择器会替换 DSH 自带的模型菜单。需要使用原生菜单中的 Agent Team 设置或其他插件添加的菜单项时，请先停用模型选择器。
+- 更好的子智能体替换官方设置页，沿用 `subagent` 和 `subagent-model-selection-settings` 配置。模板存放在当前 DSH 配置目录的 JSON 存储中。停用后如官方页面未恢复，请刷新或重启 DSH。
+- 插件接管内置 Standard、Cordis 和 PTC 预设已开放的委派、模型发现和控制工具。Chat、Minimal 和第三方预设保持原样。会话内的浏览、停止、续聊和后台执行仍由 DSH 提供。PTC 工具查询依赖 DSH 0.3.0-rc.4 的内部接口，升级时需复验。
 
 ## 项目结构
 
@@ -107,6 +120,7 @@ dsh-enhance-silicon-based/
 │   ├── rewind-silicon-based/           [硅基]回溯
 │   ├── delete-session-silicon-based/   [硅基]删除会话
 │   ├── model-picker-silicon-based/     [硅基]模型选择器
+│   ├── subagents-silicon-based/        [硅基]更好的子智能体
 │   ├── prompt-optimizer-silicon-based/ [硅基]提示词优化
 │   ├── composer-predict-silicon-based/ [硅基]输入预测
 │   ├── settings-silicon-based/         DSH 硅基配置

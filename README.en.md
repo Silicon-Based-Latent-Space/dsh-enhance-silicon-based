@@ -23,6 +23,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 | ⏪ [Rewind](./packages/rewind-silicon-based/) | Rewind to a message and optionally restore files. **Discarded messages are permanently deleted.** |
 | 📊 [Mermaid](./packages/mermaid-silicon-based/) | Render diagrams offline in AI replies, zoom in, view source, or export SVG and PNG. |
 | 🎛️ [Model picker](./packages/model-picker-silicon-based/) | Find and switch models across providers with automatically matched icons. |
+| 🐳 [Better subagents](./packages/subagents-silicon-based/) | Manage delegation limits, the default model and the allowed models in **Subagents**. Create reusable subagent templates. |
 | ✨ [Prompt optimizer](./packages/prompt-optimizer-silicon-based/) | Click the wand beside Send to rewrite the prompt in your composer more clearly. |
 | 💬 [Composer Predict](./packages/composer-predict-silicon-based/) | Preview a suggested follow-up in the empty composer after a reply. Press `Tab` to edit it. |
 | ❄️ [Atmosphere](./packages/composer-effects-silicon-based/) | Add animated snow, frost and other effects to the composer. |
@@ -63,7 +64,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 ## Compatibility
 
 - Rewind requires exactly DSH `0.3.0-rc.4` and relies on its internal session lifecycle. It blocks conversation deletion if the writer or session state cannot be verified.
-- Mermaid, Prompt optimizer and Composer Predict require DeepSeek Harness `^0.3.0-rc.4`. DSH Silicon-based settings requires `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
+- Mermaid, Prompt optimizer, Composer Predict and Better subagents require DeepSeek Harness `^0.3.0-rc.4`. DSH Silicon-based settings requires `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
 - For DSH's Web interface, including the Web interface inside the desktop app.
 
 ## Installation
@@ -74,6 +75,7 @@ Each plugin is a standalone package; install the ones you need. The repository r
    - `packages/delete-session-silicon-based`
    - `packages/rewind-silicon-based`
    - `packages/model-picker-silicon-based`
+   - `packages/subagents-silicon-based`
    - `packages/prompt-optimizer-silicon-based`
    - `packages/composer-predict-silicon-based`
    - `packages/composer-effects-silicon-based`
@@ -83,6 +85,15 @@ Each plugin is a standalone package; install the ones you need. The repository r
 3. Refresh the interface to see each package's name and description.
 
 When installing directly from Git, point each package at its own subdirectory in this repository and pin a full commit. Installing the repository root gives you no plugin.
+
+## Using subagents
+
+1. Open **Subagents → Custom subagents** in the sidebar and click **New**. Enter a name, description and system prompt in the dialog. Choose an avatar, model and permissions as needed, then save.
+2. **Default subagent** stays at the top. You can edit its name, avatar, prompt, model and permissions, including the existing default model. Its description is fixed and it cannot be deleted. Its ID remains `default` after renaming.
+3. Agents can call `list_subagent_templates` for template IDs, names and descriptions. Pass an ID or unique name as `template` to `subagent` or `subagent_fork`. If no specialist fits, use `template: "default"` or omit `template`. Unknown names fail. Existing child sessions keep their original prompt after template edits or deletion.
+4. A fresh session uses the explicit model, specialist model, default subagent’s model or parent model, in that order. A fork uses the specialist model or parent model. With model permissions off, agents can explicitly request only the parent model. With permissions on, explicit choices and specialist models must be on the saved allowlist. The default model is independent of the list.
+5. A template can inherit or narrow the parent’s permissions. Delegation fails if the template requires more access. Children retain DSH’s noninteractive approval policy.
+6. Use `send_message` to continue an idle child conversation. `wait_agent` returns when input is pending for the next step or the timeout expires. An `@` mention only adds context.
 
 ## Data and boundaries
 
@@ -96,6 +107,8 @@ When installing directly from Git, point each package at its own subdirectory in
 - The **Turn off the Auto review confirmation dialog** switch in **DSH Silicon-based settings → General → Auto review** is off by default and stored in browser `localStorage`. With it on, switching to Auto review from the access mode menu or `/permission` takes effect directly without the experimental-risk dialog; Full access confirmations are unchanged.
 - Mermaid 13 generates static SVGs in a local Web Worker with interactive links and external images disabled. Each diagram is limited to 50,000 UTF-16 code units, 500 nodes and 600 edges. Exceeding a limit or a 10-second timeout restores the source. The plugin controls the diagram theme.
 - The model picker replaces DSH’s built-in model menu. Disable it to access Agent Team settings or menu items added by other plugins.
+- Better subagents replaces the built-in settings page and writes to `subagent` and `subagent-model-selection-settings`. Templates use JSON storage in the active DSH profile. If the built-in page does not return after disabling the plugin, refresh or restart DSH.
+- The plugin replaces delegation, model discovery and control tools exposed by the built-in Standard, Cordis and PTC presets. Chat, Minimal and third-party presets keep their own tools. DSH still runs child sessions and provides the in-session controls for browsing, stopping and continuing them. PTC lookup uses an internal interface verified on DSH 0.3.0-rc.4 and needs retesting on upgrade.
 
 ## Project structure
 
@@ -107,6 +120,7 @@ dsh-enhance-silicon-based/
 │   ├── rewind-silicon-based/           [Silicon-based] Rewind
 │   ├── delete-session-silicon-based/   [Silicon-based] Delete session
 │   ├── model-picker-silicon-based/     [Silicon-based] Model picker
+│   ├── subagents-silicon-based/        [Silicon-based] Better subagents
 │   ├── prompt-optimizer-silicon-based/ [Silicon-based] Prompt optimizer
 │   ├── composer-predict-silicon-based/ [Silicon-based] Composer Predict
 │   ├── settings-silicon-based/         DSH Silicon-based settings

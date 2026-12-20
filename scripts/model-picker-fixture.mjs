@@ -16,7 +16,7 @@ const groups = [
   { id: 'empty', name: 'Empty', models: [] },
 ]
 
-function fixture(overrides = {}, { localStorage, withSettings = false } = {}) {
+function fixture(overrides = {}, { localStorage, withSettings = false, pickerProps = {} } = {}) {
   let state = { current: route, pending: null, groups, status: 'ready', failures: [], error: null, ...overrides }
   const calls = []
   let settle, loads = 0
@@ -97,6 +97,7 @@ function fixture(overrides = {}, { localStorage, withSettings = false } = {}) {
     ...picker.props, locked: false, t: key => key, useDocumentPortal: () => 'portal',
     useDocumentViewport: () => ({ width: 1024, height: 768 }), useMobile: () => false,
     useMediaQuery: () => false,
+    ...pickerProps,
   }
   let nodes
   const visit = node => {

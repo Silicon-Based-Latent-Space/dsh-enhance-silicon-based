@@ -94,6 +94,18 @@ export function SettingsPage({
   )
 }
 
+// A throwing callback or an invalid return must not take down the whole settings page:
+// the row degrades to an empty (disabled) menu and the failure is logged.
+function resolveChoices(field, options) {
+  if (typeof options !== 'function') return options
+  try {
+    return options()
+  } catch (error) {
+    console.warn(`[settings-silicon-based] options() for "${field}" failed:`, error)
+    return []
+  }
+}
+
 // Plugins supply a snapshot and field descriptors. All hooks live here.
 function PreferenceRows({ panel: { store, rows }, ...runtime }) {
   const subscribe = React.useCallback(listener => store.subscribe(listener), [store])
@@ -102,12 +114,13 @@ function PreferenceRows({ panel: { store, rows }, ...runtime }) {
   return rows.map(({ field, label, hint, options, onChange, control }) => {
     const value = snapshot?.[field]
     const model = control === 'model'
+    const choices = resolveChoices(field, options)
     const valid = model
       ? value === null || typeof value?.provider === 'string' && typeof value?.model === 'string'
-      : options ? typeof value === 'string' : typeof value === 'boolean'
+      : choices ? typeof value === 'string' : typeof value === 'boolean'
     return h(SettingRow, {
       key: field, label: text(label, field), hint: text(hint, '', { reducedMotion }),
-      options: options?.map(item => ({ id: item.id, label: text(item.label, item.id) })),
+      options: choices?.map(item => ({ id: item.id, label: text(item.label, item.id) })),
       control: model ? 'model' : undefined,
       value: valid ? value : model ? null : false, disabled: !valid, onChange, runtime,
     })

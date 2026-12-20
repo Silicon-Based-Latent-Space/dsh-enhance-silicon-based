@@ -264,14 +264,16 @@ var client = (() => {
     initialLoading,
     showEmpty,
     hasProviders,
-    t
+    t,
+    multiple = false,
+    selectedKeys
   }) {
     const { showModelIcons } = import_react3.default.useSyncExternalStore(pickerPreferences.subscribe, pickerPreferences.getSnapshot);
     const rows = [];
     let rowIndex = 0;
     function option(label, group, model) {
       const index = rowIndex++;
-      const selected = index === selectedIndex;
+      const selected = multiple ? Boolean(model) && selectedKeys.has(`${group.id}\0${model.id}`) : index === selectedIndex;
       return h3(
         "button",
         {
@@ -305,7 +307,7 @@ var client = (() => {
     }
     return h3(
       "div",
-      { className: "lmp-list", id: `${anchorName}-models`, role: "listbox", "aria-label": t("title") },
+      { className: "lmp-list", id: `${anchorName}-models`, role: "listbox", "aria-label": t("title"), "aria-multiselectable": multiple || void 0 },
       initialLoading ? h3("div", { className: "lmp-status", role: "status" }, t("loading")) : null,
       showEmpty ? h3("div", { className: "lmp-status", role: "status" }, t(hasProviders ? "noResults" : "empty")) : null,
       ...rows
@@ -957,7 +959,11 @@ var client = (() => {
     unsetLabel,
     variant = "composer",
     labelText,
-    hintId
+    hintId,
+    multiple = false,
+    selectedRoutes,
+    onToggleRoute,
+    multipleLabel
   }) {
     const Portal = useDocumentPortal();
     const viewport = useDocumentViewport();
@@ -994,7 +1000,7 @@ var client = (() => {
       if (!query.trim()) return scoped;
       return scoped.map((group) => ({ ...group, models: rankModels(group.models, query) })).filter((group) => group.models.length > 0);
     }, [groups, query, activeRail]);
-    const showUnset = Boolean(unsetLabel) && !query.trim() && activeRail === null;
+    const showUnset = Boolean(unsetLabel) && !multiple && !query.trim() && activeRail === null;
     const choices = import_react10.default.useMemo(() => {
       const rows = visibleGroups.flatMap((group) => group.models.map((model) => ({ group, model })));
       if (showUnset) rows.unshift(null);
@@ -1014,8 +1020,12 @@ var client = (() => {
       busy,
       reducedMotion,
       t,
-      visible: selectedIndex >= 0
+      visible: !multiple && selectedIndex >= 0
     });
+    const selectedKeys = import_react10.default.useMemo(
+      () => new Set((selectedRoutes ?? []).map((route) => `${route.provider}\0${route.model}`)),
+      [selectedRoutes]
+    );
     import_react10.default.useLayoutEffect(() => {
       if (open && !mobile) searchRef.current?.focus();
     }, [open, mobile]);
@@ -1073,6 +1083,12 @@ var client = (() => {
     const chooseModel = (index) => {
       if (rowsBusy || isSaving(directory.getSnapshot())) return;
       const row = choices[index];
+      if (multiple) {
+        if (!row) return;
+        setHighlight(index);
+        onToggleRoute?.({ provider: row.group.id, model: row.model.id });
+        return;
+      }
       if (index === selectedIndex) {
         setPanel(false);
         triggerRef.current?.focus();
@@ -1125,7 +1141,7 @@ var client = (() => {
       variant,
       labelText,
       hintId,
-      placeholder: current === null ? unsetLabel : variant === "setting" ? `${current.provider} · ${current.model}` : void 0
+      placeholder: multiple ? multipleLabel : current === null ? unsetLabel : variant === "setting" ? `${current.provider} · ${current.model}` : void 0
     });
     const root = { ref: rootRef, style: { position: "relative", minWidth: 0 } };
     if (!open && !leaving) return h8("div", root, trigger);
@@ -1198,7 +1214,9 @@ var client = (() => {
           initialLoading,
           showEmpty,
           hasProviders: groups.length > 0,
-          t
+          t,
+          multiple,
+          selectedKeys
         })
       ),
       slider ? h8(EffortSlider, { ...slider, t }) : null

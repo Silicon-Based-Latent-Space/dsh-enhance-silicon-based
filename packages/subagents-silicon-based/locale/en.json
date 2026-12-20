@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "[Silicon-based] Better subagents",
+    "description": "Manage limits, models and templates in Subagents in the sidebar. Replaces the built-in settings page and the delegation and control tools available in each preset. Template permissions cannot exceed the parent session’s access."
+  }
+}

@@ -22,6 +22,7 @@ const MP_CSS = pickerCss + '\n' + effortCss
 export function ModelPicker({
   locked, directory, load, select, t, useDocumentPortal, useDocumentViewport, useMobile, useMediaQuery,
   unsetLabel, variant = 'composer', labelText, hintId,
+  multiple = false, selectedRoutes, onToggleRoute, multipleLabel,
 }) {
   const Portal = useDocumentPortal()
   const viewport = useDocumentViewport()
@@ -64,7 +65,7 @@ export function ModelPicker({
     return scoped.map(group => ({ ...group, models: rankModels(group.models, query) }))
       .filter(group => group.models.length > 0)
   }, [groups, query, activeRail])
-  const showUnset = Boolean(unsetLabel) && !query.trim() && activeRail === null
+  const showUnset = Boolean(unsetLabel) && !multiple && !query.trim() && activeRail === null
   const choices = React.useMemo(() => {
     const rows = visibleGroups.flatMap(group => group.models.map(model => ({ group, model })))
     if (showUnset) rows.unshift(null)
@@ -79,8 +80,12 @@ export function ModelPicker({
   const initialLoading = state.status === 'loading' && groups.length === 0
   const { effortName, cancelEffort, slider } = useEffort({
     state, currentModel, directory, submit, open, locked, busy, reducedMotion, t,
-    visible: selectedIndex >= 0,
+    visible: !multiple && selectedIndex >= 0,
   })
+  const selectedKeys = React.useMemo(
+    () => new Set((selectedRoutes ?? []).map(route => `${route.provider}\0${route.model}`)),
+    [selectedRoutes],
+  )
 
   React.useLayoutEffect(() => {
     if (open && !mobile) searchRef.current?.focus()
@@ -149,6 +154,13 @@ export function ModelPicker({
   const chooseModel = (index) => {
     if (rowsBusy || isSaving(directory.getSnapshot())) return
     const row = choices[index]
+    if (multiple) {
+      // Multi-select toggles in place and keeps the panel open for more picks.
+      if (!row) return
+      setHighlight(index)
+      onToggleRoute?.({ provider: row.group.id, model: row.model.id })
+      return
+    }
     if (index === selectedIndex) {
       setPanel(false)
       triggerRef.current?.focus()
@@ -188,7 +200,9 @@ export function ModelPicker({
   const trigger = h(ModelTrigger, {
     currentModel, currentGroup, effortName, loading: state.status === 'loading', t,
     triggerRef, anchorName, locked, open, busy, setPanel, variant, labelText, hintId,
-    placeholder: current === null ? unsetLabel : variant === 'setting' ? `${current.provider} · ${current.model}` : undefined,
+    placeholder: multiple
+      ? multipleLabel
+      : current === null ? unsetLabel : variant === 'setting' ? `${current.provider} · ${current.model}` : undefined,
   })
   const root = { ref: rootRef, style: { position: 'relative', minWidth: 0 } }
   if (!open && !leaving) return h('div', root, trigger)
@@ -238,6 +252,7 @@ export function ModelPicker({
         unsetLabel: showUnset ? unsetLabel : undefined,
         visibleGroups, showHeadings, selectedIndex, activeIndex, highlight, highlightedRef,
         anchorName, rowsBusy, chooseModel, initialLoading, showEmpty, hasProviders: groups.length > 0, t,
+        multiple, selectedKeys,
       }),
     ),
     slider ? h(EffortSlider, { ...slider, t }) : null,

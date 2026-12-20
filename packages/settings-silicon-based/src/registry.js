@@ -10,6 +10,18 @@ function rejectExtra(extra) {
   if (keys.length) throw new Error(`Unsupported settings options: ${keys.join(', ')}. Use rows or switches.`)
 }
 
+// An empty list is a valid loading or "no choices yet" state; the page renders a disabled menu until options arrive.
+function normalizeOptions(field, options) {
+  if (!Array.isArray(options)) throw new TypeError(`Invalid options: ${field}`)
+  const ids = new Set()
+  return Array.from(options, ({ id, label, ...extra }) => {
+    rejectExtra(extra)
+    if (typeof id !== 'string' || !id || ids.has(id)) throw new Error(`Invalid or duplicate option: ${field}`)
+    ids.add(id)
+    return { id, label }
+  })
+}
+
 function fields(rows, local) {
   if (!Array.isArray(rows)) throw new TypeError('Expected settings rows')
   const seen = new Set()
@@ -21,14 +33,15 @@ function fields(rows, local) {
     if (!local) return { field, label, hint }
     if (typeof onChange !== 'function') throw new TypeError(`Missing settings writer: ${field}`)
     if (control === 'model' && options !== undefined) throw new TypeError(`Invalid options: ${field}`)
-    if (options !== undefined && (!Array.isArray(options) || !options.length)) throw new TypeError(`Invalid options: ${field}`)
-    const ids = new Set()
-    const choices = options && Array.from(options, ({ id, label, ...extra }) => {
-      rejectExtra(extra)
-      if (typeof id !== 'string' || !id || ids.has(id)) throw new Error(`Invalid or duplicate option: ${field}`)
-      ids.add(id)
-      return { id, label }
-    })
+    if (options !== undefined && typeof options !== 'function' && !Array.isArray(options)) {
+      throw new TypeError(`Invalid options: ${field}`)
+    }
+    // A function supplies menu options at render time, for values a plugin loads later (such as a model catalog).
+    // Arrays stay validated at registration; function results are validated on every render with the same rules.
+    // An empty result (either form) is the loading/no-choices state, not an error.
+    const choices = options === undefined ? undefined
+      : typeof options === 'function' ? () => normalizeOptions(field, options())
+      : normalizeOptions(field, options)
     return { field, label, hint, options: choices, onChange, ...(control === 'model' ? { control } : {}) }
   })
 }

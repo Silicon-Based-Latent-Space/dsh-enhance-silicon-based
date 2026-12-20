@@ -120,7 +120,7 @@ test('配置项按插件排序，重复注册被拒绝，旧清理函数不移�
 })
 
 function fixture() {
-  const writes = [], slots = new Map(), dicts = new Map()
+  const writes = [], slots = new Map(), dicts = new Map(), warnings = []
   let service, cursor
   const cells = []
   const snapshot = { status: 'ready', writable: true, value: { holiday: true } }
@@ -143,7 +143,11 @@ function fixture() {
   function mount(pkg) {
     let definition
     const source = readFileSync(new URL(`../packages/${pkg}-silicon-based/client.js`, import.meta.url), 'utf8')
-    vm.runInNewContext(source, { window: { __ModuleLoader__: { load(v) { definition = v } } } })
+    const sandboxConsole = {
+      warn: (...args) => warnings.push(args.map(value => (value instanceof Error ? value.message : String(value))).join(' ')),
+      log: () => {}, error: () => {},
+    }
+    vm.runInNewContext(source, { window: { __ModuleLoader__: { load(v) { definition = v } } }, console: sandboxConsole })
     const cleanup = []
     definition.factory(() => react).apply({
       locale, effect: run => run(), configForms: { get: () => form },
@@ -186,7 +190,7 @@ function fixture() {
     assert.deepEqual(tabs.filter(n => n.props.tabIndex === 0), active)
     assert.ok(nodes.every(n => n.type !== 'label' && (!n.props?.onClick || n.type === 'button')))
     return {
-      tabs, active: active[0].children[0], nodes,
+      tabs, active: active[0].children[0], nodes, warnings,
       headings: nodes.filter(n => n.type === 'h3').map(n => n.children[0]),
       switches: nodes.filter(n => n.props?.role === 'switch'),
       alert: nodes.find(n => n.props?.role === 'alert'),
@@ -279,6 +283,104 @@ test('分栏和独立标签均拒绝自绘入口，标题、说明与菜单只�
   assert.equal(nodes.some(node => node.type === 'input'), false)
   assert.equal(dropdown.props['aria-label'], 'theme auto')
   assert.equal(choices[0].children[0], 'auto')
+})
+
+test('选项函数在渲染时取值，空列表是加载态，失效值仍可改选，非法返回被拒绝', () => {
+  const { service, render } = fixture()
+  let list = [{ id: 'a', label: () => 'A' }]
+  let version = 0
+  const store = { subscribe: () => () => {}, getSnapshot: () => ({ pick: version > 0 ? 'b' : 'a' }) }
+  service.registerGeneralSection({
+    id: 'dynamic', order: 10, title: () => '动态选项', store,
+    rows: [{ field: 'pick', label: 'Pick', options: () => list, onChange() {} }],
+  })
+  render().dropdown.props.onClick()
+  assert.deepEqual(render().choices.map(node => node.children[0]), ['A'])
+  list = [{ id: 'a', label: () => 'A' }, { id: 'b', label: () => 'B' }]
+  version = 1
+  const next = render()
+  assert.deepEqual(next.choices.map(node => node.children[0]), ['A', 'B'])
+  assert.equal(next.dropdown.children[0], 'B')
+
+  // An empty list (catalog still loading) renders a disabled menu instead of throwing.
+  const loading = fixture()
+  let loadingList = []
+  loading.service.registerGeneralSection({
+    id: 'loading', order: 10, title: () => '加载中',
+    store: { subscribe: () => () => {}, getSnapshot: () => ({ pick: 'a' }) },
+    rows: [{ field: 'pick', label: 'Pick', options: () => loadingList, onChange() {} }],
+  })
+  const waiting = loading.render()
+  assert.equal(waiting.dropdown.props.disabled, true)
+  assert.equal(waiting.dropdown.children[0], '—')
+  loadingList = [{ id: 'a', label: () => 'A' }]
+  const ready = loading.render()
+  assert.equal(ready.dropdown.props.disabled, false)
+  assert.equal(ready.dropdown.children[0], 'A')
+
+  // A stored value that left the refreshed list shows "—" but the menu stays operable.
+  const stale = fixture()
+  const writes = []
+  stale.service.registerGeneralSection({
+    id: 'stale', order: 10, title: () => '失效值',
+    store: { subscribe: () => () => {}, getSnapshot: () => ({ pick: 'gone' }) },
+    rows: [{ field: 'pick', label: 'Pick', options: () => [{ id: 'a', label: () => 'A' }], onChange: id => writes.push(id) }],
+  })
+  const staleView = stale.render()
+  assert.equal(staleView.dropdown.props.disabled, false)
+  assert.equal(staleView.dropdown.children[0], '—')
+  staleView.dropdown.props.onClick()
+  const open = stale.render()
+  assert.deepEqual(open.choices.map(node => node.children[0]), ['A'])
+  open.dropdown.props.ref.current = { focus() {} }
+  open.choices[0].props.onClick()
+  assert.deepEqual(writes, ['a'])
+
+  // Empty static lists are the same "no choices yet" state, not a registration error.
+  const emptyStatic = fixture()
+  emptyStatic.service.registerGeneralSection({
+    id: 'empty-static', order: 10, title: () => '空列表',
+    store: { subscribe: () => () => {}, getSnapshot: () => ({ pick: 'a' }) },
+    rows: [{ field: 'pick', label: 'Pick', options: [], onChange() {} }],
+  })
+  assert.equal(emptyStatic.render().dropdown.props.disabled, true)
+
+  // A throwing or invalid options() callback must not crash the page: the row falls back to a disabled menu.
+  for (const options of [
+    () => { throw new Error('catalog exploded') },
+    () => [{ id: 'x', label: 'X' }, { id: 'x', label: 'Y' }],
+    () => [{ id: 'x', label: 'X', style: {} }],
+    () => 'not a list',
+  ]) {
+    const bad = fixture()
+    bad.service.registerGeneralSection({
+      id: 'bad', title: () => '坏选项',
+      store: { subscribe: () => () => {}, getSnapshot: () => ({ pick: 'x' }) },
+      rows: [{ field: 'pick', label: 'Pick', options, onChange() {} }],
+    })
+    const view = bad.render()
+    assert.equal(view.dropdown.props.disabled, true)
+    assert.equal(view.dropdown.children[0], '—')
+    assert.ok(view.tabs.length > 0)
+    assert.ok(view.warnings.length > 0)
+  }
+  const exploded = fixture()
+  exploded.service.registerGeneralSection({
+    id: 'exploded', title: () => '抛错',
+    store: { subscribe: () => () => {}, getSnapshot: () => ({ pick: 'x' }) },
+    rows: [{ field: 'pick', label: 'Pick', options: () => { throw new Error('catalog exploded') }, onChange() {} }],
+  })
+  assert.match(exploded.render().warnings[0], /catalog exploded/)
+
+  // Static options are validated at registration time; non-array values are rejected there too.
+  const staticBad = fixture()
+  const base = { title: () => '坏', store: { subscribe: () => () => {}, getSnapshot: () => ({ pick: 'x' }) } }
+  assert.throws(() => staticBad.service.registerGeneralSection({
+    ...base, id: 'static-bad', rows: [{ field: 'pick', label: 'Pick', options: [{ id: 'x', label: 'X', style: {} }], onChange() {} }],
+  }), /Unsupported settings/)
+  assert.throws(() => staticBad.service.registerGeneralSection({
+    ...base, id: 'static-bad2', rows: [{ field: 'pick', label: 'Pick', options: 'not a list', onChange() {} }],
+  }), /Invalid options/)
 })
 
 test('通用固定在首位，同一插件可同时注册独立标签和分栏，按各自顺序卸载', async () => {
