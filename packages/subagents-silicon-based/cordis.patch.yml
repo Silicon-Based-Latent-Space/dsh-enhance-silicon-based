@@ -1,0 +1,11 @@
+- insert:
+    - id: subagents-silicon-based
+      name: 'subagents-silicon-based'
+      disabled: true
+
+# Retire the official Subagent settings client while this plugin's row is on.
+# Composition-level disable keeps it out of the boot manifest, so client-modules
+# never waits on it and the built-in list shows a single Subagent entry.
+- id: ui-settings-subagent
+  name: '@deepseek-ai/dsh-client-ui-settings-subagent'
+  disabled: !!js "(() => { for (const e of ctx.loader.entries()) if (e.options.name === 'subagents-silicon-based') return !e.disabled; return false })()"

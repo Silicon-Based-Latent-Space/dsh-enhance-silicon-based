@@ -1,0 +1,37 @@
+{
+  "name": "subagents-silicon-based",
+  "version": "1.6.0",
+  "description": "[硅基]更好的子智能体，接管子智能体设置和委派工具，支持自定义模板、权限、模型与运行限制。",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based.git",
+    "directory": "packages/subagents-silicon-based"
+  },
+  "homepage": "https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based#readme",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["index.js", "host/*.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "assets"],
+  "keywords": ["dsh", "dsh-plugin", "dsh-bundle", "deepseek-harness", "silicon-based", "subagents"],
+  "engines": { "dsh": "^0.3.0-rc.4" },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-api-remotes"
+      ]
+    }
+  }
+}

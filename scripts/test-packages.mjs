@@ -15,6 +15,11 @@ const check = (name, condition, detail) => {
 
 const expected = [
   {
+    dir: 'subagents-silicon-based', name: 'subagents-silicon-based',
+    zh: '[硅基]更好的子智能体', en: '[Silicon-based] Better subagents',
+    forbidden: ['ctx.sessions', 'ctx.conversation', 'dsh-client-ui-primitives'],
+  },
+  {
     dir: 'prompt-optimizer-silicon-based', name: 'prompt-optimizer-silicon-based',
     zh: '[硅基]提示词优化', en: '[Silicon-based] Prompt optimizer',
     forbidden: ['ModelPicker', 'ComposerEffects', 'DeleteSession'],
@@ -90,10 +95,13 @@ for (const pkg of expected) {
     && manifest.exports?.['./locale/*.json'] === './locale/*.json' && manifest.exports?.['./icon'] === './icon.svg')
   const settings = pkg.dir === 'settings-silicon-based'
   const rewind = pkg.dir === 'rewind-silicon-based'
+  const subagents = pkg.dir === 'subagents-silicon-based'
   check('每个包只带自己需要的 client 依赖',
     manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-locale')
-    && (settings || rewind) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-settings')
-    && !settings === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-conversation')
+    && (settings || rewind || subagents) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-settings')
+    && subagents === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-layout')
+    && subagents === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-sidebar')
+    && !(settings || subagents) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-conversation')
     && (pkg.dir === 'mermaid-silicon-based' || rewind) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-chat')
     && (pkg.dir === 'model-picker-silicon-based') === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-model-selection'))
 

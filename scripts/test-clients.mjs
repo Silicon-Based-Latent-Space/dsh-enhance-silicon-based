@@ -17,6 +17,10 @@ const check = (name, condition, detail) => {
 
 const cases = [
   {
+    dir: 'subagents-silicon-based', name: 'subagents-silicon-based',
+    slots: ['main', 'sidebar.panellist'], menus: 0,
+  },
+  {
     dir: 'prompt-optimizer-silicon-based', name: 'prompt-optimizer-silicon-based',
     slots: ['conversation.input.activity'], menus: 0,
   },
@@ -87,10 +91,17 @@ for (const expected of cases) {
   const locales = []
   const ctx = {
     locale: {
-      register(namespace) { locales.push(namespace); return () => {} },
+      register(namespace, dictionaries) {
+        locales.push(namespace)
+        if (namespace === 'subagents-silicon-based') {
+          check('子智能体入口中英文名称正确', dictionaries.zh.title === '子智能体' && dictionaries.en.title === 'Subagents')
+        }
+        return () => {}
+      },
       bind: () => (key) => key,
     },
     effect(fn) { return fn() },
+    on() { return () => {} },
     inject() {}, // No optional services in the standalone case.
     provide(key, service) {
       check('配置页提供插件注册服务',
@@ -98,11 +109,23 @@ for (const expected of cases) {
         && typeof service.registerTab === 'function'
         && typeof service.registerGeneralSection === 'function')
     },
-    configForms: { get(id) { check('配置页面使用自身的设置', id === expected.name); return {} } },
     slots: {
       inject(_slot, fn) { return fn() },
       register(options, component) {
         slots.push(options.name)
+        if (expected.name === 'subagents-silicon-based') {
+          if (options.name === 'sidebar.panellist') {
+            check('子智能体排在插件和自动化任务之间', options.id === expected.name
+              && options.order > 0 && options.order < 10 && options.label() === 'title')
+            const icon = component({ size: 16 })
+            check('侧栏使用内嵌 SVG 并遵循宿主尺寸', icon.type === 'img' && icon.props.src.startsWith('data:image/svg+xml')
+              && icon.props.width === 16 && icon.props.height === 16 && icon.props.alt === '')
+          } else if (options.name === 'main') {
+            check('子智能体入口对应独立的本地化面板', options.key === expected.name && options.locale === expected.name)
+            const page = component({ t: ctx.locale.bind(expected.name), useMobile: () => true })
+            check('子智能体面板渲染移植的设置页', typeof page.type === 'function')
+          }
+        }
         if (expected.name === 'mermaid-silicon-based') {
           check('Mermaid 仅处理 mermaid 语言', options.key === 'mermaid' && options.id === expected.name)
           const children = {}
@@ -119,6 +142,22 @@ for (const expected of cases) {
     contextMenus: { register(config) { menuIds.push(config.id); return () => {} } },
     get: () => undefined,
     modelDirectories: { directoryFor() { throw new Error('not called during registration') } },
+    configForms: {
+      get(id) {
+        const namespaces = expected.name === 'subagents-silicon-based'
+          ? ['subagent', 'subagent-model-selection-settings'] : [expected.name]
+        check('配置页面使用预期的设置命名空间', namespaces.includes(id), id)
+        return {
+          getSnapshot: () => ({ status: 'ready', writable: true, revision: 1, value: {} }),
+          subscribe: () => () => {},
+          mutate: async () => true,
+        }
+      },
+    },
+    remote: {
+      $on: () => () => {},
+      models: { catalog: async () => ({ ok: true, value: { groups: [], failures: [] } }) },
+    },
   }
   try {
     mod.apply(ctx)
