@@ -7,44 +7,51 @@ import snow from './snow.webp'
 import ribbon from './ribbon.webp'
 import holly from './holly.webp'
 import flake from './flake.webp'
+import frost from './frost.webp'
 import santa from './santa.webp'
 import css from './christmas.css'
 
 const h = React.createElement
 
-// Snow on the top edge, a ribbon winding along it just inside the card and a
-// sprig of holly where it ends. The ribbon grows from the left corner to the
-// right the first time the atmosphere is shown.
+// Snow on the top edge, a ribbon winding along it with a sprig of holly where
+// it ends and a smaller one at the corner. The ribbon grows from the left
+// corner to the right the first time the atmosphere is shown.
 function edge() {
   return h(
     'div',
     { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
+    h('div', { key: 'halo', className: 'sce-xmas-halo' }),
     h('div', { key: 'snow', className: 'sce-xmas-snow', style: { backgroundImage: `url("${snow}")` } }),
     h('div', { key: 'ribbon', className: 'sce-xmas-ribbon', style: { backgroundImage: `url("${ribbon}")` } }),
     h('img', { key: 'holly', className: 'sce-xmas-holly', src: holly, alt: '', draggable: false }),
+    h('img', { key: 'holly-b', className: 'sce-xmas-holly sce-xmas-holly-b', src: holly, alt: '', draggable: false }),
   )
 }
 
-// A few snowflakes and gilt stars just inside the card's edges. They sit
-// behind the text.
+// Frost in both bottom corners, snowflakes and gilt stars just inside the
+// card's edges. They sit behind the text.
 function inside() {
-  const flakes = ['a', 'b', 'c', 'd', 'e'].map(key => h('img', {
+  const frosts = ['a', 'b'].map(key => h('img', {
+    key: `frost-${key}`, className: `sce-xmas-frost sce-xmas-frost-${key}`, src: frost, alt: '', draggable: false,
+  }))
+  const flakes = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(key => h('img', {
     key, className: `sce-xmas-inner sce-xmas-inner-${key}`, src: flake, alt: '', draggable: false,
   }))
-  const stars = ['a', 'b'].map(key => h('i', { key: `star-${key}`, className: `sce-xmas-inner-star sce-xmas-inner-star-${key}` }))
-  return [...flakes, ...stars]
+  const stars = ['a', 'b', 'c', 'd'].map(key => h('i', { key: `star-${key}`, className: `sce-xmas-inner-star sce-xmas-inner-star-${key}` }))
+  return [...frosts, ...flakes, ...stars]
 }
 
 // Soft snowflakes in three depths: far ones are small, faint and blurred,
-// near ones are large and quicker. A few gilt stars breathe in place, a little
-// gilt dust drifts down, one shooting star crosses now and then and Santa's
-// sleigh flies from right to left every 46 seconds.
+// near ones are large and quicker. Gilt stars breathe in place, a little gilt
+// dust drifts down, one shooting star crosses now and then and Santa's sleigh
+// swoops from right to left every 46 seconds, galloping, with sparks trailing
+// behind it.
 function sky() {
   const rnd = seededRandom(0x5c2)
   const depths = [
-    { count: 12, size: [2.5, 4], o: [0.25, 0.4], blur: 0.8, dur: [14, 22], drift: 18 },
-    { count: 9, size: [4, 6], o: [0.4, 0.55], blur: 0.4, dur: [11, 17], drift: 26 },
-    { count: 5, size: [6, 8.5], o: [0.5, 0.7], blur: 0, dur: [8, 12], drift: 34 },
+    { count: 12, size: [3, 4.5], o: [0.4, 0.55], blur: 0.8, dur: [14, 22], drift: 18 },
+    { count: 9, size: [4.5, 6.5], o: [0.55, 0.75], blur: 0.4, dur: [11, 17], drift: 26 },
+    { count: 5, size: [6.5, 9], o: [0.7, 0.9], blur: 0, dur: [8, 12], drift: 34 },
   ]
   const flakes = depths.flatMap((depth, layer) => Array.from({ length: depth.count }, (_, key) => {
     const duration = range(rnd, depth.dur[0], depth.dur[1], 2)
@@ -61,7 +68,7 @@ function sky() {
       },
     })
   }))
-  const stars = Array.from({ length: 5 }, (_, key) => h('i', {
+  const stars = Array.from({ length: 8 }, (_, key) => h('i', {
     key: `star${key}`, className: 'sce-xmas-star',
     style: {
       '--sce-x': `${round(4 + rnd() * 92, 1)}%`,
@@ -86,6 +93,7 @@ function sky() {
     'div',
     { key: 'santa', className: 'sce-xmas-santa', 'aria-hidden': 'true' },
     h('img', { src: santa, alt: '', draggable: false }),
+    Array.from({ length: 5 }, (_, key) => h('i', { key: `spark${key}` })),
   )
   return [...flakes, ...stars, ...dust, h('i', { key: 'shooting', className: 'sce-xmas-shooting' }), sleigh]
 }

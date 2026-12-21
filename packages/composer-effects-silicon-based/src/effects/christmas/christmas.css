@@ -1,7 +1,7 @@
 /* Christmas: snow and a ribbon along the card's top edge, holly where the
-   ribbon ends, soft snowflakes in the sky and Santa's sleigh crossing it.
-   Every tone derives from a host semantic token, so the scene follows the
-   theme. */
+   ribbon ends, frost in the corners, snowflakes in the sky and Santa's sleigh
+   crossing it. Every tone derives from a host semantic token, so the scene
+   follows the theme. */
 .sce-root[data-sce-effect="christmas"],
 .sce-sky {
   --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
@@ -13,30 +13,30 @@
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-label-primary))
   );
-  /* The alpha of this colour is how strongly the edge decoration shows. */
-  --sce-dim: light-dark(
-    color-mix(in srgb, var(--dsw-alias-label-primary) 66%, transparent),
-    color-mix(in srgb, var(--dsw-alias-label-primary) 74%, transparent)
-  );
-  --sce-snow-dim: light-dark(
-    color-mix(in srgb, var(--dsw-alias-label-primary) 50%, transparent),
-    color-mix(in srgb, var(--dsw-alias-label-primary) 58%, transparent)
-  );
 }
 
-/* Snow piled behind the top edge; it settles in when the atmosphere is
-   shown. */
+/* A warm glow rising from behind the top edge. */
+.sce-xmas-halo {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: -34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, color-mix(in srgb, var(--dsw-alias-state-warn-primary) 13%, transparent), transparent);
+  filter: blur(5px);
+}
+
+/* Snow piled on the top edge; it settles in when the atmosphere is shown. */
 .sce-xmas-snow {
   position: absolute;
   left: 0;
   right: 0;
-  top: -18px;
-  height: 18px;
-  background: center top / 100% 100% no-repeat;
-  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent));
-  mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent), linear-gradient(var(--sce-snow-dim), var(--sce-snow-dim));
-  mask-composite: intersect;
-  -webkit-mask-composite: source-in;
+  top: -13px;
+  height: 16px;
+  background: left top / 200% 16px repeat-x;
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 16%, transparent));
+  mask-image: linear-gradient(90deg, transparent, #000 1.5%, #000 98.5%, transparent);
   animation: sce-xmas-snow-in 1.1s ease-out both;
 }
 
@@ -55,13 +55,10 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: -10px;
-  height: 22px;
-  background: left top / 150px 22px repeat-x;
-  filter: saturate(.9);
-  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent), linear-gradient(var(--sce-dim), var(--sce-dim));
-  mask-composite: intersect;
-  -webkit-mask-composite: source-in;
+  top: -9px;
+  height: 20px;
+  background: left top / 210px 20px repeat-x;
+  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
   clip-path: inset(-40% 100% -40% 0);
   animation: sce-xmas-ribbon-grow 3.6s cubic-bezier(.45, 0, .2, 1) 1s both;
 }
@@ -72,16 +69,23 @@
   }
 }
 
-/* The holly pops out where the ribbon ends. */
+/* The holly pops out where the ribbon ends, with a smaller sprig at the
+   corner. */
 .sce-xmas-holly {
   position: absolute;
-  right: 44px;
-  top: -9px;
-  width: 32px;
+  right: 40px;
+  top: -12px;
+  width: 36px;
   height: auto;
-  opacity: .85;
   transform-origin: 50% 50%;
   animation: sce-xmas-holly-in .7s cubic-bezier(.3, 1.6, .5, 1) 4.1s both;
+}
+
+.sce-xmas-holly-b {
+  right: 12px;
+  top: -27px;
+  width: 20px;
+  animation-delay: 4.5s;
 }
 
 @keyframes sce-xmas-holly-in {
@@ -91,53 +95,85 @@
   }
 }
 
-/* A few snowflakes and gilt stars just inside the card's edges; they sit
-   behind the text and fade in once the ribbon has grown. */
+/* Frost in both bottom corners. */
+.sce-xmas-frost {
+  position: absolute;
+  bottom: 0;
+  width: 64px;
+  height: auto;
+  opacity: .85;
+  animation: sce-fade 1.2s ease-out 4.8s both;
+}
+
+.sce-xmas-frost-a {
+  left: 0;
+}
+
+.sce-xmas-frost-b {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+/* Snowflakes and gilt stars just inside the card's edges; they sit behind the
+   text and fade in once the ribbon has grown. */
 .sce-xmas-inner {
   position: absolute;
   width: var(--sce-size);
   height: auto;
-  opacity: var(--sce-o);
   animation: sce-fade .9s ease-out 4.6s both;
 }
 
 .sce-xmas-inner-a {
   left: 6px;
-  top: 30%;
-  --sce-size: 15px;
-  --sce-o: .9;
+  top: 26%;
+  --sce-size: 16px;
 }
 
 .sce-xmas-inner-b {
-  left: 3px;
-  bottom: 3px;
+  left: 26px;
+  top: 8px;
   --sce-size: 11px;
-  --sce-o: .75;
 }
 
 .sce-xmas-inner-c {
-  left: 58%;
-  top: 17px;
+  left: 3px;
+  bottom: 26px;
   --sce-size: 12px;
-  --sce-o: .8;
 }
 
 .sce-xmas-inner-d {
-  right: 7px;
-  top: 52%;
-  --sce-size: 12px;
-  --sce-o: .8;
+  left: 58%;
+  top: 14px;
+  --sce-size: 13px;
 }
 
 .sce-xmas-inner-e {
-  right: 34px;
-  bottom: 2px;
+  left: 72%;
+  top: 22px;
   --sce-size: 10px;
-  --sce-o: .7;
+}
+
+.sce-xmas-inner-f {
+  right: 6px;
+  top: 44%;
+  --sce-size: 13px;
+}
+
+.sce-xmas-inner-g {
+  right: 26px;
+  top: 64%;
+  --sce-size: 11px;
+}
+
+.sce-xmas-inner-h {
+  right: 40px;
+  bottom: 4px;
+  --sce-size: 12px;
 }
 
 .sce-xmas-inner-star {
   position: absolute;
+  top: 9px;
   width: 9px;
   height: 9px;
   background: var(--sce-gold);
@@ -146,14 +182,22 @@
 }
 
 .sce-xmas-inner-star-a {
-  left: 10px;
-  top: 47%;
+  left: 9px;
 }
 
 .sce-xmas-inner-star-b {
-  right: 98px;
-  top: 22px;
-  animation-delay: -1.7s;
+  left: 30%;
+  animation-delay: 3.4s;
+}
+
+.sce-xmas-inner-star-c {
+  left: 52%;
+  animation-delay: 5.1s;
+}
+
+.sce-xmas-inner-star-d {
+  right: 12px;
+  animation-delay: 6.3s;
 }
 
 .sce-xmas-flake {
@@ -204,12 +248,12 @@
 
 @keyframes sce-xmas-star-twinkle {
   0%, 100% {
-    opacity: .15;
+    opacity: .2;
     transform: scale(.75);
   }
 
   50% {
-    opacity: .7;
+    opacity: .9;
     transform: scale(1);
   }
 }
@@ -253,7 +297,9 @@
   }
 }
 
-/* Santa's sleigh crosses the sky from right to left every 46 seconds. */
+/* Santa's sleigh swoops from right to left every 46 seconds: it comes in
+   high, dips across the middle and rises out. The sleigh gallops, and gilt
+   sparks trail behind it. */
 .sce-xmas-santa {
   position: absolute;
   inset: 0;
@@ -263,29 +309,85 @@
 .sce-xmas-santa img {
   position: absolute;
   right: 0;
-  top: 1px;
-  width: 128px;
+  top: 4px;
+  width: 136px;
   height: auto;
-  animation: sce-xmas-santa-bob 2.4s ease-in-out infinite alternate;
+  transform-origin: 50% 60%;
+  animation: sce-xmas-santa-gallop .8s ease-in-out infinite alternate;
+}
+
+.sce-xmas-santa i {
+  position: absolute;
+  right: -6px;
+  top: 46px;
+  width: 5px;
+  height: 5px;
+  background: var(--sce-gold);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: sce-xmas-spark 1.5s ease-out infinite;
+}
+
+.sce-xmas-santa i:nth-of-type(1) {
+  top: 40px;
+}
+
+.sce-xmas-santa i:nth-of-type(2) {
+  top: 52px;
+  animation-delay: -.3s;
+}
+
+.sce-xmas-santa i:nth-of-type(3) {
+  top: 44px;
+  animation-delay: -.6s;
+}
+
+.sce-xmas-santa i:nth-of-type(4) {
+  top: 56px;
+  animation-delay: -.9s;
+}
+
+.sce-xmas-santa i:nth-of-type(5) {
+  top: 48px;
+  animation-delay: -1.2s;
 }
 
 @keyframes sce-xmas-santa-run {
   0% {
-    transform: translate3d(100%, 0, 0);
+    transform: translate3d(100%, -6px, 0);
+  }
+
+  8% {
+    transform: translate3d(33%, 3px, 0);
+  }
+
+  16% {
+    transform: translate3d(-33%, 5px, 0);
   }
 
   24%, 100% {
-    transform: translate3d(-100%, 0, 0);
+    transform: translate3d(-100%, -4px, 0);
   }
 }
 
-@keyframes sce-xmas-santa-bob {
+@keyframes sce-xmas-santa-gallop {
   from {
-    transform: translateY(0) rotate(-1.5deg);
+    transform: translateY(2px) rotate(-3deg);
   }
 
   to {
-    transform: translateY(-5px) rotate(1.5deg);
+    transform: translateY(-5px) rotate(2.5deg);
+  }
+}
+
+@keyframes sce-xmas-spark {
+  from {
+    transform: translate(0, 0) scale(1);
+    opacity: .95;
+  }
+
+  to {
+    transform: translate(54px, 12px) scale(.2);
+    opacity: 0;
   }
 }
 
@@ -294,6 +396,7 @@
   .sce-xmas-snow,
   .sce-xmas-ribbon,
   .sce-xmas-holly,
+  .sce-xmas-frost,
   .sce-xmas-inner {
     animation: none;
     clip-path: none;
