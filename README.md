@@ -165,6 +165,21 @@ ctx.inject(['siliconSettings'], child => {
 
 独立标签页使用 `registerTab`，宿主开关可用 `form` 配合 `switches`。`child.effect` 在卸载时移除注册。整个页面由配置插件绘制，旧的 `Content` 自绘入口已移除。请一并更新配置插件和接入插件。
 
+## 鸣谢·开源项目
+
+本项目使用或分发以下开源项目：
+
+- DeepSeek Harness（DSH 官方）：插件宿主与共享 UI/API
+- [React](https://github.com/facebook/react)：插件界面
+- [Mermaid](https://github.com/mermaid-js/mermaid)（含 [@mermaid-js/diagram-sankey](https://github.com/mermaid-js/mermaid/tree/develop/packages/diagram-sankey)）：对话图表渲染
+- [DOMPurify](https://github.com/cure53/DOMPurify)：渲染内容清理
+- [esbuild](https://github.com/evanw/esbuild)：客户端构建
+- Schemastery（DSH 官方 vendor）：插件配置 schema
+- [思源宋体 Source Han Serif](https://github.com/adobe-fonts/source-han-serif)：按需下载的字体风格（SIL OFL 1.1）
+- [霞鹜文楷 LXGW WenKai](https://github.com/lxgw/LxgwWenKai)：按需下载的字体风格（SIL OFL 1.1）
+
+字体许可证见 [Source Han Serif](./packages/settings-silicon-based/assets/SourceHanSerif-LICENSE.txt) 与 [LXGW WenKai](./packages/settings-silicon-based/assets/LXGWWenKai-LICENSE.txt)；其他项目适用各自仓库中的许可证。
+
 ## 许可证
 
 [MIT](./LICENSE)

@@ -165,6 +165,21 @@ ctx.inject(['siliconSettings'], child => {
 
 Use `registerTab` for a dedicated tab and `form` with `switches` for host settings. `child.effect` removes registrations on unload. The settings plugin now rejects custom `Content` components. Update the settings plugin and its contributors together.
 
+## Acknowledgements · Open-source projects
+
+This project uses or redistributes the following open-source projects:
+
+- DeepSeek Harness (DSH official): plugin host and shared UI/API
+- [React](https://github.com/facebook/react): plugin UI
+- [Mermaid](https://github.com/mermaid-js/mermaid) (including [@mermaid-js/diagram-sankey](https://github.com/mermaid-js/mermaid/tree/develop/packages/diagram-sankey)): conversation diagram rendering
+- [DOMPurify](https://github.com/cure53/DOMPurify): rendered-content sanitization
+- [esbuild](https://github.com/evanw/esbuild): client builds
+- Schemastery (DSH official vendor): plugin config schema
+- [Source Han Serif](https://github.com/adobe-fonts/source-han-serif): on-demand font style (SIL OFL 1.1)
+- [LXGW WenKai](https://github.com/lxgw/LxgwWenKai): on-demand font style (SIL OFL 1.1)
+
+Font licenses: [Source Han Serif](./packages/settings-silicon-based/assets/SourceHanSerif-LICENSE.txt) and [LXGW WenKai](./packages/settings-silicon-based/assets/LXGWWenKai-LICENSE.txt). Other projects use the licenses in their repositories.
+
 ## License
 
 [MIT](./LICENSE)
