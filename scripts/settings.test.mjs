@@ -839,12 +839,18 @@ test('配置页用模型选择器保存优化模型，并可恢复跟随当前�
   f.dispose()
 })
 
-test('提示词优化的上下文设置默认关闭，可设置轮数和最大注入字符数', async () => {
+test('提示词优化的上下文设置默认关闭并隐藏从属项，开启后可设置轮数和字符上限', async () => {
   const f = mount()
   assert.equal(f.section.store.getSnapshot().injectContext, false)
   const contextSwitch = f.all().find(node => node.props?.role === 'switch' && node.props['aria-label'] === 'contextLabel')
   assert.ok(contextSwitch)
   assert.equal(contextSwitch.props['aria-checked'], false)
+  assert.equal(f.inputs().length, 0)
+
+  contextSwitch.props.onClick()
+  f.refresh()
+  assert.equal(f.section.store.getSnapshot().injectContext, true)
+
   let inputs = f.inputs()
   assert.equal(inputs.length, 2)
   let turns = inputs.find(node => node.props['aria-label'] === 'contextTurnsLabel')
@@ -856,10 +862,6 @@ test('提示词优化的上下文设置默认关闭，可设置轮数和最大�
   assert.equal(chars.props.value, '4000')
   assert.equal(chars.props.min, 200)
   assert.equal(chars.props.max, 20000)
-
-  contextSwitch.props.onClick()
-  f.refresh()
-  assert.equal(f.section.store.getSnapshot().injectContext, true)
 
   turns.props.onChange({ target: { value: '6' } })
   f.refresh()
@@ -886,6 +888,9 @@ test('提示词优化的上下文设置默认关闭，可设置轮数和最大�
   assert.equal(saved.injectContext, true)
   assert.equal(saved.contextTurns, 6)
   assert.equal(saved.contextMaxChars, 9000)
+  f.all().find(node => node.props?.role === 'switch' && node.props['aria-label'] === 'contextLabel').props.onClick()
+  f.refresh()
+  assert.equal(f.inputs().length, 0)
   f.dispose()
 })
 

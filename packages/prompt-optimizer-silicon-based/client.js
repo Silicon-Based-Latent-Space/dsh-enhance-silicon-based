@@ -70,11 +70,11 @@ var client = (() => {
       modelLabel: "优化提示词使用的模型",
       modelHint: "默认跟随当前会话的模型。",
       contextLabel: "参考当前对话",
-      contextHint: "开启后，优化时会附带最近几轮对话的纯文本，帮助理解指代和已经约定的要求。只取用户和助手的文本回复，不含工具输出、附件或思考内容。默认关闭。",
-      contextTurnsLabel: "注入的对话轮数",
-      contextTurnsHint: "按用户消息计数，1–20 轮（以当前已加载的对话为限）；每轮包含该用户消息和之后的助手文本回复。",
-      contextMaxCharsLabel: "最大注入字符数",
-      contextMaxCharsHint: "200–20,000 个字符（只计对话文本）；超出时从最旧的轮次开始舍弃。"
+      contextHint: "只取最近几轮用户和助手的文本，不含工具输出、附件或思考。",
+      contextTurnsLabel: "参考的对话轮数",
+      contextTurnsHint: "1–20 轮，按用户消息计数。",
+      contextMaxCharsLabel: "最大参考字符数",
+      contextMaxCharsHint: "200–20,000 字符，超出时丢弃最旧的轮次。"
     },
     en: {
       button: "Optimize prompt",
@@ -100,11 +100,11 @@ var client = (() => {
       modelLabel: "Model for optimizing prompts",
       modelHint: "Uses the current conversation’s model by default.",
       contextLabel: "Use conversation context",
-      contextHint: "When enabled, optimization also sends the last few turns of plain conversation text to resolve references and agreed requirements. Only user and assistant text is included — no tool output, attachments or thinking. Off by default.",
-      contextTurnsLabel: "Conversation turns to include",
-      contextTurnsHint: "Counted by user messages, 1–20 turns (within the loaded conversation window). Each turn includes that message and the assistant text that follows.",
-      contextMaxCharsLabel: "Maximum context characters",
-      contextMaxCharsHint: "200–20,000 characters of conversation text. The oldest turns are dropped first when over."
+      contextHint: "Only recent user and assistant text — no tool output, attachments or thinking.",
+      contextTurnsLabel: "Conversation turns to reference",
+      contextTurnsHint: "1–20 turns, counted by user messages.",
+      contextMaxCharsLabel: "Maximum reference characters",
+      contextMaxCharsHint: "200–20,000 characters; the oldest turns are dropped first."
     }
   };
   function failureMessage(t, error) {
@@ -739,6 +739,7 @@ var client = (() => {
           }, {
             field: "contextTurns",
             control: "number",
+            when: (snapshot) => snapshot.injectContext === true,
             min: CONTEXT_TURNS_MIN,
             max: CONTEXT_TURNS_MAX,
             step: 1,
@@ -748,6 +749,7 @@ var client = (() => {
           }, {
             field: "contextMaxChars",
             control: "number",
+            when: (snapshot) => snapshot.injectContext === true,
             min: CONTEXT_MAX_CHARS_MIN,
             max: CONTEXT_MAX_CHARS_MAX,
             step: 100,

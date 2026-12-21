@@ -496,6 +496,12 @@ test('配置模块注册一个模型选择行，拒绝任意界面内容或未�
   assert.throws(() => panels.register({ id: 'number-bounds', store, rows: [{
     field: 'turns', min: 1, onChange() {},
   }] }), /Numeric bounds require the number control/)
+  assert.throws(() => panels.register({ id: 'bad-when', store, rows: [{
+    field: 'turns', when: true, onChange() {},
+  }] }), /Invalid visibility predicate/)
+  assert.throws(() => panels.register({ id: 'switch-when', form: {}, switches: [{
+    field: 'turns', when: () => true,
+  }] }), /Unsupported settings options: when/)
 })
 
 test('配置模型选择器读取共享目录、保存偏好和恢复跟随当前模型', async () => {
@@ -602,6 +608,9 @@ test('客户端注册按钮、模型配置行和当前会话模型访问权，�
   assert.equal(settings[0].rows[2].min, CONTEXT_TURNS_MIN)
   assert.equal(settings[0].rows[2].max, CONTEXT_TURNS_MAX)
   assert.equal(settings[0].rows[3].max, CONTEXT_MAX_CHARS_MAX)
+  assert.equal(settings[0].rows[2].when({ injectContext: false }), false)
+  assert.equal(settings[0].rows[2].when({ injectContext: true }), true)
+  assert.equal(settings[0].rows[3].when({ injectContext: false }), false)
   assert.equal(settings[0].rows[1].onChange(true), true)
   assert.equal(settings[0].store.getSnapshot().injectContext, true)
   assert.equal(settings[0].rows[2].onChange(6), true)

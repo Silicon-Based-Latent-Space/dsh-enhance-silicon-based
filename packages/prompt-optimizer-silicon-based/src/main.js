@@ -34,11 +34,13 @@ export default {
           onChange: setInjectContext,
         }, {
           field: 'contextTurns', control: 'number',
+          when: snapshot => snapshot.injectContext === true,
           min: CONTEXT_TURNS_MIN, max: CONTEXT_TURNS_MAX, step: 1,
           label: () => t('contextTurnsLabel'), hint: () => t('contextTurnsHint'),
           onChange: setContextTurns,
         }, {
           field: 'contextMaxChars', control: 'number',
+          when: snapshot => snapshot.injectContext === true,
           min: CONTEXT_MAX_CHARS_MIN, max: CONTEXT_MAX_CHARS_MAX, step: 100,
           label: () => t('contextMaxCharsLabel'), hint: () => t('contextMaxCharsHint'),
           onChange: setContextMaxChars,
