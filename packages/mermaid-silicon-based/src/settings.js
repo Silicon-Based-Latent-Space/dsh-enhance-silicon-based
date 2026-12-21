@@ -1,4 +1,5 @@
 import React from 'react'
+import { createHostConfig } from '../../settings-silicon-based/src/host-config.js'
 
 const storageKey = 'dsh.silicon-based.mermaid.settings'
 const defaults = { view: 'diagram', theme: 'auto', fit: true, toolbar: true, preview: true }
@@ -95,7 +96,29 @@ function update(field, value) {
     memoryOnly = true
   }
   for (const notify of listeners) notify()
+  mermaidHostConfig.sync()
 }
+
+function applyHostSettings(data) {
+  if (!data || typeof data !== 'object') return
+  const next = { ...defaults }
+  for (const field of fields) {
+    const value = data[field]
+    if (choices[field] ? choices[field].includes(value) : typeof value === 'boolean') next[field] = value
+  }
+  if (fields.every(field => next[field] === snapshot[field])) return
+  try { window.localStorage.setItem(storageKey, JSON.stringify(next)) } catch { /* cache stays in memory */ }
+  snapshot = next
+  memoryOnly = false
+  for (const notify of listeners) notify()
+}
+
+const mermaidHostConfig = createHostConfig({
+  id: 'mermaid-silicon-based',
+  defaults,
+  collect: () => ({ ...getSnapshot() }),
+  apply: applyHostSettings,
+})
 
 export function useSettings() {
   return React.useSyncExternalStore(subscribe, getSnapshot)

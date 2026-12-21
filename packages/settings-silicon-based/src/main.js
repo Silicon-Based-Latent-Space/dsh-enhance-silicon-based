@@ -6,6 +6,7 @@ import { createPanelRegistry } from './registry.js'
 import { installAppearance } from './appearance.js'
 import { createModelCatalog } from './model-catalog.js'
 import { menuPreferences, setSiliconMenu } from './preferences.js'
+import './host-preferences.js'
 import { installAutoReview } from './auto-review.js'
 
 const name = 'settings-silicon-based'

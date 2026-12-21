@@ -17,7 +17,7 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg"],
+  "files": ["index.js", "host/*.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg"],
   "keywords": ["dsh", "dsh-plugin", "dsh-bundle", "deepseek-harness", "silicon-based", "settings"],
   "engines": { "dsh": "^0.3.0-rc.3" },
   "dependencies": { "@deepseek-ai/schemastery": "3.20.1" },

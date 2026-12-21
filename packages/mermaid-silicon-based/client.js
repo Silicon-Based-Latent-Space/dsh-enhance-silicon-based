@@ -2866,6 +2866,84 @@ var client = (() => {
 
   // src/settings.js
   var import_react6 = __toESM(__require("react"), 1);
+
+  // ../settings-silicon-based/src/host-config.js
+  var API = "api/settings-silicon-based/config";
+  function createHostConfig({ id, collect, apply: apply3, defaults: defaults2 = {}, fetchImpl, force = false }) {
+    const enabled = force || Boolean(globalThis.window?.__DSH_BOOT__);
+    const doFetch = fetchImpl ?? ((...args) => globalThis.fetch(...args));
+    let revision = 0;
+    let initialized = false;
+    let writing = false;
+    let queued = false;
+    async function request(method, body) {
+      const res = await doFetch(
+        method === "GET" ? `${API}?id=${encodeURIComponent(id)}` : API,
+        method === "GET" ? void 0 : {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body)
+        }
+      );
+      const data = await res.json();
+      if (!res.ok || data?.ok !== true) throw Object.assign(new Error("config request failed"), { code: data?.code });
+      return data;
+    }
+    const isDefault = (data) => JSON.stringify(data) === JSON.stringify(defaults2);
+    async function push() {
+      if (!enabled) return;
+      if (writing) {
+        queued = true;
+        return;
+      }
+      writing = true;
+      try {
+        const data = await request("POST", { id, data: collect(), revision });
+        revision = data.revision ?? revision;
+      } catch (error) {
+        if (error?.code === "conflict") {
+          try {
+            const fresh = await request("GET");
+            revision = fresh.revision ?? revision;
+            if (fresh.data) apply3(fresh.data);
+          } catch {
+          }
+        }
+      } finally {
+        writing = false;
+        if (queued) {
+          queued = false;
+          void push();
+        }
+      }
+    }
+    async function init() {
+      if (!enabled || initialized) return;
+      initialized = true;
+      try {
+        const data = await request("GET");
+        revision = data.revision ?? 0;
+        if (data.absent) {
+          if (!isDefault(collect())) await push();
+        } else if (data.data) {
+          apply3(data.data);
+        }
+      } catch {
+      }
+    }
+    void init();
+    return {
+      sync() {
+        void push();
+      },
+      reload() {
+        initialized = false;
+        return init();
+      }
+    };
+  }
+
+  // src/settings.js
   var storageKey = "dsh.silicon-based.mermaid.settings";
   var defaults = { view: "diagram", theme: "auto", fit: true, toolbar: true, preview: true };
   var choices = { view: ["diagram", "source"], theme: ["auto", "light", "dark"] };
@@ -2952,7 +3030,30 @@ var client = (() => {
       memoryOnly = true;
     }
     for (const notify of listeners) notify();
+    mermaidHostConfig.sync();
   }
+  function applyHostSettings(data) {
+    if (!data || typeof data !== "object") return;
+    const next = { ...defaults };
+    for (const field of fields) {
+      const value = data[field];
+      if (choices[field] ? choices[field].includes(value) : typeof value === "boolean") next[field] = value;
+    }
+    if (fields.every((field) => next[field] === snapshot[field])) return;
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+    }
+    snapshot = next;
+    memoryOnly = false;
+    for (const notify of listeners) notify();
+  }
+  var mermaidHostConfig = createHostConfig({
+    id: "mermaid-silicon-based",
+    defaults,
+    collect: () => ({ ...getSnapshot() }),
+    apply: applyHostSettings
+  });
   function useSettings() {
     return import_react6.default.useSyncExternalStore(subscribe, getSnapshot);
   }

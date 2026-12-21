@@ -200,8 +200,85 @@ var client = (() => {
     );
   }
 
+  // ../settings-silicon-based/src/host-config.js
+  var API = "api/settings-silicon-based/config";
+  function createHostConfig({ id, collect, apply, defaults = {}, fetchImpl, force = false }) {
+    const enabled = force || Boolean(globalThis.window?.__DSH_BOOT__);
+    const doFetch = fetchImpl ?? ((...args) => globalThis.fetch(...args));
+    let revision = 0;
+    let initialized = false;
+    let writing = false;
+    let queued = false;
+    async function request(method, body) {
+      const res = await doFetch(
+        method === "GET" ? `${API}?id=${encodeURIComponent(id)}` : API,
+        method === "GET" ? void 0 : {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body)
+        }
+      );
+      const data = await res.json();
+      if (!res.ok || data?.ok !== true) throw Object.assign(new Error("config request failed"), { code: data?.code });
+      return data;
+    }
+    const isDefault = (data) => JSON.stringify(data) === JSON.stringify(defaults);
+    async function push() {
+      if (!enabled) return;
+      if (writing) {
+        queued = true;
+        return;
+      }
+      writing = true;
+      try {
+        const data = await request("POST", { id, data: collect(), revision });
+        revision = data.revision ?? revision;
+      } catch (error) {
+        if (error?.code === "conflict") {
+          try {
+            const fresh = await request("GET");
+            revision = fresh.revision ?? revision;
+            if (fresh.data) apply(fresh.data);
+          } catch {
+          }
+        }
+      } finally {
+        writing = false;
+        if (queued) {
+          queued = false;
+          void push();
+        }
+      }
+    }
+    async function init() {
+      if (!enabled || initialized) return;
+      initialized = true;
+      try {
+        const data = await request("GET");
+        revision = data.revision ?? 0;
+        if (data.absent) {
+          if (!isDefault(collect())) await push();
+        } else if (data.data) {
+          apply(data.data);
+        }
+      } catch {
+      }
+    }
+    void init();
+    return {
+      sync() {
+        void push();
+      },
+      reload() {
+        initialized = false;
+        return init();
+      }
+    };
+  }
+
   // src/preferences.js
   var key = "dsh.silicon-based.model-picker.show-icons";
+  var RAIL_WIDTH_KEY = "dsh.silicon-based.model-picker.rail-width";
   var listeners = /* @__PURE__ */ new Set();
   var snapshot = { showModelIcons: true };
   var memoryOnly = false;
@@ -246,6 +323,44 @@ var client = (() => {
       memoryOnly = true;
     }
     for (const notify of listeners) notify();
+    syncModelPickerHost();
+  }
+  function readRailWidth() {
+    try {
+      const raw = window.localStorage.getItem(RAIL_WIDTH_KEY);
+      const value = raw === null ? Number.NaN : Number(raw);
+      return Number.isFinite(value) ? value : null;
+    } catch {
+      return null;
+    }
+  }
+  function applyHostPreferences(data) {
+    if (!data || typeof data !== "object") return;
+    if (typeof data.showModelIcons === "boolean" && data.showModelIcons !== snapshot.showModelIcons) {
+      snapshot = { showModelIcons: data.showModelIcons };
+      try {
+        window.localStorage.setItem(key, String(data.showModelIcons));
+        memoryOnly = false;
+      } catch {
+        memoryOnly = true;
+      }
+      for (const notify of listeners) notify();
+    }
+    if (typeof data.railWidth === "number" && Number.isFinite(data.railWidth)) {
+      try {
+        window.localStorage.setItem(RAIL_WIDTH_KEY, String(data.railWidth));
+      } catch {
+      }
+    }
+  }
+  var modelPickerHostConfig = createHostConfig({
+    id: "model-picker-silicon-based",
+    defaults: { showModelIcons: true, railWidth: null },
+    collect: () => ({ showModelIcons: getSnapshot().showModelIcons, railWidth: readRailWidth() }),
+    apply: applyHostPreferences
+  });
+  function syncModelPickerHost() {
+    modelPickerHostConfig.sync();
   }
 
   // src/ModelList.js
@@ -402,14 +517,14 @@ var client = (() => {
   // src/ProviderRail.js
   var import_react5 = __toESM(__require("react"), 1);
   var h5 = import_react5.default.createElement;
-  var RAIL_WIDTH_KEY = "dsh.silicon-based.model-picker.rail-width";
+  var RAIL_WIDTH_KEY2 = "dsh.silicon-based.model-picker.rail-width";
   var RAIL_WIDTH_DEFAULT = 176;
   var RAIL_WIDTH_MIN = 110;
   var RAIL_WIDTH_MAX = 360;
   var clampRailWidth = (value) => Math.min(RAIL_WIDTH_MAX, Math.max(RAIL_WIDTH_MIN, value));
-  var readRailWidth = () => {
+  var readRailWidth2 = () => {
     try {
-      const raw = window.localStorage?.getItem(RAIL_WIDTH_KEY);
+      const raw = window.localStorage?.getItem(RAIL_WIDTH_KEY2);
       const value = raw === null || raw === void 0 ? Number.NaN : Number(raw);
       return Number.isFinite(value) ? clampRailWidth(value) : RAIL_WIDTH_DEFAULT;
     } catch {
@@ -418,16 +533,17 @@ var client = (() => {
   };
   var writeRailWidth = (value) => {
     try {
-      window.localStorage?.setItem(RAIL_WIDTH_KEY, String(clampRailWidth(value)));
+      window.localStorage?.setItem(RAIL_WIDTH_KEY2, String(clampRailWidth(value)));
     } catch {
     }
+    syncModelPickerHost();
   };
   function useRailWidth(viewportWidth) {
-    const [railW, setRailW] = import_react5.default.useState(readRailWidth);
+    const [railW, setRailW] = import_react5.default.useState(readRailWidth2);
     const resize = import_react5.default.useRef(null);
     import_react5.default.useEffect(() => {
       const onStorage2 = (event) => {
-        if (event.key !== RAIL_WIDTH_KEY) return;
+        if (event.key !== RAIL_WIDTH_KEY2) return;
         const next = event.newValue === null ? RAIL_WIDTH_DEFAULT : Number(event.newValue);
         if (Number.isFinite(next)) setRailW(clampRailWidth(next));
       };

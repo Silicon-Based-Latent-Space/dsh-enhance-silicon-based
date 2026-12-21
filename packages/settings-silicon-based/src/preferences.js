@@ -1,3 +1,5 @@
+import { syncSettingsHost } from './host-preferences.js'
+
 const key = 'dsh.silicon-based.settings.menu'
 // The enhanced Silicon-based menu is the default; users can switch to the stock one.
 const DEFAULT_MENU = true
@@ -47,6 +49,11 @@ export const menuPreferences = {
 
 export function setSiliconMenu(menu) {
   if (menu === snapshot.menu) return
+  commit(menu)
+  syncSettingsHost()
+}
+
+function commit(menu) {
   snapshot = { menu }
   try {
     window.localStorage.setItem(key, String(menu))
@@ -55,4 +62,10 @@ export function setSiliconMenu(menu) {
     memoryOnly = true
   }
   notify()
+}
+
+// Host adoption writes the cache without echoing back into the Host file.
+export function applyMenuFromHost(menu) {
+  if (typeof menu !== 'boolean' || menu === snapshot.menu) return
+  commit(menu)
 }

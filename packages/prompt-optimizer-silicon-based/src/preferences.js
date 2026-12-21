@@ -1,3 +1,5 @@
+import { createHostConfig } from '../../settings-silicon-based/src/host-config.js'
+
 export const STORAGE_KEY = 'dsh.silicon-based.prompt-optimizer.model'
 
 function normalize(value) {
@@ -17,7 +19,7 @@ export function parsePreference(raw) {
   try { return normalize(JSON.parse(raw)) ?? null } catch { return null }
 }
 
-export function createPreferences(storage = () => globalThis.window?.localStorage) {
+export function createPreferences(storage = () => globalThis.window?.localStorage, { onSync } = {}) {
   let snapshot = { model: null }
   let memoryOnly = false
   const listeners = new Set()
@@ -78,10 +80,31 @@ export function createPreferences(storage = () => globalThis.window?.localStorag
         memoryOnly = true
       }
       if (snapshot !== previous) for (const notify of listeners) notify()
+      onSync?.()
       return true
+    },
+    collect() { return { model: getSnapshot().model } },
+    applyHost(data) {
+      const model = normalize(data?.model)
+      if (model === undefined || same(snapshot.model, model)) return
+      try {
+        const target = storageOrThrow()
+        if (model === null) target.removeItem(STORAGE_KEY)
+        else target.setItem(STORAGE_KEY, JSON.stringify(model))
+        memoryOnly = false
+      } catch { memoryOnly = true }
+      snapshot = { model }
+      for (const notify of listeners) notify()
     },
   }
 }
 
-export const optimizerPreferences = createPreferences()
+export const optimizerPreferences = createPreferences(undefined, { onSync: () => optimizerHostConfig.sync() })
 export const setOptimizerModel = model => optimizerPreferences.set(model)
+
+const optimizerHostConfig = createHostConfig({
+  id: 'prompt-optimizer-silicon-based',
+  defaults: { model: null },
+  collect: () => optimizerPreferences.collect(),
+  apply: data => optimizerPreferences.applyHost(data),
+})

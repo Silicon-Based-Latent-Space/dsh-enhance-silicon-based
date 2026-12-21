@@ -327,8 +327,85 @@ var client = (() => {
     );
   }
 
+  // src/host-config.js
+  var API = "api/settings-silicon-based/config";
+  function createHostConfig({ id, collect, apply, defaults = {}, fetchImpl, force = false }) {
+    const enabled = force || Boolean(globalThis.window?.__DSH_BOOT__);
+    const doFetch = fetchImpl ?? ((...args) => globalThis.fetch(...args));
+    let revision = 0;
+    let initialized = false;
+    let writing = false;
+    let queued = false;
+    async function request(method, body) {
+      const res = await doFetch(
+        method === "GET" ? `${API}?id=${encodeURIComponent(id)}` : API,
+        method === "GET" ? void 0 : {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body)
+        }
+      );
+      const data = await res.json();
+      if (!res.ok || data?.ok !== true) throw Object.assign(new Error("config request failed"), { code: data?.code });
+      return data;
+    }
+    const isDefault = (data) => JSON.stringify(data) === JSON.stringify(defaults);
+    async function push() {
+      if (!enabled) return;
+      if (writing) {
+        queued = true;
+        return;
+      }
+      writing = true;
+      try {
+        const data = await request("POST", { id, data: collect(), revision });
+        revision = data.revision ?? revision;
+      } catch (error) {
+        if (error?.code === "conflict") {
+          try {
+            const fresh = await request("GET");
+            revision = fresh.revision ?? revision;
+            if (fresh.data) apply(fresh.data);
+          } catch {
+          }
+        }
+      } finally {
+        writing = false;
+        if (queued) {
+          queued = false;
+          void push();
+        }
+      }
+    }
+    async function init() {
+      if (!enabled || initialized) return;
+      initialized = true;
+      try {
+        const data = await request("GET");
+        revision = data.revision ?? 0;
+        if (data.absent) {
+          if (!isDefault(collect())) await push();
+        } else if (data.data) {
+          apply(data.data);
+        }
+      } catch {
+      }
+    }
+    void init();
+    return {
+      sync() {
+        void push();
+      },
+      reload() {
+        initialized = false;
+        return init();
+      }
+    };
+  }
+
   // ../model-picker-silicon-based/src/preferences.js
   var key = "dsh.silicon-based.model-picker.show-icons";
+  var RAIL_WIDTH_KEY = "dsh.silicon-based.model-picker.rail-width";
   var listeners = /* @__PURE__ */ new Set();
   var snapshot = { showModelIcons: true };
   var memoryOnly = false;
@@ -363,6 +440,43 @@ var client = (() => {
       };
     }
   };
+  function readRailWidth() {
+    try {
+      const raw = window.localStorage.getItem(RAIL_WIDTH_KEY);
+      const value = raw === null ? Number.NaN : Number(raw);
+      return Number.isFinite(value) ? value : null;
+    } catch {
+      return null;
+    }
+  }
+  function applyHostPreferences(data) {
+    if (!data || typeof data !== "object") return;
+    if (typeof data.showModelIcons === "boolean" && data.showModelIcons !== snapshot.showModelIcons) {
+      snapshot = { showModelIcons: data.showModelIcons };
+      try {
+        window.localStorage.setItem(key, String(data.showModelIcons));
+        memoryOnly = false;
+      } catch {
+        memoryOnly = true;
+      }
+      for (const notify3 of listeners) notify3();
+    }
+    if (typeof data.railWidth === "number" && Number.isFinite(data.railWidth)) {
+      try {
+        window.localStorage.setItem(RAIL_WIDTH_KEY, String(data.railWidth));
+      } catch {
+      }
+    }
+  }
+  var modelPickerHostConfig = createHostConfig({
+    id: "model-picker-silicon-based",
+    defaults: { showModelIcons: true, railWidth: null },
+    collect: () => ({ showModelIcons: getSnapshot().showModelIcons, railWidth: readRailWidth() }),
+    apply: applyHostPreferences
+  });
+  function syncModelPickerHost() {
+    modelPickerHostConfig.sync();
+  }
 
   // ../model-picker-silicon-based/src/ModelList.js
   var h4 = import_react4.default.createElement;
@@ -518,14 +632,14 @@ var client = (() => {
   // ../model-picker-silicon-based/src/ProviderRail.js
   var import_react6 = __toESM(__require("react"), 1);
   var h6 = import_react6.default.createElement;
-  var RAIL_WIDTH_KEY = "dsh.silicon-based.model-picker.rail-width";
+  var RAIL_WIDTH_KEY2 = "dsh.silicon-based.model-picker.rail-width";
   var RAIL_WIDTH_DEFAULT = 176;
   var RAIL_WIDTH_MIN = 110;
   var RAIL_WIDTH_MAX = 360;
   var clampRailWidth = (value) => Math.min(RAIL_WIDTH_MAX, Math.max(RAIL_WIDTH_MIN, value));
-  var readRailWidth = () => {
+  var readRailWidth2 = () => {
     try {
-      const raw = window.localStorage?.getItem(RAIL_WIDTH_KEY);
+      const raw = window.localStorage?.getItem(RAIL_WIDTH_KEY2);
       const value = raw === null || raw === void 0 ? Number.NaN : Number(raw);
       return Number.isFinite(value) ? clampRailWidth(value) : RAIL_WIDTH_DEFAULT;
     } catch {
@@ -534,16 +648,17 @@ var client = (() => {
   };
   var writeRailWidth = (value) => {
     try {
-      window.localStorage?.setItem(RAIL_WIDTH_KEY, String(clampRailWidth(value)));
+      window.localStorage?.setItem(RAIL_WIDTH_KEY2, String(clampRailWidth(value)));
     } catch {
     }
+    syncModelPickerHost();
   };
   function useRailWidth(viewportWidth) {
-    const [railW, setRailW] = import_react6.default.useState(readRailWidth);
+    const [railW, setRailW] = import_react6.default.useState(readRailWidth2);
     const resize = import_react6.default.useRef(null);
     import_react6.default.useEffect(() => {
       const onStorage4 = (event) => {
-        if (event.key !== RAIL_WIDTH_KEY) return;
+        if (event.key !== RAIL_WIDTH_KEY2) return;
         const next = event.newValue === null ? RAIL_WIDTH_DEFAULT : Number(event.newValue);
         if (Number.isFinite(next)) setRailW(clampRailWidth(next));
       };
@@ -1399,7 +1514,7 @@ var client = (() => {
     function notify3() {
       for (const listener of listeners4) listener();
     }
-    function getSnapshot() {
+    function getSnapshot2() {
       const incoming = normalizeModel(readValue());
       if (!sameModel2(incoming, previousProp)) {
         previousProp = incoming;
@@ -1436,7 +1551,7 @@ var client = (() => {
       return { ok: true, value: void 0 };
     }
     return {
-      getSnapshot,
+      getSnapshot: getSnapshot2,
       subscribe(listener) {
         listeners4.add(listener);
         if (!unsubscribeCatalog) unsubscribeCatalog = catalog.subscribe(notify3);
@@ -1969,17 +2084,17 @@ var client = (() => {
     };
   }
 
-  // src/preferences.js
-  var key2 = "dsh.silicon-based.settings.menu";
-  var DEFAULT_MENU = true;
+  // src/auto-review-preferences.js
+  var key2 = "dsh.silicon-based.settings.skip-auto-review-confirmation";
   var listeners2 = /* @__PURE__ */ new Set();
-  var snapshot2 = { menu: DEFAULT_MENU };
+  var snapshot2 = { skipAutoReviewConfirmation: false };
   var memoryOnly2 = false;
   function restore2() {
     try {
-      const stored = window.localStorage.getItem(key2);
-      const menu = stored === null ? DEFAULT_MENU : stored !== "false";
-      if (menu !== snapshot2.menu) snapshot2 = { menu };
+      const skipAutoReviewConfirmation = window.localStorage.getItem(key2) === "true";
+      if (skipAutoReviewConfirmation !== snapshot2.skipAutoReviewConfirmation) {
+        snapshot2 = { skipAutoReviewConfirmation };
+      }
       memoryOnly2 = false;
     } catch {
     }
@@ -1993,7 +2108,7 @@ var client = (() => {
     restore2();
     if (snapshot2 !== previous) notify();
   }
-  var menuPreferences = {
+  var autoReviewPreferences = {
     getSnapshot() {
       if (!listeners2.size && !memoryOnly2) restore2();
       return snapshot2;
@@ -2010,16 +2125,102 @@ var client = (() => {
       };
     }
   };
-  function setSiliconMenu(menu) {
-    if (menu === snapshot2.menu) return;
-    snapshot2 = { menu };
+  function setSkipAutoReviewConfirmation(skipAutoReviewConfirmation) {
+    if (skipAutoReviewConfirmation === snapshot2.skipAutoReviewConfirmation) return;
+    commit(skipAutoReviewConfirmation);
+    syncSettingsHost();
+  }
+  function commit(skipAutoReviewConfirmation) {
+    snapshot2 = { skipAutoReviewConfirmation };
     try {
-      window.localStorage.setItem(key2, String(menu));
+      window.localStorage.setItem(key2, String(skipAutoReviewConfirmation));
       memoryOnly2 = false;
     } catch {
       memoryOnly2 = true;
     }
     notify();
+  }
+  function applyAutoReviewFromHost(skipAutoReviewConfirmation) {
+    if (typeof skipAutoReviewConfirmation !== "boolean" || skipAutoReviewConfirmation === snapshot2.skipAutoReviewConfirmation) return;
+    commit(skipAutoReviewConfirmation);
+  }
+
+  // src/host-preferences.js
+  var settingsHostConfig = createHostConfig({
+    id: "settings-silicon-based",
+    defaults: { menu: true, skipAutoReviewConfirmation: false },
+    collect: () => ({
+      menu: menuPreferences.getSnapshot().menu,
+      skipAutoReviewConfirmation: autoReviewPreferences.getSnapshot().skipAutoReviewConfirmation
+    }),
+    apply: (data) => {
+      applyMenuFromHost(data?.menu);
+      applyAutoReviewFromHost(data?.skipAutoReviewConfirmation);
+    }
+  });
+  function syncSettingsHost() {
+    settingsHostConfig.sync();
+  }
+
+  // src/preferences.js
+  var key3 = "dsh.silicon-based.settings.menu";
+  var DEFAULT_MENU = true;
+  var listeners3 = /* @__PURE__ */ new Set();
+  var snapshot3 = { menu: DEFAULT_MENU };
+  var memoryOnly3 = false;
+  function restore3() {
+    try {
+      const stored = window.localStorage.getItem(key3);
+      const menu = stored === null ? DEFAULT_MENU : stored !== "false";
+      if (menu !== snapshot3.menu) snapshot3 = { menu };
+      memoryOnly3 = false;
+    } catch {
+    }
+  }
+  function notify2() {
+    for (const listener of Array.from(listeners3)) listener();
+  }
+  function onStorage3(event) {
+    if (event.key !== null && event.key !== key3) return;
+    const previous = snapshot3;
+    restore3();
+    if (snapshot3 !== previous) notify2();
+  }
+  var menuPreferences = {
+    getSnapshot() {
+      if (!listeners3.size && !memoryOnly3) restore3();
+      return snapshot3;
+    },
+    subscribe(notify3) {
+      if (!listeners3.size) {
+        window.addEventListener("storage", onStorage3);
+        if (!memoryOnly3) restore3();
+      }
+      listeners3.add(notify3);
+      return () => {
+        listeners3.delete(notify3);
+        if (!listeners3.size) window.removeEventListener("storage", onStorage3);
+      };
+    }
+  };
+  function setSiliconMenu(menu) {
+    if (menu === snapshot3.menu) return;
+    commit2(menu);
+    syncSettingsHost();
+  }
+  function commit2(menu) {
+    snapshot3 = { menu };
+    try {
+      window.localStorage.setItem(key3, String(menu));
+      memoryOnly3 = false;
+    } catch {
+      memoryOnly3 = true;
+    }
+    notify2();
+  }
+  function applyMenuFromHost(menu) {
+    if (typeof menu !== "boolean" || menu === snapshot3.menu) return;
+    commit2(menu);
   }
 
   // src/appearance.css
@@ -2256,59 +2457,6 @@ var client = (() => {
 
   // src/permission.css
   var permission_default = ".sbc-perm-root {\n  position: relative;\n  display: inline-flex;\n  min-width: 0;\n}\n\n.sbc-perm-trigger {\n  anchor-name: var(--sbc-perm-anchor);\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  min-width: 0;\n  max-width: 220px;\n  height: 28px;\n  padding: 0 4px 0 12px;\n  border: none;\n  border-radius: var(--dsw-radius-sm);\n  outline: none;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-family: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n@media (hover: hover) {\n  .sbc-perm-trigger:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-trigger:focus-visible {\n  box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n}\n\n.sbc-perm-trigger:disabled {\n  color: var(--dsw-alias-label-dimmed);\n  cursor: default;\n}\n\n.sbc-perm-trigger-icon {\n  display: inline-flex;\n  flex: 0 0 auto;\n}\n\n.sbc-perm-trigger-icon svg {\n  display: block;\n  width: 16px;\n  height: 16px;\n}\n\n.sbc-perm-trigger-label {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-perm-chevron {\n  display: inline-flex;\n  flex: 0 0 auto;\n  color: var(--dsw-alias-label-caption);\n  transition: transform 120ms ease;\n}\n\n.sbc-perm-chevron svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-chevron-open {\n  transform: rotate(180deg);\n}\n\n/* Match the composer permission chip: the narrow row keeps the icon and\n   chevron while the text label collapses. */\n@container (max-width: 460px) {\n  .sbc-perm-trigger-icon ~ .sbc-perm-trigger-label {\n    display: none;\n  }\n}\n\n.sbc-perm-menu {\n  --dsh-menu-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));\n  --dsh-menu-above-inset: max(12px, calc(anchor(top) + 4px));\n  --dsh-menu-row-height: 34px;\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--sbc-perm-anchor);\n  position-area: none;\n  top: var(--dsh-menu-window-top);\n  bottom: var(--dsh-menu-above-inset);\n  left: max(12px, anchor(left));\n  right: 12px;\n  align-self: end;\n  justify-self: start;\n  margin: 0;\n  z-index: 1100;\n  width: max-content;\n  height: fit-content;\n  min-width: min(144px, calc(100vw - 24px));\n  max-width: min(360px, calc(100vw - 24px));\n  max-height: calc(100vh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  display: flex;\n  flex-direction: column;\n  gap: 0;\n  padding: 4px;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-1));\n  box-shadow: var(--dsw-elevation-prominent);\n  backdrop-filter: var(--dsw-menu-backdrop-filter);\n  -webkit-backdrop-filter: var(--dsw-menu-backdrop-filter);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);\n  position-try-fallbacks: --sbc-perm-below, --sbc-perm-wide-above, --sbc-perm-wide-below, --sbc-perm-window, --sbc-perm-wide-window;\n}\n\n@position-try --sbc-perm-below {\n  top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));\n  bottom: 12px;\n  align-self: start;\n}\n\n@position-try --sbc-perm-wide-above {\n  top: var(--dsh-menu-window-top);\n  bottom: var(--dsh-menu-above-inset);\n  left: 12px;\n  right: 12px;\n  align-self: end;\n  justify-self: safe end;\n}\n\n@position-try --sbc-perm-wide-below {\n  top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));\n  bottom: 12px;\n  left: 12px;\n  right: 12px;\n  align-self: start;\n  justify-self: safe end;\n}\n\n@position-try --sbc-perm-window {\n  top: var(--dsh-menu-window-top);\n  bottom: 12px;\n  align-self: safe start;\n}\n\n@position-try --sbc-perm-wide-window {\n  top: var(--dsh-menu-window-top);\n  left: 12px;\n  right: 12px;\n  bottom: 12px;\n  align-self: safe start;\n  justify-self: safe end;\n}\n\n.sbc-perm-item {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  width: 100%;\n  min-height: var(--dsh-menu-row-height);\n  padding: 6px 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  cursor: pointer;\n  font-family: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  color: var(--dsw-alias-label-primary);\n  text-align: left;\n}\n\n@media (hover: hover) {\n  .sbc-perm-item:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-item:focus-visible {\n  background: var(--dsw-alias-interactive-bg-hover);\n  outline: none;\n}\n\n.sbc-perm-item:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n\n.sbc-perm-item-icon {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 14px;\n  height: 14px;\n  color: var(--dsw-alias-menu-icon);\n}\n\n.sbc-perm-item-icon svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-item-label {\n  flex: 1;\n  min-width: 0;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  overflow: hidden;\n}\n\n.sbc-perm-item-text {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-perm-badge {\n  flex: none;\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 8px;\n  line-height: 10px;\n  font-weight: 500;\n  letter-spacing: 0.2px;\n}\n\n.sbc-perm-check {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 14px;\n  height: 14px;\n  color: var(--dsw-alias-label-primary);\n  visibility: hidden;\n}\n\n.sbc-perm-check[data-checked] {\n  visibility: visible;\n}\n\n.sbc-perm-check svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n/* Risk confirmation modal copied from the Web UI's compact warning dialog\n   geometry and tokens; it stays local to this plugin and never targets the\n   settings page classes. */\n.sbc-perm-modal-root {\n  pointer-events: auto;\n  position: fixed;\n  inset: 0;\n  z-index: 1000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: max(24px, var(--dsh-frame-overlay-top, 24px)) 24px;\n}\n\n.sbc-perm-mask {\n  position: absolute;\n  inset: var(--dsh-frame-chrome-top, 0px) 0 0;\n  backdrop-filter: var(--dsw-mask-blur);\n  -webkit-backdrop-filter: var(--dsw-mask-blur);\n}\n\n.sbc-perm-mask::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  background: var(--dsw-alias-bg-mask-1);\n  animation: sbc-perm-modal-enter var(--ds-transition-duration) var(--ds-ease-in-out);\n}\n\n.sbc-perm-dialog {\n  box-sizing: border-box;\n  position: relative;\n  z-index: 1;\n  display: flex;\n  flex-direction: column;\n  gap: 20px;\n  width: min(440px, 100%);\n  max-height: 100%;\n  padding: 0 0 24px;\n  overflow: hidden;\n  border: 0;\n  border-radius: var(--dsw-radius-panel);\n  background: var(--dsw-alias-bg-layer-2);\n  box-shadow: var(--dsw-elevation-prominent);\n  color: var(--dsw-alias-label-primary);\n  animation: sbc-perm-modal-enter var(--ds-transition-duration) var(--ds-ease-in-out);\n}\n\n@supports (height: 100dvh) {\n  .sbc-perm-dialog {\n    max-height: calc(100dvh - 48px);\n  }\n}\n\n@keyframes sbc-perm-modal-enter {\n  from { opacity: 0; }\n  to { opacity: 1; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .sbc-perm-mask::after,\n  .sbc-perm-dialog {\n    animation: none;\n  }\n}\n\n.sbc-perm-dialog:focus {\n  outline: none;\n}\n\n.sbc-perm-dialog-content {\n  display: flex;\n  flex-direction: column;\n  width: 100%;\n  min-height: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n}\n\n.sbc-perm-dialog-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 22px 24px 12px;\n}\n\n.sbc-perm-dialog-title {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  margin: 0;\n  font-size: 16px;\n  line-height: 24px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-perm-dialog-warning {\n  flex: none;\n  margin-top: 3px;\n  color: var(--dsw-alias-state-warn-primary);\n}\n\n.sbc-perm-dialog-warning svg {\n  display: block;\n  width: 18px;\n  height: 18px;\n}\n\n.sbc-perm-dialog-close {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: none;\n  border-radius: var(--dsw-radius-sm);\n  background: transparent;\n  cursor: pointer;\n  color: var(--dsw-alias-label-secondary);\n}\n\n@media (hover: hover) {\n  .sbc-perm-dialog-close:hover {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-dialog-close svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-dialog-description {\n  margin: 0;\n  padding: 0 24px 12px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 14px;\n  line-height: 22px;\n  overflow-wrap: anywhere;\n}\n\n.sbc-perm-dialog-body {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  padding: 0 24px;\n}\n\n.sbc-perm-checkbox {\n  position: relative;\n  display: inline-flex;\n  align-items: flex-start;\n  gap: 6px;\n  margin-top: 16px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 14px;\n  font-weight: 400;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n.sbc-perm-checkbox input {\n  appearance: none;\n  box-sizing: border-box;\n  flex: 0 0 auto;\n  width: 14px;\n  height: 14px;\n  margin: 3px 0 0;\n  border: 0.5px solid var(--dsw-alias-border-l4);\n  border-radius: var(--dsw-radius-xs);\n  background: var(--dsw-alias-bg-layer-1);\n  cursor: inherit;\n}\n\n.sbc-perm-checkbox input:checked {\n  border-color: var(--dsw-alias-button-primary-fill);\n  background: var(--dsw-alias-button-primary-fill);\n}\n\n.sbc-perm-checkbox input:focus-visible {\n  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n\n.sbc-perm-checkbox-mark {\n  position: absolute;\n  top: 0;\n  left: 0;\n  display: flex;\n  width: 10px;\n  height: 10px;\n  margin: 5px 0 0 2px;\n  align-items: center;\n  justify-content: center;\n  visibility: hidden;\n  pointer-events: none;\n  color: var(--dsw-alias-label-primary-foreground);\n}\n\n.sbc-perm-checkbox input:checked + .sbc-perm-checkbox-mark {\n  visibility: visible;\n}\n\n.sbc-perm-checkbox-mark svg {\n  display: block;\n  width: 10px;\n  height: 10px;\n}\n\n.sbc-perm-checkbox:has(input:disabled) {\n  cursor: default;\n  opacity: 0.5;\n}\n\n.sbc-perm-dialog-footer {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  padding: 0 24px;\n}\n\n.sbc-perm-button {\n  box-sizing: border-box;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 4px;\n  height: 36px;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  cursor: pointer;\n  background: transparent;\n  font-family: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-perm-button:disabled {\n  cursor: not-allowed;\n  opacity: 0.4;\n}\n\n.sbc-perm-button-outline {\n  border: 0.5px solid transparent;\n  box-shadow: inset 0 0 0 var(--dsh-hairline-width, 0.5px) var(--dsh-button-outline-color, var(--dsw-alias-border-l3));\n}\n\n@media (hover: hover) {\n  .sbc-perm-button-outline:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-button-primary {\n  background: var(--dsw-alias-button-primary-fill);\n  color: var(--dsw-alias-label-primary-foreground);\n}\n\n@media (hover: hover) {\n  .sbc-perm-button-primary:hover:not(:disabled) {\n    background: var(--dsw-alias-button-primary-hover);\n  }\n}\n";
-
-  // src/auto-review-preferences.js
-  var key3 = "dsh.silicon-based.settings.skip-auto-review-confirmation";
-  var listeners3 = /* @__PURE__ */ new Set();
-  var snapshot3 = { skipAutoReviewConfirmation: false };
-  var memoryOnly3 = false;
-  function restore3() {
-    try {
-      const skipAutoReviewConfirmation = window.localStorage.getItem(key3) === "true";
-      if (skipAutoReviewConfirmation !== snapshot3.skipAutoReviewConfirmation) {
-        snapshot3 = { skipAutoReviewConfirmation };
-      }
-      memoryOnly3 = false;
-    } catch {
-    }
-  }
-  function notify2() {
-    for (const listener of Array.from(listeners3)) listener();
-  }
-  function onStorage3(event) {
-    if (event.key !== null && event.key !== key3) return;
-    const previous = snapshot3;
-    restore3();
-    if (snapshot3 !== previous) notify2();
-  }
-  var autoReviewPreferences = {
-    getSnapshot() {
-      if (!listeners3.size && !memoryOnly3) restore3();
-      return snapshot3;
-    },
-    subscribe(notify3) {
-      if (!listeners3.size) {
-        window.addEventListener("storage", onStorage3);
-        if (!memoryOnly3) restore3();
-      }
-      listeners3.add(notify3);
-      return () => {
-        listeners3.delete(notify3);
-        if (!listeners3.size) window.removeEventListener("storage", onStorage3);
-      };
-    }
-  };
-  function setSkipAutoReviewConfirmation(skipAutoReviewConfirmation) {
-    if (skipAutoReviewConfirmation === snapshot3.skipAutoReviewConfirmation) return;
-    snapshot3 = { skipAutoReviewConfirmation };
-    try {
-      window.localStorage.setItem(key3, String(skipAutoReviewConfirmation));
-      memoryOnly3 = false;
-    } catch {
-      memoryOnly3 = true;
-    }
-    notify2();
-  }
 
   // src/permission-logic.js
   var FULL_ACCESS_PRESET = "danger-full-access";

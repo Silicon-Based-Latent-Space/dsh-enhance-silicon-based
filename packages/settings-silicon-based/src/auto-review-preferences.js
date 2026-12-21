@@ -1,3 +1,5 @@
+import { syncSettingsHost } from './host-preferences.js'
+
 const key = 'dsh.silicon-based.settings.skip-auto-review-confirmation'
 const listeners = new Set()
 let snapshot = { skipAutoReviewConfirmation: false }
@@ -46,6 +48,11 @@ export const autoReviewPreferences = {
 
 export function setSkipAutoReviewConfirmation(skipAutoReviewConfirmation) {
   if (skipAutoReviewConfirmation === snapshot.skipAutoReviewConfirmation) return
+  commit(skipAutoReviewConfirmation)
+  syncSettingsHost()
+}
+
+function commit(skipAutoReviewConfirmation) {
   snapshot = { skipAutoReviewConfirmation }
   try {
     window.localStorage.setItem(key, String(skipAutoReviewConfirmation))
@@ -54,4 +61,9 @@ export function setSkipAutoReviewConfirmation(skipAutoReviewConfirmation) {
     memoryOnly = true
   }
   notify()
+}
+
+export function applyAutoReviewFromHost(skipAutoReviewConfirmation) {
+  if (typeof skipAutoReviewConfirmation !== 'boolean' || skipAutoReviewConfirmation === snapshot.skipAutoReviewConfirmation) return
+  commit(skipAutoReviewConfirmation)
 }

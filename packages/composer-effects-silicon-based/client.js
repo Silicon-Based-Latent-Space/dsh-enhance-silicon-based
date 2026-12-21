@@ -234,6 +234,82 @@ var client = (() => {
     return registry.get(id) ?? registry.get(snow_frost_default.id);
   }
 
+  // ../settings-silicon-based/src/host-config.js
+  var API = "api/settings-silicon-based/config";
+  function createHostConfig({ id, collect, apply, defaults = {}, fetchImpl, force = false }) {
+    const enabled = force || Boolean(globalThis.window?.__DSH_BOOT__);
+    const doFetch = fetchImpl ?? ((...args) => globalThis.fetch(...args));
+    let revision = 0;
+    let initialized = false;
+    let writing = false;
+    let queued = false;
+    async function request(method, body) {
+      const res = await doFetch(
+        method === "GET" ? `${API}?id=${encodeURIComponent(id)}` : API,
+        method === "GET" ? void 0 : {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body)
+        }
+      );
+      const data = await res.json();
+      if (!res.ok || data?.ok !== true) throw Object.assign(new Error("config request failed"), { code: data?.code });
+      return data;
+    }
+    const isDefault = (data) => JSON.stringify(data) === JSON.stringify(defaults);
+    async function push() {
+      if (!enabled) return;
+      if (writing) {
+        queued = true;
+        return;
+      }
+      writing = true;
+      try {
+        const data = await request("POST", { id, data: collect(), revision });
+        revision = data.revision ?? revision;
+      } catch (error) {
+        if (error?.code === "conflict") {
+          try {
+            const fresh = await request("GET");
+            revision = fresh.revision ?? revision;
+            if (fresh.data) apply(fresh.data);
+          } catch {
+          }
+        }
+      } finally {
+        writing = false;
+        if (queued) {
+          queued = false;
+          void push();
+        }
+      }
+    }
+    async function init() {
+      if (!enabled || initialized) return;
+      initialized = true;
+      try {
+        const data = await request("GET");
+        revision = data.revision ?? 0;
+        if (data.absent) {
+          if (!isDefault(collect())) await push();
+        } else if (data.data) {
+          apply(data.data);
+        }
+      } catch {
+      }
+    }
+    void init();
+    return {
+      sync() {
+        void push();
+      },
+      reload() {
+        initialized = false;
+        return init();
+      }
+    };
+  }
+
   // src/preference.js
   var storageKey = "dsh.silicon-based.composer-effects.environment";
   var listeners = /* @__PURE__ */ new Set();
@@ -278,7 +354,24 @@ var client = (() => {
       sessionEffect = next;
     }
     notify();
+    composerHostConfig.sync();
   }
+  function applyHostPreference(data) {
+    const next = resolveEffect(data?.environment);
+    try {
+      window.localStorage.setItem(storageKey, next.id);
+      sessionEffect = void 0;
+    } catch {
+      sessionEffect = next;
+    }
+    notify();
+  }
+  var composerHostConfig = createHostConfig({
+    id: "composer-effects-silicon-based",
+    defaults: { environment: resolveEffect().id },
+    collect: () => ({ environment: readComposerEffect().id }),
+    apply: applyHostPreference
+  });
 
   // src/overlay.css
   var overlay_default = "[data-composer-card]:has(.sce-fx) {\n  isolation: isolate;\n}\n\n.sce-root {\n  position: absolute;\n  top: 0;\n  left: 0;\n  width: 100%;\n  height: 0;\n  z-index: -1;\n  pointer-events: none;\n}\n\n.sce-fx {\n  box-sizing: border-box;\n  position: absolute;\n  top: 0;\n  left: 0;\n  width: 100%;\n  height: var(--sce-h, 0px);\n  z-index: -1;\n  overflow: hidden;\n  border-radius: var(--dsw-radius-panel);\n  pointer-events: none;\n  user-select: none;\n  -webkit-user-select: none;\n  contain: strict;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .sce-root {\n    display: none;\n  }\n}\n";
