@@ -49,88 +49,34 @@ var client = (() => {
 
   // src/page.js
   var import_react13 = __toESM(__require("react"), 1);
+  var import_client2 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
 
   // src/page.css
-  var page_default = ".sbc-page {\n  min-width: 0;\n  width: 100%;\n  padding: 8px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-page h2 {\n  margin: 0 0 24px;\n  font-size: 18px;\n  line-height: 28px;\n  font-weight: 500;\n}\n\n.sbc-plugins {\n  display: inline-grid;\n  grid-auto-flow: column;\n  grid-auto-columns: 1fr;\n  box-sizing: border-box;\n  max-width: 100%;\n  overflow-x: auto;\n  margin-bottom: 28px;\n  padding: 4px;\n  border-radius: var(--dsw-radius-lg);\n  background: var(--dsw-alias-bg-module-platform);\n}\n\n.sbc-plugins button {\n  height: 34px;\n  white-space: nowrap;\n  padding: 0 12px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font: inherit;\n  font-size: 14px;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n@media (hover: hover) {\n  .sbc-plugins button:hover { color: var(--dsw-alias-label-primary); }\n}\n.sbc-plugins button[aria-selected='true'] {\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-3);\n  box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l3);\n  font-weight: 500;\n}\n\n.sbc-section + .sbc-section { margin-top: 28px; }\n.sbc-section h3 {\n  margin: 0 0 10px;\n  font-size: 13px;\n  line-height: 22px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-empty {\n  margin: 0;\n  padding: 16px 0;\n  font-size: 14px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-card {\n  padding: 0 16px;\n  border: 0.5px solid var(--dsw-alias-settings-card-stroke);\n  border-radius: var(--dsw-radius-xl);\n  background: var(--dsw-alias-settings-card-fill);\n}\n\n.sbc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 24px;\n  padding: 16px 0;\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 400;\n}\n\n.sbc-row[data-control='choice'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-row[data-control='model'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-text { min-width: 0; overflow-wrap: anywhere; }\n.sbc-text [role='alert'] { margin-top: 4px; font-size: 12px; color: var(--dsw-alias-state-error-primary); }\n.sbc-row[data-control='choice'] .sbc-text { flex: 1 1 120px; padding-inline-end: 48px; }\n.sbc-row[data-control='model'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-model-field { flex: 1 1 220px; min-width: 0; max-width: 100%; display: flex; justify-content: flex-end; }\n@media (max-width: 767px) {\n  .sbc-row[data-control='choice'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='model'] .sbc-text { padding-inline-end: 16px; }\n}\n.sbc-card > * + .sbc-row { border-top: 0.5px solid var(--dsw-alias-border-l2); }\n.sbc-row[data-control='switch'] small { color: var(--dsw-alias-label-secondary); }\n\n.sbc-row small {\n  display: block;\n  margin-top: 4px;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-switch {\n  display: flex;\n  justify-content: flex-start;\n  align-items: center;\n  flex: none;\n  box-sizing: border-box;\n  width: 36px;\n  height: 20px;\n  padding: 2px;\n  border: 0;\n  border-radius: 999px;\n  corner-shape: round;\n  background: var(--dsw-alias-border-l3);\n  cursor: pointer;\n}\n\n.sbc-switch::before {\n  content: '';\n  display: block;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--dsw-alias-switch-thumb);\n}\n\n.sbc-switch[aria-checked='true'] { background: var(--dsw-alias-brand-primary); }\n.sbc-switch[aria-checked='true']::before {\n  background: var(--dsw-alias-label-primary-foreground);\n  transform: translateX(16px);\n}\n.sbc-switch:disabled { opacity: 0.5; cursor: default; }\n.sbc-page :is(.sbc-switch, .sbc-select, [role='tab']):focus-visible,\n.sbc-page [role='tabpanel']:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n.sbc-page .sbc-plugins button:focus-visible { outline-offset: -2px; }\n@media (prefers-reduced-motion: no-preference) {\n  .sbc-switch::before { transition: transform 120ms ease; }\n}\n";
+  var page_default = ".sbc-page {\n  display: flex;\n  flex-direction: column;\n  gap: 28px;\n  min-width: 0;\n  width: 100%;\n  padding: 8px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n/* Same title rhythm as GeneralSection: 24px to the first child. */\n.sbc-page h2 {\n  margin: 0 0 -4px;\n  font-size: 18px;\n  line-height: 28px;\n  font-weight: 500;\n}\n\n/* SegmentedTabs owns its surface and geometry; only constrain its width here. */\n.sbc-plugins {\n  width: fit-content;\n  max-width: 100%;\n}\n\n.sbc-panel {\n  display: flex;\n  flex-direction: column;\n  gap: 28px;\n  min-width: 0;\n}\n.sbc-panel[hidden] { display: none; }\n\n.sbc-section {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  min-width: 0;\n}\n\n.sbc-section h3 {\n  margin: 0;\n  font-size: 13px;\n  line-height: 22px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-empty {\n  margin: 0;\n  padding: 16px 0;\n  font-size: 14px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-card {\n  min-width: 0;\n  padding: 0 16px;\n  border: 0.5px solid var(--dsw-alias-settings-card-stroke);\n  border-radius: var(--dsw-radius-xl);\n  background: var(--dsw-alias-settings-card-fill);\n}\n\n.sbc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 24px;\n  padding: 16px 0;\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 400;\n}\n\n.sbc-row[data-control='choice'] { gap: 8px; line-height: 22px; }\n.sbc-row[data-control='model'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-row[data-control='number'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-text { min-width: 0; overflow-wrap: anywhere; }\n.sbc-text [role='alert'] { margin-top: 4px; font-size: 12px; color: var(--dsw-alias-state-error-primary); }\n.sbc-row[data-control='choice'] .sbc-text { flex: 1; min-width: 0; padding-inline-end: 48px; }\n.sbc-row[data-control='model'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-row[data-control='number'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-model-field { flex: 1 1 220px; min-width: 0; max-width: 100%; display: flex; justify-content: flex-end; }\n.sbc-number-field { flex: 1 1 120px; min-width: 0; display: flex; justify-content: flex-end; }\n.sbc-number-input { width: 112px; }\n@media (max-width: 767px) {\n  html:not([data-windows-titlebar]):not([data-platform='darwin']) .sbc-row[data-control='choice'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='model'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='number'] .sbc-text { padding-inline-end: 16px; }\n}\n.sbc-card > * + .sbc-row { border-top: 0.5px solid var(--dsw-alias-border-l2); }\n.sbc-row[data-control='switch'] small { color: var(--dsw-alias-label-secondary); }\n\n.sbc-row small {\n  display: block;\n  margin-top: 4px;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-page :is(.sbc-select, [role='tabpanel']):focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n";
 
   // src/menu.css
-  var menu_default = ".sbc-control {\n  position: relative;\n  anchor-scope: --sbc-anchor;\n  max-width: 100%;\n  margin-inline-start: auto;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n}\n\n.sbc-select {\n  anchor-name: --sbc-anchor;\n  min-width: 0;\n  overflow-wrap: anywhere;\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 36px;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  cursor: pointer;\n}\n\n.sbc-select:disabled { opacity: 0.5; cursor: default; }\n.sbc-control svg { flex: none; }\n\n.sbc-menu {\n  position: absolute;\n  inset: calc(100% + 4px) 0 auto auto;\n  z-index: 100;\n  box-sizing: border-box;\n  width: max-content;\n  min-width: min(144px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow: auto;\n  margin: 0;\n  padding: 4px;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-menu[popover] {\n  position: fixed;\n  position-anchor: --sbc-anchor;\n  --sbc-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));\n  inset: max(var(--sbc-window-top), anchor(bottom) + 4px) max(12px, anchor(right)) 12px 12px;\n  justify-self: end;\n  align-self: start;\n  height: fit-content;\n  position-try-fallbacks: --sbc-above, --sbc-window;\n}\n\n@position-try --sbc-above {\n  top: var(--sbc-window-top);\n  bottom: max(12px, anchor(top) + 4px);\n  align-self: end;\n}\n@position-try --sbc-window {\n  inset: var(--sbc-window-top) 12px 12px;\n  align-self: center;\n}\n\n.sbc-menu button {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  text-align: start;\n  overflow-wrap: anywhere;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n.sbc-menu button:focus-visible {\n  background: var(--dsw-alias-interactive-bg-hover);\n  outline: none;\n}\n\n@media (hover: hover) {\n  .sbc-select:enabled:hover, .sbc-menu button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n";
+  var menu_default = ".sbc-select {\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  height: 36px;\n  max-width: 100%;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-module-platform);\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n}\n\n.sbc-select:disabled { opacity: 0.5; cursor: default; }\n.sbc-select svg { flex: none; }\n\n@media (hover: hover) {\n  .sbc-select:enabled:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n";
 
   // src/menu.js
   var import_react = __toESM(__require("react"), 1);
+  var import_client = __require("@deepseek-ai/dsh-client-ui-primitives/client");
   var h = import_react.default.createElement;
-  function icon(path) {
-    return h("svg", {
-      width: 14,
-      height: 14,
-      viewBox: "0 0 16 16",
-      "aria-hidden": true,
-      fill: "none",
-      stroke: "currentColor",
-      strokeWidth: 1.2,
-      strokeLinecap: "round",
-      strokeLinejoin: "round"
-    }, h("path", { d: path }));
-  }
   function ChoiceMenu({ label, hintId, options, value, onChange, disabled }) {
     const [open, setOpen] = import_react.default.useState(false);
-    const trigger = import_react.default.useRef(null);
-    const menu = import_react.default.useRef(null);
-    const menuId = import_react.default.useId();
+    const close = import_react.default.useCallback(() => setOpen(false), []);
     const selected = options.find((item) => item.id === value);
-    import_react.default.useLayoutEffect(() => {
-      if (!open) return;
-      const popup = menu.current;
-      const doc = popup.ownerDocument;
-      const topLayer = popup.showPopover && doc.defaultView.CSS.supports("anchor-scope: --sbc-anchor");
-      if (topLayer) {
-        popup.setAttribute("popover", "manual");
-        popup.showPopover();
-      }
-      const focused = popup.querySelector('[aria-checked="true"]') ?? popup.querySelector('[role="menuitemradio"]');
-      focused?.focus({ preventScroll: true });
-      if (focused && popup.scrollHeight > popup.clientHeight) {
-        popup.scrollTop = focused.offsetTop - (popup.clientHeight - focused.offsetHeight) / 2;
-      }
-      function dismiss(event) {
-        if (!popup.contains(event.target) && !trigger.current.contains(event.target)) setOpen(false);
-      }
-      doc.addEventListener("pointerdown", dismiss, true);
-      doc.addEventListener("focusin", dismiss, true);
-      return () => {
-        doc.removeEventListener("pointerdown", dismiss, true);
-        doc.removeEventListener("focusin", dismiss, true);
-        if (topLayer && popup.matches(":popover-open")) popup.hidePopover();
-      };
-    }, [open]);
-    function close() {
-      setOpen(false);
-      trigger.current.focus({ preventScroll: true });
-    }
-    function onKeyDown(event) {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing) return;
-      const { key: key4 } = event;
-      if (key4 === "Escape" || key4 === "Tab") {
-        event.preventDefault();
-        event.stopPropagation();
-        if (key4 === "Tab" && !event.shiftKey) event.target.click();
-        else close();
-        return;
-      }
-      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(key4)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      const rows = Array.from(event.currentTarget.children);
-      const offset = key4 === "ArrowDown" ? 1 : -1;
-      const index = (rows.indexOf(event.target) + offset + rows.length) % rows.length;
-      rows[key4 === "Home" ? 0 : key4 === "End" ? rows.length - 1 : index].focus();
-    }
-    return h(
-      "div",
-      { className: "sbc-control" },
-      h("button", {
-        // Keep the menu operable while choices exist even when the stored value is no longer listed (shows "—").
-        ref: trigger,
+    return h(import_client.Menu, {
+      open,
+      onClose: close,
+      onSelect: (id) => {
+        setOpen(false);
+        if (!disabled) onChange(id);
+      },
+      portal: true,
+      align: "end",
+      selectedId: value,
+      items: options.map((item) => ({ id: item.id, label: item.label })),
+      anchor: h("button", {
         type: "button",
         className: "sbc-select",
         disabled: disabled || !options.length,
@@ -138,34 +84,9 @@ var client = (() => {
         "aria-describedby": hintId,
         "aria-haspopup": "menu",
         "aria-expanded": open,
-        "aria-controls": open ? menuId : void 0,
-        onClick: () => setOpen(!open),
-        onKeyDown(event) {
-          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-            event.preventDefault();
-            setOpen(true);
-          }
-        }
-      }, selected?.label ?? "—", icon("M4 6.25 8 10.25 12 6.25")),
-      open && h(
-        "div",
-        { ref: menu, id: menuId, role: "menu", "aria-label": label, className: "sbc-menu", onKeyDown },
-        options.map(({ id, label: label2 }) => h("button", {
-          key: id,
-          type: "button",
-          role: "menuitemradio",
-          tabIndex: -1,
-          "aria-checked": id === value,
-          onPointerMove(event) {
-            if (event.pointerType === "mouse") event.currentTarget.focus({ preventScroll: true });
-          },
-          onClick() {
-            if (!disabled) onChange(id);
-            close();
-          }
-        }, label2, id === value && icon("M3 8.5 6.5 12 13 4.5")))
-      )
-    );
+        onClick: () => setOpen((open2) => !open2)
+      }, selected?.label ?? "—", h(import_client.IconChevronDownOutlineRegular, { size: 14 }))
+    });
   }
 
   // src/model-choice.js
@@ -1668,18 +1589,43 @@ var client = (() => {
   function fields(rows, local) {
     if (!Array.isArray(rows)) throw new TypeError("Expected settings rows");
     const seen = /* @__PURE__ */ new Set();
-    return Array.from(rows, ({ field, label, hint, options, onChange, control, ...extra }) => {
+    return Array.from(rows, ({ field, label, hint, options, onChange, control, min, max, step, ...extra }) => {
       rejectExtra(extra);
       if (typeof field !== "string" || !field.trim() || seen.has(field)) throw new Error("Invalid or duplicate settings field");
       seen.add(field);
-      if (control !== void 0 && (!local || control !== "model")) throw new TypeError(`Invalid control: ${field}`);
+      const numeric = control === "number";
+      if (control !== void 0 && (!local || control !== "model" && !numeric)) {
+        throw new TypeError(`Invalid control: ${field}`);
+      }
       if (!local) return { field, label, hint };
       if (typeof onChange !== "function") throw new TypeError(`Missing settings writer: ${field}`);
-      if (control === "model" && options !== void 0) throw new TypeError(`Invalid options: ${field}`);
+      if ((control === "model" || numeric) && options !== void 0) throw new TypeError(`Invalid options: ${field}`);
       if (options !== void 0 && typeof options !== "function" && !Array.isArray(options)) {
         throw new TypeError(`Invalid options: ${field}`);
       }
       const choices = options === void 0 ? void 0 : typeof options === "function" ? () => normalizeOptions(field, options()) : normalizeOptions(field, options);
+      if (numeric) {
+        for (const [name2, bound] of [["min", min], ["max", max], ["step", step]]) {
+          if (bound !== void 0 && (typeof bound !== "number" || !Number.isFinite(bound))) {
+            throw new TypeError(`Invalid number ${name2}: ${field}`);
+          }
+        }
+        if (min !== void 0 && max !== void 0 && min > max) throw new TypeError(`Invalid number range: ${field}`);
+        if (step !== void 0 && step <= 0) throw new TypeError(`Invalid number step: ${field}`);
+        return {
+          field,
+          label,
+          hint,
+          onChange,
+          control: "number",
+          ...min === void 0 ? {} : { min },
+          ...max === void 0 ? {} : { max },
+          ...step === void 0 ? {} : { step }
+        };
+      }
+      if (min !== void 0 || max !== void 0 || step !== void 0) {
+        throw new TypeError(`Numeric bounds require the number control: ${field}`);
+      }
       return { field, label, hint, options: choices, onChange, ...control === "model" ? { control } : {} };
     });
   }
@@ -1723,32 +1669,6 @@ var client = (() => {
 
   // src/page.js
   var h11 = import_react13.default.createElement;
-  function navigateTabs(event) {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const buttons = Array.from(event.currentTarget.querySelectorAll('[role="tab"]'));
-    const index = buttons.indexOf(event.target);
-    if (index < 0) return;
-    let next;
-    switch (event.key) {
-      case "ArrowRight":
-        next = (index + 1) % buttons.length;
-        break;
-      case "ArrowLeft":
-        next = (index + buttons.length - 1) % buttons.length;
-        break;
-      case "Home":
-        next = 0;
-        break;
-      case "End":
-        next = buttons.length - 1;
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    buttons[next].focus();
-    buttons[next].click();
-  }
   function SettingsPage({
     tabs,
     sections,
@@ -1767,6 +1687,12 @@ var client = (() => {
     const items = [null, ...plugins];
     const current = plugins.includes(selected) ? selected : null;
     const id = import_react13.default.useId();
+    const tabItems = items.map((item, index) => ({
+      value: item?.id ?? "",
+      label: item ? item.title() : t("general"),
+      id: `${id}-tab-${index}`,
+      panelId: `${id}-panel-${index}`
+    }));
     async function toggle(panel, field, next) {
       const { form } = panel;
       if (pending.has(form)) return;
@@ -1819,24 +1745,18 @@ var client = (() => {
       { className: "sbc-page" },
       h11("style", null, page_default + "\n" + menu_default),
       h11("h2", null, t("title")),
-      h11(
-        "div",
-        { className: "sbc-plugins", role: "tablist", "aria-label": t("plugins"), onKeyDown: navigateTabs },
-        items.map((item, index) => h11("button", {
-          key: item?.id ?? "",
-          type: "button",
-          role: "tab",
-          id: `${id}-tab-${index}`,
-          "aria-selected": item === current,
-          tabIndex: item === current ? 0 : -1,
-          "aria-controls": `${id}-panel-${index}`,
-          onClick: () => select(item)
-        }, item ? item.title() : t("general")))
-      ),
+      h11(import_client2.SegmentedTabs, {
+        className: "sbc-plugins",
+        label: t("plugins"),
+        value: current?.id ?? "",
+        items: tabItems,
+        onChange: (value) => select(value === "" ? null : plugins.find((item) => item.id === value) ?? null)
+      }),
       items.map((item, index) => h11("section", {
         key: item?.id ?? "",
         id: `${id}-panel-${index}`,
         role: "tabpanel",
+        className: "sbc-panel",
         "aria-labelledby": `${id}-tab-${index}`,
         hidden: item !== current,
         tabIndex: 0
@@ -1856,25 +1776,83 @@ var client = (() => {
     const subscribe = import_react13.default.useCallback((listener) => store.subscribe(listener), [store]);
     const snapshot4 = import_react13.default.useSyncExternalStore(subscribe, () => store.getSnapshot());
     const reducedMotion = runtime.useMediaQuery("(prefers-reduced-motion: reduce)");
-    return rows.map(({ field, label, hint, options, onChange, control }) => {
+    return rows.map(({ field, label, hint, options, onChange, control, min, max, step }) => {
       const value = snapshot4?.[field];
       const model = control === "model";
+      const number = control === "number";
       const choices = resolveChoices(field, options);
-      const valid = model ? value === null || typeof value?.provider === "string" && typeof value?.model === "string" : choices ? typeof value === "string" : typeof value === "boolean";
+      const valid = model ? value === null || typeof value?.provider === "string" && typeof value?.model === "string" : number ? Number.isInteger(value) && (min === void 0 || value >= min) && (max === void 0 || value <= max) : choices ? typeof value === "string" : typeof value === "boolean";
       return h11(SettingRow, {
         key: field,
         label: text(label, field),
         hint: text(hint, "", { reducedMotion }),
         options: choices?.map((item) => ({ id: item.id, label: text(item.label, item.id) })),
-        control: model ? "model" : void 0,
-        value: valid ? value : model ? null : false,
+        control: model ? "model" : number ? "number" : void 0,
+        min,
+        max,
+        step,
+        value: valid ? value : model ? null : number ? min ?? 0 : false,
         disabled: !valid,
         onChange,
         runtime
       });
     });
   }
-  function SettingRow({ label, hint, options, value, onChange, disabled = false, busy = false, error, control, runtime }) {
+  function NumberChoice({ label, hintId, value, min, max, step, onChange, disabled }) {
+    const [text2, setText] = import_react13.default.useState(() => String(value ?? ""));
+    const [lastValue, setLastValue] = import_react13.default.useState(value);
+    if (lastValue !== value) {
+      setLastValue(value);
+      setText(String(value ?? ""));
+    }
+    function commit3(raw) {
+      const number = Number(raw);
+      if (raw.trim() === "" || !Number.isInteger(number) || min !== void 0 && number < min || max !== void 0 && number > max) {
+        setText(String(value ?? ""));
+        return;
+      }
+      setText(String(number));
+      if (number !== value) onChange(number);
+    }
+    return h11(
+      "div",
+      { className: "sbc-number-field" },
+      h11(import_client2.Input, {
+        type: "number",
+        inputMode: "numeric",
+        className: "sbc-number-input",
+        value: text2,
+        min,
+        max,
+        step,
+        disabled,
+        "aria-label": label,
+        "aria-describedby": hintId,
+        onChange: (event) => setText(event.target.value),
+        onBlur: (event) => commit3(event.target.value),
+        onKeyDown: (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault?.();
+            commit3(event.currentTarget.value);
+          }
+        }
+      })
+    );
+  }
+  function SettingRow({
+    label,
+    hint,
+    options,
+    value,
+    onChange,
+    disabled = false,
+    error,
+    control,
+    min,
+    max,
+    step,
+    runtime
+  }) {
     const id = import_react13.default.useId();
     const hintId = hint ? id : void 0;
     if (control === "model") {
@@ -1883,6 +1861,20 @@ var client = (() => {
         { className: "sbc-row", "data-control": "model" },
         h11("div", { className: "sbc-text" }, label, hint && h11("small", { id, role: "status" }, hint)),
         h11(ModelChoice, { label, hintId, value, onChange, disabled, catalog: runtime.modelCatalog, ...runtime })
+      );
+    }
+    if (control === "number") {
+      return h11(
+        "div",
+        { className: "sbc-row", "data-control": "number" },
+        h11(
+          "div",
+          { className: "sbc-text" },
+          label,
+          hint && h11("small", { id, role: "status" }, hint),
+          error && h11("div", { role: "alert" }, error)
+        ),
+        h11(NumberChoice, { label, hintId, value, min, max, step, onChange, disabled })
       );
     }
     return h11(
@@ -1895,17 +1887,7 @@ var client = (() => {
         hint && h11("small", { id, role: "status" }, hint),
         error && h11("div", { role: "alert" }, error)
       ),
-      options ? h11(ChoiceMenu, { label, hintId, options, value, onChange, disabled }) : h11("button", {
-        className: "sbc-switch",
-        type: "button",
-        role: "switch",
-        "aria-label": label,
-        "aria-describedby": hintId,
-        "aria-checked": value,
-        "aria-busy": busy,
-        disabled,
-        onClick: () => onChange(!value)
-      })
+      options ? h11(ChoiceMenu, { label, hintId, options, value, onChange, disabled }) : h11(import_client2.Switch, { checked: value, onChange: (next) => onChange(next), label, disabled, describedBy: hintId })
     );
   }
   function SwitchPanel({ panel, t, pending, failed, toggle }) {
@@ -1921,7 +1903,6 @@ var client = (() => {
         hint: text(hint),
         value: value[field] === true,
         error: failed === field && t("failed"),
-        busy: pending?.panel === panel && pending.field === field,
         disabled: !writable || Boolean(pending),
         onChange: (next) => toggle(panel, field, next)
       })),
@@ -2238,7 +2219,7 @@ var client = (() => {
     next: "m6 3 5 5-5 5",
     back: "m10 3-5 5 5 5"
   };
-  function icon2(name2) {
+  function icon(name2) {
     const filled = name2 === "appearance";
     return h12("svg", {
       width: 14,
@@ -2378,7 +2359,7 @@ var client = (() => {
           cancelHover();
           setOpen({ index, enter: true });
         }
-      }, icon2(key4 === "mode" ? "appearance" : "language"), h12("span", null, label), icon2("next"))),
+      }, icon(key4 === "mode" ? "appearance" : "language"), h12("span", null, label), icon("next"))),
       group && h12(
         "div",
         {
@@ -2392,14 +2373,14 @@ var client = (() => {
           onKeyDown: navigate,
           onPointerEnter: cancelHover
         },
-        open.page && h12("button", { type: "button", role: "menuitem", onClick: back }, icon2("back"), group.label),
+        open.page && h12("button", { type: "button", role: "menuitem", onClick: back }, icon("back"), group.label),
         group.choices.map((choice) => h12("button", {
           key: choice.id,
           type: "button",
           role: "menuitemradio",
           "aria-checked": choice.selected,
           onClick: choice.select
-        }, choice.icon && icon2(choice.icon), h12("span", null, choice.label), choice.selected && icon2("check")))
+        }, choice.icon && icon(choice.icon), h12("span", null, choice.label), choice.selected && icon("check")))
       )
     );
   }
@@ -2407,7 +2388,7 @@ var client = (() => {
     const appearance = {
       id: "silicon.appearance",
       label: ctx.locale.bind("settings.theme")("appearance.title"),
-      icon: icon2("appearance"),
+      icon: icon("appearance"),
       // Stock submenu entries are leaf buttons. Use its presentation container
       // to host both triggers and the next level without nesting buttons.
       submenu: [{ type: "label", id: "groups", text: h12(AppearanceGroups, {
@@ -2861,7 +2842,7 @@ var client = (() => {
       items2[next]?.focus?.();
     };
     const items = catalog.options.map((option, index) => {
-      const icon3 = h13(PermissionIcon, { value: option.value });
+      const icon2 = h13(PermissionIcon, { value: option.value });
       const label = permissionLabel(option.value, option.name, t);
       const badge = option.value === AUTO_REVIEW_PRESET ? t("auto.badge") : void 0;
       const checked = option.value === currentValue;
@@ -2881,7 +2862,7 @@ var client = (() => {
             choose(option.value);
           }
         },
-        h13("span", { className: "sbc-perm-item-icon", "aria-hidden": "true" }, icon3),
+        h13("span", { className: "sbc-perm-item-icon", "aria-hidden": "true" }, icon2),
         h13(
           "span",
           { className: "sbc-perm-item-label" },

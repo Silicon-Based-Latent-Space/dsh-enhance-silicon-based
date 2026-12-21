@@ -14,8 +14,8 @@
  *   9. 分栏和独立标签均拒绝自绘入口，标题、说明与菜单只能显示纯文本
  *  10. 选项函数在渲染时取值，空列表是加载态，失效值仍可改选，非法返回被拒绝
  *  11. 通用固定在首位，同一插件可同时注册独立标签和分栏，按各自顺序卸载
- *  12. 方向键循环切换，Home 和 End 跳到首尾，导航不写入设置
- *  13. 环境菜单可用键盘浏览，取消不改选择，选中后收起并返回焦点
+ *  12. 分段标签方向键循环切换，Home 和 End 跳到首尾，导航不写入设置
+ *  13. 环境菜单由官方 Menu 控制开合，取消不改选择，选中后收起并写入
  *  14. 氛围仅在通用分栏显示，切换模型选择器不写入，只有 switch 提交对应字段
  *  15. 配置页用模型选择器保存优化模型，并可恢复跟随当前模型
  *  16. 方向键可恢复跟随模型，拒绝清除时保留选择和菜单，搜索结果可正常提交
@@ -49,6 +49,7 @@ import {
   AUTO_REVIEW_PRESET, FULL_ACCESS_PRESET, advanceAutoReviewConfirmation, needsPermissionConfirmation,
 } from '../packages/settings-silicon-based/src/permission-logic.js'
 import { createPanelRegistry } from '../packages/settings-silicon-based/src/registry.js'
+import { clientRequire } from './primitives-stub.mjs'
 
 // ---- 合并自 scripts/test-config.mjs ----
 {
@@ -196,7 +197,7 @@ function fixture() {
     }
     vm.runInNewContext(source, { window: { __ModuleLoader__: { load(v) { definition = v } } }, console: sandboxConsole })
     const cleanup = []
-    definition.factory(() => react).apply({
+    definition.factory(id => clientRequire(react, id)).apply({
       locale, effect: run => run(), configForms: { get: () => form },
       slots: { inject: (_, run) => run(), register: (opts, view) => slots.set(opts.name, view) },
       provide(name, value) { assert.equal(name, 'siliconSettings'); service = value },
@@ -245,8 +246,7 @@ function fixture() {
       dropdown: nodes.find(n => n.props?.['aria-haspopup'] === 'menu'),
       dropdowns: nodes.filter(n => n.props?.['aria-haspopup'] === 'menu'),
       menu: nodes.find(n => n.props?.role === 'menu'),
-      choices: nodes.filter(n => n.props?.role === 'menuitemradio'),
-      navigate: nodes.find(n => n.props?.role === 'tablist').props.onKeyDown,
+      choices: nodes.filter(n => n.props?.role === 'menuitem'),
     }
   }
   return { service, render, mount, snapshot, form, writes, slots }
@@ -277,14 +277,13 @@ test('氛围与 Mermaid 共用一套设置行、菜单和开关，切换选项�
   assert.equal(nodes.filter(node => node.type === 'style').length, 1)
   assert.equal(nodes.filter(node => node.type === 'select').length, 0)
   assert.equal(nodes.filter(node => node.props?.className === 'sbc-row').length, 8)
-  assert.deepEqual(switches.map(node => node.props.className), Array(5).fill('sbc-switch'))
   assert.deepEqual(dropdowns.map(node => node.props.className), Array(3).fill('sbc-select'))
   assert.deepEqual(dropdowns.map(node => node.children[0]), ['落雪与冰霜', '图表', '跟随 DSH'])
   dropdowns[2].props.onClick()
   const open = render()
   assert.deepEqual(open.dropdowns.map(n => n.props['aria-expanded']), [false, false, true])
   assert.deepEqual(open.choices.map(n => n.children[0]), ['跟随 DSH', '浅色', '深色'])
-  open.dropdowns[2].props.ref.current = { focus() {} }
+  assert.deepEqual(open.choices.map(n => n.props['data-selected']), [true, false, false])
   open.choices[2].props.onClick()
   switches[1].props.onClick()
   assert.deepEqual(render().switches.map(n => n.props['aria-checked']), [true, false, true, true, true])
@@ -379,7 +378,6 @@ test('选项函数在渲染时取值，空列表是加载态，失效值仍可�
   staleView.dropdown.props.onClick()
   const open = stale.render()
   assert.deepEqual(open.choices.map(node => node.children[0]), ['A'])
-  open.dropdown.props.ref.current = { focus() {} }
   open.choices[0].props.onClick()
   assert.deepEqual(writes, ['a'])
 
@@ -469,52 +467,52 @@ test('通用固定在首位，同一插件可同时注册独立标签和分栏�
   assert.deepEqual(render().headings, ['菜单'])
 })
 
-test('方向键循环切换，Home 和 End 跳到首尾，导航不写入设置', () => {
+test('分段标签用方向键循环切换，Home 和 End 跳到首尾，导航不写入设置', () => {
   const { render, mount, writes, service } = fixture()
   mount('model-picker')
   mount('composer-effects')
   service.registerTab({ id: 'extra', title: () => '测试插件', order: 30 })
-  let focused = 0
-  render().navigate({ key: 'End', ctrlKey: true, preventDefault: () => assert.fail('Ctrl+End belongs to the page') })
-  for (const [key, expected] of [['ArrowLeft', 2], ['ArrowRight', 0], ['ArrowRight', 1], ['End', 2], ['Home', 0]]) {
-    const { tabs, navigate } = render()
-    const buttons = tabs.map((tab, index) => ({ click: tab.props.onClick, focus: () => { focused = index } }))
+  function press(key) {
+    const active = render().tabs.find(tab => tab.props.tabIndex === 0)
     let prevented = false
-    navigate({ key, currentTarget: { querySelectorAll: () => buttons }, target: buttons[focused], preventDefault: () => { prevented = true } })
+    let stopped = false
+    active.props.onKeyDown({
+      key, preventDefault: () => { prevented = true }, stopPropagation: () => { stopped = true },
+    })
     assert.ok(prevented)
-    assert.equal(focused, expected)
-    assert.equal(render().active, tabs[expected].children[0])
+    assert.ok(stopped)
   }
+  press('ArrowLeft')
+  assert.equal(render().active, '测试插件')
+  press('ArrowRight')
+  assert.equal(render().active, '通用')
+  press('ArrowRight')
+  assert.equal(render().active, '模型选择器')
+  press('End')
+  assert.equal(render().active, '测试插件')
+  press('Home')
+  assert.equal(render().active, '通用')
   assert.deepEqual(writes, [])
 })
 
-test('环境菜单可用键盘浏览，取消不改选择，选中后收起并返回焦点', () => {
+test('环境菜单由官方 Menu 控制开合，取消不改选择，选中后收起并写入', () => {
   const { mount, render, writes } = fixture()
   mount('composer-effects')
-  const key = (key, extra) => ({ key, nativeEvent: {}, preventDefault() {}, stopPropagation() {}, ...extra })
   const { dropdown } = render()
   assert.equal(dropdown.type, 'button')
   assert.equal(dropdown.props['aria-expanded'], false)
-  dropdown.props.onKeyDown(key('ArrowDown'))
+  dropdown.props.onClick()
   const open = render()
-  assert.equal(open.dropdown.props['aria-controls'], open.menu.props.id)
   assert.equal(open.dropdown.props['aria-expanded'], true)
+  assert.ok(open.menu)
   assert.deepEqual(open.choices.map(row => row.children[0]), ['关闭', '落雪与冰霜', '下雨'])
-  assert.deepEqual(open.choices.map(row => row.props['aria-checked']), [false, true, false])
-  let focus = 1
-  const children = open.choices.map((row, i) => ({ focus: () => { focus = i }, click: row.props.onClick }))
-  open.dropdown.props.ref.current = { focus: () => { focus = 'trigger' } }
-  for (const [name, expected] of [['End', 2], ['ArrowDown', 0], ['ArrowUp', 2], ['Home', 0], ['Escape', 'trigger']]) {
-    open.menu.props.onKeyDown(key(name, { currentTarget: { children }, target: children[focus] }))
-    assert.equal(focus, expected)
-  }
+  assert.deepEqual(open.choices.map(row => row.props['data-selected']), [false, true, false])
+  open.menu.props.onClose()
   assert.equal(render().menu, undefined)
   assert.equal(render().dropdown.children[0], '落雪与冰霜')
   render().dropdown.props.onClick()
   const next = render()
-  next.dropdown.props.ref.current = { focus: () => { focus = 'returned' } }
   next.choices[2].props.onClick()
-  assert.equal(focus, 'returned')
   assert.equal(render().dropdown.children[0], '下雨')
   assert.equal(render().menu, undefined)
   assert.deepEqual(writes, [])
@@ -534,14 +532,12 @@ test('氛围仅在通用分栏显示，切换模型选择器不写入，只有 s
   assert.match(dropdown.props['aria-label'], /^环境氛围 /)
   dropdown.props.onClick()
   const open = render()
-  open.dropdown.props.ref.current = { focus() {} }
   open.choices[0].props.onClick()
   picker.props.onClick()
   assert.deepEqual(render().headings, [])
   const { switches: modelSwitches, status } = render()
   assert.equal(modelSwitches.length, 1)
   const icons = modelSwitches[0].props
-  assert.equal(icons.className, 'sbc-switch')
   assert.equal(icons['aria-label'], '自动匹配并显示模型图标')
   assert.equal(icons['aria-checked'], true)
   assert.match(status, /模型名称前/)
@@ -655,7 +651,7 @@ function mount({ accept = () => true } = {}) {
       setTimeout(fn) { const id = ++timerId; timers.set(id, fn); return id },
       clearTimeout(id) { timers.delete(id) },
     })
-    return definition.factory(() => react)
+    return definition.factory(id => clientRequire(react, id))
   }
 
   function visit(node, nodePath) {
@@ -754,6 +750,8 @@ function mount({ accept = () => true } = {}) {
   const trigger = () => classes('lmp-trigger-setting')[0]
   return {
     section: sections[0], storage, trigger, rows, refresh, classes,
+    all: () => nodes,
+    inputs: () => nodes.filter(node => node.type === 'input'),
     search: () => nodes.find(node => node.props?.role === 'combobox'),
     dialog: () => nodes.find(node => node.props?.role === 'dialog'),
     async settle() {
@@ -789,8 +787,12 @@ test('配置页用模型选择器保存优化模型，并可恢复跟随当前�
   assert.ok(second)
   second.props.onClick()
   await f.settle()
-  assert.deepEqual(JSON.parse(JSON.stringify(f.section.store.getSnapshot())), { model: { provider: 'other', model: 'second' } })
-  assert.deepEqual(JSON.parse(f.storage.get('dsh.silicon-based.prompt-optimizer.model')), { provider: 'other', model: 'second' })
+  assert.deepEqual(JSON.parse(JSON.stringify(f.section.store.getSnapshot())), {
+    model: { provider: 'other', model: 'second' }, injectContext: false, contextTurns: 3, contextMaxChars: 4000,
+  })
+  assert.deepEqual(JSON.parse(f.storage.get('dsh.silicon-based.prompt-optimizer.preferences')), {
+    model: { provider: 'other', model: 'second' }, injectContext: false, contextTurns: 3, contextMaxChars: 4000,
+  })
   assert.equal(f.trigger().props['aria-expanded'], false)
   f.flushTimers()
   f.refresh()
@@ -804,8 +806,58 @@ test('配置页用模型选择器保存优化模型，并可恢复跟随当前�
   f.rows()[0].props.onClick()
   await f.settle()
   assert.equal(f.section.store.getSnapshot().model, null)
-  assert.equal(f.storage.has('dsh.silicon-based.prompt-optimizer.model'), false)
+  assert.equal(f.storage.has('dsh.silicon-based.prompt-optimizer.preferences'), false)
   assert.match(f.trigger().props['aria-label'], /modelLabel.*modelFollow/)
+  f.dispose()
+})
+
+test('提示词优化的上下文设置默认关闭，可设置轮数和最大注入字符数', async () => {
+  const f = mount()
+  assert.equal(f.section.store.getSnapshot().injectContext, false)
+  const contextSwitch = f.all().find(node => node.props?.role === 'switch' && node.props['aria-label'] === 'contextLabel')
+  assert.ok(contextSwitch)
+  assert.equal(contextSwitch.props['aria-checked'], false)
+  let inputs = f.inputs()
+  assert.equal(inputs.length, 2)
+  let turns = inputs.find(node => node.props['aria-label'] === 'contextTurnsLabel')
+  let chars = inputs.find(node => node.props['aria-label'] === 'contextMaxCharsLabel')
+  assert.equal(turns.props.type, 'number')
+  assert.equal(turns.props.value, '3')
+  assert.equal(turns.props.min, 1)
+  assert.equal(turns.props.max, 20)
+  assert.equal(chars.props.value, '4000')
+  assert.equal(chars.props.min, 200)
+  assert.equal(chars.props.max, 20000)
+
+  contextSwitch.props.onClick()
+  f.refresh()
+  assert.equal(f.section.store.getSnapshot().injectContext, true)
+
+  turns.props.onChange({ target: { value: '6' } })
+  f.refresh()
+  turns = f.inputs().find(node => node.props['aria-label'] === 'contextTurnsLabel')
+  assert.equal(turns.props.value, '6')
+  turns.props.onBlur({ target: { value: '6' } })
+  f.refresh()
+  assert.equal(f.section.store.getSnapshot().contextTurns, 6)
+
+  chars = f.inputs().find(node => node.props['aria-label'] === 'contextMaxCharsLabel')
+  chars.props.onChange({ target: { value: '9000' } })
+  chars.props.onBlur({ target: { value: '9000' } })
+  f.refresh()
+  assert.equal(f.section.store.getSnapshot().contextMaxChars, 9000)
+
+  turns = f.inputs().find(node => node.props['aria-label'] === 'contextTurnsLabel')
+  turns.props.onChange({ target: { value: '0' } })
+  turns.props.onBlur({ target: { value: '0' } })
+  f.refresh()
+  assert.equal(f.section.store.getSnapshot().contextTurns, 6)
+  turns = f.inputs().find(node => node.props['aria-label'] === 'contextTurnsLabel')
+  assert.equal(turns.props.value, '6')
+  const saved = JSON.parse(f.storage.get('dsh.silicon-based.prompt-optimizer.preferences'))
+  assert.equal(saved.injectContext, true)
+  assert.equal(saved.contextTurns, 6)
+  assert.equal(saved.contextMaxChars, 9000)
   f.dispose()
 })
 
@@ -1301,10 +1353,7 @@ function createClient({ skip = false } = {}) {
     },
   }
 
-  const mod = definition.factory(id => {
-    if (id !== 'react') throw new Error(`Unexpected runtime dependency ${id}`)
-    return runtime.React
-  })
+  const mod = definition.factory(id => clientRequire(runtime.React, id))
   mod.apply(ctx)
 
   const settingsSlot = slots.get('settings.section')?.[0]

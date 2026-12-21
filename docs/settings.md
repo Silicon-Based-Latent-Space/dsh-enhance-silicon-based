@@ -51,6 +51,20 @@ ctx.inject(['siliconSettings'], child => {
 
 `onChange(next)` 收到 `{ provider, model }` 或 `null`，返回 `false` 表示拒绝写入。模型目录读取失败时显示重试，重新打开选择器会再次读取目录。模型选择行仅用于本地插件偏好，不适用于需要写回宿主 `ConfigForm` 的字段。参考[提示词优化](../packages/prompt-optimizer-silicon-based/src/main.js)与[配置测试](../scripts/settings.test.mjs)。
 
+## 数字输入行
+
+需要让用户填写有范围的数字时，注册 `control: 'number'` 行。`min`、`max`、`step` 是可选的有限数值：`min` 不得大于 `max`，`step` 必须大于 0；数字行不能同时声明 `options`，其他行也不能带这些数值约束。`onChange(next)` 收到数字，返回 `false` 表示拒绝写入。配置页用官方 `Input` 的 `type="number"` 绘制，失焦或回车提交；非整数或越界输入会还原到当前存储值。
+
+```js
+rows: [{
+  field: 'turns', control: 'number', min: 1, max: 20, step: 1,
+  label: () => t('turnsLabel'), hint: () => t('turnsHint'),
+  onChange: setTurns,
+}]
+```
+
+参考提示词优化的上下文轮数与最大注入字符数设置。
+
 ## 宿主配置开关
 
 功能插件在自己的 Host 入口导出 `Config`，客户端再用 `ctx.configForms.get(name)` 取到自己的表单，配合 `switches` 注册布尔字段。配置页统一处理订阅、只读、保存中和保存失败。该组也能同时声明 `store` 和 `rows`，本地偏好排在宿主开关之后。见[氛围](../packages/composer-effects-silicon-based/index.js)与[回溯](../packages/rewind-silicon-based/src/settings.js)。
@@ -83,7 +97,7 @@ ctx.inject(['siliconSettings'], child => {
 
 ## 新控件与 DSH 升级
 
-1. 先查当前安装的 DSH 原生「通用」页。当前基准为 `0.3.0-rc.4`，分组参考 `GeneralSection`，布尔行参考 `DeveloperToolsRow` 和 `Switch`，选择行参考 `DesktopChannelRow` 和 `Menu`，标签参考 `SegmentedTabs`。
+1. 先查当前安装的 DSH 原生「通用」页。当前基准为 `0.3.0-rc.4`，分组参考 `GeneralSection`，布尔行参考 `DeveloperToolsRow` 和 `Switch`，选择行参考 `DesktopChannelRow` 和 `Menu`，标签参考 `SegmentedTabs`。标准控件直接从 `@deepseek-ai/dsh-client-ui-primitives/client` 导入；只有它没有导出的页面布局（标题、分组、卡片、行）才按 `GeneralSection` 的官方样式自绘。
 2. 只在 [配置页](../packages/settings-silicon-based/src/page.js) 和 [公共菜单](../packages/settings-silicon-based/src/menu.js) 或同目录新组件扩展渲染。对齐字号、间距、圆角、选中和禁用状态。颜色、阴影、焦点环使用 DSH 主题变量。
 3. 更新本指南的字段示例，在 [配置测试](../scripts/settings.test.mjs) 覆盖跨插件复用、键盘、写入和卸载。运行 `npm run build`、`npm test`。确认旧偏好仍可读取。
 4. 在真实 DSH 的浅色和深色主题下对照原生设置，检查窄屏、长文案、菜单定位、方向键、Esc 和焦点恢复。分清已做的自动化检查和实际界面验收。
