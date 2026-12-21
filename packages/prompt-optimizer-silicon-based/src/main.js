@@ -1,7 +1,13 @@
 import React from 'react'
 import { dictionaries } from './locale.js'
 import { PromptOptimizerButton } from './PromptOptimizerButton.js'
-import { optimizerPreferences, setOptimizerModel } from './preferences.js'
+import {
+  optimizerPreferences, setContextMaxChars, setContextTurns, setInjectContext, setOptimizerModel,
+} from './preferences.js'
+import { readConversationContext } from './context.js'
+import {
+  CONTEXT_MAX_CHARS_MAX, CONTEXT_MAX_CHARS_MIN, CONTEXT_TURNS_MAX, CONTEXT_TURNS_MIN,
+} from './context-limits.js'
 
 const name = 'prompt-optimizer-silicon-based'
 // The right-hand list precedes the model picker. Activity sits directly before Send.
@@ -22,6 +28,20 @@ export default {
           field: 'model', control: 'model',
           label: () => t('modelLabel'), hint: () => t('modelHint'),
           onChange: setOptimizerModel,
+        }, {
+          field: 'injectContext',
+          label: () => t('contextLabel'), hint: () => t('contextHint'),
+          onChange: setInjectContext,
+        }, {
+          field: 'contextTurns', control: 'number',
+          min: CONTEXT_TURNS_MIN, max: CONTEXT_TURNS_MAX, step: 1,
+          label: () => t('contextTurnsLabel'), hint: () => t('contextTurnsHint'),
+          onChange: setContextTurns,
+        }, {
+          field: 'contextMaxChars', control: 'number',
+          min: CONTEXT_MAX_CHARS_MIN, max: CONTEXT_MAX_CHARS_MAX, step: 100,
+          label: () => t('contextMaxCharsLabel'), hint: () => t('contextMaxCharsHint'),
+          onChange: setContextMaxChars,
         }],
       }))
     })
@@ -40,6 +60,7 @@ export default {
           readInput: (state = input.state.getSnapshot()) => ({
             ...state, quotes: state.quotes ?? input.draftSnapshot?.quotes,
           }),
+          readContext: options => readConversationContext(ctx, sessionId, options),
           notify: (level, text) => input.notify(level, text),
         }
       },

@@ -1,6 +1,6 @@
 import React from 'react'
 import css from './style.css'
-import { canOptimize, failureLabelKey, idleLabelKey, requestOptimization, resolveModel } from './flow.js'
+import { canOptimize, failureLabelKey, idleLabelKey, implausibleResult, requestOptimization, resolveModel } from './flow.js'
 import { failureMessage } from './locale.js'
 import { optimizerPreferences } from './preferences.js'
 
@@ -31,7 +31,9 @@ function BusySpinner() {
   }))
 }
 
-export function PromptOptimizerButton({ t, useInput, readInput, inputActions, modelDirectory, notify, locked = false }) {
+export function PromptOptimizerButton({
+  t, useInput, readInput, inputActions, modelDirectory, notify, readContext, locked = false,
+}) {
   const idle = useInput(state => idleLabelKey(readInput(state)))
   const [busy, setBusy] = React.useState(false)
   const active = React.useRef(null)
@@ -54,6 +56,10 @@ export function PromptOptimizerButton({ t, useInput, readInput, inputActions, mo
     const controller = new AbortController()
     active.current = controller
     const draft = input.draft
+    const preferences = optimizerPreferences.getSnapshot()
+    const context = preferences.injectContext && readContext
+      ? readContext({ turns: preferences.contextTurns, maxChars: preferences.contextMaxChars })
+      : undefined
     const span = { start: 0, end: draft.length, draftRev: input.draftRev }
     // Adding an attachment does not increment the host editor revision.
     function stillPlain() {
@@ -62,7 +68,7 @@ export function PromptOptimizerButton({ t, useInput, readInput, inputActions, mo
     }
     setBusy(true)
     try {
-      const selection = await resolveModel(optimizerPreferences.getSnapshot().model, modelDirectory, controller.signal)
+      const selection = await resolveModel(preferences.model, modelDirectory, controller.signal)
       if (controller.signal.aborted) return
       if (!stillPlain()) return notify('error', t('stale'))
       if (!selection) {
@@ -70,12 +76,20 @@ export function PromptOptimizerButton({ t, useInput, readInput, inputActions, mo
         return
       }
       const optimized = await requestOptimization({
-        text: draft, provider: selection.provider, model: selection.model, signal: controller.signal,
+        text: draft, provider: selection.provider, model: selection.model, context, signal: controller.signal,
       })
       if (controller.signal.aborted) return
+      if (!stillPlain()) {
+        notify('error', t('stale'))
+        return
+      }
+      if (implausibleResult(draft, optimized)) {
+        notify('error', t('implausible'))
+        return
+      }
       // The rewritten draft is the success feedback. The host's info notice
       // is a persistent inline bar, not a transient toast, so stay silent.
-      if (stillPlain() && inputActions.insertText(optimized, span)) inputActions.persistDraft()
+      if (inputActions.insertText(optimized, span)) inputActions.persistDraft()
       else notify('error', t('stale'))
     } catch (error) {
       if (controller.signal.aborted) return

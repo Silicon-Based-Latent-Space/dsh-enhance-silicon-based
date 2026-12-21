@@ -17,6 +17,7 @@
     "build": "node build-clients.mjs",
     "dev": "node build-clients.mjs --watch",
     "check:build": "node build-clients.mjs --check",
+    "eval:prompt-optimizer": "node scripts/prompt-optimizer-eval.mjs",
     "test": "npm run check:build && node scripts/checks/packages.mjs && node scripts/checks/clients.mjs && node --test scripts/*.test.mjs"
   },
   "devDependencies": {

@@ -1,8 +1,20 @@
 import { createHostConfig } from '../../settings-silicon-based/src/host-config.js'
+import {
+  CONTEXT_MAX_CHARS_DEFAULT, CONTEXT_MAX_CHARS_MAX, CONTEXT_MAX_CHARS_MIN,
+  CONTEXT_TURNS_DEFAULT, CONTEXT_TURNS_MAX, CONTEXT_TURNS_MIN,
+} from './context-limits.js'
 
-export const STORAGE_KEY = 'dsh.silicon-based.prompt-optimizer.model'
+export const STORAGE_KEY = 'dsh.silicon-based.prompt-optimizer.preferences'
+export const LEGACY_MODEL_KEY = 'dsh.silicon-based.prompt-optimizer.model'
 
-function normalize(value) {
+export const DEFAULT_PREFERENCES = Object.freeze({
+  model: null,
+  injectContext: false,
+  contextTurns: CONTEXT_TURNS_DEFAULT,
+  contextMaxChars: CONTEXT_MAX_CHARS_DEFAULT,
+})
+
+function normalizeModel(value) {
   if (value === null) return null
   if (!value || typeof value !== 'object') return undefined
   const { provider, model } = value
@@ -10,17 +22,46 @@ function normalize(value) {
   return { provider, model }
 }
 
-function same(left, right) {
+function validInteger(value, min, max) {
+  return Number.isInteger(value) && value >= min && value <= max ? value : undefined
+}
+
+function sameModel(left, right) {
   return left === right || left?.provider === right?.provider && left?.model === right?.model
 }
 
-export function parsePreference(raw) {
-  if (raw === null || raw === undefined) return null
-  try { return normalize(JSON.parse(raw)) ?? null } catch { return null }
+export function samePreferences(left, right) {
+  return left === right
+    || sameModel(left?.model, right?.model)
+      && left?.injectContext === right?.injectContext
+      && left?.contextTurns === right?.contextTurns
+      && left?.contextMaxChars === right?.contextMaxChars
+}
+
+export function normalizePreferences(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  // The previous Host payload and the legacy localStorage value were a bare model.
+  if (typeof value.provider === 'string' && typeof value.model === 'string') {
+    const model = normalizeModel(value)
+    return model === undefined ? null : { ...DEFAULT_PREFERENCES, model }
+  }
+  const model = normalizeModel(value.model)
+  return {
+    model: model === undefined ? null : model,
+    injectContext: value.injectContext === true,
+    contextTurns: validInteger(value.contextTurns, CONTEXT_TURNS_MIN, CONTEXT_TURNS_MAX) ?? CONTEXT_TURNS_DEFAULT,
+    contextMaxChars: validInteger(value.contextMaxChars, CONTEXT_MAX_CHARS_MIN, CONTEXT_MAX_CHARS_MAX)
+      ?? CONTEXT_MAX_CHARS_DEFAULT,
+  }
+}
+
+export function parsePreferences(raw) {
+  if (raw === null || raw === undefined) return DEFAULT_PREFERENCES
+  try { return normalizePreferences(JSON.parse(raw)) ?? DEFAULT_PREFERENCES } catch { return DEFAULT_PREFERENCES }
 }
 
 export function createPreferences(storage = () => globalThis.window?.localStorage, { onSync } = {}) {
-  let snapshot = { model: null }
+  let snapshot = DEFAULT_PREFERENCES
   let memoryOnly = false
   const listeners = new Set()
 
@@ -30,10 +71,21 @@ export function createPreferences(storage = () => globalThis.window?.localStorag
     return target
   }
 
+  function readStored(target) {
+    const raw = target.getItem(STORAGE_KEY)
+    if (raw !== null) return parsePreferences(raw)
+    const legacy = target.getItem(LEGACY_MODEL_KEY)
+    if (legacy === null) return DEFAULT_PREFERENCES
+    try {
+      const model = normalizeModel(JSON.parse(legacy))
+      return model === undefined ? DEFAULT_PREFERENCES : { ...DEFAULT_PREFERENCES, model }
+    } catch { return DEFAULT_PREFERENCES }
+  }
+
   function restore() {
     try {
-      const next = parsePreference(storageOrThrow().getItem(STORAGE_KEY))
-      if (!same(next, snapshot.model)) snapshot = { model: next }
+      const next = readStored(storageOrThrow())
+      if (!samePreferences(next, snapshot)) snapshot = next
       memoryOnly = false
     } catch {
       // Keep the last usable selection if storage is inaccessible.
@@ -42,10 +94,30 @@ export function createPreferences(storage = () => globalThis.window?.localStorag
   }
 
   function onStorage(event) {
-    if (event.key !== STORAGE_KEY && event.key !== null) return
+    if (event.key !== STORAGE_KEY && event.key !== LEGACY_MODEL_KEY && event.key !== null) return
     const previous = snapshot
     restore()
     if (snapshot !== previous) for (const notify of listeners) notify()
+  }
+
+  function persist(target, next) {
+    if (samePreferences(next, DEFAULT_PREFERENCES)) target.removeItem(STORAGE_KEY)
+    else target.setItem(STORAGE_KEY, JSON.stringify(next))
+    target.removeItem(LEGACY_MODEL_KEY)
+  }
+
+  function commit(next) {
+    const previous = snapshot
+    if (!samePreferences(previous, next)) snapshot = next
+    try {
+      persist(storageOrThrow(), next)
+      memoryOnly = false
+    } catch {
+      memoryOnly = true
+    }
+    if (snapshot !== previous) for (const notify of listeners) notify()
+    onSync?.()
+    return true
   }
 
   return {
@@ -66,34 +138,43 @@ export function createPreferences(storage = () => globalThis.window?.localStorag
         if (!listeners.size) globalThis.window?.removeEventListener?.('storage', onStorage)
       }
     },
-    set(next) {
-      const model = normalize(next)
-      if (model === undefined) return false
-      const previous = snapshot
-      if (!same(previous.model, model)) snapshot = { model }
-      try {
-        const target = storageOrThrow()
-        if (model === null) target.removeItem(STORAGE_KEY)
-        else target.setItem(STORAGE_KEY, JSON.stringify(model))
-        memoryOnly = false
-      } catch {
-        memoryOnly = true
-      }
-      if (snapshot !== previous) for (const notify of listeners) notify()
-      onSync?.()
-      return true
+    /** Set the optimizer model, or `null` to follow the conversation's model. */
+    set(model) {
+      const normalized = normalizeModel(model)
+      if (normalized === undefined) return false
+      return commit({ ...snapshot, model: normalized })
     },
-    collect() { return { model: getSnapshot().model } },
+    setInjectContext(value) {
+      if (typeof value !== 'boolean') return false
+      return commit({ ...snapshot, injectContext: value })
+    },
+    setContextTurns(value) {
+      const turns = validInteger(value, CONTEXT_TURNS_MIN, CONTEXT_TURNS_MAX)
+      if (turns === undefined) return false
+      return commit({ ...snapshot, contextTurns: turns })
+    },
+    setContextMaxChars(value) {
+      const maxChars = validInteger(value, CONTEXT_MAX_CHARS_MIN, CONTEXT_MAX_CHARS_MAX)
+      if (maxChars === undefined) return false
+      return commit({ ...snapshot, contextMaxChars: maxChars })
+    },
+    collect() {
+      const current = getSnapshot()
+      return {
+        model: current.model,
+        injectContext: current.injectContext,
+        contextTurns: current.contextTurns,
+        contextMaxChars: current.contextMaxChars,
+      }
+    },
     applyHost(data) {
-      const model = normalize(data?.model)
-      if (model === undefined || same(snapshot.model, model)) return
+      const next = normalizePreferences(data)
+      if (!next || samePreferences(next, snapshot)) return
       try {
-        const target = storageOrThrow()
-        if (model === null) target.removeItem(STORAGE_KEY)
-        else target.setItem(STORAGE_KEY, JSON.stringify(model))
+        persist(storageOrThrow(), next)
         memoryOnly = false
       } catch { memoryOnly = true }
-      snapshot = { model }
+      snapshot = next
       for (const notify of listeners) notify()
     },
   }
@@ -101,10 +182,18 @@ export function createPreferences(storage = () => globalThis.window?.localStorag
 
 export const optimizerPreferences = createPreferences(undefined, { onSync: () => optimizerHostConfig.sync() })
 export const setOptimizerModel = model => optimizerPreferences.set(model)
+export const setInjectContext = value => optimizerPreferences.setInjectContext(value)
+export const setContextTurns = value => optimizerPreferences.setContextTurns(value)
+export const setContextMaxChars = value => optimizerPreferences.setContextMaxChars(value)
 
 const optimizerHostConfig = createHostConfig({
   id: 'prompt-optimizer-silicon-based',
-  defaults: { model: null },
+  defaults: {
+    model: null,
+    injectContext: DEFAULT_PREFERENCES.injectContext,
+    contextTurns: DEFAULT_PREFERENCES.contextTurns,
+    contextMaxChars: DEFAULT_PREFERENCES.contextMaxChars,
+  },
   collect: () => optimizerPreferences.collect(),
   apply: data => optimizerPreferences.applyHost(data),
 })
