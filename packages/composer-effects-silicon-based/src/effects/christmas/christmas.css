@@ -70,9 +70,9 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: -15px;
-  height: 30px;
-  background: left top / 100% 30px no-repeat;
+  top: -9px;
+  height: 18px;
+  background: left top / 100% 18px no-repeat;
   mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent), linear-gradient(var(--sce-dim), var(--sce-dim));
   mask-composite: intersect;
   -webkit-mask-composite: source-in;
@@ -158,47 +158,24 @@
   animation-name: sce-xmas-flake-fall;
 }
 
-/* Frost in three corners, the way 落雪与冰霜 draws it: fine crystals with a
-   rime wash, fading away from the corner. It sits behind the text and
-   appears once the ribbon has grown. */
-.sce-frost {
+/* Two small drifts of snow on the bottom edge, each with a few snowflakes
+   and gold stars. They stand clear of the buttons, sit behind the text and
+   appear once the ribbon has grown. */
+.sce-xmas-pile {
   position: absolute;
-  display: block;
-  fill: var(--sce-ice);
-  --sce-rime: color-mix(in srgb, var(--sce-snow) 18%, transparent);
-  background:
-    radial-gradient(ellipse 70% 90% at 0 0, color-mix(in srgb, var(--sce-snow) 32%, transparent), transparent),
-    linear-gradient(var(--sce-rime), transparent 15px),
-    linear-gradient(90deg, var(--sce-rime), transparent 12px);
-  mask-image: radial-gradient(ellipse 100% 100% at 0 0, #000 8%, #0008 47%, transparent);
-  animation: sce-frost-reveal .9s ease-out 4.6s both;
+  bottom: 1px;
+  width: 58px;
+  height: auto;
+  animation: sce-fade 1.2s ease-out 4.6s both;
 }
 
-@keyframes sce-frost-reveal {
-  from {
-    opacity: 0;
-  }
+.sce-xmas-pile-a {
+  left: 24%;
 }
 
-.sce-frost-br {
-  right: 0;
-  bottom: 0;
-  transform: scale(-1);
-  opacity: .36;
-}
-
-.sce-frost-bl {
-  left: 0;
-  bottom: 0;
-  transform: scaleY(-1);
-  opacity: .6;
-}
-
-.sce-frost-tr {
-  right: 0;
-  top: 0;
+.sce-xmas-pile-b {
+  right: 24%;
   transform: scaleX(-1);
-  opacity: .72;
 }
 
 @keyframes sce-xmas-flake-fall {
@@ -276,7 +253,7 @@
   .sce-xmas-snow,
   .sce-xmas-ribbon,
   .sce-xmas-holly,
-  .sce-frost {
+  .sce-xmas-pile {
     animation: none;
     clip-path: none;
   }

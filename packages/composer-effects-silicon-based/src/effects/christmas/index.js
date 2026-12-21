@@ -6,10 +6,9 @@ import holidayCss from '../holiday.css'
 import snow from './snow.webp'
 import ribbon from './ribbon.webp'
 import holly from './holly.webp'
+import pile from './pile.webp'
 import santa from './santa.webp'
 import css from './christmas.css'
-// The frost in the card's corners is the one 落雪与冰霜 draws.
-import { createFrost } from '../snow-frost/frost.js'
 
 const h = React.createElement
 
@@ -35,8 +34,15 @@ function edge() {
   )
 }
 
-// A few soft snowflakes drifting down, and Santa's sleigh swooping from right
-// to left every 46 seconds.
+// Two small drifts of snow on the card's bottom edge, each with a few
+// snowflakes and gold stars. They stand clear of the buttons and sit behind
+// the text.
+function inside() {
+  return ['a', 'b'].map(key => h('img', {
+    key, className: `sce-xmas-pile sce-xmas-pile-${key}`, src: pile, alt: '', draggable: false,
+  }))
+}
+
 function sky() {
   const rnd = seededRandom(0x5c2)
   const depths = [
@@ -71,7 +77,7 @@ export default {
   id: 'christmas',
   label: { en: 'Christmas', zh: '圣诞节' },
   createOverlay() {
-    return { css: holidayCss + css, edge: edge(), content: createFrost() }
+    return { css: holidayCss + css, edge: edge(), content: inside() }
   },
   createSky() {
     return { css: holidayCss + css, content: sky() }
