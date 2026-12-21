@@ -6,6 +6,7 @@ import holidayCss from '../holiday.css'
 import snow from './snow.webp'
 import ribbon from './ribbon.webp'
 import holly from './holly.webp'
+import flake from './flake.webp'
 import santa from './santa.webp'
 import css from './christmas.css'
 
@@ -22,6 +23,16 @@ function edge() {
     h('div', { key: 'ribbon', className: 'sce-xmas-ribbon', style: { backgroundImage: `url("${ribbon}")` } }),
     h('img', { key: 'holly', className: 'sce-xmas-holly', src: holly, alt: '', draggable: false }),
   )
+}
+
+// A few snowflakes and gilt stars just inside the card's edges. They sit
+// behind the text.
+function inside() {
+  const flakes = ['a', 'b', 'c', 'd', 'e'].map(key => h('img', {
+    key, className: `sce-xmas-inner sce-xmas-inner-${key}`, src: flake, alt: '', draggable: false,
+  }))
+  const stars = ['a', 'b'].map(key => h('i', { key: `star-${key}`, className: `sce-xmas-inner-star sce-xmas-inner-star-${key}` }))
+  return [...flakes, ...stars]
 }
 
 // Soft snowflakes in three depths: far ones are small, faint and blurred,
@@ -83,7 +94,7 @@ export default {
   id: 'christmas',
   label: { en: 'Christmas', zh: '圣诞节' },
   createOverlay() {
-    return { css: holidayCss + css, edge: edge(), content: [] }
+    return { css: holidayCss + css, edge: edge(), content: inside() }
   },
   createSky() {
     return { css: holidayCss + css, content: sky() }

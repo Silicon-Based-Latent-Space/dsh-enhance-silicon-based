@@ -15,8 +15,8 @@
   );
   /* The alpha of this colour is how strongly the edge decoration shows. */
   --sce-dim: light-dark(
-    color-mix(in srgb, var(--dsw-alias-label-primary) 72%, transparent),
-    color-mix(in srgb, var(--dsw-alias-label-primary) 78%, transparent)
+    color-mix(in srgb, var(--dsw-alias-label-primary) 66%, transparent),
+    color-mix(in srgb, var(--dsw-alias-label-primary) 74%, transparent)
   );
   --sce-snow-dim: light-dark(
     color-mix(in srgb, var(--dsw-alias-label-primary) 50%, transparent),
@@ -48,16 +48,17 @@
 }
 
 /* The ribbon winds along the top edge, red with its green back showing at
-   each turn. It weaves: on the way down it passes in front of the card, on
-   the way up it runs behind the edge. It grows from the left corner to the
-   right the first time the atmosphere is shown. */
+   each turn. Its red face passes in front of the card; the green back runs
+   behind the edge, so only the part above the edge shows. It grows from the
+   left corner to the right the first time the atmosphere is shown. */
 .sce-xmas-ribbon {
   position: absolute;
   left: 0;
   right: 0;
-  top: -11px;
-  height: 24px;
-  background: left top / auto 24px repeat-x;
+  top: -10px;
+  height: 22px;
+  background: left top / 150px 22px repeat-x;
+  filter: saturate(.9);
   mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent), linear-gradient(var(--sce-dim), var(--sce-dim));
   mask-composite: intersect;
   -webkit-mask-composite: source-in;
@@ -88,6 +89,71 @@
     opacity: 0;
     transform: scale(.2) rotate(-24deg);
   }
+}
+
+/* A few snowflakes and gilt stars just inside the card's edges; they sit
+   behind the text and fade in once the ribbon has grown. */
+.sce-xmas-inner {
+  position: absolute;
+  width: var(--sce-size);
+  height: auto;
+  opacity: var(--sce-o);
+  animation: sce-fade .9s ease-out 4.6s both;
+}
+
+.sce-xmas-inner-a {
+  left: 6px;
+  top: 30%;
+  --sce-size: 15px;
+  --sce-o: .9;
+}
+
+.sce-xmas-inner-b {
+  left: 3px;
+  bottom: 3px;
+  --sce-size: 11px;
+  --sce-o: .75;
+}
+
+.sce-xmas-inner-c {
+  left: 58%;
+  top: 17px;
+  --sce-size: 12px;
+  --sce-o: .8;
+}
+
+.sce-xmas-inner-d {
+  right: 7px;
+  top: 52%;
+  --sce-size: 12px;
+  --sce-o: .8;
+}
+
+.sce-xmas-inner-e {
+  right: 34px;
+  bottom: 2px;
+  --sce-size: 10px;
+  --sce-o: .7;
+}
+
+.sce-xmas-inner-star {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: var(--sce-gold);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: sce-xmas-star-twinkle 4.4s ease-in-out 4.6s infinite both;
+}
+
+.sce-xmas-inner-star-a {
+  left: 10px;
+  top: 47%;
+}
+
+.sce-xmas-inner-star-b {
+  right: 98px;
+  top: 22px;
+  animation-delay: -1.7s;
 }
 
 .sce-xmas-flake {
@@ -227,7 +293,8 @@
 @media (prefers-reduced-motion: reduce) {
   .sce-xmas-snow,
   .sce-xmas-ribbon,
-  .sce-xmas-holly {
+  .sce-xmas-holly,
+  .sce-xmas-inner {
     animation: none;
     clip-path: none;
   }
