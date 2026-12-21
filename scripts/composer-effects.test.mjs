@@ -294,16 +294,17 @@ test('节日氛围的选择写入宿主偏好，也能从宿主偏好恢复', as
   assert.equal(g.settings().value, 'spring-festival')
 })
 
-test('节日装饰各归其位：圣诞是雪、丝带、冬青和火花，春节是环绕的线描', () => {
+test('节日装饰各归其位：圣诞是雪、绕角的丝带、冬青和火花，春节是环绕的线描', () => {
   const f = fixture('christmas')
   const [style, edge, fx] = f.overlay().children
   assert.equal(edge.props.className, 'sce-edge', 'christmas')
-  const [halo, snow, ribbon, snowFront, ...rest] = flatten(edge.children)
+  const [halo, snow, cornerL, cornerR, snowFront, ...rest] = flatten(edge.children)
   assert.equal(halo.props.className, 'sce-xmas-halo', 'christmas')
   assert.equal(snow.props.className, 'sce-xmas-snow', 'christmas')
   assert.match(snow.props.style.backgroundImage, /^url\("data:image\/webp;base64,/, 'christmas')
-  assert.equal(ribbon.props.className, 'sce-xmas-ribbon', 'christmas')
-  assert.match(ribbon.props.style.backgroundImage, /^url\("data:image\/webp;base64,/, 'christmas')
+  assert.equal(cornerL.props.className, 'sce-xmas-corner sce-xmas-corner-l', 'christmas')
+  assert.equal(cornerR.props.className, 'sce-xmas-corner sce-xmas-corner-r', 'christmas')
+  assert.ok(/^data:image\/webp;base64,/.test(cornerL.props.src) && cornerL.props.src === cornerR.props.src, '两个角共用一张丝带图')
   assert.equal(snowFront.props.className, 'sce-xmas-snow sce-xmas-snow-front', 'christmas')
   const pictures = rest.filter(node => node.type === 'img')
   assert.equal(pictures.filter(node => node.props.className.includes('sce-xmas-tuft')).length, 2, '丝带两端各一丛雪')

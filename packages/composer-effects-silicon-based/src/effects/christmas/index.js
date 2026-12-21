@@ -4,7 +4,7 @@ import holidayCss from '../holiday.css'
 // Generated with gpt-image-2.6, then trimmed to the subject, downscaled and
 // cleaned at the alpha edge.
 import snow from './snow.webp'
-import ribbon from './ribbon.webp'
+import corner from './corner.webp'
 import holly from './holly.webp'
 import tuft from './tuft.webp'
 import santa from './santa.webp'
@@ -13,9 +13,9 @@ import css from './christmas.css'
 const h = React.createElement
 
 // A warm glow behind the top edge, a thin drift of snow on it, a satin ribbon
-// running in and out of the snow with a clump of snow over each end, three
-// sprigs of holly at the right and gilt sparks on the snow. The ribbon grows
-// from its left end to its right the first time the atmosphere is shown.
+// wrapped round each of the two top corners with a clump of snow over its end
+// on the top edge, three sprigs of holly at the right and gilt sparks on the
+// snow. The ribbons appear once the snow has settled.
 function edge() {
   const drift = { backgroundImage: `url("${snow}")` }
   return h(
@@ -23,7 +23,9 @@ function edge() {
     { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
     h('div', { key: 'halo', className: 'sce-xmas-halo' }),
     h('div', { key: 'snow', className: 'sce-xmas-snow', style: drift }),
-    h('div', { key: 'ribbon', className: 'sce-xmas-ribbon', style: { backgroundImage: `url("${ribbon}")` } }),
+    ['l', 'r'].map(key => h('img', {
+      key: `corner-${key}`, className: `sce-xmas-corner sce-xmas-corner-${key}`, src: corner, alt: '', draggable: false,
+    })),
     h('div', { key: 'snow-front', className: 'sce-xmas-snow sce-xmas-snow-front', style: drift }),
     ['a', 'b'].map(key => h('img', {
       key: `tuft-${key}`, className: `sce-xmas-tuft sce-xmas-tuft-${key}`, src: tuft, alt: '', draggable: false,
