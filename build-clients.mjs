@@ -8,6 +8,12 @@ const packages = fileURLToPath(new URL('./packages/', import.meta.url))
 const mode = process.argv[2]
 if (mode && !['--check', '--watch'].includes(mode)) throw new Error(`Unexpected option ${mode}`)
 
+// Shared module base answered by the DSH shell at runtime: React (ui-react) and
+// the official control library (ui-primitives). Keeping them external leaves a
+// bare require() in the factory that the host module table resolves, so plugins
+// reuse the official controls and their styles instead of redrawing them.
+const sharedExternals = ['react', '@deepseek-ai/dsh-client-ui-primitives/client']
+
 // Keep the worker self-contained inside the one file served by DSH. Its source
 // stays a string until the first completed diagram needs a layout engine.
 const inlineWorker = {
@@ -33,7 +39,7 @@ async function bundle(dir) {
     bundle: true,
     format: 'iife',
     globalName: 'client',
-    external: ['react'],
+    external: sharedExternals,
     plugins: [inlineWorker],
     loader: { '.css': 'text', '.svg': 'dataurl' },
     charset: 'utf8',

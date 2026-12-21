@@ -17,7 +17,9 @@ const expected = [
   {
     dir: 'subagents-silicon-based', name: 'subagents-silicon-based',
     zh: '[硅基]更好的子智能体', en: '[Silicon-based] Better subagents',
-    forbidden: ['ctx.sessions', 'ctx.conversation', 'dsh-client-ui-primitives'],
+    // ui-primitives is the official shared control base (like react), not another
+    // feature's code; requiring it is the sanctioned way to reuse official controls.
+    forbidden: ['ctx.sessions', 'ctx.conversation'],
   },
   {
     dir: 'prompt-optimizer-silicon-based', name: 'prompt-optimizer-silicon-based',

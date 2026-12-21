@@ -1,4 +1,5 @@
 import React from 'react'
+import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { SubagentPicker } from './SubagentsSettings.js'
 import { routeKey } from './settings.js'
 import { PERMISSIONS } from './templates.js'
@@ -250,7 +251,7 @@ export function TemplatesManager({ active, store, t, controller, ...hooks }) {
   return h('div', { className: 'sbs-tpl', ref: list, 'aria-busy': busy },
     h('div', { className: 'sbs-tpl-head' },
       h('h2', { className: 'sbs-heading' }, t('tplTitle')),
-      h('button', { type: 'button', className: 'sbs-save', 'data-template-action': '', 'aria-haspopup': 'dialog', disabled: busy, onClick: startCreate }, t('tplCreate'))),
+      h(Button, { variant: 'primary', size: 'sm', 'data-template-action': '', 'aria-haspopup': 'dialog', disabled: busy, onClick: startCreate }, t('tplCreate'))),
     editor,
     confirm,
     !editing && error && h('p', { className: 'sbs-invalid', role: 'alert' }, t(error)),
@@ -259,7 +260,7 @@ export function TemplatesManager({ active, store, t, controller, ...hooks }) {
     state.status === 'error'
       ? h('div', { className: 'sbs-catalog-error', role: 'alert' },
         h('span', null, t('tplLoadFailed')),
-        h('button', { type: 'button', disabled: busy, onClick: () => { void store.load() } }, t('retry'))) : null,
+        h(Button, { variant: 'ghost', size: 'sm', disabled: busy, onClick: () => { void store.load() } }, t('retry'))) : null,
     state.items.length === 0 && state.status === 'ready'
       ? h('p', { className: 'sbs-notice' }, t('tplEmpty')) : null,
     h('div', { className: 'sbs-tpl-list' },
@@ -273,6 +274,6 @@ export function TemplatesManager({ active, store, t, controller, ...hooks }) {
             `${modelLabel(item)} · ${permissionLabel(t, item.permission)}`),
           unauthorized(item.model) && h('p', { className: 'sbs-invalid' }, t('tplUnauthorized'))),
         h('div', { className: 'sbs-tpl-card-actions' },
-          h('button', { type: 'button', className: 'sbs-reset', 'data-template-action': item.id, 'aria-haspopup': 'dialog', 'aria-label': `${t('tplEdit')} ${displayName(item)}`, disabled: busy || (item.id === DEFAULT_ID && modelsPending), onClick: () => startEdit(item) }, t('tplEdit')),
-          item.id !== DEFAULT_ID && h('button', { type: 'button', className: 'sbs-reset', 'aria-haspopup': 'dialog', 'aria-label': `${t('tplDelete')} ${item.name}`, disabled: busy, onClick: () => { setError(null); returnId.current = item.id; setDeleting(item.id) } }, t('tplDelete')))))))
+          h(Button, { variant: 'ghost', size: 'sm', 'data-template-action': item.id, 'aria-haspopup': 'dialog', 'aria-label': `${t('tplEdit')} ${displayName(item)}`, disabled: busy || (item.id === DEFAULT_ID && modelsPending), onClick: () => startEdit(item) }, t('tplEdit')),
+          item.id !== DEFAULT_ID && h(Button, { variant: 'ghost', size: 'sm', 'aria-haspopup': 'dialog', 'aria-label': `${t('tplDelete')} ${item.name}`, disabled: busy, onClick: () => { setError(null); returnId.current = item.id; setDeleting(item.id) } }, t('tplDelete')))))))
 }

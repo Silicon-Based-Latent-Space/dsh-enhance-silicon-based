@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
 import { fileURLToPath } from 'node:url'
+import { clientRequire } from '../primitives-stub.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const failures = []
@@ -76,10 +77,7 @@ for (const expected of cases) {
   let mod
   const react = { createElement: (type, props, ...children) => ({ type, props, children }) }
   try {
-    mod = definition.factory(id => {
-      if (id !== 'react') throw new Error(`Unexpected runtime dependency ${id}`)
-      return react
-    })
+    mod = definition.factory(id => clientRequire(react, id))
   } catch (error) {
     check(`${expected.dir}: factory 可执行`, false, error.message)
     continue

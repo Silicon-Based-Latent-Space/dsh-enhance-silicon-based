@@ -1,4 +1,5 @@
 import React from 'react'
+import { Button, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { ModelPicker } from '../../model-picker-silicon-based/src/ModelPicker.js'
 import { createModelDirectory } from '../../settings-silicon-based/src/model-catalog.js'
 import { PICKER_LABELS } from './locale.js'
@@ -84,7 +85,7 @@ export function SubagentsSettings({ controller, t, ...hooks }) {
     state.catalogStatus === 'loading' && h('p', { className: 'sbs-notice', role: 'status' }, t('loading')),
     state.catalogStatus === 'error' && h('div', { className: 'sbs-catalog-error', role: 'alert' },
       h('span', null, t('loadFailed')),
-      h('button', { type: 'button', disabled: state.saving, onClick: () => controller.refreshCatalog() }, t('retry'))),
+      h(Button, { variant: 'ghost', size: 'sm', disabled: state.saving, onClick: () => controller.refreshCatalog() }, t('retry'))),
     state.catalogStatus === 'ready' && !state.groups.some(group => group.models.length) && !state.catalogFailures.length
       && h('p', { className: 'sbs-notice', role: 'status' }, t('empty')),
     state.catalogFailures.length > 0 && h('p', { className: 'sbs-notice', role: 'status' }, t('partial')))
@@ -124,10 +125,10 @@ export function SubagentsSettings({ controller, t, ...hooks }) {
     h('div', { className: 'sbs-permission' },
       h('div', { className: 'sbs-toggle-row' },
         h('span', { className: 'sbs-toggle-label' }, t('toggle')),
-        h('button', {
-          type: 'button', role: 'switch', 'aria-checked': state.enabled, className: 'sbs-switch',
-          disabled, onClick: controller.toggleEnabled, 'aria-label': t('toggle'), 'aria-describedby': `${id}-toggle`,
-        }, h('span', { className: 'sbs-thumb', 'aria-hidden': true }))),
+        h(Switch, {
+          checked: state.enabled, onChange: controller.toggleEnabled, label: t('toggle'),
+          disabled, describedBy: `${id}-toggle`,
+        })),
       h('p', { className: 'sbs-hint', id: `${id}-toggle` }, t(state.enabled ? 'toggleOnHint' : 'toggleOffHint'))),
     state.enabled && catalogFeedback, allowList)
 
@@ -137,11 +138,11 @@ export function SubagentsSettings({ controller, t, ...hooks }) {
     state.conflicted && h('p', { className: 'sbs-invalid', role: 'status' }, t('conflict')),
     h('footer', { className: 'sbs-footer' },
       state.failed && !state.conflicted && h('p', { className: 'sbs-failed', role: 'alert' }, t('saveFailed')),
-      h('button', {
-        type: 'button', className: 'sbs-save', disabled: !state.dirty || state.invalid || disabled,
+      h(Button, {
+        variant: 'primary', size: 'sm', disabled: !state.dirty || state.invalid || disabled,
         onClick: () => { void controller.save() },
       }, t(state.saving ? 'saving' : 'save')),
-      state.dirty && h('button', {
-        type: 'button', className: 'sbs-reset', disabled: state.saving, onClick: controller.discard,
+      state.dirty && h(Button, {
+        variant: 'ghost', size: 'sm', disabled: state.saving, onClick: controller.discard,
       }, t('discard'))))
 }

@@ -68,6 +68,7 @@ import { dictionaries, PICKER_LABELS } from '../packages/subagents-silicon-based
 import { createSettingsController, LIMITS_NS, MODELS_NS, pickerGroups } from '../packages/subagents-silicon-based/src/settings.js'
 import { createTemplateStore, PERMISSIONS } from '../packages/subagents-silicon-based/src/templates.js'
 import { withRuntime } from './runtime-fixture.mjs'
+import { PRIMITIVES_ID, primitivesStub } from './primitives-stub.mjs'
 
 // ---- 合并自 scripts/test-subagents-settings.mjs ----
 {
@@ -465,7 +466,7 @@ test('both locales cover the same fields, model picker and template permissions'
 function mountManager({ store, controller }) {
   const { outputFiles } = buildSync({
     entryPoints: [fileURLToPath(new URL('../packages/subagents-silicon-based/src/TemplatesManager.js', import.meta.url))],
-    bundle: true, write: false, format: 'cjs', external: ['react'], loader: { '.svg': 'text', '.css': 'text' },
+    bundle: true, write: false, format: 'cjs', external: ['react', PRIMITIVES_ID], loader: { '.svg': 'text', '.css': 'text' },
   })
   const hooks = [], effects = [], actions = []
   let index = 0
@@ -489,7 +490,7 @@ function mountManager({ store, controller }) {
     },
   }
   const module = { exports: {} }
-  vm.runInNewContext(outputFiles[0].text, { module, require: () => react })
+  vm.runInNewContext(outputFiles[0].text, { module, require: id => (id === PRIMITIVES_ID ? primitivesStub : react) })
   const modal = { showModal: () => actions.push('show'), close: () => actions.push('close') }
   const nameInput = { focus: () => actions.push('focus') }
   const list = { querySelectorAll: () => ['', 'default', 'old'].map(id => ({ dataset: { templateAction: id }, focus: () => actions.push(`return-${id}`) })) }
@@ -512,7 +513,7 @@ function mountManager({ store, controller }) {
       else if (n.type === 'button') n.props.ref.current = { focus: () => actions.push('focus-confirm') }
     }
     for (const effect of effects.splice(0)) effect()
-    return { dialog, name, nodes, actions, button: key => nodes.find(n => n.type === 'button' && n.children[0] === key).props }
+    return { dialog, name, nodes, actions, button: key => nodes.find(n => (n.type === 'button' || n.type === primitivesStub.Button) && n.children[0] === key).props }
   }
   return render
 }
