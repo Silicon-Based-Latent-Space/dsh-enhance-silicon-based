@@ -27,61 +27,49 @@ function ridgePath() {
   return `${d}L1000 14`
 }
 
-// A four-point star centred on (x, y).
-function star(x, y, r) {
-  const k = r * 0.32
-  return `M${x} ${y - r}L${x + k} ${y - k}L${x + r} ${y}L${x + k} ${y + k}L${x} ${y + r}L${x - k} ${y + k}L${x - r} ${y}L${x - k} ${y - k}Z`
-}
-
-// One firework in the frost's own language: two rings of thin wedges around an
-// open core, a dot beyond the end of every long ray and a small star at the
-// centre. Rays and dots are each batched into one path.
-function burst(cx, cy, R, rays, seed) {
+// A corner of small fireworks, drawn the way the frost draws its crystals:
+// many tiny bursts of thin wedges, densest at the corner, with fine dust
+// between them. The bursts are split into three groups so they can breathe
+// out of phase. Drawn for the top-left corner; CSS flips it for the others.
+function sparkle(seed, width, height) {
   const rnd = seededRandom(seed)
-  const lines = []
-  const tips = []
-  const wedge = (angle, from, to, thickness) => {
-    const dx = Math.cos(angle)
-    const dy = Math.sin(angle)
-    lines.push(`M${point(cx + dx * from, cy + dy * from)}L${point(cx + dx * to, cy + dy * to)}L${point(cx + dx * from - dy * thickness, cy + dy * from + dx * thickness)}Z`)
+  const groups = [[], [], []]
+  const dust = []
+  const burst = (x, y, R, group) => {
+    const turn = rnd() * TAU
+    const rays = R > 9.5 ? 12 : 10
+    for (let k = 0; k < rays; k++) {
+      const a = turn + k * TAU / rays
+      const from = R * 0.2
+      const to = R * (k % 2 ? 0.62 : 1)
+      const dx = Math.cos(a)
+      const dy = Math.sin(a)
+      group.push(`M${point(x + dx * from, y + dy * from)}L${point(x + dx * to, y + dy * to)}L${point(x + dx * from - dy * R * 0.07, y + dy * from + dx * R * 0.07)}Z`)
+    }
+    dust.push(dot(x, y, R * 0.1))
   }
-  for (let i = 0; i < rays; i++) {
-    const angle = (i + (rnd() - 0.5) * 0.5) / rays * TAU
-    const long = i % 2 === 0
-    const from = R * (long ? 0.34 : 0.16)
-    const to = R * (long ? 0.86 + rnd() * 0.14 : 0.48 + rnd() * 0.14)
-    wedge(angle, from, to, R * (long ? 0.034 : 0.026))
-    if (long) tips.push(dot(cx + Math.cos(angle) * (to + R * 0.07), cy + Math.sin(angle) * (to + R * 0.07), R * 0.03))
+  const start = Math.floor(rnd() * 3)
+  for (let i = 0; i < Math.round(width * height / 900); i++) {
+    const R = 5.5 + rnd() * 7.5
+    burst(R + (width - 2 * R) * rnd() ** 1.3, R + (height - 2 * R) * rnd() ** 1.3, R, groups[(i + start) % 3])
   }
-  return { lines: lines.join(''), tips: tips.join('') }
+  for (let i = 0; i < width * 1.5; i++) {
+    dust.push(dot(width * rnd() ** 2, height * rnd() ** 1.5, 0.3 + rnd() ** 3 * 0.6))
+  }
+  return { groups: groups.map(group => group.join('')), dust: dust.join('') }
 }
 
-function firework(key, tone, cx, cy, R, rays, seed, delay) {
-  const { lines, tips } = burst(cx, cy, R, rays, seed)
-  return h(
-    'g',
-    {
-      key, className: `sce-cny-burst ${tone}`,
-      style: { '--sce-px': `${cx}px`, '--sce-py': `${cy}px`, '--sce-delay': `${delay}s` },
-    },
-    h('path', { className: 'ray', d: lines }),
-    h('path', { className: 'tip', d: tips }),
-    h('path', { className: 'core sce-twinkle', d: star(cx, cy, R * 0.16) }),
-  )
-}
+const CORNERS = [['tr', 0x7c1a1, 156, 72], ['bl', 0x7c1a2, 68, 43], ['br', 0x7c1a3, 62, 40]]
 
-// The corner piece, drawn in a 176 x 64 box so it clears the composer's
-// bottom row: three bursts that bloom, hang and fade in turn.
-function ornament() {
+function corner([key, seed, width, height]) {
+  const { groups, dust } = sparkle(seed, width, height)
   return h(
     'svg',
-    {
-      key: 'firework', className: 'sce-ornament sce-cny-firework', width: 176, height: 64, viewBox: '0 0 176 64',
-      'aria-hidden': 'true',
-    },
-    firework('gold', 'gold', 126, 26, 21, 28, 0x6f1e, 0),
-    firework('red', 'red', 78, 21, 14, 20, 0x6f1f, -3),
-    firework('small', 'gold', 48, 34, 8.5, 14, 0x6f20, -6),
+    { key, className: `sce-ornament sce-cny-spark sce-cny-spark-${key}`, width, height, 'aria-hidden': 'true' },
+    h('path', { className: 'ray gold sce-twinkle', d: groups[0], style: { '--sce-delay': '0s' } }),
+    h('path', { className: 'ray red sce-twinkle', d: groups[1], style: { '--sce-delay': '-1.7s' } }),
+    h('path', { className: 'ray gold sce-twinkle', d: groups[2], style: { '--sce-delay': '-3.3s' } }),
+    h('path', { className: 'dust', d: dust }),
   )
 }
 
@@ -121,7 +109,7 @@ export default {
       h('path', { d }),
       h('path', { className: 'sce-glint', d, pathLength: 1000 }),
     )
-    return { css: holidayCss + css, edge, content: ornament() }
+    return { css: holidayCss + css, edge, content: CORNERS.map(corner) }
   },
   createSky() {
     return { css: holidayCss + css, content: dustfall() }

@@ -1,10 +1,14 @@
 import React from 'react'
-import { round, seededRandom } from '../particles.js'
+import { particles, round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
 import css from './christmas.css'
 
 const h = React.createElement
 const point = (x, y) => `${round(x, 1)} ${round(y, 1)}`
+const dot = (x, y, r) => {
+  const s = round(r, 1)
+  return `M${point(x - r, y)}a${s} ${s} 0 1 0 ${round(r * 2, 1)} 0a${s} ${s} 0 1 0 ${round(-r * 2, 1)} 0Z`
+}
 
 // A low drift along the top edge that tapers into both corners.
 function ridgePath() {
@@ -20,101 +24,75 @@ function ridgePath() {
   return `${d}L1000 14`
 }
 
-// A four-point star centred on (x, y).
-function star(x, y, r) {
-  const k = r * 0.32
-  return `M${x} ${y - r}L${x + k} ${y - k}L${x + r} ${y}L${x + k} ${y + k}L${x} ${y + r}L${x - k} ${y + k}L${x - r} ${y}L${x - k} ${y - k}Z`
-}
-
-// A fir grown from frost crystals: a trunk, tiers of boughs that shorten
-// toward the top, and needles along every bough. Each crystal is a thin wedge
-// with a lighter facet along one side, batched into one path per tone.
-function fir(cx, base, height, half, tiers) {
-  const ice = []
+// A pine corner, drawn the way the frost draws its crystals: boughs radiate
+// from the corner and run along both edges, every bough carries needles on
+// both sides and a lighter facet along its stem, and berries sit in small
+// clusters. Needles, facets and berries are each batched into one path. The
+// corner is always drawn at the top left; CSS flips it for the others.
+function pine(seed, width, height) {
+  const rnd = seededRandom(seed)
+  const needles = []
   const facets = []
-  const tips = []
-  const crystal = (x, y, angle, length, thickness) => {
+  const berries = []
+  const shard = (out, x, y, angle, length, thickness) => {
     const dx = Math.cos(angle)
     const dy = Math.sin(angle)
-    const spine = `M${point(x, y)}L${point(x + dx * length, y + dy * length)}`
-    ice.push(`${spine}L${point(x - dy * thickness, y + dx * thickness)}Z`)
-    facets.push(`${spine}L${point(x + dy * thickness * .6, y - dx * thickness * .6)}Z`)
+    out.push(`M${point(x, y)}L${point(x + dx * length, y + dy * length)}L${point(x - dy * thickness, y + dx * thickness)}Z`)
   }
-  crystal(cx, base, -Math.PI / 2, height, 1.3)
-  for (let i = 0; i < tiers; i++) {
-    const t = i / (tiers - 1)
-    const y = base - height * (0.12 + 0.74 * t)
-    const reach = half * (1 - t * 0.8)
-    for (const side of [-1, 1]) {
-      const angle = side > 0 ? 0.2 : Math.PI - 0.2
-      const dx = Math.cos(angle)
-      const dy = Math.sin(angle)
-      crystal(cx, y, angle, reach, 0.85)
-      for (let d = 3; d < reach - 1.5; d += 3) {
-        const needle = Math.min(4.6, (reach - d) * 0.55 + 1.2)
-        for (const turn of [-1, 1]) {
-          crystal(cx + dx * d, y + dy * d, angle + turn * 1.02, needle, 0.38)
-        }
+  const bough = (x, y, angle, length, thickness) => {
+    const dx = Math.cos(angle)
+    const dy = Math.sin(angle)
+    shard(needles, x, y, angle, length, thickness)
+    shard(facets, x, y, angle, length, thickness * 0.6)
+    for (let d = 2 + rnd() * 2; d < length; d += 1.7 + rnd() * 1.5) {
+      const reach = Math.min(7, (length - d) * 0.45 + 2.4) * (0.7 + rnd() * 0.5)
+      for (const side of [-1, 1]) {
+        shard(needles, x + dx * d, y + dy * d, angle + side * (0.8 + rnd() * 0.3), reach, 0.34)
       }
-      tips.push([cx + dx * reach, y + dy * reach])
     }
   }
-  return { ice: ice.join(''), facets: facets.join(''), tips }
+  for (let i = 0; i < 4; i++) bough(5, 5, (i + rnd()) * Math.PI / 8, 20 + rnd() * 22, 0.9)
+  for (let x = 12; x < width; x += 6 + rnd() * 12) bough(x, 0, 1 + rnd() * 0.8, (8 + rnd() * 20) * (1 - 0.65 * x / width), 0.7)
+  for (let y = 14; y < height; y += 7 + rnd() * 9) bough(0, y, rnd() * 0.55 - 0.15, 10 + rnd() * 20, 0.7)
+  for (let i = 0; i < 7; i++) {
+    const x = 12 + (width - 16) * rnd() ** 1.6
+    const y = 10 + (height - 14) * rnd() ** 1.4
+    for (let k = 0; k < 1 + Math.floor(rnd() * 3); k++) {
+      berries.push(dot(x + (rnd() - 0.5) * 5, y + (rnd() - 0.5) * 5, 0.8 + rnd() * 0.5))
+    }
+  }
+  return { needles: needles.join(''), facets: facets.join(''), berries: berries.join('') }
 }
 
-// The corner piece, drawn in a 72 x 56 box so it clears the composer's bottom
-// row: the fir on a small mound, a star at its tip and a bauble on four bough
-// ends.
-const BAUBLES = [[0, 'red', 0], [3, 'gold', -1.1], [4, 'red', -2.2], [7, 'gold', -3.3]]
+const CORNERS = [['tr', 0x9a1e1, 156, 72], ['bl', 0x9a1e2, 68, 43], ['br', 0x9a1e3, 62, 40]]
 
-function ornament() {
-  const cx = 36
-  const { ice, facets, tips } = fir(cx, 48, 39, 17, 5)
+function corner([key, seed, width, height]) {
+  const { needles, facets, berries } = pine(seed, width, height)
   return h(
     'svg',
-    {
-      key: 'fir', className: 'sce-ornament sce-xmas-fir', width: 72, height: 56, viewBox: '0 0 72 56',
-      'aria-hidden': 'true',
-    },
-    h('path', { className: 'ice', d: ice }),
+    { key, className: `sce-ornament sce-xmas-pine sce-xmas-pine-${key}`, width, height, 'aria-hidden': 'true' },
+    h('path', { className: 'needle', d: needles }),
     h('path', { className: 'facet', d: facets }),
-    h('path', { className: 'mound', d: `M8 51Q${cx} 43.5 64 51` }),
-    h('path', { className: 'star sce-twinkle', d: star(cx, 5.2, 4.2) }),
-    BAUBLES.map(([index, tone, delay], i) => h('circle', {
-      key: `bauble${i}`, className: `${tone} sce-twinkle`, cx: tips[index][0], cy: tips[index][1], r: 1.5,
-      style: { '--sce-delay': `${delay}s` },
-    })),
+    h('path', { className: 'berry', d: berries }),
   )
 }
 
-// Slow snow with a few gilt stars that breathe in place.
-function sky() {
-  const rnd = seededRandom(0x5c2)
-  const flakes = Array.from({ length: 40 }, (_, key) => {
+// The snow drift's own sky, with every seventh flake gilt.
+function snowfall() {
+  let index = 0
+  return particles('sce-fall sce-xmas-flake', 56, 0x5c1, rnd => {
     const duration = 8 + rnd() * 14
-    return h('i', {
-      key: `flake${key}`, className: 'sce-fall sce-xmas-flake',
-      style: {
-        '--sce-x': `${round(rnd() * 100, 1)}%`,
-        '--sce-size': `${round(0.8 + rnd() ** 2.1 * 3, 1)}px`,
-        '--sce-dur': `${round(duration, 2)}s`,
-        '--sce-delay': `-${round(rnd() * duration, 2)}s`,
-        '--sce-drift': `${round((rnd() - 0.5) * 30, 1)}px`,
-        '--sce-o': String(round(0.25 + rnd() * 0.65, 2)),
-      },
-    })
+    const flake = {
+      '--sce-x': `${round(rnd() * 100, 1)}%`,
+      '--sce-size': `${round(0.8 + rnd() ** 2.1 * 3.4, 1)}px`,
+      '--sce-dur': `${round(duration, 2)}s`,
+      '--sce-delay': `-${round(rnd() * duration, 2)}s`,
+      '--sce-drift': `${round((rnd() - 0.5) * 30, 1)}px`,
+      '--sce-o': String(round(0.25 + rnd() * 0.7, 2)),
+    }
+    if (index++ % 7 === 6) flake['--sce-tint'] = 'var(--sce-gold)'
+    return flake
   })
-  const stars = Array.from({ length: 6 }, (_, key) => h('i', {
-    key: `star${key}`, className: 'sce-xmas-star',
-    style: {
-      '--sce-x': `${round(4 + rnd() * 92, 1)}%`,
-      '--sce-y': `${round(8 + rnd() * 68, 1)}%`,
-      '--sce-size': `${round(5 + rnd() * 4, 1)}px`,
-      '--sce-dur': `${round(3.6 + rnd() * 3, 2)}s`,
-      '--sce-delay': `-${round(rnd() * 6, 2)}s`,
-    },
-  }))
-  return [...flakes, ...stars]
 }
 
 export default {
@@ -130,9 +108,9 @@ export default {
       },
       h('path', { d: ridgePath() }),
     )
-    return { css: holidayCss + css, edge, content: ornament() }
+    return { css: holidayCss + css, edge, content: CORNERS.map(corner) }
   },
   createSky() {
-    return { css: holidayCss + css, content: sky() }
+    return { css: holidayCss + css, content: snowfall() }
   },
 }

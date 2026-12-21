@@ -1,6 +1,6 @@
-/* Spring Festival: fireworks in the frost's own language in the card's
-   corner, under a cloud ridge and gilt dust. Every tone derives from a host
-   semantic token, so the scene follows the theme. */
+/* Spring Festival: a corner of small fireworks drawn the way the frost draws
+   its crystals, under a cloud ridge and gilt dust. Every tone derives from a
+   host semantic token, so the scene follows the theme. */
 .sce-root[data-sce-effect="spring-festival"],
 .sce-sky {
   --sce-red: light-dark(
@@ -25,51 +25,42 @@
   stroke: var(--sce-glint);
 }
 
-.sce-cny-firework {
-  opacity: .82;
-}
-
-/* Each burst blooms from its centre, hangs, fades and starts over; the three
-   are staggered so the corner is never empty. */
-.sce-cny-burst {
-  transform-origin: var(--sce-px) var(--sce-py);
-  animation: sce-cny-bloom 9s ease-out var(--sce-delay, 0s) infinite;
-}
-
-.sce-cny-burst.gold .ray,
-.sce-cny-burst.gold .tip {
+.sce-cny-spark .gold,
+.sce-cny-spark .dust {
   fill: var(--sce-gold);
 }
 
-.sce-cny-burst.red .ray,
-.sce-cny-burst.red .tip {
+.sce-cny-spark .red {
   fill: var(--sce-red);
 }
 
-.sce-cny-burst .core {
-  fill: var(--sce-gold);
+/* Each corner is drawn for the top left and flipped into place; the fade
+   follows it. */
+.sce-cny-spark-tr,
+.sce-cny-spark-bl,
+.sce-cny-spark-br {
+  mask-image: radial-gradient(ellipse 100% 100% at 0 0, #000 8%, #0008 47%, transparent);
 }
 
-@keyframes sce-cny-bloom {
-  0% {
-    opacity: 0;
-    transform: scale(.2);
-  }
+.sce-cny-spark-tr {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+  opacity: .8;
+}
 
-  12% {
-    opacity: 1;
-    transform: scale(1);
-  }
+.sce-cny-spark-bl {
+  left: 0;
+  bottom: 0;
+  transform: scaleY(-1);
+  opacity: .66;
+}
 
-  62% {
-    opacity: 1;
-    transform: scale(1.04);
-  }
-
-  84%, 100% {
-    opacity: 0;
-    transform: scale(1.08);
-  }
+.sce-cny-spark-br {
+  right: 0;
+  bottom: 0;
+  transform: scale(-1);
+  opacity: .4;
 }
 
 .sce-cny-dust {

@@ -1,5 +1,5 @@
 /* Shared by the holiday atmospheres: the ridge on the card's top edge, the
-   glint that runs along it, the corner piece's box, the slow fall every sky
+   glint that runs along it, the corner pieces' box, the slow fall every sky
    particle uses and the one-shot fades. Tones stay in each atmosphere's own
    file. */
 
@@ -37,24 +37,13 @@
   }
 }
 
-/* The corner piece is drawn in the frost's own language: thin tapered
-   crystals, a lighter facet along one side, a soft fade away from the
-   corner. */
+/* A corner piece is drawn for the top-left corner; each atmosphere's file
+   places and flips it for the other corners. */
 .sce-ornament {
   position: absolute;
-  top: 0;
-  right: 0;
   display: block;
   overflow: visible;
   animation: sce-fade .9s ease-out;
-}
-
-.sce-ornament .ice {
-  fill: var(--sce-ice);
-}
-
-.sce-ornament .facet {
-  fill: var(--sce-facet);
 }
 
 @keyframes sce-fade {
@@ -65,14 +54,12 @@
 
 /* Small accents breathe slowly, each on its own phase. */
 .sce-twinkle {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: sce-twinkle 4.4s ease-in-out var(--sce-delay, 0s) infinite;
+  animation: sce-twinkle 5s ease-in-out var(--sce-delay, 0s) infinite;
 }
 
 @keyframes sce-twinkle {
   0%, 100% {
-    opacity: .35;
+    opacity: .55;
   }
 
   50% {
