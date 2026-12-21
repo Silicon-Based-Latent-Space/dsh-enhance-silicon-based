@@ -298,8 +298,7 @@ test('节日装饰各归其位：圣诞是雪、丝带和冬青，春节是环�
   const f = fixture('christmas')
   const [style, edge, fx] = f.overlay().children
   assert.equal(edge.props.className, 'sce-edge', 'christmas')
-  const [halo, snow, ribbon, holly, hollyB] = edge.children
-  assert.equal(halo.props.className, 'sce-xmas-halo', 'christmas')
+  const [snow, ribbon, holly] = edge.children
   assert.equal(snow.props.className, 'sce-xmas-snow', 'christmas')
   assert.match(snow.props.style.backgroundImage, /^url\("data:image\/webp;base64,/, 'christmas')
   assert.equal(ribbon.props.className, 'sce-xmas-ribbon', 'christmas')
@@ -307,10 +306,7 @@ test('节日装饰各归其位：圣诞是雪、丝带和冬青，春节是环�
   assert.equal(holly.type, 'img', 'christmas')
   assert.equal(holly.props.alt, '', 'christmas')
   assert.match(holly.props.src, /^data:image\/webp;base64,/, 'christmas')
-  assert.equal(hollyB.type, 'img', 'christmas')
-  const inner = flatten(fx.children[0])
-  assert.equal(inner.filter(node => node.type === 'img').length, 10, '卡片内侧有两处霜花和八片雪花')
-  assert.equal(inner.filter(node => node.type === 'i').length, 4, '卡片内侧有四颗金星')
+  assert.equal(flatten(fx.children[0]).length, 0, '卡片内部不放装饰')
   assert.doesNotMatch(painted(style.children[0]), literal, 'christmas 只用宿主语义 token')
   assert.match(f.sky().children[0].children[0], /@keyframes sce-fall/, 'christmas')
   assert.doesNotMatch(painted(f.sky().children[0].children[0]), literal, 'christmas 只用宿主语义 token')
@@ -338,14 +334,11 @@ test('节日天空按需创建并复用', () => {
   const content = sky.children.at(-1).children[0]
   const of = name => content.filter(node => node.props.className?.includes(name))
   const flakes = of('sce-xmas-flake')
-  assert.equal(flakes.length, 26)
+  assert.equal(flakes.length, 14)
   assert.ok(flakes.every(node => node.type === 'i'))
-  assert.equal(of('sce-xmas-star').length, 8)
-  assert.equal(of('sce-xmas-dust').length, 10)
-  assert.equal(of('sce-xmas-shooting').length, 1)
   assert.equal(of('sce-xmas-santa').length, 1)
   assert.equal(new Set(content.map(node => node.props.key)).size, content.length, '同级 key 不重复')
-  assert.equal(f.nodes.length, 50)
+  assert.equal(f.nodes.length, 14)
   assert.match(sky.children[0].children[0], /@keyframes sce-xmas-flake-fall/)
   f.choose('off')
   assert.equal(f.sky(), null)
