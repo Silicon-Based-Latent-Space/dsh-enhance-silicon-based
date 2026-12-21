@@ -7,28 +7,52 @@ import holidayCss from '../holiday.css'
 import snow from './snow.webp'
 import edgeLight from './ref-light.webp'
 import edgeDark from './ref-dark.webp'
+import frost from './frost.webp'
+import flake from './flake.webp'
+import holly from './holly.webp'
 import santa from './santa.webp'
 import css from './christmas.css'
 
 const h = React.createElement
 
-// The card's top edge as in the reference image: snow, the ribbon winding
-// through it, holly and stars. In a light theme the strip is shown exactly as
-// it is; in a dark theme only its coloured parts are drawn, over a drift of
-// snow. It appears from the left corner to the right the first time the
-// atmosphere is shown. Nothing is drawn inside the card.
+// The card's top edge as in the reference image: a warm glow behind it, snow,
+// the ribbon winding through it, holly and stars. In a light theme the strip
+// is shown exactly as it is; in a dark theme only its coloured parts are
+// drawn, over a drift of snow. It appears from the left corner to the right
+// the first time the atmosphere is shown.
 function edge() {
   return h(
     'div',
     { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
+    h('div', { key: 'halo', className: 'sce-xmas-halo' }),
     h('div', { key: 'snow', className: 'sce-xmas-snow', style: { backgroundImage: `url("${snow}")` } }),
     h('div', { key: 'light', className: 'sce-xmas-edge-light', style: { backgroundImage: `url("${edgeLight}")` } }),
     h('div', { key: 'dark', className: 'sce-xmas-edge-dark', style: { backgroundImage: `url("${edgeDark}")` } }),
   )
 }
 
-// A few soft snowflakes in the sky, and Santa's sleigh swooping from right to
-// left every 46 seconds.
+// What the reference also has inside the card: frost in both bottom corners, a
+// sprig of holly at the right, snowflakes and gilt stars along the edges. All
+// of it sits behind the text.
+function inside() {
+  const frosts = ['bl', 'br'].map(key => h('img', {
+    key: `frost-${key}`, className: `sce-xmas-frost sce-xmas-frost-${key}`, src: frost, alt: '', draggable: false,
+  }))
+  const flakes = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(key => h('img', {
+    key, className: `sce-xmas-inner sce-xmas-inner-${key}`, src: flake, alt: '', draggable: false,
+  }))
+  const stars = ['a', 'b', 'c', 'd'].map(key => h('i', { key: `star-${key}`, className: `sce-xmas-inner-star sce-xmas-inner-star-${key}` }))
+  return [
+    ...frosts,
+    ...flakes,
+    ...stars,
+    h('img', { key: 'holly', className: 'sce-xmas-holly', src: holly, alt: '', draggable: false }),
+  ]
+}
+
+// A few soft snowflakes drifting down, larger snowflakes hanging in the air
+// above the card, and Santa's sleigh swooping from right to left every 46
+// seconds.
 function sky() {
   const rnd = seededRandom(0x5c2)
   const depths = [
@@ -51,19 +75,28 @@ function sky() {
       },
     })
   }))
+  const hanging = Array.from({ length: 6 }, (_, key) => h('img', {
+    key: `hang${key}`, className: 'sce-xmas-hang', src: flake, alt: '', draggable: false,
+    style: {
+      '--sce-x': `${round(5 + key * 17 + rnd() * 6, 1)}%`,
+      '--sce-y': `${round(6 + rnd() * 52, 1)}px`,
+      '--sce-size': `${round(9 + rnd() * 6, 1)}px`,
+      '--sce-delay': `-${round(rnd() * 6, 2)}s`,
+    },
+  }))
   const sleigh = h(
     'div',
     { key: 'santa', className: 'sce-xmas-santa', 'aria-hidden': 'true' },
     h('img', { src: santa, alt: '', draggable: false }),
   )
-  return [...flakes, sleigh]
+  return [...flakes, ...hanging, sleigh]
 }
 
 export default {
   id: 'christmas',
   label: { en: 'Christmas', zh: '圣诞节' },
   createOverlay() {
-    return { css: holidayCss + css, edge: edge(), content: [] }
+    return { css: holidayCss + css, edge: edge(), content: inside() }
   },
   createSky() {
     return { css: holidayCss + css, content: sky() }

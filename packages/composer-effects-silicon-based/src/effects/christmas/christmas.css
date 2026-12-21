@@ -11,6 +11,18 @@
   );
 }
 
+/* A warm glow rising from behind the top edge. */
+.sce-xmas-halo {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: -26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, color-mix(in srgb, var(--dsw-alias-state-warn-primary) 16%, transparent), transparent);
+  filter: blur(4px);
+}
+
 /* In a dark theme a drift of snow lies under the strip; it settles in when
    the atmosphere is shown. */
 .sce-xmas-snow {
@@ -75,6 +87,150 @@
   background: var(--sce-flake);
   filter: blur(var(--sce-blur, 0px));
   animation-name: sce-xmas-flake-fall;
+}
+
+/* Larger snowflakes hang in the air above the card and sway in place. */
+.sce-xmas-hang {
+  position: absolute;
+  left: var(--sce-x);
+  top: var(--sce-y);
+  width: var(--sce-size);
+  height: auto;
+  animation: sce-xmas-hang 5.6s ease-in-out var(--sce-delay) infinite alternate;
+}
+
+@keyframes sce-xmas-hang {
+  from {
+    transform: translateY(-2px) rotate(-10deg);
+  }
+
+  to {
+    transform: translateY(3px) rotate(10deg);
+  }
+}
+
+/* Frost in both bottom corners, snowflakes and gilt stars along the inner
+   edges, and a sprig of holly at the right. They sit behind the text and
+   appear once the ribbon has grown. */
+.sce-xmas-frost {
+  position: absolute;
+  bottom: 0;
+  width: 78px;
+  height: auto;
+  animation: sce-fade 1.2s ease-out 4.6s both;
+}
+
+.sce-xmas-frost-bl {
+  left: 0;
+}
+
+.sce-xmas-frost-br {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.sce-xmas-inner {
+  position: absolute;
+  width: var(--sce-size);
+  height: auto;
+  animation: sce-fade .9s ease-out 4.6s both;
+}
+
+.sce-xmas-inner-a {
+  left: 60px;
+  top: 13px;
+  --sce-size: 9px;
+}
+
+.sce-xmas-inner-b {
+  left: 84px;
+  top: 12px;
+  --sce-size: 7px;
+}
+
+.sce-xmas-inner-c {
+  left: 5px;
+  top: 46%;
+  --sce-size: 8px;
+}
+
+.sce-xmas-inner-d {
+  left: 42px;
+  bottom: 6px;
+  --sce-size: 8px;
+}
+
+.sce-xmas-inner-e {
+  left: 40%;
+  top: 14px;
+  --sce-size: 8px;
+}
+
+.sce-xmas-inner-f {
+  left: 56%;
+  top: 15px;
+  --sce-size: 7px;
+}
+
+.sce-xmas-inner-g {
+  right: 5px;
+  top: 44%;
+  --sce-size: 8px;
+}
+
+.sce-xmas-inner-h {
+  right: 4px;
+  top: 74%;
+  --sce-size: 7px;
+}
+
+.sce-xmas-inner-star {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: var(--sce-gold);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: sce-xmas-star-twinkle 4.4s ease-in-out 4.6s infinite both;
+}
+
+.sce-xmas-inner-star-a {
+  left: 8px;
+  top: 34%;
+}
+
+.sce-xmas-inner-star-b {
+  left: 44%;
+  top: 15px;
+  animation-delay: 3.4s;
+}
+
+.sce-xmas-inner-star-c {
+  left: 67%;
+  top: 17px;
+  animation-delay: 5.1s;
+}
+
+.sce-xmas-inner-star-d {
+  left: 88%;
+  top: 18px;
+  animation-delay: 6.3s;
+}
+
+.sce-xmas-holly {
+  position: absolute;
+  right: 26px;
+  top: 16px;
+  width: 40px;
+  height: auto;
+  transform-origin: 50% 50%;
+  animation: sce-xmas-holly-in .7s cubic-bezier(.3, 1.6, .5, 1) 4.1s both;
+}
+
+@keyframes sce-xmas-holly-in {
+  from {
+    opacity: 0;
+    transform: scale(.2) rotate(-24deg);
+  }
 }
 
 @keyframes sce-xmas-flake-fall {
