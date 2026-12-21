@@ -1,11 +1,10 @@
 import React from 'react'
 import { particles, range, round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
-// Hand-drawn ink line art generated with gpt-image-2.6, turned into masks so
-// the ink takes the host's colours.
-import etch from './etch.png'
-import top from './string-top.png'
-import side from './string-side.png'
+// Generated with gpt-image-2.6, then trimmed to the subject, downscaled and
+// cleaned at the alpha edge.
+import holly from './holly.webp'
+import santa from './santa.webp'
 import css from './christmas.css'
 
 const h = React.createElement
@@ -34,24 +33,63 @@ const CRYSTAL = (() => {
   return `${d}Z`
 })()
 
-// The card is wrapped in a string of line-drawn ornaments: swags along the
-// top edge, a string down each side, and the main drawing inside the top-right
-// corner. Every piece is a mask, so the ink takes the host's colour.
-function wrap() {
-  const run = (key, className, mask) => h('div', { key, className, style: { '--sce-string-mask': `url("${mask}")` } })
-  return {
-    edge: h('div', { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' }, run('top', 'sce-string sce-string-top', top)),
-    content: [
-      h('div', { key: 'etch', className: 'sce-etch', style: { '--sce-etch-mask': `url("${etch}")` }, 'aria-hidden': 'true' }),
-      run('left', 'sce-string sce-string-side sce-string-left', side),
-      run('right', 'sce-string sce-string-side sce-string-right', side),
-    ],
+// Snow resting on the top edge: a row of small clumps that tapers into both
+// corners.
+function snowPath() {
+  const rnd = seededRandom(0xc0ffee)
+  let d = 'M0 18'
+  let y = 18
+  for (let x = 0; x < 1000; x += 12) {
+    const taper = Math.min(1, (x + 12) / 72, (988 - x) / 72)
+    const next = 18 - (2 + rnd() * 3) * taper
+    d += `Q${x + 6} ${round(Math.min(y, next) - (3 + rnd() * 7) * taper, 1)} ${x + 12} ${round(next, 1)}`
+    y = next
   }
+  return `${d}L1000 18`
+}
+
+// The ribbon's centre line in a 1000 x 30 box: six waves that rise from the
+// left corner, run along the top edge and settle at the right.
+function ribbonPath() {
+  let d = 'M0 24'
+  const waves = 6
+  for (let i = 0; i < waves; i++) {
+    const x0 = i * 1000 / waves
+    const x1 = (i + 1) * 1000 / waves
+    const ctrl = i % 2 ? 28 : 0
+    d += `C${round(x0 + 46, 1)} ${ctrl} ${round(x1 - 46, 1)} ${ctrl} ${round(x1, 1)} 14`
+  }
+  return d
+}
+
+// Snow on the top edge, a ribbon winding along it and a sprig of holly where
+// it ends. The ribbon grows from the left corner to the right the first time
+// the atmosphere is shown.
+function edge() {
+  const d = ribbonPath()
+  return h(
+    'div',
+    { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
+    h(
+      'svg',
+      { key: 'snow', className: 'sce-xmas-snow', viewBox: '0 0 1000 18', preserveAspectRatio: 'none' },
+      h('path', { d: snowPath() }),
+    ),
+    h(
+      'svg',
+      { key: 'ribbon', className: 'sce-xmas-ribbon', viewBox: '0 0 1000 30', preserveAspectRatio: 'none' },
+      h('path', { className: 'back', d }),
+      h('path', { className: 'front', d }),
+      h('path', { className: 'sheen', d }),
+    ),
+    h('img', { key: 'holly', className: 'sce-xmas-holly', src: holly, alt: '', draggable: false }),
+  )
 }
 
 // Snow crystals in three depths: far ones are small, faint and soft, near
 // ones are large, crisp and quicker. A few gilt stars breathe in place, a
-// little gilt dust drifts down and one shooting star crosses now and then.
+// little gilt dust drifts down, one shooting star crosses now and then and
+// Santa's sleigh flies from right to left every 46 seconds.
 function sky() {
   const rnd = seededRandom(0x5c2)
   const depths = [
@@ -101,15 +139,19 @@ function sky() {
       '--sce-o': String(round(0.35 + rnd() * 0.4, 2)),
     }
   })
-  return [...crystals, ...stars, ...dust, h('i', { key: 'shooting', className: 'sce-xmas-shooting' })]
+  const sleigh = h(
+    'div',
+    { key: 'santa', className: 'sce-xmas-santa', 'aria-hidden': 'true' },
+    h('img', { src: santa, alt: '', draggable: false }),
+  )
+  return [...crystals, ...stars, ...dust, h('i', { key: 'shooting', className: 'sce-xmas-shooting' }), sleigh]
 }
 
 export default {
   id: 'christmas',
   label: { en: 'Christmas', zh: '圣诞节' },
   createOverlay() {
-    const { edge, content } = wrap()
-    return { css: holidayCss + css, edge, content }
+    return { css: holidayCss + css, edge: edge(), content: [] }
   },
   createSky() {
     return { css: holidayCss + css, content: sky() }
