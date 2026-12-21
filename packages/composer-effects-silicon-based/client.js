@@ -254,6 +254,10 @@ var client = (() => {
     color-mix(in srgb, var(--dsw-alias-label-primary) 92%, transparent),
     color-mix(in srgb, var(--dsw-alias-label-primary) 95%, transparent)
   );
+  --sce-gold: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-label-primary))
+  );
 }
 
 /* A warm glow rising from behind the top edge. */
@@ -273,9 +277,9 @@ var client = (() => {
   position: absolute;
   left: 0;
   right: 0;
-  top: -12px;
-  height: 14px;
-  background: left top / 200% 14px repeat-x;
+  top: -10px;
+  height: 13px;
+  background: left top / 200% 13px repeat-x;
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent));
   mask-image: linear-gradient(90deg, transparent, #000 1.5%, #000 98.5%, transparent);
   animation: sce-xmas-snow-in 1.1s ease-out both;
@@ -307,21 +311,65 @@ var client = (() => {
   animation: sce-xmas-ribbon-grow 3.6s cubic-bezier(.45, 0, .2, 1) 1s both;
 }
 
-/* The holly pops out where the ribbon ends. */
+/* Three sprigs of holly at the right end: one on the ribbon, a small one
+   above the edge and a large one inside the corner. They pop out once the
+   ribbon has reached them. */
 .sce-xmas-holly {
   position: absolute;
-  right: 22px;
-  top: -8px;
-  width: 30px;
   height: auto;
   transform-origin: 50% 50%;
   animation: sce-xmas-holly-in .7s cubic-bezier(.3, 1.6, .5, 1) 4.1s both;
+}
+
+.sce-xmas-holly-a {
+  left: 87%;
+  top: -2px;
+  width: 24px;
+}
+
+.sce-xmas-holly-b {
+  left: 93.5%;
+  top: -15px;
+  width: 11px;
+  animation-delay: 4.3s;
+}
+
+.sce-xmas-holly-c {
+  left: 93.7%;
+  top: 8px;
+  width: 34px;
+  animation-delay: 4.5s;
 }
 
 @keyframes sce-xmas-holly-in {
   from {
     opacity: 0;
     transform: scale(.2) rotate(-24deg);
+  }
+}
+
+/* Gilt sparks on the snow. */
+.sce-xmas-spark {
+  position: absolute;
+  left: var(--sce-x);
+  top: -6px;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--sce-gold);
+  animation: sce-xmas-spark 3.2s ease-in-out var(--sce-delay) infinite;
+}
+
+@keyframes sce-xmas-spark {
+  0%, 100% {
+    opacity: .15;
+    transform: scale(.6);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.3);
   }
 }
 
@@ -341,13 +389,12 @@ var client = (() => {
   animation-name: sce-xmas-flake-fall;
 }
 
-/* Frost in both bottom corners, small snowflakes and gilt stars along the
-   inner edges. They sit behind the text and appear once the ribbon has
-   grown. */
+/* Frost in both bottom corners, snowflakes and gilt stars along the inner
+   edges. They sit behind the text and appear once the ribbon has grown. */
 .sce-xmas-frost {
   position: absolute;
   bottom: 0;
-  width: 78px;
+  width: 70px;
   height: auto;
   animation: sce-fade 1.2s ease-out 4.6s both;
 }
@@ -368,86 +415,14 @@ var client = (() => {
   animation: sce-fade .9s ease-out 4.6s both;
 }
 
-.sce-xmas-inner-a {
-  left: 60px;
-  top: 13px;
-  --sce-size: 6px;
-}
-
-.sce-xmas-inner-b {
-  left: 84px;
-  top: 12px;
-  --sce-size: 5px;
-}
-
-.sce-xmas-inner-c {
-  left: 5px;
-  top: 46%;
-  --sce-size: 6px;
-}
-
-.sce-xmas-inner-d {
-  left: 42px;
-  bottom: 6px;
-  --sce-size: 6px;
-}
-
-.sce-xmas-inner-e {
-  left: 40%;
-  top: 14px;
-  --sce-size: 6px;
-}
-
-.sce-xmas-inner-f {
-  left: 56%;
-  top: 15px;
-  --sce-size: 5px;
-}
-
-.sce-xmas-inner-g {
-  right: 5px;
-  top: 44%;
-  --sce-size: 6px;
-}
-
-.sce-xmas-inner-h {
-  right: 4px;
-  top: 74%;
-  --sce-size: 5px;
-}
-
 .sce-xmas-inner-star {
   position: absolute;
   width: 7px;
   height: 7px;
   background: var(--sce-gold);
   clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-  animation: sce-xmas-star-twinkle 4.4s ease-in-out 4.6s infinite both;
+  animation: sce-xmas-star-twinkle 4.4s ease-in-out var(--sce-delay, 4.6s) infinite both;
 }
-
-.sce-xmas-inner-star-a {
-  left: 8px;
-  top: 34%;
-}
-
-.sce-xmas-inner-star-b {
-  left: 44%;
-  top: 15px;
-  animation-delay: 3.4s;
-}
-
-.sce-xmas-inner-star-c {
-  left: 67%;
-  top: 17px;
-  animation-delay: 5.1s;
-}
-
-.sce-xmas-inner-star-d {
-  left: 88%;
-  top: 18px;
-  animation-delay: 6.3s;
-}
-
 
 @keyframes sce-xmas-flake-fall {
   0% {
@@ -522,8 +497,10 @@ var client = (() => {
 /* Without motion the edge is simply there, fully drawn. */
 @media (prefers-reduced-motion: reduce) {
   .sce-xmas-snow,
-  .sce-xmas-edge-light,
-  .sce-xmas-edge-dark {
+  .sce-xmas-ribbon,
+  .sce-xmas-holly,
+  .sce-xmas-frost,
+  .sce-xmas-inner {
     animation: none;
     clip-path: none;
   }
@@ -539,9 +516,22 @@ var client = (() => {
       h5("div", { key: "halo", className: "sce-xmas-halo" }),
       h5("div", { key: "snow", className: "sce-xmas-snow", style: { backgroundImage: `url("${snow_default2}")` } }),
       h5("div", { key: "ribbon", className: "sce-xmas-ribbon", style: { backgroundImage: `url("${ribbon_default}")` } }),
-      h5("img", { key: "holly", className: "sce-xmas-holly", src: holly_default, alt: "", draggable: false })
+      ["a", "b", "c"].map((key) => h5("img", {
+        key: `holly-${key}`,
+        className: `sce-xmas-holly sce-xmas-holly-${key}`,
+        src: holly_default,
+        alt: "",
+        draggable: false
+      })),
+      Array.from({ length: 12 }, (_, key) => h5("i", {
+        key: `spark${key}`,
+        className: "sce-xmas-spark",
+        style: { "--sce-x": `${round(4 + key * 8 + key % 3 * 1.6, 1)}%`, "--sce-delay": `${-round(key * 0.37, 2)}s` }
+      }))
     );
   }
+  var FLAKES = [["8.1%", 5, 8], ["10.1%", 3, 6], ["3.1%", 28, 7], ["6%", 39, 6], ["7.6%", 44, 7], ["39.6%", 12, 8], ["55.1%", 14, 7], ["88.6%", 18, 7], ["90.7%", 12, 6], ["94.3%", 21, 6], ["95.3%", 26, 7]];
+  var STARS = [["2.9%", 15], ["12.5%", 10], ["44%", 13], ["65.9%", 19], ["85.3%", 20]];
   function inside() {
     const frosts = ["bl", "br"].map((key) => h5("img", {
       key: `frost-${key}`,
@@ -550,14 +540,19 @@ var client = (() => {
       alt: "",
       draggable: false
     }));
-    const flakes = ["a", "b", "c", "d", "e", "f", "g", "h"].map((key) => h5("img", {
-      key,
-      className: `sce-xmas-inner sce-xmas-inner-${key}`,
+    const flakes = FLAKES.map(([left, top, size], key) => h5("img", {
+      key: `flake${key}`,
+      className: "sce-xmas-inner",
       src: flake_default,
       alt: "",
-      draggable: false
+      draggable: false,
+      style: { left, top: `${top}px`, "--sce-size": `${size}px` }
     }));
-    const stars = ["a", "b", "c", "d"].map((key) => h5("i", { key: `star-${key}`, className: `sce-xmas-inner-star sce-xmas-inner-star-${key}` }));
+    const stars = STARS.map(([left, top], key) => h5("i", {
+      key: `star${key}`,
+      className: "sce-xmas-inner-star",
+      style: { left, top: `${top}px`, "--sce-delay": `${-round(key * 1.3, 2)}s` }
+    }));
     return [...frosts, ...flakes, ...stars];
   }
   function sky() {

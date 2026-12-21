@@ -14,10 +14,10 @@ import css from './christmas.css'
 const h = React.createElement
 
 // A warm glow behind the top edge, a drift of snow on it, a satin ribbon
-// winding through the snow with a sprig of holly where it ends. The ribbon's
-// red face passes in front of the card; its green back runs behind the edge.
-// The ribbon grows from the left corner to the right the first time the
-// atmosphere is shown.
+// winding through the snow, three sprigs of holly at the right end and gilt
+// sparks on the snow. The ribbon's red face passes in front of the card; its
+// green back runs behind the edge. The ribbon grows from the left corner to
+// the right the first time the atmosphere is shown.
 function edge() {
   return h(
     'div',
@@ -25,20 +25,33 @@ function edge() {
     h('div', { key: 'halo', className: 'sce-xmas-halo' }),
     h('div', { key: 'snow', className: 'sce-xmas-snow', style: { backgroundImage: `url("${snow}")` } }),
     h('div', { key: 'ribbon', className: 'sce-xmas-ribbon', style: { backgroundImage: `url("${ribbon}")` } }),
-    h('img', { key: 'holly', className: 'sce-xmas-holly', src: holly, alt: '', draggable: false }),
+    ['a', 'b', 'c'].map(key => h('img', {
+      key: `holly-${key}`, className: `sce-xmas-holly sce-xmas-holly-${key}`, src: holly, alt: '', draggable: false,
+    })),
+    Array.from({ length: 12 }, (_, key) => h('i', {
+      key: `spark${key}`, className: 'sce-xmas-spark',
+      style: { '--sce-x': `${round(4 + key * 8 + (key % 3) * 1.6, 1)}%`, '--sce-delay': `${-round(key * 0.37, 2)}s` },
+    })),
   )
 }
 
-// Frost in both bottom corners, and small snowflakes and gilt stars along the
-// edges. All of it sits behind the text.
+// Snowflakes and gilt stars along the card's inner edges, frost in both
+// bottom corners. All of it sits behind the text.
+const FLAKES = [['8.1%', 5, 8], ['10.1%', 3, 6], ['3.1%', 28, 7], ['6%', 39, 6], ['7.6%', 44, 7], ['39.6%', 12, 8], ['55.1%', 14, 7], ['88.6%', 18, 7], ['90.7%', 12, 6], ['94.3%', 21, 6], ['95.3%', 26, 7]]
+const STARS = [['2.9%', 15], ['12.5%', 10], ['44%', 13], ['65.9%', 19], ['85.3%', 20]]
+
 function inside() {
   const frosts = ['bl', 'br'].map(key => h('img', {
     key: `frost-${key}`, className: `sce-xmas-frost sce-xmas-frost-${key}`, src: frost, alt: '', draggable: false,
   }))
-  const flakes = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(key => h('img', {
-    key, className: `sce-xmas-inner sce-xmas-inner-${key}`, src: flake, alt: '', draggable: false,
+  const flakes = FLAKES.map(([left, top, size], key) => h('img', {
+    key: `flake${key}`, className: 'sce-xmas-inner', src: flake, alt: '', draggable: false,
+    style: { left, top: `${top}px`, '--sce-size': `${size}px` },
   }))
-  const stars = ['a', 'b', 'c', 'd'].map(key => h('i', { key: `star-${key}`, className: `sce-xmas-inner-star sce-xmas-inner-star-${key}` }))
+  const stars = STARS.map(([left, top], key) => h('i', {
+    key: `star${key}`, className: 'sce-xmas-inner-star',
+    style: { left, top: `${top}px`, '--sce-delay': `${-round(key * 1.3, 2)}s` },
+  }))
   return [...frosts, ...flakes, ...stars]
 }
 
