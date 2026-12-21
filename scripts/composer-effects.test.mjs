@@ -294,7 +294,7 @@ test('节日氛围的选择写入宿主偏好，也能从宿主偏好恢复', as
   assert.equal(g.settings().value, 'spring-festival')
 })
 
-test('节日装饰各归其位：圣诞是雪、丝带、冬青和火花，春节是环绕的线描', () => {
+test('节日装饰各归其位：圣诞是雪、程序绘制的丝带、冬青和火花，春节是环绕的线描', () => {
   const f = fixture('christmas')
   const [style, edge, fx] = f.overlay().children
   assert.equal(edge.props.className, 'sce-edge', 'christmas')
@@ -302,8 +302,12 @@ test('节日装饰各归其位：圣诞是雪、丝带、冬青和火花，春�
   assert.equal(halo.props.className, 'sce-xmas-halo', 'christmas')
   assert.equal(snow.props.className, 'sce-xmas-snow', 'christmas')
   assert.match(snow.props.style.backgroundImage, /^url\("data:image\/webp;base64,/, 'christmas')
+  assert.equal(ribbon.type, 'svg', 'christmas')
   assert.equal(ribbon.props.className, 'sce-xmas-ribbon', 'christmas')
-  assert.match(ribbon.props.style.backgroundImage, /^url\("data:image\/webp;base64,/, 'christmas')
+  const quads = []
+  walk(ribbon, node => { if (node.type === 'path') quads.push(node) })
+  assert.equal(quads.length, 560, '丝带二百八十小段，每段底色一层、明暗一层')
+  assert.ok(quads.every(node => /^M/.test(node.props.d) && !/NaN|Infinity/.test(node.props.d)), '丝带路径有效')
   const hollies = rest.filter(node => node.type === 'img')
   assert.equal(hollies.length, 3, '三枝冬青')
   assert.ok(hollies.every(node => node.props.alt === '' && /^data:image\/webp;base64,/.test(node.props.src)), 'christmas')

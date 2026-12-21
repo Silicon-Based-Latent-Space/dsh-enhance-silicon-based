@@ -1,7 +1,7 @@
-/* Christmas: a warm glow, snow and a satin ribbon along the card's top edge,
-   holly where the ribbon ends, frost in the corners, a few snowflakes in the
-   sky and Santa's sleigh crossing it. Every tone derives from a host semantic
-   token, so the scene follows the theme. */
+/* Christmas: a warm glow, snow and a drawn ribbon along the card's top edge,
+   holly where the ribbon ends, drifts of snow on the bottom edge, a few
+   snowflakes in the sky and Santa's sleigh crossing it. Every tone derives
+   from a host semantic token, so the scene follows the theme. */
 .sce-root[data-sce-effect="christmas"],
 .sce-sky {
   --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
@@ -9,20 +9,18 @@
     color-mix(in srgb, var(--sce-blue) 36%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-label-primary) 82%, var(--dsw-alias-bg-base))
   );
-  /* The frost's two tones, as 落雪与冰霜 mixes them. */
-  --sce-snow: light-dark(
-    color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--sce-blue) 18%, var(--dsw-alias-label-primary))
+  /* The ribbon's two faces, and the veils that light and shade them: light
+     and dark in either theme. */
+  --sce-red: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 88%, var(--dsw-alias-label-primary)),
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 90%, var(--dsw-alias-bg-base))
   );
-  --sce-ice: light-dark(
-    color-mix(in srgb, var(--sce-blue) 50%, var(--dsw-alias-label-secondary)),
-    color-mix(in srgb, var(--sce-blue) 45%, var(--dsw-alias-label-primary))
+  --sce-green: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 66%, var(--dsw-alias-label-primary)),
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 72%, var(--dsw-alias-bg-base))
   );
-  /* The alpha of this colour is how strongly the ribbon shows. */
-  --sce-dim: light-dark(
-    color-mix(in srgb, var(--dsw-alias-label-primary) 92%, transparent),
-    color-mix(in srgb, var(--dsw-alias-label-primary) 95%, transparent)
-  );
+  --sce-light: light-dark(var(--dsw-alias-bg-base), var(--dsw-alias-label-primary));
+  --sce-shade: light-dark(var(--dsw-alias-label-primary), var(--dsw-alias-bg-base));
   --sce-gold: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-label-primary))
@@ -41,14 +39,15 @@
   filter: blur(4px);
 }
 
-/* Snow resting on the top edge; it settles in when the atmosphere is shown. */
+/* Snow resting on the top edge, behind the ribbon; it settles in when the
+   atmosphere is shown. */
 .sce-xmas-snow {
   position: absolute;
   left: 0;
   right: 0;
-  top: -10px;
-  height: 13px;
-  background: left top / 200% 13px repeat-x;
+  top: -8px;
+  height: 10px;
+  background: left top / 200% 10px repeat-x;
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent));
   mask-image: linear-gradient(90deg, transparent, #000 1.5%, #000 98.5%, transparent);
   animation: sce-xmas-snow-in 1.1s ease-out both;
@@ -61,23 +60,23 @@
   }
 }
 
-/* The ribbon winds along the top edge, red with its green back showing at
-   each turn, swelling and shrinking along its length. Its red face passes in
-   front of the card; the green back runs behind the edge, so only the part
-   above the edge shows. It grows from the left corner to the right the first
-   time the atmosphere is shown. */
+/* The ribbon, drawn as a 1000 x 32 picture stretched across the card: many
+   small pieces, each lit on its own. It grows from the left corner to the
+   right the first time the atmosphere is shown. */
 .sce-xmas-ribbon {
   position: absolute;
   left: 0;
   right: 0;
-  top: -9px;
-  height: 18px;
-  background: left top / 100% 18px no-repeat;
-  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent), linear-gradient(var(--sce-dim), var(--sce-dim));
-  mask-composite: intersect;
-  -webkit-mask-composite: source-in;
-  clip-path: inset(-40% 100% -40% 0);
+  top: -14px;
+  height: 32px;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 22%, transparent));
+  clip-path: inset(-20% 100% -20% 0);
   animation: sce-xmas-ribbon-grow 3.6s cubic-bezier(.45, 0, .2, 1) 1s both;
+}
+
+.sce-xmas-quad {
+  stroke: none;
 }
 
 /* Three sprigs of holly at the right end: one on the ribbon, a small one
@@ -144,7 +143,7 @@
 
 @keyframes sce-xmas-ribbon-grow {
   to {
-    clip-path: inset(-40% 0 -40% 0);
+    clip-path: inset(-20% 0 -20% 0);
   }
 }
 
@@ -164,17 +163,17 @@
 .sce-xmas-pile {
   position: absolute;
   bottom: 1px;
-  width: 58px;
+  width: 48px;
   height: auto;
   animation: sce-fade 1.2s ease-out 4.6s both;
 }
 
 .sce-xmas-pile-a {
-  left: 24%;
+  left: 30%;
 }
 
 .sce-xmas-pile-b {
-  right: 24%;
+  left: 48%;
   transform: scaleX(-1);
 }
 
@@ -255,6 +254,9 @@
   .sce-xmas-holly,
   .sce-xmas-pile {
     animation: none;
+  }
+
+  .sce-xmas-ribbon {
     clip-path: none;
   }
 }
