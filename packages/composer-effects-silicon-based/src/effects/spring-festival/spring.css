@@ -23,6 +23,22 @@
   stroke: var(--sce-glint);
 }
 
+/* The lantern and crackers hang from one cord, so the picture sways a little. */
+.sce-cny-art {
+  transform-origin: 50% 0;
+  animation: sce-fade .9s ease-out, sce-cny-sway 5.6s ease-in-out infinite alternate;
+}
+
+@keyframes sce-cny-sway {
+  from {
+    transform: rotate(-1.2deg);
+  }
+
+  to {
+    transform: rotate(1.2deg);
+  }
+}
+
 .sce-cny-fireworks {
   position: absolute;
   inset: 0;

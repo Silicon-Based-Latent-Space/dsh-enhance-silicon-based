@@ -1,6 +1,9 @@
 import React from 'react'
 import { round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
+// Generated with gpt-image-2.6, then cropped to the subject, downscaled to
+// 216px tall and trimmed at the alpha edge.
+import art from './art.webp'
 import css from './spring.css'
 
 const h = React.createElement
@@ -98,7 +101,11 @@ export default {
       h('path', { d }),
       h('path', { className: 'sce-glint', d, pathLength: 1000 }),
     )
-    return { css: holidayCss + css, edge, content: null }
+    return {
+      css: holidayCss + css,
+      edge,
+      content: h('img', { className: 'sce-art sce-cny-art', src: art, alt: '', draggable: false, 'aria-hidden': 'true' }),
+    }
   },
   createSky() {
     return { css: holidayCss + css, content: [fireworks(), ...dustfall()] }

@@ -1,6 +1,9 @@
 import React from 'react'
 import { range, round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
+// Generated with gpt-image-2.6, then cropped to the subject, downscaled to
+// 216px tall and trimmed at the alpha edge.
+import art from './art.webp'
 import css from './christmas.css'
 
 const h = React.createElement
@@ -78,7 +81,11 @@ export default {
   label: { en: 'Christmas', zh: '圣诞节' },
   holiday: true,
   createOverlay() {
-    return { css: holidayCss + css, edge: null, content: null }
+    return {
+      css: holidayCss + css,
+      edge: null,
+      content: h('img', { className: 'sce-art', src: art, alt: '', draggable: false, 'aria-hidden': 'true' }),
+    }
   },
   createSky() {
     return { css: holidayCss + css, content: sky() }

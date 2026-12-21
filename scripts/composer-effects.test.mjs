@@ -12,7 +12,7 @@
  *   7. 存储失败仍可关闭，跨窗口同步和高度监听均可释放
  *   8. 节日氛围可临时启用，但不进入用户选项，也不按日期自动展示
  *   9. 临时预览不写入宿主偏好，宿主偏好也不会切到节日氛围
- *  10. 节日氛围只动天空和顶边，卡片内不放任何东西
+ *  10. 节日插画贴在卡片右上角，顶边和天空各归其位
  *  11. 节日天空按需创建并复用
  */
 import assert from 'node:assert/strict'
@@ -294,7 +294,7 @@ test('临时预览不写入宿主偏好，宿主偏好也不会切到节日氛�
   assert.equal(g.settings().value, 'snow-frost')
 })
 
-test('节日氛围只动天空和顶边，卡片内不放任何东西', () => {
+test('节日插画贴在卡片右上角，顶边和天空各归其位', () => {
   const scenes = { christmas: false, 'spring-festival': 'sce-ridge sce-cny-ridge' }
   for (const [id, ridge] of Object.entries(scenes)) {
     const f = fixture(id)
@@ -306,7 +306,11 @@ test('节日氛围只动天空和顶边，卡片内不放任何东西', () => {
     } else {
       assert.equal(edge, false, `${id} 没有顶边`)
     }
-    assert.equal(fx.children[0], null, `${id} 卡片内无内容`)
+    const art = fx.children[0]
+    assert.equal(art.type, 'img', id)
+    assert.equal(art.props.className.split(' ')[0], 'sce-art', id)
+    assert.equal(art.props.alt, '', id)
+    assert.match(art.props.src, /^data:image\/webp;base64,/, id)
     assert.doesNotMatch(painted(style.children[0]), literal, `${id} 只用宿主语义 token`)
     const skyCss = f.sky().children[0].children[0]
     assert.match(skyCss, /@keyframes sce-fall/, id)
