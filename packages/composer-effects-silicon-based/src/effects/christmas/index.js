@@ -107,7 +107,6 @@ function sky() {
 export default {
   id: 'christmas',
   label: { en: 'Christmas', zh: '圣诞节' },
-  holiday: true,
   createOverlay() {
     const { edge, content } = wrap()
     return { css: holidayCss + css, edge, content }

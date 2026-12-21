@@ -110,7 +110,6 @@ function wrap() {
 export default {
   id: 'spring-festival',
   label: { en: 'Spring Festival', zh: '春节' },
-  holiday: true,
   createOverlay() {
     const { edge, content } = wrap()
     return { css: holidayCss + css, edge, content }

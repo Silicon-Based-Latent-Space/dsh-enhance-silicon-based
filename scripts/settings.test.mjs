@@ -499,12 +499,12 @@ test('环境菜单可用键盘浏览，取消不改选择，选中后收起并�
   const open = render()
   assert.equal(open.dropdown.props['aria-controls'], open.menu.props.id)
   assert.equal(open.dropdown.props['aria-expanded'], true)
-  assert.deepEqual(open.choices.map(row => row.children[0]), ['关闭', '落雪与冰霜', '下雨'])
-  assert.deepEqual(open.choices.map(row => row.props['aria-checked']), [false, true, false])
+  assert.deepEqual(open.choices.map(row => row.children[0]), ['关闭', '落雪与冰霜', '下雨', '圣诞节', '春节'])
+  assert.deepEqual(open.choices.map(row => row.props['aria-checked']), [false, true, false, false, false])
   let focus = 1
   const children = open.choices.map((row, i) => ({ focus: () => { focus = i }, click: row.props.onClick }))
   open.dropdown.props.ref.current = { focus: () => { focus = 'trigger' } }
-  for (const [name, expected] of [['End', 2], ['ArrowDown', 0], ['ArrowUp', 2], ['Home', 0], ['Escape', 'trigger']]) {
+  for (const [name, expected] of [['End', 4], ['ArrowDown', 0], ['ArrowUp', 4], ['Home', 0], ['Escape', 'trigger']]) {
     open.menu.props.onKeyDown(key(name, { currentTarget: { children }, target: children[focus] }))
     assert.equal(focus, expected)
   }

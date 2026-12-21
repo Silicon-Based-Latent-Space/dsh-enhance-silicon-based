@@ -322,7 +322,6 @@ var client = (() => {
   var christmas_default2 = {
     id: "christmas",
     label: { en: "Christmas", zh: "圣诞节" },
-    holiday: true,
     createOverlay() {
       const { edge, content } = wrap();
       return { css: holiday_default + christmas_default, edge, content };
@@ -443,7 +442,6 @@ var client = (() => {
   var spring_festival_default = {
     id: "spring-festival",
     label: { en: "Spring Festival", zh: "春节" },
-    holiday: true,
     createOverlay() {
       const { edge, content } = wrap2();
       return { css: holiday_default + spring_default, edge, content };
@@ -467,20 +465,13 @@ var client = (() => {
     return () => layer ??= create();
   }
   var registry = /* @__PURE__ */ new Map();
-  var selectable = /* @__PURE__ */ new Map();
-  for (const { id, label, holiday, createOverlay, createSky } of definitions) {
+  for (const { id, label, createOverlay, createSky } of definitions) {
     if (registry.has(id)) throw new Error(`Duplicate composer effect: ${id}`);
-    const effect = { id, label, overlay: lazyLayer(createOverlay), sky: lazyLayer(createSky) };
-    registry.set(id, effect);
-    if (!holiday) selectable.set(id, effect);
+    registry.set(id, { id, label, overlay: lazyLayer(createOverlay), sky: lazyLayer(createSky) });
   }
-  var effects = Array.from(selectable.values());
-  var allEffects = Array.from(registry.values());
+  var effects = Array.from(registry.values());
   function resolveEffect(id) {
     return registry.get(id) ?? registry.get(snow_frost_default.id);
-  }
-  function resolveSelectable(id) {
-    return selectable.get(id) ?? registry.get(snow_frost_default.id);
   }
 
   // ../settings-silicon-based/src/host-config.js
@@ -606,7 +597,7 @@ var client = (() => {
     composerHostConfig.sync();
   }
   function applyHostPreference(data) {
-    const next = resolveSelectable(data?.environment);
+    const next = resolveEffect(data?.environment);
     try {
       window.localStorage.setItem(storageKey, next.id);
       sessionEffect = void 0;
@@ -618,7 +609,7 @@ var client = (() => {
   var composerHostConfig = createHostConfig({
     id: "composer-effects-silicon-based",
     defaults: { environment: resolveEffect().id },
-    collect: () => ({ environment: resolveSelectable(readComposerEffect().id).id }),
+    collect: () => ({ environment: readComposerEffect().id }),
     apply: applyHostPreference
   });
 
@@ -700,7 +691,7 @@ var client = (() => {
 
   // src/setting.js
   function environmentSettings(t) {
-    const snapshots = new Map(allEffects.map(({ id }) => [id, { environment: id }]));
+    const snapshots = new Map(effects.map(({ id }) => [id, { environment: id }]));
     return {
       store: { subscribe: subscribeComposerEffect, getSnapshot: () => snapshots.get(readComposerEffect().id) },
       rows: [{

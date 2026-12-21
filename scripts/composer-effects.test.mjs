@@ -10,8 +10,8 @@
  *   5. 无效配置回退到落雪，雪花与角霜分别按需创建并复用
  *   6. 雨丝和近景水花按需创建，减少动态效果保留选择
  *   7. 存储失败仍可关闭，跨窗口同步和高度监听均可释放
- *   8. 节日氛围可临时启用，但不进入用户选项，也不按日期自动展示
- *   9. 临时预览不写入宿主偏好，宿主偏好也不会切到节日氛围
+ *   8. 节日氛围进入选项，可手动切换，也不按日期自动展示
+ *   9. 节日氛围的选择写入宿主偏好，也能从宿主偏好恢复
  *  10. 节日线描环绕卡片：顶边、两侧和右上角各归其位
  *  11. 节日天空按需创建并复用
  */
@@ -166,7 +166,7 @@ test('设置按注册顺序提供双语选项，每项可保存，查看设置�
   const ids = lang => Array.from(options(lang), option => option.id)
   const available = ids('zh')
   assert.deepEqual(available, ids('en'))
-  assert.deepEqual(available, ['off', 'snow-frost', 'rain'])
+  assert.deepEqual(available, ['off', 'snow-frost', 'rain', 'christmas', 'spring-festival'])
   for (const lang of ['zh', 'en']) {
     for (const option of options(lang)) {
       assert.ok(option.label?.trim())
@@ -256,14 +256,15 @@ test('存储失败仍可关闭，跨窗口同步和高度监听均可释放', ()
   assert.equal(f.events.size, 0)
 })
 
-test('节日氛围可临时启用，但不进入用户选项，也不按日期自动展示', () => {
+test('节日氛围进入选项，可手动切换，也不按日期自动展示', () => {
   assert.doesNotMatch(source, /Date|setTimeout|setInterval/, '不读时钟，不排定时器')
   for (const id of ['christmas', 'spring-festival']) {
     const f = fixture(id)
     assert.equal(f.settings().value, id)
     assert.deepEqual(f.nodes, [], `${id} 查看设置不创建图层`)
     for (const lang of ['zh', 'en']) {
-      assert.deepEqual(Array.from(f.settings(lang).options, option => option.id), ['off', 'snow-frost', 'rain'], `${id} ${lang}`)
+      const options = Array.from(f.settings(lang).options, option => option.id)
+      assert.ok(options.includes(id), `${id} ${lang}`)
     }
     assert.equal(f.overlay().props['data-sce-effect'], id)
     assert.ok(f.sky())
@@ -273,25 +274,24 @@ test('节日氛围可临时启用，但不进入用户选项，也不按日期�
   }
 })
 
-test('临时预览不写入宿主偏好，宿主偏好也不会切到节日氛围', async () => {
+test('节日氛围的选择写入宿主偏好，也能从宿主偏好恢复', async () => {
   const posted = []
   const absent = async (_url, init) => {
     if (init?.body) posted.push(JSON.parse(init.body).data)
     return { ok: true, json: async () => ({ ok: true, revision: 1, absent: true }) }
   }
-  const f = fixture('christmas', undefined, { boot: true, fetch: absent })
+  const f = fixture(undefined, undefined, { boot: true, fetch: absent })
   await settle()
-  assert.deepEqual(posted, [], '预览不落盘')
-  assert.equal(f.settings().value, 'christmas')
-  f.choose('rain')
+  assert.deepEqual(posted, [], '默认选择不落盘')
+  f.choose('christmas')
   await settle()
-  assert.deepEqual(posted, [{ environment: 'rain' }])
+  assert.deepEqual(posted, [{ environment: 'christmas' }])
 
   const stored = async () => ({ ok: true, json: async () => ({ ok: true, revision: 3, data: { environment: 'spring-festival' } }) })
   const g = fixture(undefined, undefined, { boot: true, fetch: stored })
   await settle()
-  assert.equal(g.saved.get(storageKey), 'snow-frost')
-  assert.equal(g.settings().value, 'snow-frost')
+  assert.equal(g.saved.get(storageKey), 'spring-festival')
+  assert.equal(g.settings().value, 'spring-festival')
 })
 
 test('节日线描环绕卡片：顶边、两侧和右上角各归其位', () => {
