@@ -296,7 +296,7 @@ test('临时预览不写入宿主偏好，宿主偏好也不会切到节日氛�
 
 test('节日角饰沿用冰霜画法：三处角落，贴在文字后面，不挡内容', () => {
   const pieces = {
-    christmas: { ridge: 'sce-ridge sce-xmas-ridge', piece: 'sce-ornament sce-xmas-pine', parts: ['needle', 'facet', 'berry'] },
+    christmas: { ridge: 'sce-ridge sce-xmas-ridge', piece: 'sce-ornament sce-xmas-firs', parts: ['needle', 'facet', 'star', 'star'] },
     'spring-festival': { ridge: 'sce-ridge sce-cny-ridge', piece: 'sce-ornament sce-cny-spark', parts: ['ray', 'ray', 'ray', 'dust'] },
   }
   for (const [id, { ridge, piece, parts }] of Object.entries(pieces)) {

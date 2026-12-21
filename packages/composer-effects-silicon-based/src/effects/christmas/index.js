@@ -5,10 +5,6 @@ import css from './christmas.css'
 
 const h = React.createElement
 const point = (x, y) => `${round(x, 1)} ${round(y, 1)}`
-const dot = (x, y, r) => {
-  const s = round(r, 1)
-  return `M${point(x - r, y)}a${s} ${s} 0 1 0 ${round(r * 2, 1)} 0a${s} ${s} 0 1 0 ${round(-r * 2, 1)} 0Z`
-}
 
 // A low drift along the top edge that tapers into both corners.
 function ridgePath() {
@@ -24,56 +20,67 @@ function ridgePath() {
   return `${d}L1000 14`
 }
 
-// A pine corner, drawn the way the frost draws its crystals: boughs radiate
-// from the corner and run along both edges, every bough carries needles on
-// both sides and a lighter facet along its stem, and berries sit in small
-// clusters. Needles, facets and berries are each batched into one path. The
-// corner is always drawn at the top left; CSS flips it for the others.
-function pine(seed, width, height) {
+// A four-point star centred on (x, y).
+function star(x, y, r) {
+  const k = r * 0.32
+  return `M${round(x, 1)} ${round(y - r, 1)}L${round(x + k, 1)} ${round(y - k, 1)}L${round(x + r, 1)} ${round(y, 1)}L${round(x + k, 1)} ${round(y + k, 1)}L${round(x, 1)} ${round(y + r, 1)}L${round(x - k, 1)} ${round(y + k, 1)}L${round(x - r, 1)} ${round(y, 1)}L${round(x - k, 1)} ${round(y - k, 1)}Z`
+}
+
+// A corner of small firs and stars, drawn the way the frost draws its
+// crystals: many tiny shapes of thin wedges, densest at the corner, with a
+// lighter facet on one side. Firs, facets and the two star groups are each
+// batched into one path. Drawn for the top-left corner; CSS flips it for the
+// others.
+function firs(seed, width, height) {
   const rnd = seededRandom(seed)
   const needles = []
   const facets = []
-  const berries = []
-  const shard = (out, x, y, angle, length, thickness) => {
-    const dx = Math.cos(angle)
-    const dy = Math.sin(angle)
-    out.push(`M${point(x, y)}L${point(x + dx * length, y + dy * length)}L${point(x - dy * thickness, y + dx * thickness)}Z`)
-  }
-  const bough = (x, y, angle, length, thickness) => {
-    const dx = Math.cos(angle)
-    const dy = Math.sin(angle)
-    shard(needles, x, y, angle, length, thickness)
-    shard(facets, x, y, angle, length, thickness * 0.6)
-    for (let d = 2 + rnd() * 2; d < length; d += 1.7 + rnd() * 1.5) {
-      const reach = Math.min(7, (length - d) * 0.45 + 2.4) * (0.7 + rnd() * 0.5)
-      for (const side of [-1, 1]) {
-        shard(needles, x + dx * d, y + dy * d, angle + side * (0.8 + rnd() * 0.3), reach, 0.34)
-      }
+  const stars = [[], []]
+  const placed = []
+  const fir = (x, base, size) => {
+    const half = size * 0.36
+    for (let i = 0; i < 3; i++) {
+      const top = base - size * (1 - i * 0.3)
+      const bottom = base - size * (0.62 - i * 0.3)
+      const reach = half * (1 - i * 0.28)
+      needles.push(`M${point(x, top)}L${point(x + reach, bottom)}L${point(x - reach, bottom)}Z`)
+      facets.push(`M${point(x, top)}L${point(x + reach, bottom)}L${point(x, bottom)}Z`)
     }
+    const trunk = size * 0.05
+    needles.push(`M${point(x - trunk, base - size * 0.04)}L${point(x + trunk, base - size * 0.04)}L${point(x + trunk, base + size * 0.1)}L${point(x - trunk, base + size * 0.1)}Z`)
+    stars[i++ % 2].push(star(x, base - size - size * 0.14, size * 0.17))
   }
-  for (let i = 0; i < 4; i++) bough(5, 5, (i + rnd()) * Math.PI / 8, 20 + rnd() * 22, 0.9)
-  for (let x = 12; x < width; x += 6 + rnd() * 12) bough(x, 0, 1 + rnd() * 0.8, (8 + rnd() * 20) * (1 - 0.65 * x / width), 0.7)
-  for (let y = 14; y < height; y += 7 + rnd() * 9) bough(0, y, rnd() * 0.55 - 0.15, 10 + rnd() * 20, 0.7)
-  for (let i = 0; i < 7; i++) {
-    const x = 12 + (width - 16) * rnd() ** 1.6
-    const y = 10 + (height - 14) * rnd() ** 1.4
-    for (let k = 0; k < 1 + Math.floor(rnd() * 3); k++) {
-      berries.push(dot(x + (rnd() - 0.5) * 5, y + (rnd() - 0.5) * 5, 0.8 + rnd() * 0.5))
+  let i = 0
+  for (let n = Math.round(width * height / 480); n > 0; n--) {
+    const size = 6.5 + rnd() * 6.5
+    let x = 0
+    let y = 0
+    // Keep the firs apart so each one stays a readable little tree.
+    for (let attempt = 0; attempt < 12; attempt++) {
+      x = size * 0.5 + (width - size) * rnd() ** 1.3
+      y = size * 1.2 + (height - size * 1.3) * rnd() ** 1.3
+      if (placed.every(([px, py, ps]) => Math.hypot(px - x, py - y) > (ps + size) * 0.62)) break
     }
+    placed.push([x, y, size])
+    fir(x, y, size)
   }
-  return { needles: needles.join(''), facets: facets.join(''), berries: berries.join('') }
+  for (let n = Math.round(width * height / 700); n > 0; n--) {
+    stars[i++ % 2].push(star(3 + (width - 6) * rnd() ** 1.5, 3 + (height - 6) * rnd() ** 1.5, 1.5 + rnd() * 1.4))
+  }
+  return { needles: needles.join(''), facets: facets.join(''), stars: stars.map(group => group.join('')) }
 }
 
 const CORNERS = [['tr', 0x9a1e1, 156, 72], ['bl', 0x9a1e2, 68, 43], ['br', 0x9a1e3, 62, 40]]
 
 function corner([key, seed, width, height]) {
-  const { needles, facets, berries } = pine(seed, width, height)
+  const { needles, facets, stars } = firs(seed, width, height)
   return h(
     'svg',
-    { key, className: `sce-ornament sce-xmas-pine sce-xmas-pine-${key}`, width, height, 'aria-hidden': 'true' },
+    { key, className: `sce-ornament sce-xmas-firs sce-xmas-firs-${key}`, width, height, 'aria-hidden': 'true' },
     h('path', { className: 'needle', d: needles }),
     h('path', { className: 'facet', d: facets }),
-    h('path', { className: 'berry', d: berries }),
+    h('path', { className: 'star sce-twinkle', d: stars[0], style: { '--sce-delay': '0s' } }),
+    h('path', { className: 'star sce-twinkle', d: stars[1], style: { '--sce-delay': '-2.5s' } }),
   )
 }
 

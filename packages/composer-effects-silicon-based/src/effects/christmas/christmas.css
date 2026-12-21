@@ -1,6 +1,6 @@
-/* Christmas: pine boughs with berries in the card's corners, drawn the way
-   the frost draws its crystals. Every tone derives from a host semantic
-   token, so the scene follows the theme. */
+/* Christmas: a corner of small firs and stars, drawn the way the frost draws
+   its crystals. Every tone derives from a host semantic token, so the scene
+   follows the theme. */
 .sce-root[data-sce-effect="christmas"],
 .sce-sky {
   --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
@@ -12,9 +12,9 @@
     color-mix(in srgb, var(--dsw-alias-state-success-primary) 42%, var(--dsw-alias-label-secondary)),
     color-mix(in srgb, var(--dsw-alias-state-success-primary) 50%, var(--dsw-alias-label-primary))
   );
-  --sce-red: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 78%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 84%, var(--dsw-alias-bg-base))
+  --sce-pine-light: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 24%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 26%, var(--dsw-alias-label-primary))
   );
   --sce-gold: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
@@ -28,45 +28,45 @@
   stroke: var(--sce-snow);
 }
 
-.sce-xmas-pine .needle {
+.sce-xmas-firs .needle {
   fill: var(--sce-pine);
 }
 
-.sce-xmas-pine .facet {
-  fill: var(--sce-snow);
+.sce-xmas-firs .facet {
+  fill: var(--sce-pine-light);
 }
 
-.sce-xmas-pine .berry {
-  fill: var(--sce-red);
+.sce-xmas-firs .star {
+  fill: var(--sce-gold);
 }
 
 /* Each corner is drawn for the top left and flipped into place; the rime and
    the fade follow it. */
-.sce-xmas-pine-tr,
-.sce-xmas-pine-bl,
-.sce-xmas-pine-br {
+.sce-xmas-firs-tr,
+.sce-xmas-firs-bl,
+.sce-xmas-firs-br {
   background:
     radial-gradient(ellipse 70% 90% at 0 0, color-mix(in srgb, var(--sce-snow) 32%, transparent), transparent),
     linear-gradient(var(--sce-rime), transparent 15px),
     linear-gradient(90deg, var(--sce-rime), transparent 12px);
-  mask-image: radial-gradient(ellipse 100% 100% at 0 0, #000 8%, #0008 47%, transparent);
+  mask-image: radial-gradient(ellipse 100% 100% at 0 0, #000 14%, #000a 55%, transparent);
 }
 
-.sce-xmas-pine-tr {
+.sce-xmas-firs-tr {
   top: 0;
   right: 0;
   transform: scaleX(-1);
   opacity: .72;
 }
 
-.sce-xmas-pine-bl {
+.sce-xmas-firs-bl {
   left: 0;
   bottom: 0;
   transform: scaleY(-1);
   opacity: .6;
 }
 
-.sce-xmas-pine-br {
+.sce-xmas-firs-br {
   right: 0;
   bottom: 0;
   transform: scale(-1);

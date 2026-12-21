@@ -220,97 +220,11 @@ var client = (() => {
   var holiday_default = "/* Shared by the holiday atmospheres: the ridge on the card's top edge, the\n   glint that runs along it, the corner pieces' box, the slow fall every sky\n   particle uses and the one-shot fades. Tones stay in each atmosphere's own\n   file. */\n\n/* The ridge rests on the card's top edge, 30px in from both corners. */\n.sce-ridge {\n  position: absolute;\n  bottom: 0;\n  left: 30px;\n  width: calc(100% - 60px);\n  height: 14px;\n  display: block;\n  fill-opacity: .36;\n  stroke-opacity: .7;\n  stroke-width: .8;\n}\n\n/* A short highlight that crosses the ridge and rests. The path carries\n   pathLength 1000, so the dash is a tenth of the ridge however wide it is. */\n.sce-glint {\n  fill: none;\n  stroke-linecap: round;\n  stroke-width: 1.3;\n  stroke-opacity: 1;\n  stroke-dasharray: 100 1200;\n  animation: sce-glint 11s linear infinite;\n}\n\n@keyframes sce-glint {\n  from {\n    stroke-dashoffset: 100;\n  }\n\n  to {\n    stroke-dashoffset: -1200;\n  }\n}\n\n/* A corner piece is drawn for the top-left corner; each atmosphere's file\n   places and flips it for the other corners. */\n.sce-ornament {\n  position: absolute;\n  display: block;\n  overflow: visible;\n  animation: sce-fade .9s ease-out;\n}\n\n@keyframes sce-fade {\n  from {\n    opacity: 0;\n  }\n}\n\n/* Small accents breathe slowly, each on its own phase. */\n.sce-twinkle {\n  animation: sce-twinkle 5s ease-in-out var(--sce-delay, 0s) infinite;\n}\n\n@keyframes sce-twinkle {\n  0%, 100% {\n    opacity: .55;\n  }\n\n  50% {\n    opacity: 1;\n  }\n}\n\n.sce-fall {\n  position: absolute;\n  top: 0;\n  left: var(--sce-x);\n  opacity: 0;\n  animation: sce-fall var(--sce-dur) linear var(--sce-delay) infinite both;\n}\n\n@keyframes sce-fall {\n  0% {\n    transform: translate3d(0, -10px, 0);\n    opacity: 0;\n  }\n\n  6%, 88% {\n    opacity: var(--sce-o);\n  }\n\n  100% {\n    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0);\n    opacity: 0;\n  }\n}\n";
 
   // src/effects/christmas/christmas.css
-  var christmas_default = `/* Christmas: pine boughs with berries in the card's corners, drawn the way
-   the frost draws its crystals. Every tone derives from a host semantic
-   token, so the scene follows the theme. */
-.sce-root[data-sce-effect="christmas"],
-.sce-sky {
-  --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
-  --sce-snow: light-dark(
-    color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--sce-blue) 18%, var(--dsw-alias-label-primary))
-  );
-  --sce-pine: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-success-primary) 42%, var(--dsw-alias-label-secondary)),
-    color-mix(in srgb, var(--dsw-alias-state-success-primary) 50%, var(--dsw-alias-label-primary))
-  );
-  --sce-red: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 78%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 84%, var(--dsw-alias-bg-base))
-  );
-  --sce-gold: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-label-primary))
-  );
-  --sce-rime: color-mix(in srgb, var(--sce-snow) 18%, transparent);
-}
-
-.sce-xmas-ridge {
-  fill: var(--sce-snow);
-  stroke: var(--sce-snow);
-}
-
-.sce-xmas-pine .needle {
-  fill: var(--sce-pine);
-}
-
-.sce-xmas-pine .facet {
-  fill: var(--sce-snow);
-}
-
-.sce-xmas-pine .berry {
-  fill: var(--sce-red);
-}
-
-/* Each corner is drawn for the top left and flipped into place; the rime and
-   the fade follow it. */
-.sce-xmas-pine-tr,
-.sce-xmas-pine-bl,
-.sce-xmas-pine-br {
-  background:
-    radial-gradient(ellipse 70% 90% at 0 0, color-mix(in srgb, var(--sce-snow) 32%, transparent), transparent),
-    linear-gradient(var(--sce-rime), transparent 15px),
-    linear-gradient(90deg, var(--sce-rime), transparent 12px);
-  mask-image: radial-gradient(ellipse 100% 100% at 0 0, #000 8%, #0008 47%, transparent);
-}
-
-.sce-xmas-pine-tr {
-  top: 0;
-  right: 0;
-  transform: scaleX(-1);
-  opacity: .72;
-}
-
-.sce-xmas-pine-bl {
-  left: 0;
-  bottom: 0;
-  transform: scaleY(-1);
-  opacity: .6;
-}
-
-.sce-xmas-pine-br {
-  right: 0;
-  bottom: 0;
-  transform: scale(-1);
-  opacity: .36;
-}
-
-.sce-xmas-flake {
-  width: var(--sce-size);
-  height: var(--sce-size);
-  border-radius: 50%;
-  corner-shape: round;
-  background: var(--sce-tint, var(--sce-snow));
-}
-`;
+  var christmas_default = '/* Christmas: a corner of small firs and stars, drawn the way the frost draws\n   its crystals. Every tone derives from a host semantic token, so the scene\n   follows the theme. */\n.sce-root[data-sce-effect="christmas"],\n.sce-sky {\n  --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));\n  --sce-snow: light-dark(\n    color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),\n    color-mix(in srgb, var(--sce-blue) 18%, var(--dsw-alias-label-primary))\n  );\n  --sce-pine: light-dark(\n    color-mix(in srgb, var(--dsw-alias-state-success-primary) 42%, var(--dsw-alias-label-secondary)),\n    color-mix(in srgb, var(--dsw-alias-state-success-primary) 50%, var(--dsw-alias-label-primary))\n  );\n  --sce-pine-light: light-dark(\n    color-mix(in srgb, var(--dsw-alias-state-success-primary) 24%, var(--dsw-alias-bg-base)),\n    color-mix(in srgb, var(--dsw-alias-state-success-primary) 26%, var(--dsw-alias-label-primary))\n  );\n  --sce-gold: light-dark(\n    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),\n    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-label-primary))\n  );\n  --sce-rime: color-mix(in srgb, var(--sce-snow) 18%, transparent);\n}\n\n.sce-xmas-ridge {\n  fill: var(--sce-snow);\n  stroke: var(--sce-snow);\n}\n\n.sce-xmas-firs .needle {\n  fill: var(--sce-pine);\n}\n\n.sce-xmas-firs .facet {\n  fill: var(--sce-pine-light);\n}\n\n.sce-xmas-firs .star {\n  fill: var(--sce-gold);\n}\n\n/* Each corner is drawn for the top left and flipped into place; the rime and\n   the fade follow it. */\n.sce-xmas-firs-tr,\n.sce-xmas-firs-bl,\n.sce-xmas-firs-br {\n  background:\n    radial-gradient(ellipse 70% 90% at 0 0, color-mix(in srgb, var(--sce-snow) 32%, transparent), transparent),\n    linear-gradient(var(--sce-rime), transparent 15px),\n    linear-gradient(90deg, var(--sce-rime), transparent 12px);\n  mask-image: radial-gradient(ellipse 100% 100% at 0 0, #000 14%, #000a 55%, transparent);\n}\n\n.sce-xmas-firs-tr {\n  top: 0;\n  right: 0;\n  transform: scaleX(-1);\n  opacity: .72;\n}\n\n.sce-xmas-firs-bl {\n  left: 0;\n  bottom: 0;\n  transform: scaleY(-1);\n  opacity: .6;\n}\n\n.sce-xmas-firs-br {\n  right: 0;\n  bottom: 0;\n  transform: scale(-1);\n  opacity: .36;\n}\n\n.sce-xmas-flake {\n  width: var(--sce-size);\n  height: var(--sce-size);\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--sce-tint, var(--sce-snow));\n}\n';
 
   // src/effects/christmas/index.js
   var h5 = import_react5.default.createElement;
   var point = (x, y) => `${round(x, 1)} ${round(y, 1)}`;
-  var dot = (x, y, r) => {
-    const s = round(r, 1);
-    return `M${point(x - r, y)}a${s} ${s} 0 1 0 ${round(r * 2, 1)} 0a${s} ${s} 0 1 0 ${round(-r * 2, 1)} 0Z`;
-  };
   function ridgePath() {
     const rnd = seededRandom(12648430);
     let d = "M0 14";
@@ -323,49 +237,57 @@ var client = (() => {
     }
     return `${d}L1000 14`;
   }
-  function pine(seed, width, height) {
+  function star(x, y, r) {
+    const k = r * 0.32;
+    return `M${round(x, 1)} ${round(y - r, 1)}L${round(x + k, 1)} ${round(y - k, 1)}L${round(x + r, 1)} ${round(y, 1)}L${round(x + k, 1)} ${round(y + k, 1)}L${round(x, 1)} ${round(y + r, 1)}L${round(x - k, 1)} ${round(y + k, 1)}L${round(x - r, 1)} ${round(y, 1)}L${round(x - k, 1)} ${round(y - k, 1)}Z`;
+  }
+  function firs(seed, width, height) {
     const rnd = seededRandom(seed);
     const needles = [];
     const facets = [];
-    const berries = [];
-    const shard = (out, x, y, angle, length, thickness) => {
-      const dx = Math.cos(angle);
-      const dy = Math.sin(angle);
-      out.push(`M${point(x, y)}L${point(x + dx * length, y + dy * length)}L${point(x - dy * thickness, y + dx * thickness)}Z`);
-    };
-    const bough = (x, y, angle, length, thickness) => {
-      const dx = Math.cos(angle);
-      const dy = Math.sin(angle);
-      shard(needles, x, y, angle, length, thickness);
-      shard(facets, x, y, angle, length, thickness * 0.6);
-      for (let d = 2 + rnd() * 2; d < length; d += 1.7 + rnd() * 1.5) {
-        const reach = Math.min(7, (length - d) * 0.45 + 2.4) * (0.7 + rnd() * 0.5);
-        for (const side of [-1, 1]) {
-          shard(needles, x + dx * d, y + dy * d, angle + side * (0.8 + rnd() * 0.3), reach, 0.34);
-        }
+    const stars = [[], []];
+    const placed = [];
+    const fir = (x, base, size) => {
+      const half = size * 0.36;
+      for (let i2 = 0; i2 < 3; i2++) {
+        const top = base - size * (1 - i2 * 0.3);
+        const bottom = base - size * (0.62 - i2 * 0.3);
+        const reach = half * (1 - i2 * 0.28);
+        needles.push(`M${point(x, top)}L${point(x + reach, bottom)}L${point(x - reach, bottom)}Z`);
+        facets.push(`M${point(x, top)}L${point(x + reach, bottom)}L${point(x, bottom)}Z`);
       }
+      const trunk = size * 0.05;
+      needles.push(`M${point(x - trunk, base - size * 0.04)}L${point(x + trunk, base - size * 0.04)}L${point(x + trunk, base + size * 0.1)}L${point(x - trunk, base + size * 0.1)}Z`);
+      stars[i++ % 2].push(star(x, base - size - size * 0.14, size * 0.17));
     };
-    for (let i = 0; i < 4; i++) bough(5, 5, (i + rnd()) * Math.PI / 8, 20 + rnd() * 22, 0.9);
-    for (let x = 12; x < width; x += 6 + rnd() * 12) bough(x, 0, 1 + rnd() * 0.8, (8 + rnd() * 20) * (1 - 0.65 * x / width), 0.7);
-    for (let y = 14; y < height; y += 7 + rnd() * 9) bough(0, y, rnd() * 0.55 - 0.15, 10 + rnd() * 20, 0.7);
-    for (let i = 0; i < 7; i++) {
-      const x = 12 + (width - 16) * rnd() ** 1.6;
-      const y = 10 + (height - 14) * rnd() ** 1.4;
-      for (let k = 0; k < 1 + Math.floor(rnd() * 3); k++) {
-        berries.push(dot(x + (rnd() - 0.5) * 5, y + (rnd() - 0.5) * 5, 0.8 + rnd() * 0.5));
+    let i = 0;
+    for (let n = Math.round(width * height / 480); n > 0; n--) {
+      const size = 6.5 + rnd() * 6.5;
+      let x = 0;
+      let y = 0;
+      for (let attempt = 0; attempt < 12; attempt++) {
+        x = size * 0.5 + (width - size) * rnd() ** 1.3;
+        y = size * 1.2 + (height - size * 1.3) * rnd() ** 1.3;
+        if (placed.every(([px, py, ps]) => Math.hypot(px - x, py - y) > (ps + size) * 0.62)) break;
       }
+      placed.push([x, y, size]);
+      fir(x, y, size);
     }
-    return { needles: needles.join(""), facets: facets.join(""), berries: berries.join("") };
+    for (let n = Math.round(width * height / 700); n > 0; n--) {
+      stars[i++ % 2].push(star(3 + (width - 6) * rnd() ** 1.5, 3 + (height - 6) * rnd() ** 1.5, 1.5 + rnd() * 1.4));
+    }
+    return { needles: needles.join(""), facets: facets.join(""), stars: stars.map((group) => group.join("")) };
   }
   var CORNERS = [["tr", 631265, 156, 72], ["bl", 631266, 68, 43], ["br", 631267, 62, 40]];
   function corner([key, seed, width, height]) {
-    const { needles, facets, berries } = pine(seed, width, height);
+    const { needles, facets, stars } = firs(seed, width, height);
     return h5(
       "svg",
-      { key, className: `sce-ornament sce-xmas-pine sce-xmas-pine-${key}`, width, height, "aria-hidden": "true" },
+      { key, className: `sce-ornament sce-xmas-firs sce-xmas-firs-${key}`, width, height, "aria-hidden": "true" },
       h5("path", { className: "needle", d: needles }),
       h5("path", { className: "facet", d: facets }),
-      h5("path", { className: "berry", d: berries })
+      h5("path", { className: "star sce-twinkle", d: stars[0], style: { "--sce-delay": "0s" } }),
+      h5("path", { className: "star sce-twinkle", d: stars[1], style: { "--sce-delay": "-2.5s" } })
     );
   }
   function snowfall() {
@@ -417,7 +339,7 @@ var client = (() => {
   var h6 = import_react6.default.createElement;
   var TAU = Math.PI * 2;
   var point2 = (x, y) => `${round(x, 1)} ${round(y, 1)}`;
-  var dot2 = (x, y, r) => {
+  var dot = (x, y, r) => {
     const s = round(r, 1);
     return `M${point2(x - r, y)}a${s} ${s} 0 1 0 ${round(r * 2, 1)} 0a${s} ${s} 0 1 0 ${round(-r * 2, 1)} 0Z`;
   };
@@ -449,7 +371,7 @@ var client = (() => {
         const dy = Math.sin(a);
         group.push(`M${point2(x + dx * from, y + dy * from)}L${point2(x + dx * to, y + dy * to)}L${point2(x + dx * from - dy * R * 0.07, y + dy * from + dx * R * 0.07)}Z`);
       }
-      dust.push(dot2(x, y, R * 0.1));
+      dust.push(dot(x, y, R * 0.1));
     };
     const start = Math.floor(rnd() * 3);
     for (let i = 0; i < Math.round(width * height / 900); i++) {
@@ -457,7 +379,7 @@ var client = (() => {
       burst(R + (width - 2 * R) * rnd() ** 1.3, R + (height - 2 * R) * rnd() ** 1.3, R, groups[(i + start) % 3]);
     }
     for (let i = 0; i < width * 1.5; i++) {
-      dust.push(dot2(width * rnd() ** 2, height * rnd() ** 1.5, 0.3 + rnd() ** 3 * 0.6));
+      dust.push(dot(width * rnd() ** 2, height * rnd() ** 1.5, 0.3 + rnd() ** 3 * 0.6));
     }
     return { groups: groups.map((group) => group.join("")), dust: dust.join("") };
   }
