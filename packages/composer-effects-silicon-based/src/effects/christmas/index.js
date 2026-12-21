@@ -2,11 +2,9 @@ import React from 'react'
 import { range, round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
 // Generated with gpt-image-2.6, then trimmed to the subject, downscaled and
-// cleaned at the alpha edge; the two strips are cut from the reference image
-// the design follows.
+// cleaned at the alpha edge.
 import snow from './snow.webp'
-import edgeLight from './ref-light.webp'
-import edgeDark from './ref-dark.webp'
+import holly from './holly.webp'
 import frost from './frost.webp'
 import flake from './flake.webp'
 import santa from './santa.webp'
@@ -14,25 +12,110 @@ import css from './christmas.css'
 
 const h = React.createElement
 
-// The card's top edge as in the reference image: a warm glow behind it, snow,
-// the ribbon winding through it, holly and stars. In a light theme the strip
-// is shown exactly as it is; in a dark theme only its coloured parts are
-// drawn, over a drift of snow. It appears from the left corner to the right
-// the first time the atmosphere is shown.
+// The ribbon is drawn, not painted: a centre line runs through these points
+// (x across the card in 0..1000, y in a 40px box whose edge line is 14). The
+// ribbon flips where it is thinnest, at each point; between two points it
+// shows one face and swells to the width given.
+const EDGE = 14
+const TWISTS = [[30, 11], [170, 6], [330, 21], [480, 8], [640, 24], [790, 7], [960, 18]]
+const FACES = ['back', 'front', 'back', 'front', 'back', 'front']
+const WIDTHS = [4, 5, 4.5, 5.5, 4.5, 5]
+
+// One stretch of ribbon between two neighbouring points: its outline, the
+// line of its sheen and the gradient across its width.
+function stretch(index) {
+  const [p0, p1, p2, p3] = [0, 1, 2, 3].map(k => TWISTS[Math.min(Math.max(index + k - 1, 0), TWISTS.length - 1)])
+  const steps = 22
+  const top = []
+  const bottom = []
+  const sheen = []
+  for (let k = 0; k <= steps; k++) {
+    const t = k / steps
+    const t2 = t * t
+    const t3 = t2 * t
+    const at = axis => 0.5 * (2 * p1[axis] + (p2[axis] - p0[axis]) * t + (2 * p0[axis] - 5 * p1[axis] + 4 * p2[axis] - p3[axis]) * t2 + (3 * p1[axis] - p0[axis] - 3 * p2[axis] + p3[axis]) * t3)
+    const slope = axis => 0.5 * ((p2[axis] - p0[axis]) + 2 * (2 * p0[axis] - 5 * p1[axis] + 4 * p2[axis] - p3[axis]) * t + 3 * (3 * p1[axis] - p0[axis] - 3 * p2[axis] + p3[axis]) * t2)
+    const x = at(0)
+    const y = at(1)
+    const dx = slope(0)
+    const dy = slope(1)
+    const length = Math.hypot(dx, dy) || 1
+    const half = WIDTHS[index] * Math.sin(Math.PI * t) ** 0.4
+    const nx = -dy / length
+    const ny = dx / length
+    top.push([x - nx * half, y - ny * half])
+    bottom.push([x + nx * half, y + ny * half])
+    if (k >= 4 && k <= steps - 4) sheen.push([x - nx * half * 0.36, y - ny * half * 0.36])
+  }
+  const line = points => points.map(([x, y], k) => `${k ? 'L' : 'M'}${round(x, 1)} ${round(y, 1)}`).join('')
+  const chord = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) || 1
+  const width = WIDTHS[index]
+  const nx = -(p2[1] - p1[1]) / chord
+  const ny = (p2[0] - p1[0]) / chord
+  const mid = [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2]
+  return {
+    face: FACES[index],
+    d: `${line(top)}${line(bottom.reverse()).replace('M', 'L')}Z`,
+    sheen: line(sheen),
+    gradient: { x1: round(mid[0] - nx * width, 1), y1: round(mid[1] - ny * width, 1), x2: round(mid[0] + nx * width, 1), y2: round(mid[1] + ny * width, 1) },
+  }
+}
+
+let ribbons = 0
+
+function ribbon() {
+  const uid = `sce-xmas-r${++ribbons}`
+  const stretches = FACES.map((_, index) => stretch(index))
+  const gradient = (s, index) => h(
+    'linearGradient',
+    { key: `g${index}`, id: `${uid}-g${index}`, gradientUnits: 'userSpaceOnUse', ...s.gradient },
+    h('stop', { offset: '0', className: `${s.face}-lo` }),
+    h('stop', { offset: '0.2', className: s.face }),
+    h('stop', { offset: '0.42', className: `${s.face}-hi` }),
+    h('stop', { offset: '0.72', className: s.face }),
+    h('stop', { offset: '1', className: `${s.face}-lo` }),
+  )
+  const group = (face, key) => h(
+    'g',
+    { key, className: face === 'back' ? 'sce-xmas-back' : 'sce-xmas-front', clipPath: face === 'back' ? `url(#${uid}-edge)` : undefined },
+    stretches.map((s, index) => (s.face === face
+      ? [h('path', { key: `band${index}`, d: s.d, fill: `url(#${uid}-g${index})` }), h('path', { key: `sheen${index}`, className: 'sce-xmas-sheen', d: s.sheen })]
+      : null)).filter(Boolean),
+  )
+  return h(
+    'svg',
+    { key: 'ribbon', className: 'sce-xmas-ribbon', viewBox: '0 0 1000 40', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
+    h(
+      'defs',
+      { key: 'defs' },
+      stretches.map(gradient),
+      h('clipPath', { key: 'edge', id: `${uid}-edge` }, h('rect', { x: 0, y: 0, width: 1000, height: EDGE })),
+    ),
+    group('back', 'back'),
+    group('front', 'front'),
+  )
+}
+
+// A warm glow behind the top edge, a drift of snow on it, the ribbon winding
+// through the snow with a sprig of holly where it ends. The ribbon's red face
+// passes in front of the card; its green back runs behind the edge. The ribbon
+// grows from the left corner to the right the first time the atmosphere is
+// shown.
 function edge() {
+  const drift = { backgroundImage: `url("${snow}")` }
   return h(
     'div',
     { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
     h('div', { key: 'halo', className: 'sce-xmas-halo' }),
-    h('div', { key: 'snow', className: 'sce-xmas-snow', style: { backgroundImage: `url("${snow}")` } }),
-    h('div', { key: 'light', className: 'sce-xmas-edge-light', style: { backgroundImage: `url("${edgeLight}")` } }),
-    h('div', { key: 'dark', className: 'sce-xmas-edge-dark', style: { backgroundImage: `url("${edgeDark}")` } }),
+    h('div', { key: 'snow', className: 'sce-xmas-snow', style: drift }),
+    ribbon(),
+    h('div', { key: 'snow-top', className: 'sce-xmas-snow sce-xmas-snow-top', style: drift }),
+    h('img', { key: 'holly', className: 'sce-xmas-holly', src: holly, alt: '', draggable: false }),
   )
 }
 
-// What the reference also has inside the card: frost in both bottom corners,
-// and small snowflakes and gilt stars along the edges. All of it sits behind
-// the text.
+// Frost in both bottom corners, and small snowflakes and gilt stars along the
+// edges. All of it sits behind the text.
 function inside() {
   const frosts = ['bl', 'br'].map(key => h('img', {
     key: `frost-${key}`, className: `sce-xmas-frost sce-xmas-frost-${key}`, src: frost, alt: '', draggable: false,
