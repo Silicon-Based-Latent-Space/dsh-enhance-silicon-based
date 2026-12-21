@@ -20,6 +20,10 @@
     color-mix(in srgb, var(--dsw-alias-state-success-primary) 45%, var(--dsw-alias-label-secondary)),
     color-mix(in srgb, var(--dsw-alias-state-success-primary) 52%, var(--dsw-alias-label-primary))
   );
+  --sce-wash: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 6%, transparent),
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent)
+  );
   --sce-bulb-warm: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 70%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 80%, var(--dsw-alias-label-primary))

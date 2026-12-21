@@ -1,10 +1,12 @@
 import React from 'react'
 import { particles, range, round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
-// A line drawing traced from an illustration generated with gpt-image-2.6:
-// white lines on a transparent ground, used as a mask so the host's colours
-// show through.
+// Line drawings traced from illustrations generated with gpt-image-2.6: white
+// lines and grains on a transparent ground, used as masks so the host's
+// colours show through.
 import etch from './etch.png'
+import gift from './gift.png'
+import star from './star.png'
 import css from './christmas.css'
 
 const h = React.createElement
@@ -67,12 +69,14 @@ function edge() {
   )
 }
 
-// The drawing in the card's corner, tinted by the host's colours.
+// Three corners, the way the frost places its crystals: the tree top right, a
+// gift bottom left and a star bottom right.
 function vignette() {
-  return h('div', {
-    key: 'etch', className: 'sce-etch', 'aria-hidden': 'true',
-    style: { '--sce-etch-mask': `url("${etch}")` },
-  })
+  return [['tr', etch], ['bl', gift], ['br', star]].map(([key, mask]) => h(
+    'div',
+    { key, className: `sce-corner sce-corner-${key}`, 'aria-hidden': 'true' },
+    h('div', { className: 'sce-etch', style: { '--sce-etch-mask': `url("${mask}")` } }),
+  ))
 }
 
 // Snow crystals in three depths: far ones are small, faint and soft, near

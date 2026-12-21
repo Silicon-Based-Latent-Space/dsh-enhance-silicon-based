@@ -15,6 +15,10 @@
     color-mix(in srgb, var(--dsw-alias-state-error-primary) 62%, var(--dsw-alias-label-secondary)),
     color-mix(in srgb, var(--dsw-alias-state-error-primary) 80%, var(--dsw-alias-label-primary))
   );
+  --sce-wash: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 5%, transparent),
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent)
+  );
 }
 
 .sce-cny-fireworks {

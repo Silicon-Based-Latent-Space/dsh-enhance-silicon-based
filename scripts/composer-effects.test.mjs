@@ -12,7 +12,7 @@
  *   7. 存储失败仍可关闭，跨窗口同步和高度监听均可释放
  *   8. 节日氛围可临时启用，但不进入用户选项，也不按日期自动展示
  *   9. 临时预览不写入宿主偏好，宿主偏好也不会切到节日氛围
- *  10. 节日线描贴在卡片右上角，顶边和天空各归其位
+ *  10. 节日线描分三处角落，顶边和天空各归其位
  *  11. 节日天空按需创建并复用
  */
 import assert from 'node:assert/strict'
@@ -28,7 +28,7 @@ const settle = () => new Promise(resolve => setTimeout(resolve, 0))
 // 自绘样式只用宿主语义 token：不允许十六进制、颜色函数或 white/black。
 const literal = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(|\b(?:white|black)\b/i
 // 遮罩是透明度而不是颜色，和落雪一样只用黑白两档。
-const painted = css => css.replace(/mask-image:[^;]+;/g, mask => mask.replace(/#000[0-9a-f]?\b/g, ''))
+const painted = css => css.replace(/(?:mask-image|--sce-etch-fade):[^;]+;/g, mask => mask.replace(/#000[0-9a-f]?\b/g, ''))
 
 const flatten = items => (Array.isArray(items) ? items : [items])
   .flat(Infinity)
@@ -294,7 +294,7 @@ test('临时预览不写入宿主偏好，宿主偏好也不会切到节日氛�
   assert.equal(g.settings().value, 'snow-frost')
 })
 
-test('节日线描贴在卡片右上角，顶边和天空各归其位', () => {
+test('节日线描分三处角落，顶边和天空各归其位', () => {
   const scenes = { christmas: 'sce-ridge sce-xmas-ridge', 'spring-festival': false }
   for (const [id, ridge] of Object.entries(scenes)) {
     const f = fixture(id)
@@ -308,10 +308,13 @@ test('节日线描贴在卡片右上角，顶边和天空各归其位', () => {
     } else {
       assert.equal(edge, false, `${id} 没有顶边`)
     }
-    const etch = fx.children[0]
-    assert.equal(etch.type, 'div', id)
-    assert.equal(etch.props.className, 'sce-etch', id)
-    assert.match(etch.props.style['--sce-etch-mask'], /^url\("data:image\/png;base64,/, id)
+    const corners = flatten(fx.children[0])
+    assert.deepEqual(Array.from(corners, node => node.props.className), ['sce-corner sce-corner-tr', 'sce-corner sce-corner-bl', 'sce-corner sce-corner-br'], id)
+    for (const corner of corners) {
+      const [etch] = corner.children
+      assert.equal(etch.props.className, 'sce-etch', id)
+      assert.match(etch.props.style['--sce-etch-mask'], /^url\("data:image\/png;base64,/, id)
+    }
     assert.match(style.children[0], /mask-composite/, id)
     assert.doesNotMatch(painted(style.children[0]), literal, `${id} 只用宿主语义 token`)
     const skyCss = f.sky().children[0].children[0]

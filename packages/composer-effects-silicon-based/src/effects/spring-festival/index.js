@@ -1,10 +1,12 @@
 import React from 'react'
 import { range, round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
-// A line drawing traced from an illustration generated with gpt-image-2.6:
-// white lines on a transparent ground, used as a mask so the host's colours
-// show through.
+// Line drawings traced from illustrations generated with gpt-image-2.6: white
+// lines and grains on a transparent ground, used as masks so the host's
+// colours show through.
 import etch from './etch.png'
+import knot from './knot.png'
+import crackers from './crackers.png'
 import css from './spring.css'
 
 const h = React.createElement
@@ -71,12 +73,14 @@ function dustfall() {
   })
 }
 
-// The drawing in the card's corner, tinted by the host's colours.
+// Three corners, the way the frost places its crystals: the lantern and
+// crackers top right, a knot bottom left and a string of crackers bottom right.
 function vignette() {
-  return h('div', {
-    key: 'etch', className: 'sce-etch', 'aria-hidden': 'true',
-    style: { '--sce-etch-mask': `url("${etch}")` },
-  })
+  return [['tr', etch], ['bl', knot], ['br', crackers]].map(([key, mask]) => h(
+    'div',
+    { key, className: `sce-corner sce-corner-${key}`, 'aria-hidden': 'true' },
+    h('div', { className: 'sce-etch', style: { '--sce-etch-mask': `url("${mask}")` } }),
+  ))
 }
 
 // A few plum petals that sway as they fall.

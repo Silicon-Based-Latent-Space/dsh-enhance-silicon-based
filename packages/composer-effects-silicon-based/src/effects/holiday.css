@@ -46,26 +46,61 @@
   }
 }
 
-/* The drawing sits in the card's top-right corner, above the send button and
-   clear of every line of text, and fades in once. It is a mask: the lines take
-   the host's colour and thin out toward the card's interior, the way the
-   frost does. */
+/* The drawings sit in three corners, the way the frost places its crystals:
+   the main one top right, a smaller one bottom left and the smallest bottom
+   right. Each is a mask, so the lines and grains take the host's colour; a
+   soft wash behind it and the fade thin it out toward the card's interior.
+   The top-right one stays above the send button and clear of every line of
+   text. */
+.sce-corner {
+  position: absolute;
+  pointer-events: none;
+  animation: sce-fade .9s ease-out;
+}
+
+.sce-corner-tr {
+  top: 0;
+  right: 6px;
+  width: 60px;
+  height: 60px;
+  --sce-etch-fade: radial-gradient(ellipse 150% 150% at 100% 0, #000 55%, #000d 88%, transparent);
+}
+
+.sce-corner-bl {
+  left: 0;
+  bottom: 0;
+  width: 36px;
+  height: 36px;
+  opacity: .9;
+  --sce-etch-fade: radial-gradient(ellipse 150% 150% at 0 100%, #000 55%, #000d 88%, transparent);
+}
+
+.sce-corner-br {
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  height: 28px;
+  opacity: .72;
+  --sce-etch-fade: radial-gradient(ellipse 150% 150% at 100% 100%, #000 55%, #000d 88%, transparent);
+}
+
+.sce-corner::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--sce-wash) 0, transparent 68%);
+}
+
 .sce-etch {
   position: absolute;
-  top: 2px;
-  right: 12px;
-  width: var(--sce-etch-size, 48px);
-  height: var(--sce-etch-size, 48px);
+  inset: 0;
   background: var(--sce-etch);
-  mask-image:
-    var(--sce-etch-mask),
-    radial-gradient(ellipse 150% 150% at 100% 0, #000 55%, #000d 88%, transparent);
+  mask-image: var(--sce-etch-mask), var(--sce-etch-fade);
   mask-size: 100% 100%;
   mask-repeat: no-repeat;
   mask-composite: intersect;
   -webkit-mask-composite: source-in;
-  pointer-events: none;
-  animation: sce-fade .9s ease-out;
 }
 
 @keyframes sce-fade {
