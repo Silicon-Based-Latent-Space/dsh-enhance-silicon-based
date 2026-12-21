@@ -13,18 +13,30 @@
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-label-primary))
   );
+  /* The alpha of this colour is how strongly the edge decoration shows. */
+  --sce-dim: light-dark(
+    color-mix(in srgb, var(--dsw-alias-label-primary) 72%, transparent),
+    color-mix(in srgb, var(--dsw-alias-label-primary) 78%, transparent)
+  );
+  --sce-snow-dim: light-dark(
+    color-mix(in srgb, var(--dsw-alias-label-primary) 50%, transparent),
+    color-mix(in srgb, var(--dsw-alias-label-primary) 58%, transparent)
+  );
 }
 
-/* Snow piled on the top edge; it settles in when the atmosphere is shown. */
+/* Snow piled behind the top edge; it settles in when the atmosphere is
+   shown. */
 .sce-xmas-snow {
   position: absolute;
   left: 0;
   right: 0;
-  top: -14px;
-  height: 20px;
+  top: -18px;
+  height: 18px;
   background: center top / 100% 100% no-repeat;
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent));
-  mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent), linear-gradient(var(--sce-snow-dim), var(--sce-snow-dim));
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
   animation: sce-xmas-snow-in 1.1s ease-out both;
 }
 
@@ -35,16 +47,20 @@
   }
 }
 
-/* The ribbon winds along the top edge, just inside the card, red with its
-   green back showing at each turn. It grows from the left corner to the
+/* The ribbon winds along the top edge, red with its green back showing at
+   each turn. It weaves: on the way down it passes in front of the card, on
+   the way up it runs behind the edge. It grows from the left corner to the
    right the first time the atmosphere is shown. */
 .sce-xmas-ribbon {
   position: absolute;
   left: 0;
   right: 0;
-  top: -5px;
+  top: -11px;
   height: 24px;
   background: left top / auto 24px repeat-x;
+  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent), linear-gradient(var(--sce-dim), var(--sce-dim));
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
   clip-path: inset(-40% 100% -40% 0);
   animation: sce-xmas-ribbon-grow 3.6s cubic-bezier(.45, 0, .2, 1) 1s both;
 }
@@ -60,8 +76,9 @@
   position: absolute;
   right: 44px;
   top: -9px;
-  width: 36px;
+  width: 32px;
   height: auto;
+  opacity: .85;
   transform-origin: 50% 50%;
   animation: sce-xmas-holly-in .7s cubic-bezier(.3, 1.6, .5, 1) 4.1s both;
 }
@@ -121,12 +138,12 @@
 
 @keyframes sce-xmas-star-twinkle {
   0%, 100% {
-    opacity: .22;
+    opacity: .15;
     transform: scale(.75);
   }
 
   50% {
-    opacity: .9;
+    opacity: .7;
     transform: scale(1);
   }
 }
@@ -181,7 +198,7 @@
   position: absolute;
   right: 0;
   top: 1px;
-  width: 148px;
+  width: 128px;
   height: auto;
   animation: sce-xmas-santa-bob 2.4s ease-in-out infinite alternate;
 }

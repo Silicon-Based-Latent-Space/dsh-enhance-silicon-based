@@ -31,9 +31,9 @@ function edge() {
 function sky() {
   const rnd = seededRandom(0x5c2)
   const depths = [
-    { count: 12, size: [2.5, 4], o: [0.35, 0.5], blur: 0.8, dur: [14, 22], drift: 18 },
-    { count: 9, size: [4, 6], o: [0.5, 0.7], blur: 0.4, dur: [11, 17], drift: 26 },
-    { count: 5, size: [6, 8.5], o: [0.65, 0.9], blur: 0, dur: [8, 12], drift: 34 },
+    { count: 12, size: [2.5, 4], o: [0.25, 0.4], blur: 0.8, dur: [14, 22], drift: 18 },
+    { count: 9, size: [4, 6], o: [0.4, 0.55], blur: 0.4, dur: [11, 17], drift: 26 },
+    { count: 5, size: [6, 8.5], o: [0.5, 0.7], blur: 0, dur: [8, 12], drift: 34 },
   ]
   const flakes = depths.flatMap((depth, layer) => Array.from({ length: depth.count }, (_, key) => {
     const duration = range(rnd, depth.dur[0], depth.dur[1], 2)
@@ -50,7 +50,7 @@ function sky() {
       },
     })
   }))
-  const stars = Array.from({ length: 8 }, (_, key) => h('i', {
+  const stars = Array.from({ length: 5 }, (_, key) => h('i', {
     key: `star${key}`, className: 'sce-xmas-star',
     style: {
       '--sce-x': `${round(4 + rnd() * 92, 1)}%`,
