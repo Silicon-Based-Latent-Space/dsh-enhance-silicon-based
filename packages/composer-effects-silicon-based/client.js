@@ -44,7 +44,7 @@ var client = (() => {
   });
 
   // src/layers.js
-  var import_react5 = __toESM(__require("react"), 1);
+  var import_react7 = __toESM(__require("react"), 1);
 
   // src/effects/snow-frost/index.js
   var import_react3 = __toESM(__require("react"), 1);
@@ -213,11 +213,426 @@ var client = (() => {
     }
   };
 
+  // src/effects/christmas/index.js
+  var import_react5 = __toESM(__require("react"), 1);
+
+  // src/effects/holiday.css
+  var holiday_default = "/* Shared by the holiday atmospheres: the figures' anchor, the slow fall every\n   sky particle uses and the one-shot fade of the figures. Tones stay in each\n   atmosphere's own file. */\n\n/* A zero-height strip on the sky's lower edge. The sky ends at the top of\n   whatever sits directly above the card, so the figures stand on that edge\n   and never cover the queue. */\n.sce-edge {\n  position: absolute;\n  left: 0;\n  bottom: 0;\n  width: 100%;\n  height: 0;\n  container-type: inline-size;\n  pointer-events: none;\n}\n\n/* The ridge rests on the card's top edge, 30px in from both corners. */\n.sce-ridge {\n  position: absolute;\n  bottom: 0;\n  left: 30px;\n  width: calc(100% - 60px);\n  height: 14px;\n  display: block;\n  fill-opacity: .36;\n  stroke-opacity: .7;\n  stroke-width: .8;\n}\n\n/* Figures stand on the anchor. The ridge on the card is painted after the\n   sky, so it covers their feet. */\n.sce-figure {\n  position: absolute;\n  bottom: 0;\n  display: block;\n  overflow: visible;\n  animation: sce-fade .9s ease-out;\n}\n\n/* A narrow card keeps the ridge and drops the figures. */\n@container (max-width: 480px) {\n  .sce-figure {\n    display: none;\n  }\n}\n\n.sce-fall {\n  position: absolute;\n  top: 0;\n  left: var(--sce-x);\n  opacity: 0;\n  animation: sce-fall var(--sce-dur) linear var(--sce-delay) infinite both;\n}\n\n@keyframes sce-fall {\n  0% {\n    transform: translate3d(0, -10px, 0);\n    opacity: 0;\n  }\n\n  6%, 88% {\n    opacity: var(--sce-o);\n  }\n\n  100% {\n    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0);\n    opacity: 0;\n  }\n}\n\n@keyframes sce-fade {\n  from {\n    opacity: 0;\n  }\n}\n";
+
+  // src/effects/christmas/christmas.css
+  var christmas_default = `/* Christmas: the snow ridge with a fir and Santa standing on it. Every tone
+   derives from a host semantic token, so the scene follows the theme. */
+.sce-root[data-sce-effect="christmas"],
+.sce-sky {
+  --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
+  --sce-snow: light-dark(
+    color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--sce-blue) 18%, var(--dsw-alias-label-primary))
+  );
+  --sce-wool: light-dark(
+    color-mix(in srgb, var(--sce-blue) 22%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--sce-blue) 12%, var(--dsw-alias-label-primary))
+  );
+  --sce-pine: color-mix(in srgb, var(--dsw-alias-state-success-primary) 62%, var(--dsw-alias-bg-base));
+  --sce-red: color-mix(in srgb, var(--dsw-alias-state-error-primary) 78%, var(--dsw-alias-bg-base));
+  --sce-gold: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 80%, var(--dsw-alias-bg-base));
+  --sce-skin: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 22%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 42%, var(--dsw-alias-label-primary))
+  );
+}
+
+.sce-xmas-ridge {
+  fill: var(--sce-snow);
+  stroke: var(--sce-snow);
+}
+
+/* The pair sits just inside the ridge's taper, clear of the card's corner. */
+.sce-xmas-fir {
+  right: calc(30px + 9% + 34px);
+  height: 28px;
+  width: auto;
+}
+
+.sce-xmas-santa {
+  right: calc(30px + 9% + 6px);
+  height: 22px;
+  width: auto;
+}
+
+.sce-xmas-fir .bough {
+  fill: var(--sce-pine);
+  stroke: var(--sce-pine);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.sce-xmas-fir .star {
+  fill: var(--sce-gold);
+}
+
+.sce-xmas-santa .coat {
+  fill: var(--sce-red);
+  stroke: var(--sce-red);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.sce-xmas-santa .fur {
+  fill: var(--sce-wool);
+  stroke: var(--sce-snow);
+  stroke-width: .5;
+}
+
+.sce-xmas-santa .skin {
+  fill: var(--sce-skin);
+}
+
+.sce-xmas-flake {
+  width: var(--sce-size);
+  height: var(--sce-size);
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--sce-tint, var(--sce-snow));
+}
+`;
+
+  // src/effects/christmas/index.js
+  var h5 = import_react5.default.createElement;
+  function ridgePath() {
+    const rnd = seededRandom(12648430);
+    let d = "M0 14";
+    let y = 14;
+    for (let x = 0; x < 1e3; x += 20) {
+      const taper = Math.min(1, (x + 20) / 80, (980 - x) / 80);
+      const next = 14 - (2 + rnd() * 7) * taper;
+      d += `Q${x} ${round(y, 1)} ${x + 10} ${round((y + next) / 2, 1)}`;
+      y = next;
+    }
+    return `${d}L1000 14`;
+  }
+  function star(x, y, r) {
+    const k = r * 0.32;
+    return `M${x} ${y - r}L${x + k} ${y - k}L${x + r} ${y}L${x + k} ${y + k}L${x} ${y + r}L${x - k} ${y + k}L${x - r} ${y}L${x - k} ${y - k}Z`;
+  }
+  function fir() {
+    return h5(
+      "svg",
+      { key: "fir", className: "sce-figure sce-xmas-fir", viewBox: "0 0 24 30", "aria-hidden": "true" },
+      h5("path", { className: "bough", d: "M12 13L22 28H2Z" }),
+      h5("path", { className: "bough", d: "M12 6.5L19.5 20H4.5Z" }),
+      h5("path", { className: "bough", d: "M12 2L16.5 11.5H7.5Z" }),
+      h5("path", { className: "star", d: star(12, 1.6, 2.6) })
+    );
+  }
+  function santa() {
+    return h5(
+      "svg",
+      { key: "santa", className: "sce-figure sce-xmas-santa", viewBox: "0 0 22 26", "aria-hidden": "true" },
+      h5("path", { className: "coat", d: "M6.5 13H15.5L17.5 25H4.5Z" }),
+      h5("rect", { className: "fur", x: 4, y: 22.4, width: 14, height: 2.8, rx: 1.4 }),
+      h5("circle", { className: "skin", cx: 11, cy: 10, r: 3.4 }),
+      h5("path", { className: "fur", d: "M7.4 10.4Q11 18.6 14.6 10.4Q11 12.4 7.4 10.4Z" }),
+      h5("path", { className: "coat", d: "M6.6 8Q8.4 1.6 14.6 2Q12.6 4.6 15.6 8Z" }),
+      h5("rect", { className: "fur", x: 5.8, y: 6.4, width: 10.4, height: 2.6, rx: 1.3 }),
+      h5("circle", { className: "fur", cx: 15.4, cy: 2.2, r: 1.6 })
+    );
+  }
+  var christmas_default2 = {
+    id: "christmas",
+    label: { en: "Christmas", zh: "圣诞节" },
+    holiday: true,
+    createOverlay() {
+      const edge = h5(
+        "svg",
+        {
+          key: "ridge",
+          className: "sce-ridge sce-xmas-ridge",
+          viewBox: "0 0 1000 14",
+          preserveAspectRatio: "none",
+          "aria-hidden": "true"
+        },
+        h5("path", { d: ridgePath() })
+      );
+      return { css: holiday_default + christmas_default, edge, content: null };
+    },
+    createSky() {
+      const scene = h5("div", { key: "scene", className: "sce-edge", "aria-hidden": "true" }, santa(), fir());
+      let index = 0;
+      const flakes = particles("sce-fall sce-xmas-flake", 28, 1474, (rnd) => {
+        const duration = 10 + rnd() * 14;
+        const flake = {
+          "--sce-x": `${round(rnd() * 100, 1)}%`,
+          "--sce-size": `${round(0.8 + rnd() ** 2.1 * 2.6, 1)}px`,
+          "--sce-dur": `${round(duration, 2)}s`,
+          "--sce-delay": `-${round(rnd() * duration, 2)}s`,
+          "--sce-drift": `${round((rnd() - 0.5) * 26, 1)}px`,
+          "--sce-o": String(round(0.25 + rnd() * 0.55, 2))
+        };
+        if (index++ % 5 === 4) flake["--sce-tint"] = "var(--sce-gold)";
+        return flake;
+      });
+      return { css: holiday_default + christmas_default, content: [scene, ...flakes] };
+    }
+  };
+
+  // src/effects/spring-festival/index.js
+  var import_react6 = __toESM(__require("react"), 1);
+
+  // src/effects/spring-festival/spring.css
+  var spring_default = `/* Spring Festival: a red cloud ridge with a lantern and a string of crackers.
+   Every tone derives from a host semantic token, so the scene follows the theme. */
+.sce-root[data-sce-effect="spring-festival"],
+.sce-sky {
+  --sce-red: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 66%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 84%, var(--dsw-alias-bg-base))
+  );
+  --sce-gold: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 80%, var(--dsw-alias-bg-base));
+}
+
+.sce-cny-ridge {
+  fill: var(--sce-red);
+  stroke: var(--sce-red);
+  fill-opacity: .22;
+  stroke-opacity: .6;
+}
+
+/* The pair sits just inside the ridge's taper, clear of the card's corner. */
+.sce-cny-lantern {
+  right: calc(30px + 9% + 30px);
+  height: 30px;
+  width: auto;
+}
+
+.sce-cny-crackers {
+  right: calc(30px + 9% + 4px);
+  height: 28px;
+  width: auto;
+}
+
+.sce-cny-lantern .silk,
+.sce-cny-crackers .tube {
+  fill: var(--sce-red);
+}
+
+.sce-cny-lantern .gilt {
+  fill: var(--sce-gold);
+}
+
+.sce-cny-lantern .rib {
+  fill: none;
+  stroke: var(--sce-gold);
+  stroke-opacity: .45;
+  stroke-width: .5;
+}
+
+.sce-cny-lantern .thread,
+.sce-cny-crackers .thread {
+  fill: none;
+  stroke: var(--sce-gold);
+  stroke-width: .8;
+}
+
+.sce-cny-lantern .tassel,
+.sce-cny-crackers .tassel {
+  fill: none;
+  stroke: var(--sce-gold);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.sce-cny-stop {
+  stop-color: var(--sce-gold);
+}
+
+.sce-cny-stop-fade {
+  stop-opacity: 0;
+}
+
+.sce-cny-lantern .thread {
+  stroke: url(#sce-cny-thread);
+}
+
+.sce-cny-crackers .thread {
+  stroke: url(#sce-cny-cord);
+}
+
+.sce-cny-dust {
+  width: var(--sce-size);
+  height: var(--sce-size);
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--sce-gold);
+}
+
+.sce-cny-petal {
+  position: absolute;
+  top: 0;
+  left: var(--sce-x);
+  width: var(--sce-size);
+  height: calc(var(--sce-size) * .72);
+  border-radius: 70% 20% 70% 20%;
+  background: var(--sce-red);
+  opacity: 0;
+  animation: sce-cny-petal-fall var(--sce-dur) linear var(--sce-delay) infinite both;
+}
+
+@keyframes sce-cny-petal-fall {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+
+  8%, 88% {
+    opacity: var(--sce-o);
+  }
+
+  33% {
+    transform: translate3d(calc(var(--sce-drift) * .33 + var(--sce-sway)), calc(var(--sce-sky-h) * .33), 0) rotate(80deg);
+  }
+
+  66% {
+    transform: translate3d(calc(var(--sce-drift) * .66 - var(--sce-sway)), calc(var(--sce-sky-h) * .66), 0) rotate(160deg);
+  }
+
+  100% {
+    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0) rotate(240deg);
+    opacity: 0;
+  }
+}
+`;
+
+  // src/effects/spring-festival/index.js
+  var h6 = import_react6.default.createElement;
+  function ridgePath2() {
+    const rnd = seededRandom(793101);
+    let d = "M0 14";
+    for (let x = 0; x < 1e3; ) {
+      const width = Math.min(1e3 - x, 40 + rnd() * 26);
+      const taper = Math.min(1, (x + width / 2) / 90, (1e3 - x - width / 2) / 90);
+      const lift = (3 + rnd() * 3.5) * taper;
+      d += `Q${round(x + width / 2, 1)} ${round(14 - lift * 2, 1)} ${round(x + width, 1)} 14`;
+      x += width;
+    }
+    return `${d}L1000 14`;
+  }
+  function threadStops() {
+    return [
+      h6("stop", { key: "fade", className: "sce-cny-stop sce-cny-stop-fade", offset: 0 }),
+      h6("stop", { key: "end", className: "sce-cny-stop", offset: 1 })
+    ];
+  }
+  function lantern() {
+    return h6(
+      "svg",
+      { key: "lantern", className: "sce-figure sce-cny-lantern", viewBox: "0 0 20 32", "aria-hidden": "true" },
+      h6(
+        "defs",
+        null,
+        h6(
+          "linearGradient",
+          { id: "sce-cny-thread", gradientUnits: "userSpaceOnUse", x1: 0, y1: 0, x2: 0, y2: 7 },
+          threadStops()
+        )
+      ),
+      h6("path", { className: "thread", d: "M10 0V5" }),
+      h6("rect", { className: "gilt", x: 6.5, y: 5, width: 7, height: 2.2, rx: 1 }),
+      h6("ellipse", { className: "silk", cx: 10, cy: 14.2, rx: 8, ry: 8.2 }),
+      h6("path", { className: "rib", d: "M10 6Q15.6 14.2 10 22.4M10 6Q4.4 14.2 10 22.4" }),
+      h6("rect", { className: "gilt", x: 6.5, y: 21.4, width: 7, height: 2.2, rx: 1 }),
+      h6("path", { className: "tassel", d: "M10 23.6V31M10 24.6L7.6 30M10 24.6L12.4 30" })
+    );
+  }
+  var TUBES = [7.5, 12, 16.5, 21].map((y, i) => ({ y, tilt: i % 2 ? 24 : -24 }));
+  function crackers() {
+    return h6(
+      "svg",
+      { key: "crackers", className: "sce-figure sce-cny-crackers", viewBox: "0 0 16 32", "aria-hidden": "true" },
+      h6(
+        "defs",
+        null,
+        h6(
+          "linearGradient",
+          { id: "sce-cny-cord", gradientUnits: "userSpaceOnUse", x1: 0, y1: 0, x2: 0, y2: 7 },
+          threadStops()
+        )
+      ),
+      h6("path", { className: "thread", d: "M8 0V26" }),
+      TUBES.map(({ y, tilt }, i) => h6("rect", {
+        key: i,
+        className: "tube",
+        x: 2.5,
+        y: y - 1.9,
+        width: 11,
+        height: 3.8,
+        rx: 1.5,
+        transform: `rotate(${tilt} 8 ${y})`
+      })),
+      h6("path", { className: "tassel", d: "M8 26V31.5" })
+    );
+  }
+  function petals() {
+    const rnd = seededRandom(649121);
+    return Array.from({ length: 4 }, (_, key) => {
+      const duration = range(rnd, 12, 20, 2);
+      return h6("i", {
+        key: `p${key}`,
+        className: "sce-cny-petal",
+        style: {
+          "--sce-x": `${range(rnd, 6, 94, 1)}%`,
+          "--sce-size": `${range(rnd, 3.4, 4.8, 1)}px`,
+          "--sce-sway": `${range(rnd, 5, 10, 1)}px`,
+          "--sce-dur": `${duration}s`,
+          "--sce-delay": `-${range(rnd, 0, duration, 2)}s`,
+          "--sce-drift": `${range(rnd, -18, 18, 1)}px`,
+          "--sce-o": String(range(rnd, 0.35, 0.6, 2))
+        }
+      });
+    });
+  }
+  var spring_festival_default = {
+    id: "spring-festival",
+    label: { en: "Spring Festival", zh: "春节" },
+    holiday: true,
+    createOverlay() {
+      const edge = h6(
+        "svg",
+        {
+          key: "ridge",
+          className: "sce-ridge sce-cny-ridge",
+          viewBox: "0 0 1000 14",
+          preserveAspectRatio: "none",
+          "aria-hidden": "true"
+        },
+        h6("path", { d: ridgePath2() })
+      );
+      return { css: holiday_default + spring_default, edge, content: null };
+    },
+    createSky() {
+      const scene = h6("div", { key: "scene", className: "sce-edge", "aria-hidden": "true" }, crackers(), lantern());
+      const dust = particles("sce-fall sce-cny-dust", 18, 1985, (rnd) => {
+        const duration = 9 + rnd() * 12;
+        return {
+          "--sce-x": `${round(rnd() * 100, 1)}%`,
+          "--sce-size": `${round(0.9 + rnd() ** 1.8 * 1.8, 1)}px`,
+          "--sce-dur": `${round(duration, 2)}s`,
+          "--sce-delay": `-${round(rnd() * duration, 2)}s`,
+          "--sce-drift": `${round((rnd() - 0.5) * 22, 1)}px`,
+          "--sce-o": String(round(0.3 + rnd() * 0.45, 2))
+        };
+      });
+      return { css: holiday_default + spring_default, content: [scene, ...dust, ...petals()] };
+    }
+  };
+
   // src/effects/registry.js
   var definitions = [
     { id: "off", label: { en: "Off", zh: "关闭" } },
     snow_frost_default,
-    rain_default2
+    rain_default2,
+    christmas_default2,
+    spring_festival_default
   ];
   function lazyLayer(create) {
     if (!create) return () => null;
@@ -225,13 +640,20 @@ var client = (() => {
     return () => layer ??= create();
   }
   var registry = /* @__PURE__ */ new Map();
-  for (const { id, label, createOverlay, createSky } of definitions) {
+  var selectable = /* @__PURE__ */ new Map();
+  for (const { id, label, holiday, createOverlay, createSky } of definitions) {
     if (registry.has(id)) throw new Error(`Duplicate composer effect: ${id}`);
-    registry.set(id, { id, label, overlay: lazyLayer(createOverlay), sky: lazyLayer(createSky) });
+    const effect = { id, label, overlay: lazyLayer(createOverlay), sky: lazyLayer(createSky) };
+    registry.set(id, effect);
+    if (!holiday) selectable.set(id, effect);
   }
-  var effects = Array.from(registry.values());
+  var effects = Array.from(selectable.values());
+  var allEffects = Array.from(registry.values());
   function resolveEffect(id) {
     return registry.get(id) ?? registry.get(snow_frost_default.id);
+  }
+  function resolveSelectable(id) {
+    return selectable.get(id) ?? registry.get(snow_frost_default.id);
   }
 
   // ../settings-silicon-based/src/host-config.js
@@ -357,7 +779,7 @@ var client = (() => {
     composerHostConfig.sync();
   }
   function applyHostPreference(data) {
-    const next = resolveEffect(data?.environment);
+    const next = resolveSelectable(data?.environment);
     try {
       window.localStorage.setItem(storageKey, next.id);
       sessionEffect = void 0;
@@ -369,7 +791,7 @@ var client = (() => {
   var composerHostConfig = createHostConfig({
     id: "composer-effects-silicon-based",
     defaults: { environment: resolveEffect().id },
-    collect: () => ({ environment: readComposerEffect().id }),
+    collect: () => ({ environment: resolveSelectable(readComposerEffect().id).id }),
     apply: applyHostPreference
   });
 
@@ -380,17 +802,17 @@ var client = (() => {
   var sky_default = ".sce-sky-dock {\n  position: relative;\n  height: 0;\n  margin-top: calc(-1 * var(--dsh-composer-stack-gap));\n  pointer-events: none;\n}\n\n.sce-sky {\n  --sce-sky-h: 80px;\n  position: absolute;\n  left: 50%;\n  bottom: calc(-1 * var(--dsh-composer-stack-gap));\n  transform: translateX(-50%);\n  width: min(calc(100% - 2 * var(--dsh-composer-side-clearance)), var(--dsh-composer-card-max-width));\n  height: var(--sce-sky-h);\n  overflow: hidden;\n  pointer-events: none;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .sce-sky-dock {\n    display: none;\n  }\n}\n";
 
   // src/layers.js
-  var h5 = import_react5.default.createElement;
+  var h7 = import_react7.default.createElement;
   function useActiveEffect(useMediaQuery) {
-    const selected = import_react5.default.useSyncExternalStore(subscribeComposerEffect, readActiveEffect);
+    const selected = import_react7.default.useSyncExternalStore(subscribeComposerEffect, readActiveEffect);
     return useMediaQuery("(prefers-reduced-motion: reduce)") ? resolveEffect("off") : selected;
   }
   function ComposerEffects({ useMediaQuery }) {
     const effect = useActiveEffect(useMediaQuery);
     const overlay = effect.overlay();
     const active = Boolean(overlay);
-    const rootRef = import_react5.default.useRef(null);
-    import_react5.default.useLayoutEffect(() => {
+    const rootRef = import_react7.default.useRef(null);
+    import_react7.default.useLayoutEffect(() => {
       if (!active) return;
       const root = rootRef.current;
       const card = root?.closest("[data-composer-card]") ?? root?.parentElement?.parentElement;
@@ -403,12 +825,12 @@ var client = (() => {
       return () => observer.disconnect();
     }, [active]);
     if (!active) return null;
-    return h5(
+    return h7(
       "div",
       { ref: rootRef, className: "sce-root", "data-sce-effect": effect.id, "aria-hidden": "true" },
-      h5("style", { key: "sce-css" }, overlay_default + overlay.css),
+      h7("style", { key: "sce-css" }, overlay_default + overlay.css),
       overlay.edge ?? false,
-      h5(
+      h7(
         "div",
         { className: "sce-fx", "data-sce-effect": effect.id, "aria-hidden": "true" },
         overlay.content
@@ -418,11 +840,11 @@ var client = (() => {
   function ComposerEffectsSky({ useMediaQuery }) {
     const sky = useActiveEffect(useMediaQuery).sky();
     if (!sky) return null;
-    return h5(
+    return h7(
       "div",
       { className: "sce-sky-dock", "aria-hidden": "true" },
-      h5("style", { key: "sce-sky-css" }, sky_default + sky.css),
-      h5("div", { key: "sce-sky", className: "sce-sky" }, sky.content)
+      h7("style", { key: "sce-sky-css" }, sky_default + sky.css),
+      h7("div", { key: "sce-sky", className: "sce-sky" }, sky.content)
     );
   }
 
@@ -451,7 +873,7 @@ var client = (() => {
 
   // src/setting.js
   function environmentSettings(t) {
-    const snapshots = new Map(effects.map(({ id }) => [id, { environment: id }]));
+    const snapshots = new Map(allEffects.map(({ id }) => [id, { environment: id }]));
     return {
       store: { subscribe: subscribeComposerEffect, getSnapshot: () => snapshots.get(readComposerEffect().id) },
       rows: [{

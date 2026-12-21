@@ -1,0 +1,75 @@
+/* Christmas: the snow ridge with a fir and Santa standing on it. Every tone
+   derives from a host semantic token, so the scene follows the theme. */
+.sce-root[data-sce-effect="christmas"],
+.sce-sky {
+  --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
+  --sce-snow: light-dark(
+    color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--sce-blue) 18%, var(--dsw-alias-label-primary))
+  );
+  --sce-wool: light-dark(
+    color-mix(in srgb, var(--sce-blue) 22%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--sce-blue) 12%, var(--dsw-alias-label-primary))
+  );
+  --sce-pine: color-mix(in srgb, var(--dsw-alias-state-success-primary) 62%, var(--dsw-alias-bg-base));
+  --sce-red: color-mix(in srgb, var(--dsw-alias-state-error-primary) 78%, var(--dsw-alias-bg-base));
+  --sce-gold: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 80%, var(--dsw-alias-bg-base));
+  --sce-skin: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 22%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 42%, var(--dsw-alias-label-primary))
+  );
+}
+
+.sce-xmas-ridge {
+  fill: var(--sce-snow);
+  stroke: var(--sce-snow);
+}
+
+/* The pair sits just inside the ridge's taper, clear of the card's corner. */
+.sce-xmas-fir {
+  right: calc(30px + 9% + 34px);
+  height: 28px;
+  width: auto;
+}
+
+.sce-xmas-santa {
+  right: calc(30px + 9% + 6px);
+  height: 22px;
+  width: auto;
+}
+
+.sce-xmas-fir .bough {
+  fill: var(--sce-pine);
+  stroke: var(--sce-pine);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.sce-xmas-fir .star {
+  fill: var(--sce-gold);
+}
+
+.sce-xmas-santa .coat {
+  fill: var(--sce-red);
+  stroke: var(--sce-red);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.sce-xmas-santa .fur {
+  fill: var(--sce-wool);
+  stroke: var(--sce-snow);
+  stroke-width: .5;
+}
+
+.sce-xmas-santa .skin {
+  fill: var(--sce-skin);
+}
+
+.sce-xmas-flake {
+  width: var(--sce-size);
+  height: var(--sce-size);
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--sce-tint, var(--sce-snow));
+}

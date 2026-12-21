@@ -2,7 +2,7 @@
  * composer-effects 插件测试:独立客户端的氛围槽位回调与偏好(节日开关、效果选择、粒子、存储同步)。
  * 运行:node --test scripts/composer-effects.test.mjs
   *
- * 用例索引（7，供快速定位）：
+ * 用例索引（11，供快速定位）：
  *   1. 节日开关默认开启，非法值被拒绝
  *   2. 未知效果 id 回退到默认落雪与冰霜
  *   3. 选择跟随存储变更，只订阅 environment 键
@@ -10,6 +10,10 @@
  *   5. 无效配置回退到落雪，雪花与角霜分别按需创建并复用
  *   6. 雨丝和近景水花按需创建，减少动态效果保留选择
  *   7. 存储失败仍可关闭，跨窗口同步和高度监听均可释放
+ *   8. 节日氛围可临时启用，但不进入用户选项，也不按日期自动展示
+ *   9. 临时预览不写入宿主偏好，宿主偏好也不会切到节日氛围
+ *  10. 节日边缘场景只有一条顶边和两个小元素，卡片内不放任何内容
+ *  11. 节日飘落稀疏，按需创建并复用
  */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -19,8 +23,24 @@ import { Config } from '../packages/composer-effects-silicon-based/index.js'
 
 const source = readFileSync(new URL('../packages/composer-effects-silicon-based/client.js', import.meta.url), 'utf8')
 const storageKey = 'dsh.silicon-based.composer-effects.environment'
+const settle = () => new Promise(resolve => setTimeout(resolve, 0))
 
-function fixture(initial, form = { getSnapshot: () => ({ status: 'ready', value: {} }), subscribe: () => () => {} }) {
+const flatten = items => (Array.isArray(items) ? items : [items])
+  .flat(Infinity)
+  .filter(item => item !== null && item !== undefined && item !== false)
+
+function walk(node, visit) {
+  if (Array.isArray(node)) {
+    for (const item of node) walk(item, visit)
+    return
+  }
+  if (!node || typeof node !== 'object') return
+  visit(node)
+  walk(node.children, visit)
+}
+
+// host.boot 打开宿主偏好桥接（真实页面注入 __DSH_BOOT__ 时才会启用），host.fetch 代替网络。
+function fixture(initial, form = { getSnapshot: () => ({ status: 'ready', value: {} }), subscribe: () => () => {} }, host = {}) {
   let definition, dictionaries, subscribe, measure, connect, registration
   let language = 'zh'
   const events = new Map()
@@ -31,6 +51,7 @@ function fixture(initial, form = { getSnapshot: () => ({ status: 'ready', value:
     addEventListener: (key, handler) => events.set(key, handler),
     removeEventListener(key, handler) { if (events.get(key) === handler) events.delete(key) },
   }
+  if (host.boot) window.__DSH_BOOT__ = {}
   const nodes = []
   const react = {
     createElement(type, props, ...children) {
@@ -48,7 +69,7 @@ function fixture(initial, form = { getSnapshot: () => ({ status: 'ready', value:
     observe(card) { observer.card = card }
     disconnect() { observer.card = null }
   }
-  vm.runInNewContext(source, { window, ResizeObserver })
+  vm.runInNewContext(source, { window, ResizeObserver, fetch: host.fetch })
   const slots = {}
   definition.factory(() => react).apply({
     effect: run => run(),
@@ -228,4 +249,110 @@ test('存储失败仍可关闭，跨窗口同步和高度监听均可释放', ()
   assert.equal(updates, 2)
   unsubscribe()
   assert.equal(f.events.size, 0)
+})
+
+test('节日氛围可临时启用，但不进入用户选项，也不按日期自动展示', () => {
+  assert.doesNotMatch(source, /Date|setTimeout|setInterval/, '不读时钟，不排定时器')
+  for (const id of ['christmas', 'spring-festival']) {
+    const f = fixture(id)
+    assert.equal(f.settings().value, id)
+    assert.deepEqual(f.nodes, [], `${id} 查看设置不创建图层`)
+    for (const lang of ['zh', 'en']) {
+      assert.deepEqual(Array.from(f.settings(lang).options, option => option.id), ['off', 'snow-frost', 'rain'], `${id} ${lang}`)
+    }
+    assert.equal(f.overlay().props['data-sce-effect'], id)
+    assert.ok(f.sky())
+    f.choose('rain')
+    assert.equal(f.saved.get(storageKey), 'rain')
+    assert.equal(f.overlay().props['data-sce-effect'], 'rain')
+  }
+})
+
+test('临时预览不写入宿主偏好，宿主偏好也不会切到节日氛围', async () => {
+  const posted = []
+  const absent = async (_url, init) => {
+    if (init?.body) posted.push(JSON.parse(init.body).data)
+    return { ok: true, json: async () => ({ ok: true, revision: 1, absent: true }) }
+  }
+  const f = fixture('christmas', undefined, { boot: true, fetch: absent })
+  await settle()
+  assert.deepEqual(posted, [], '预览不落盘')
+  assert.equal(f.settings().value, 'christmas')
+  f.choose('rain')
+  await settle()
+  assert.deepEqual(posted, [{ environment: 'rain' }])
+
+  const stored = async () => ({ ok: true, json: async () => ({ ok: true, revision: 3, data: { environment: 'spring-festival' } }) })
+  const g = fixture(undefined, undefined, { boot: true, fetch: stored })
+  await settle()
+  assert.equal(g.saved.get(storageKey), 'snow-frost')
+  assert.equal(g.settings().value, 'snow-frost')
+})
+
+test('节日氛围只有一条顶边和两个小元素：卡片内不放内容，小元素站在天空层', () => {
+  const scenes = {
+    christmas: { ridge: 'sce-ridge sce-xmas-ridge', figures: ['sce-figure sce-xmas-santa', 'sce-figure sce-xmas-fir'] },
+    'spring-festival': { ridge: 'sce-ridge sce-cny-ridge', figures: ['sce-figure sce-cny-crackers', 'sce-figure sce-cny-lantern'] },
+  }
+  const literal = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(|\b(?:white|black)\b/i
+  for (const [id, { ridge, figures }] of Object.entries(scenes)) {
+    const f = fixture(id)
+    const [overlayStyle, edge, fx] = f.overlay().children
+    assert.equal(edge.props.className, ridge, id)
+    assert.equal(fx.children[0], null, `${id} 卡片内无内容`)
+    assert.doesNotMatch(overlayStyle.children[0], literal, `${id} 只用宿主语义 token`)
+    const [skyStyle, sky] = f.sky().children
+    const [scene, ...fall] = sky.children[0]
+    assert.equal(scene.props.className, 'sce-edge', id)
+    assert.ok(fall.length > 0, id)
+    const nodes = flatten(scene.children)
+    assert.deepEqual(nodes.map(node => node.props.className), figures, id)
+    for (const figure of nodes) {
+      const shapes = flatten(figure.children).filter(node => node.type !== 'defs')
+      assert.ok(shapes.length <= 8, `${figure.props.className} 形状数 ${shapes.length}`)
+      for (const shape of shapes) {
+        for (const key of ['fill', 'stroke', 'stopColor', 'color']) {
+          if (shape.props[key] === undefined) continue
+          assert.match(shape.props[key], /^(?:url\(|var\(|none$|currentColor$)/, `${figure.props.className} ${key}`)
+        }
+      }
+    }
+    walk([edge, scene], node => {
+      if (typeof node.props?.d !== 'string') return
+      assert.match(node.props.d, /^M/, id)
+      assert.doesNotMatch(node.props.d, /NaN|Infinity/, id)
+    })
+    const css = skyStyle.children[0]
+    assert.match(css, /@keyframes sce-fall/, id)
+    assert.match(css, /@container \(max-width: 480px\)/, id)
+    assert.doesNotMatch(css, literal, `${id} 只用宿主语义 token`)
+  }
+})
+
+test('节日飘落稀疏，按需创建并复用', () => {
+  const f = fixture('christmas')
+  assert.deepEqual(f.nodes, [])
+  const sky = f.sky()
+  assert.equal(sky.props['aria-hidden'], 'true')
+  const content = sky.children.at(-1).children[0]
+  const [scene, ...flakes] = content
+  assert.equal(scene.props.className, 'sce-edge')
+  assert.equal(flakes.length, 28)
+  assert.ok(flakes.every(node => node.type === 'i' && node.props.className === 'sce-fall sce-xmas-flake'))
+  assert.equal(flakes.filter(node => node.props.style['--sce-tint']).length, 5)
+  assert.equal(f.nodes.length, 30)
+  f.choose('off')
+  assert.equal(f.sky(), null)
+  f.choose('christmas')
+  assert.equal(f.sky().children.at(-1).children[0], content)
+
+  const g = fixture('spring-festival')
+  const spring = g.sky().children.at(-1).children[0]
+  assert.equal(new Set(spring.map(node => node.props.key)).size, spring.length, '同级 key 不重复')
+  const fall = spring.slice(1)
+  assert.equal(fall.length, 22)
+  assert.equal(fall.filter(node => node.props.className === 'sce-fall sce-cny-dust').length, 18)
+  assert.equal(fall.filter(node => node.props.className === 'sce-cny-petal').length, 4)
+  assert.match(g.sky().children[0].children[0], /@keyframes sce-cny-petal-fall/)
+  assert.doesNotMatch(g.sky().children[0].children[0], /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(|\b(?:white|black)\b/i)
 })

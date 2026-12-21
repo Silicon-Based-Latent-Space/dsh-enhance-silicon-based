@@ -1,0 +1,76 @@
+/* Shared by the holiday atmospheres: the figures' anchor, the slow fall every
+   sky particle uses and the one-shot fade of the figures. Tones stay in each
+   atmosphere's own file. */
+
+/* A zero-height strip on the sky's lower edge. The sky ends at the top of
+   whatever sits directly above the card, so the figures stand on that edge
+   and never cover the queue. */
+.sce-edge {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 0;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+/* The ridge rests on the card's top edge, 30px in from both corners. */
+.sce-ridge {
+  position: absolute;
+  bottom: 0;
+  left: 30px;
+  width: calc(100% - 60px);
+  height: 14px;
+  display: block;
+  fill-opacity: .36;
+  stroke-opacity: .7;
+  stroke-width: .8;
+}
+
+/* Figures stand on the anchor. The ridge on the card is painted after the
+   sky, so it covers their feet. */
+.sce-figure {
+  position: absolute;
+  bottom: 0;
+  display: block;
+  overflow: visible;
+  animation: sce-fade .9s ease-out;
+}
+
+/* A narrow card keeps the ridge and drops the figures. */
+@container (max-width: 480px) {
+  .sce-figure {
+    display: none;
+  }
+}
+
+.sce-fall {
+  position: absolute;
+  top: 0;
+  left: var(--sce-x);
+  opacity: 0;
+  animation: sce-fall var(--sce-dur) linear var(--sce-delay) infinite both;
+}
+
+@keyframes sce-fall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+    opacity: 0;
+  }
+
+  6%, 88% {
+    opacity: var(--sce-o);
+  }
+
+  100% {
+    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0);
+    opacity: 0;
+  }
+}
+
+@keyframes sce-fade {
+  from {
+    opacity: 0;
+  }
+}
