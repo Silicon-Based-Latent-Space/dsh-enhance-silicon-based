@@ -9,6 +9,15 @@
     color-mix(in srgb, var(--sce-blue) 36%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-label-primary) 82%, var(--dsw-alias-bg-base))
   );
+  /* The frost's two tones, as 落雪与冰霜 mixes them. */
+  --sce-snow: light-dark(
+    color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--sce-blue) 18%, var(--dsw-alias-label-primary))
+  );
+  --sce-ice: light-dark(
+    color-mix(in srgb, var(--sce-blue) 50%, var(--dsw-alias-label-secondary)),
+    color-mix(in srgb, var(--sce-blue) 45%, var(--dsw-alias-label-primary))
+  );
   /* The alpha of this colour is how strongly the ribbon shows. */
   --sce-dim: light-dark(
     color-mix(in srgb, var(--dsw-alias-label-primary) 92%, transparent),
@@ -149,39 +158,47 @@
   animation-name: sce-xmas-flake-fall;
 }
 
-/* Frost in both bottom corners, snowflakes and gilt stars along the inner
-   edges. They sit behind the text and appear once the ribbon has grown. */
-.sce-xmas-frost {
+/* Frost in three corners, the way 落雪与冰霜 draws it: fine crystals with a
+   rime wash, fading away from the corner. It sits behind the text and
+   appears once the ribbon has grown. */
+.sce-frost {
   position: absolute;
-  bottom: 0;
-  width: 70px;
-  height: auto;
-  animation: sce-fade 1.2s ease-out 4.6s both;
+  display: block;
+  fill: var(--sce-ice);
+  --sce-rime: color-mix(in srgb, var(--sce-snow) 18%, transparent);
+  background:
+    radial-gradient(ellipse 70% 90% at 0 0, color-mix(in srgb, var(--sce-snow) 32%, transparent), transparent),
+    linear-gradient(var(--sce-rime), transparent 15px),
+    linear-gradient(90deg, var(--sce-rime), transparent 12px);
+  mask-image: radial-gradient(ellipse 100% 100% at 0 0, #000 8%, #0008 47%, transparent);
+  animation: sce-frost-reveal .9s ease-out 4.6s both;
 }
 
-.sce-xmas-frost-bl {
-  left: 0;
+@keyframes sce-frost-reveal {
+  from {
+    opacity: 0;
+  }
 }
 
-.sce-xmas-frost-br {
+.sce-frost-br {
   right: 0;
+  bottom: 0;
+  transform: scale(-1);
+  opacity: .36;
+}
+
+.sce-frost-bl {
+  left: 0;
+  bottom: 0;
+  transform: scaleY(-1);
+  opacity: .6;
+}
+
+.sce-frost-tr {
+  right: 0;
+  top: 0;
   transform: scaleX(-1);
-}
-
-.sce-xmas-inner {
-  position: absolute;
-  width: var(--sce-size);
-  height: auto;
-  animation: sce-fade .9s ease-out 4.6s both;
-}
-
-.sce-xmas-inner-star {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  background: var(--sce-gold);
-  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-  animation: sce-xmas-star-twinkle 4.4s ease-in-out var(--sce-delay, 4.6s) infinite both;
+  opacity: .72;
 }
 
 @keyframes sce-xmas-flake-fall {
@@ -259,8 +276,7 @@
   .sce-xmas-snow,
   .sce-xmas-ribbon,
   .sce-xmas-holly,
-  .sce-xmas-frost,
-  .sce-xmas-inner {
+  .sce-frost {
     animation: none;
     clip-path: none;
   }

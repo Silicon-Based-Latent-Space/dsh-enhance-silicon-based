@@ -6,10 +6,10 @@ import holidayCss from '../holiday.css'
 import snow from './snow.webp'
 import ribbon from './ribbon.webp'
 import holly from './holly.webp'
-import frost from './frost.webp'
-import flake from './flake.webp'
 import santa from './santa.webp'
 import css from './christmas.css'
+// The frost in the card's corners is the one 落雪与冰霜 draws.
+import { createFrost } from '../snow-frost/frost.js'
 
 const h = React.createElement
 
@@ -33,26 +33,6 @@ function edge() {
       style: { '--sce-x': `${round(4 + key * 8 + (key % 3) * 1.6, 1)}%`, '--sce-delay': `${-round(key * 0.37, 2)}s` },
     })),
   )
-}
-
-// Snowflakes and gilt stars along the card's inner edges, frost in both
-// bottom corners. All of it sits behind the text.
-const FLAKES = [['8.1%', 5, 8], ['10.1%', 3, 6], ['3.1%', 28, 7], ['6%', 39, 6], ['7.6%', 44, 7], ['39.6%', 12, 8], ['55.1%', 14, 7], ['88.6%', 18, 7], ['90.7%', 12, 6], ['94.3%', 21, 6], ['95.3%', 26, 7]]
-const STARS = [['2.9%', 15], ['12.5%', 10], ['44%', 13], ['65.9%', 19], ['85.3%', 20]]
-
-function inside() {
-  const frosts = ['bl', 'br'].map(key => h('img', {
-    key: `frost-${key}`, className: `sce-xmas-frost sce-xmas-frost-${key}`, src: frost, alt: '', draggable: false,
-  }))
-  const flakes = FLAKES.map(([left, top, size], key) => h('img', {
-    key: `flake${key}`, className: 'sce-xmas-inner', src: flake, alt: '', draggable: false,
-    style: { left, top: `${top}px`, '--sce-size': `${size}px` },
-  }))
-  const stars = STARS.map(([left, top], key) => h('i', {
-    key: `star${key}`, className: 'sce-xmas-inner-star',
-    style: { left, top: `${top}px`, '--sce-delay': `${-round(key * 1.3, 2)}s` },
-  }))
-  return [...frosts, ...flakes, ...stars]
 }
 
 // A few soft snowflakes drifting down, and Santa's sleigh swooping from right
@@ -91,7 +71,7 @@ export default {
   id: 'christmas',
   label: { en: 'Christmas', zh: '圣诞节' },
   createOverlay() {
-    return { css: holidayCss + css, edge: edge(), content: inside() }
+    return { css: holidayCss + css, edge: edge(), content: createFrost() }
   },
   createSky() {
     return { css: holidayCss + css, content: sky() }
