@@ -105,6 +105,8 @@ var client = (() => {
       tplClose: "关闭",
       tplDelete: "删除",
       tplConfirmDelete: "确认删除",
+      tplDeleteTitle: "删除子智能体",
+      tplDeleteWarning: "删除后无法恢复。已存在的子会话不受影响，但不能再选用该模板。",
       tplDeleteFailed: "删除失败，请重试。",
       tplLoading: "正在加载自定义子智能体…",
       tplCancel: "取消",
@@ -206,6 +208,8 @@ var client = (() => {
       tplClose: "Close",
       tplDelete: "Delete",
       tplConfirmDelete: "Confirm delete",
+      tplDeleteTitle: "Delete subagent",
+      tplDeleteWarning: "This cannot be undone. Existing child sessions are unaffected, but the template can no longer be chosen.",
       tplDeleteFailed: "Could not delete the subagent. Try again.",
       tplLoading: "Loading custom subagents…",
       tplCancel: "Cancel",
@@ -295,7 +299,7 @@ var client = (() => {
     function notify() {
       for (const listener of listeners2) listener();
     }
-    function getSnapshot() {
+    function getSnapshot2() {
       const incoming = normalizeModel(readValue());
       if (!sameModel(incoming, previousProp)) {
         previousProp = incoming;
@@ -332,7 +336,7 @@ var client = (() => {
       return { ok: true, value: void 0 };
     }
     return {
-      getSnapshot,
+      getSnapshot: getSnapshot2,
       subscribe(listener) {
         listeners2.add(listener);
         if (!unsubscribeCatalog) unsubscribeCatalog = catalog.subscribe(notify);
@@ -840,8 +844,85 @@ var client = (() => {
     );
   }
 
+  // ../settings-silicon-based/src/host-config.js
+  var API = "api/settings-silicon-based/config";
+  function createHostConfig({ id, collect, apply, defaults = {}, fetchImpl, force = false }) {
+    const enabled = force || Boolean(globalThis.window?.__DSH_BOOT__);
+    const doFetch = fetchImpl ?? ((...args) => globalThis.fetch(...args));
+    let revision = 0;
+    let initialized = false;
+    let writing = false;
+    let queued = false;
+    async function request(method, body) {
+      const res = await doFetch(
+        method === "GET" ? `${API}?id=${encodeURIComponent(id)}` : API,
+        method === "GET" ? void 0 : {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body)
+        }
+      );
+      const data = await res.json();
+      if (!res.ok || data?.ok !== true) throw Object.assign(new Error("config request failed"), { code: data?.code });
+      return data;
+    }
+    const isDefault = (data) => JSON.stringify(data) === JSON.stringify(defaults);
+    async function push() {
+      if (!enabled) return;
+      if (writing) {
+        queued = true;
+        return;
+      }
+      writing = true;
+      try {
+        const data = await request("POST", { id, data: collect(), revision });
+        revision = data.revision ?? revision;
+      } catch (error) {
+        if (error?.code === "conflict") {
+          try {
+            const fresh = await request("GET");
+            revision = fresh.revision ?? revision;
+            if (fresh.data) apply(fresh.data);
+          } catch {
+          }
+        }
+      } finally {
+        writing = false;
+        if (queued) {
+          queued = false;
+          void push();
+        }
+      }
+    }
+    async function init() {
+      if (!enabled || initialized) return;
+      initialized = true;
+      try {
+        const data = await request("GET");
+        revision = data.revision ?? 0;
+        if (data.absent) {
+          if (!isDefault(collect())) await push();
+        } else if (data.data) {
+          apply(data.data);
+        }
+      } catch {
+      }
+    }
+    void init();
+    return {
+      sync() {
+        void push();
+      },
+      reload() {
+        initialized = false;
+        return init();
+      }
+    };
+  }
+
   // ../model-picker-silicon-based/src/preferences.js
   var key = "dsh.silicon-based.model-picker.show-icons";
+  var RAIL_WIDTH_KEY = "dsh.silicon-based.model-picker.rail-width";
   var listeners = /* @__PURE__ */ new Set();
   var snapshot = { showModelIcons: true };
   var memoryOnly = false;
@@ -876,6 +957,43 @@ var client = (() => {
       };
     }
   };
+  function readRailWidth() {
+    try {
+      const raw = window.localStorage.getItem(RAIL_WIDTH_KEY);
+      const value = raw === null ? Number.NaN : Number(raw);
+      return Number.isFinite(value) ? value : null;
+    } catch {
+      return null;
+    }
+  }
+  function applyHostPreferences(data) {
+    if (!data || typeof data !== "object") return;
+    if (typeof data.showModelIcons === "boolean" && data.showModelIcons !== snapshot.showModelIcons) {
+      snapshot = { showModelIcons: data.showModelIcons };
+      try {
+        window.localStorage.setItem(key, String(data.showModelIcons));
+        memoryOnly = false;
+      } catch {
+        memoryOnly = true;
+      }
+      for (const notify of listeners) notify();
+    }
+    if (typeof data.railWidth === "number" && Number.isFinite(data.railWidth)) {
+      try {
+        window.localStorage.setItem(RAIL_WIDTH_KEY, String(data.railWidth));
+      } catch {
+      }
+    }
+  }
+  var modelPickerHostConfig = createHostConfig({
+    id: "model-picker-silicon-based",
+    defaults: { showModelIcons: true, railWidth: null },
+    collect: () => ({ showModelIcons: getSnapshot().showModelIcons, railWidth: readRailWidth() }),
+    apply: applyHostPreferences
+  });
+  function syncModelPickerHost() {
+    modelPickerHostConfig.sync();
+  }
 
   // ../model-picker-silicon-based/src/ModelList.js
   var h3 = import_react3.default.createElement;
@@ -1031,14 +1149,14 @@ var client = (() => {
   // ../model-picker-silicon-based/src/ProviderRail.js
   var import_react5 = __toESM(__require("react"), 1);
   var h5 = import_react5.default.createElement;
-  var RAIL_WIDTH_KEY = "dsh.silicon-based.model-picker.rail-width";
+  var RAIL_WIDTH_KEY2 = "dsh.silicon-based.model-picker.rail-width";
   var RAIL_WIDTH_DEFAULT = 176;
   var RAIL_WIDTH_MIN = 110;
   var RAIL_WIDTH_MAX = 360;
   var clampRailWidth = (value) => Math.min(RAIL_WIDTH_MAX, Math.max(RAIL_WIDTH_MIN, value));
-  var readRailWidth = () => {
+  var readRailWidth2 = () => {
     try {
-      const raw = window.localStorage?.getItem(RAIL_WIDTH_KEY);
+      const raw = window.localStorage?.getItem(RAIL_WIDTH_KEY2);
       const value = raw === null || raw === void 0 ? Number.NaN : Number(raw);
       return Number.isFinite(value) ? clampRailWidth(value) : RAIL_WIDTH_DEFAULT;
     } catch {
@@ -1047,16 +1165,17 @@ var client = (() => {
   };
   var writeRailWidth = (value) => {
     try {
-      window.localStorage?.setItem(RAIL_WIDTH_KEY, String(clampRailWidth(value)));
+      window.localStorage?.setItem(RAIL_WIDTH_KEY2, String(clampRailWidth(value)));
     } catch {
     }
+    syncModelPickerHost();
   };
   function useRailWidth(viewportWidth) {
-    const [railW, setRailW] = import_react5.default.useState(readRailWidth);
+    const [railW, setRailW] = import_react5.default.useState(readRailWidth2);
     const resize = import_react5.default.useRef(null);
     import_react5.default.useEffect(() => {
       const onStorage2 = (event) => {
-        if (event.key !== RAIL_WIDTH_KEY) return;
+        if (event.key !== RAIL_WIDTH_KEY2) return;
         const next = event.newValue === null ? RAIL_WIDTH_DEFAULT : Number(event.newValue);
         if (Number.isFinite(next)) setRailW(clampRailWidth(next));
       };
@@ -2342,6 +2461,8 @@ var client = (() => {
     const [error, setError] = import_react13.default.useState(null);
     const id = import_react13.default.useId();
     const dialog = import_react13.default.useRef(null);
+    const confirmDialog = import_react13.default.useRef(null);
+    const confirmCancel = import_react13.default.useRef(null);
     const nameInput = import_react13.default.useRef(null);
     const list = import_react13.default.useRef(null);
     const returnId = import_react13.default.useRef(null);
@@ -2356,6 +2477,8 @@ var client = (() => {
     const unauthorized = (route) => Boolean(route && allowed && !allowed.some((item) => routeKey(item) === routeKey(route)));
     const invalidModel = !isDefault && unauthorized(editing?.model);
     const open = active && Boolean(editing);
+    const deletingItem = state.items.find((item) => item.id === deleting);
+    const confirmOpen = active && Boolean(deletingItem);
     import_react13.default.useLayoutEffect(() => {
       if (!open) return;
       const modal = dialog.current;
@@ -2363,6 +2486,13 @@ var client = (() => {
       nameInput.current.focus({ preventScroll: true });
       return () => modal.close();
     }, [open]);
+    import_react13.default.useLayoutEffect(() => {
+      if (!confirmOpen) return;
+      const modal = confirmDialog.current;
+      modal.showModal();
+      confirmCancel.current.focus({ preventScroll: true });
+      return () => modal.close();
+    }, [confirmOpen]);
     import_react13.default.useLayoutEffect(() => {
       if (open && !busy && error === "tplDuplicate") nameInput.current?.focus();
     }, [open, busy, error]);
@@ -2374,7 +2504,7 @@ var client = (() => {
       if (open && controller.catalog.getSnapshot().status === "idle") void controller.catalog.load();
     }, [open, controller]);
     import_react13.default.useLayoutEffect(() => {
-      if (!active || editing || busy || returnId.current === null) return;
+      if (!active || editing || deleting || busy || returnId.current === null) return;
       const buttons = [...list.current.querySelectorAll("[data-template-action]")];
       const target = buttons.find((button) => button.dataset.templateAction === returnId.current) ?? buttons[0];
       target?.focus();
@@ -2459,9 +2589,14 @@ var client = (() => {
       returnId.current = item.id;
       try {
         await store.remove(item.id);
+        setDeleting(null);
       } catch {
         setError("tplDeleteFailed");
       }
+    };
+    const dismissDelete = () => {
+      if (store.getSnapshot().saving) return;
+      setError(null);
       setDeleting(null);
     };
     let editor = null;
@@ -2610,6 +2745,58 @@ var client = (() => {
         )
       );
     }
+    let confirm = null;
+    if (deletingItem) {
+      confirm = h11(
+        "dialog",
+        {
+          ref: confirmDialog,
+          className: "sbs-tpl-dialog sbs-tpl-confirm",
+          "aria-modal": true,
+          "aria-labelledby": `${id}-delete-title`,
+          "aria-describedby": `${id}-delete-warning`,
+          "aria-busy": busy,
+          onCancel: (event) => {
+            event.preventDefault();
+            dismissDelete();
+          },
+          onKeyDown: (event) => {
+            if (event.key === "Escape" && (event.repeat || event.nativeEvent.isComposing)) event.preventDefault();
+          }
+        },
+        h11(
+          "header",
+          { className: "sbs-tpl-form-head" },
+          h11("h2", { className: "sbs-heading", id: `${id}-delete-title` }, t("tplDeleteTitle")),
+          h11(
+            "button",
+            { type: "button", className: "sbs-tpl-close", disabled: busy, onClick: dismissDelete, "aria-label": t("tplClose") },
+            h11(
+              "svg",
+              { width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": true },
+              h11("path", { d: "M4 4l8 8M4 12l8-8", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" })
+            )
+          )
+        ),
+        h11(
+          "div",
+          { className: "sbs-tpl-form" },
+          h11("p", { className: "sbs-label" }, displayName(deletingItem)),
+          h11("p", { className: "sbs-hint", id: `${id}-delete-warning` }, t("tplDeleteWarning"))
+        ),
+        h11(
+          "footer",
+          { className: "sbs-actions" },
+          error && h11("p", { className: "sbs-invalid", role: "alert" }, t(error)),
+          h11("button", { type: "button", className: "sbs-reset", ref: confirmCancel, disabled: busy, onClick: dismissDelete }, t("tplCancel")),
+          h11(
+            "button",
+            { type: "button", className: "sbs-save sbs-delete", disabled: busy, onClick: () => remove(deletingItem) },
+            busy ? t("saving") : t("tplConfirmDelete")
+          )
+        )
+      );
+    }
     return h11(
       "div",
       { className: "sbs-tpl", ref: list, "aria-busy": busy },
@@ -2620,6 +2807,7 @@ var client = (() => {
         h11("button", { type: "button", className: "sbs-save", "data-template-action": "", "aria-haspopup": "dialog", disabled: busy, onClick: startCreate }, t("tplCreate"))
       ),
       editor,
+      confirm,
       !editing && error && h11("p", { className: "sbs-invalid", role: "alert" }, t(error)),
       state.status === "loading" && state.items.length === 0 ? h11("p", { className: "sbs-notice", role: "status" }, t("tplLoading")) : null,
       state.status === "error" ? h11(
@@ -2655,28 +2843,13 @@ var client = (() => {
             ),
             unauthorized(item.model) && h11("p", { className: "sbs-invalid" }, t("tplUnauthorized"))
           ),
-          deleting === item.id ? h11(
-            "div",
-            { key: "confirm", className: "sbs-tpl-card-actions", onKeyDown: (event) => {
-              if (!busy && event.key === "Escape") {
-                event.stopPropagation();
-                setDeleting(null);
-                returnId.current = item.id;
-              }
-            } },
-            h11("button", { type: "button", className: "sbs-reset", autoFocus: true, disabled: busy, onClick: () => {
-              returnId.current = item.id;
-              setDeleting(null);
-            } }, t("tplCancel")),
-            h11("button", { type: "button", className: "sbs-reset sbs-delete", disabled: busy, onClick: () => {
-              void remove(item);
-            } }, t("tplConfirmDelete"))
-          ) : h11(
+          h11(
             "div",
             { className: "sbs-tpl-card-actions" },
             h11("button", { type: "button", className: "sbs-reset", "data-template-action": item.id, "aria-haspopup": "dialog", "aria-label": `${t("tplEdit")} ${displayName(item)}`, disabled: busy || item.id === DEFAULT_ID && modelsPending, onClick: () => startEdit(item) }, t("tplEdit")),
-            item.id !== DEFAULT_ID && h11("button", { type: "button", className: "sbs-reset", "aria-label": `${t("tplDelete")} ${item.name}`, disabled: busy, onClick: () => {
+            item.id !== DEFAULT_ID && h11("button", { type: "button", className: "sbs-reset", "aria-haspopup": "dialog", "aria-label": `${t("tplDelete")} ${item.name}`, disabled: busy, onClick: () => {
               setError(null);
+              returnId.current = item.id;
               setDeleting(item.id);
             } }, t("tplDelete"))
           )
@@ -2686,7 +2859,7 @@ var client = (() => {
   }
 
   // src/styles.css
-  var styles_default = "/* Subagents settings page. Typography, spacing, controls and focus mirror the\n   DSH official settings form (primitives settings-form / Switch) and the\n   DSH 硅基配置 page, using host theme tokens only. Classes are plugin-prefixed. */\n.sbs-page {\n  box-sizing: border-box;\n  min-width: 0;\n  overflow-wrap: anywhere;\n  height: 100%;\n  overflow-y: auto;\n  color: var(--dsw-alias-label-primary);\n}\n.sbs-embedded { min-width: 0; color: var(--dsw-alias-label-primary); }\n.sbs-page :is(button, [role='tabpanel']):focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary));\n  outline-offset: 1px;\n}\n.sbs-tabs {\n  display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;\n  box-sizing: border-box; max-width: 100%; overflow-x: auto;\n  margin: 8px 0 24px; padding: 4px; border-radius: var(--dsw-radius-lg);\n  background: var(--dsw-alias-bg-module-platform);\n}\n.sbs-tabs button {\n  min-height: 34px; min-width: 0; padding: 0 12px; border: none;\n  border-radius: var(--dsw-radius-md); background: transparent;\n  color: var(--dsw-alias-label-secondary); font: inherit; font-size: 14px; line-height: 20px; cursor: pointer;\n}\n.sbs-tabs button:hover { color: var(--dsw-alias-label-primary); }\n.sbs-tabs button[aria-selected='true'] {\n  color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-3);\n  box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l3); font-weight: 500;\n}\n.sbs-tpl, .sbs-tpl-form { display: flex; flex-direction: column; gap: 12px; min-width: 0; }\n.sbs-tpl-head, .sbs-tpl-form-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }\n.sbs-tpl-dialog {\n  --sbs-gutter: clamp(16px, 4vw, 24px);\n  position: fixed; inset: 0; margin: auto; padding: 0; box-sizing: border-box;\n  width: min(600px, 100% - 24px); max-width: none;\n  max-height: calc(100dvh - 2 * max(12px, var(--dsh-frame-overlay-top, 20px)));\n  overflow: hidden; border: none; border-radius: var(--dsw-radius-panel, 16px);\n  color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2);\n  box-shadow: var(--dsw-elevation-prominent); font: inherit; pointer-events: auto;\n}\n.sbs-tpl-dialog[open] { display: flex; flex-direction: column; }\n.sbs-tpl-dialog::backdrop { background: var(--dsw-alias-bg-mask-1); backdrop-filter: var(--dsw-mask-blur); pointer-events: auto; }\n.sbs-tpl-form-head { flex: none; padding: 14px var(--sbs-gutter) 10px; }\n.sbs-tpl-form-head .sbs-heading { font-size: 16px; font-weight: 500; }\n.sbs-tpl-close {\n  display: grid; place-items: center; flex: none; width: 30px; height: 30px;\n  border: none; border-radius: var(--dsw-radius-md); background: transparent;\n  color: var(--dsw-alias-label-secondary); cursor: pointer;\n}\n.sbs-tpl-close:enabled:hover { background: var(--dsw-alias-interactive-bg-hover); }\n.sbs-tpl-form {\n  min-height: 0; padding: 6px var(--sbs-gutter) 16px; gap: 8px;\n  overflow-y: auto; overscroll-behavior: contain; container-type: inline-size;\n}\n.sbs-tpl-form > * { flex: none; }\n.sbs-tpl-form > :is(label, .sbs-choice-row) { margin-top: 6px; }\n.sbs-tpl-form .sbs-choice-row { align-items: center; }\n.sbs-tpl-form .sbs-toggle-label { flex: 1 1 50%; }\n.sbs-tpl-form .sbs-model-field { flex: 1 1 45%; }\n.sbs-tpl-form .sbs-model-field > div { max-width: 100%; }\n.sbs-tpl-form .sbs-control { max-width: 48%; }\n.sbs-tpl-form .sbs-choice-row .sbs-hint { margin-top: 3px; }\n.sbs-tpl-form .sbs-label { flex: none; }\n.sbs-tpl-dialog .sbs-actions {\n  flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 14px;\n  padding: 14px var(--sbs-gutter); border-top: 1px solid var(--dsw-alias-border-l1);\n}\n.sbs-tpl-dialog .sbs-actions p { flex: 1; min-width: 0; }\n.sbs-tpl-dialog .sbs-actions button { flex: none; min-height: 32px; font-size: 13px; }\n.sbs-tpl-dialog .sbs-actions .sbs-reset { padding-inline: 6px; }\n.sbs-tpl-list { display: flex; flex-direction: column; gap: 8px; }\n.sbs-tpl-card {\n  display: flex; align-items: center; gap: 12px; padding: 12px 16px;\n  border: 0.5px solid var(--dsw-alias-settings-card-stroke); border-radius: var(--dsw-radius-xl);\n  background: var(--dsw-alias-settings-card-fill);\n}\n.sbs-tpl-card-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }\n.sbs-tpl-card-actions { display: flex; gap: 12px; flex: none; flex-wrap: wrap; max-width: 100%; }\n.sbs-tpl-card-actions .sbs-delete { color: var(--dsw-alias-state-error-primary); }\n.sbs-tpl-meta { margin: 0; font-size: 11px; color: var(--dsw-alias-label-tertiary); overflow-wrap: anywhere; }\n.sbs-tpl-avatar { border-radius: var(--dsw-radius-md); object-fit: contain; flex: none; display: block; }\n.sbs-avatar-chips { display: flex; gap: 8px; flex-wrap: wrap; }\n.sbs-avatar-chip {\n  padding: 4px; border: 1px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-layer-1); cursor: pointer;\n}\n.sbs-avatar-chip[data-on] { border-color: var(--dsw-alias-brand-primary); box-shadow: 0 0 0 1px var(--dsw-alias-brand-primary); }\n.sbs-avatar-chip img { display: block; object-fit: contain; }\n.sbs-input.sbs-tpl-textarea { height: auto; min-height: 72px; padding: 8px 12px; resize: vertical; }\n.sbs-input.sbs-tpl-system { min-height: 132px; }\n\n/* Dropdown mirroring the DSH 硅基配置 / official settings menu (sbs- prefixed). */\n.sbs-control {\n  position: relative;\n  anchor-scope: --sbs-anchor;\n  max-width: 100%;\n  margin-inline-start: auto;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n}\n.sbs-select {\n  anchor-name: --sbs-anchor;\n  min-width: 0;\n  overflow-wrap: anywhere;\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 36px;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  cursor: pointer;\n}\n.sbs-select:disabled { opacity: 0.5; cursor: default; }\n.sbs-control svg { flex: none; }\n.sbs-menu {\n  position: absolute;\n  inset: calc(100% + 4px) 0 auto auto;\n  z-index: 100;\n  box-sizing: border-box;\n  width: max-content;\n  min-width: min(144px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow: auto;\n  margin: 0;\n  padding: 4px;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n  color: var(--dsw-alias-label-primary);\n}\n.sbs-menu[popover] {\n  position: fixed;\n  position-anchor: --sbs-anchor;\n  --sbs-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));\n  inset: max(var(--sbs-window-top), anchor(bottom) + 4px) max(12px, anchor(right)) 12px 12px;\n  justify-self: end;\n  align-self: start;\n  height: fit-content;\n  position-try-fallbacks: --sbs-above, --sbs-window;\n}\n@position-try --sbs-above {\n  top: var(--sbs-window-top);\n  bottom: max(12px, anchor(top) + 4px);\n  align-self: end;\n}\n@position-try --sbs-window {\n  inset: var(--sbs-window-top) 12px 12px;\n  align-self: center;\n}\n.sbs-menu button {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  text-align: start;\n  overflow-wrap: anywhere;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  cursor: pointer;\n}\n.sbs-menu button:focus-visible { background: var(--dsw-alias-interactive-bg-hover); outline: none; }\n@media (hover: hover) {\n  .sbs-select:enabled:hover, .sbs-menu button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n.sbs-head {\n  padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px));\n  padding-bottom: 8px;\n}\n.sbs-title { margin: 0; font-size: 20px; font-weight: 500; line-height: 28px; }\n.sbs-desc { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); }\n.sbs-body { display: flex; flex-direction: column; padding-bottom: 48px; container-type: inline-size; }\n.sbs-body > section { min-width: 0; }\n.sbs-section { min-width: 0; padding: 16px 0; }\n.sbs-heading {\n  margin: 0;\n  font-size: 13px;\n  font-weight: 600;\n  line-height: 1.5;\n  color: var(--dsw-alias-label-primary);\n}\n.sbs-limits {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));\n  gap: 16px;\n}\n.sbs-field { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; min-width: 0; }\n.sbs-head-row, .sbs-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }\n.sbs-label-group { display: flex; align-items: center; min-width: 0; flex: 1 1 auto; gap: 4px; }\n.sbs-badge {\n  background: var(--dsw-alias-bg-module-platform); color: var(--dsw-alias-label-secondary);\n  padding: 2px 6px; border-radius: var(--dsw-radius-sm); font-size: 11px;\n}\n.sbs-label {\n  flex: 0 1 auto;\n  min-width: 0;\n  margin: 0;\n  font-size: 13px;\n  font-weight: 500;\n  line-height: 1.5;\n  color: var(--dsw-alias-label-primary);\n}\n.sbs-help-button {\n  display: inline-flex; align-items: center; justify-content: center;\n  flex: none; width: 24px; height: 24px; padding: 0;\n  border: 0; border-radius: var(--dsw-radius-sm);\n  background: none; color: var(--dsw-alias-label-tertiary); cursor: pointer;\n}\n.sbs-help-button[aria-expanded='true'] { background: var(--dsw-alias-bg-layer-4); color: var(--dsw-alias-label-secondary); }\n@media (hover: hover) {\n  .sbs-help-button:hover { background: var(--dsw-alias-bg-layer-4); color: var(--dsw-alias-label-secondary); }\n}\n.sbs-help-button:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 1px;\n}\n.sbs-help { padding: 10px 0 0; margin: 0; font-size: 12px; line-height: 1.6; color: var(--dsw-alias-label-secondary); }\n.sbs-help p { margin: 0; }\n.sbs-help table { margin: 6px 0; text-align: start; }\n.sbs-help th { padding-inline-end: 12px; }\n.sbs-input {\n  box-sizing: border-box; width: 100%; height: 34px; padding: 0 12px;\n  border: 0.5px solid var(--dsw-alias-border-l4); border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-layer-3);\n  font: inherit; font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums;\n  color: var(--dsw-alias-label-primary);\n}\n.sbs-input:focus-visible { outline: none; border-color: var(--dsw-alias-state-business-primary); }\n.sbs-input:disabled { color: var(--dsw-alias-label-tertiary); cursor: default; }\n.sbs-input[aria-invalid='true'] { border-color: var(--dsw-alias-state-error-primary); }\n.sbs-input.sbs-tpl-fixed {\n  resize: none; cursor: default;\n  color: var(--dsw-alias-label-secondary); background: var(--dsw-alias-bg-module-platform);\n}\n.sbs-invalid { margin: 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-state-error-primary); }\n.sbs-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-label-tertiary); }\n.sbs-notice { margin: 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-label-tertiary); }\n.sbs-permission { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 0; }\n.sbs-toggle-row {\n  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;\n  font-size: 13px; line-height: 1.5; color: var(--dsw-alias-label-primary);\n}\n.sbs-toggle-label { flex: 1; min-width: 0; }\n.sbs-model-field { flex: 1 1 220px; min-width: 0; max-width: 100%; display: flex; justify-content: flex-end; }\n.sbs-switch {\n  box-sizing: border-box; position: relative; flex: 0 0 auto;\n  width: 36px; height: 20px; padding: 2px;\n  border: 0; border-radius: 999px; corner-shape: round;\n  background: var(--dsw-alias-border-l3); cursor: pointer;\n}\n.sbs-switch[aria-checked='true'] { background: var(--dsw-alias-brand-primary); }\n.sbs-switch:disabled { cursor: default; opacity: 0.5; }\n.sbs-switch:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n.sbs-thumb {\n  display: block; width: 16px; height: 16px; border-radius: 50%; corner-shape: round;\n  background: var(--dsw-alias-label-primary-foreground); transition: transform 120ms ease;\n}\n.sbs-switch[aria-checked='false'] .sbs-thumb { background: var(--dsw-alias-switch-thumb); }\n.sbs-switch[aria-checked='true'] .sbs-thumb { transform: translateX(16px); }\n.sbs-selection { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }\n.sbs-catalog-error {\n  display: flex; align-items: center; justify-content: space-between; gap: 12px;\n  font-size: 12px; color: var(--dsw-alias-state-error-primary);\n}\n.sbs-catalog-error button {\n  border: 0; padding: 0; background: transparent;\n  color: var(--dsw-alias-brand-primary); cursor: pointer; font: inherit; font-size: 12px;\n}\n.sbs-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 16px; }\n.sbs-failed { flex: 1; min-width: 0; margin: 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-state-error-primary); }\n.sbs-save {\n  appearance: none; border: 1px solid transparent; border-radius: var(--dsw-radius-md);\n  padding: 5px 14px; font: inherit; font-size: 13px; line-height: 1.5; cursor: pointer;\n  background: var(--dsw-alias-label-primary); color: var(--dsw-alias-bg-layer-3);\n}\n.sbs-save:disabled { opacity: 0.4; cursor: default; }\n.sbs-save:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 1px;\n}\n.sbs-reset {\n  border: none; background: none; padding: 0; min-height: 24px; font: inherit; font-size: 12px; line-height: 1.5;\n  color: var(--dsw-alias-label-secondary); cursor: pointer;\n}\n@media (hover: hover) {\n  .sbs-reset:hover:not(:disabled) { color: var(--dsw-alias-label-primary); }\n}\n.sbs-reset:disabled, .sbs-avatar-chip:disabled { opacity: 0.5; cursor: default; }\n@container (max-width: 460px) {\n  .sbs-tabs { grid-auto-columns: auto; }\n  .sbs-choice-row { flex-direction: column; gap: 8px; }\n  .sbs-choice-row .sbs-model-field { flex: none; width: 100%; justify-content: flex-start; }\n  .sbs-choice-row .sbs-control { margin-inline-start: 0; }\n  .sbs-tpl-form .sbs-choice-row { align-items: stretch; }\n  .sbs-tpl-form .sbs-toggle-label { flex: none; }\n  .sbs-tpl-form .sbs-control { max-width: 100%; align-self: flex-start; }\n  .sbs-tpl-card { flex-wrap: wrap; }\n  .sbs-tpl-card-actions { width: 100%; justify-content: flex-end; }\n  .sbs-tpl-head, .sbs-tpl-form-head { flex-wrap: wrap; }\n  .sbs-failed { flex-basis: 100%; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .sbs-thumb { transition: none; }\n}\n";
+  var styles_default = "/* Subagents settings page. Typography, spacing, controls and focus mirror the\n   DSH official settings form (primitives settings-form / Switch) and the\n   DSH 硅基配置 page, using host theme tokens only. Classes are plugin-prefixed. */\n.sbs-page {\n  box-sizing: border-box;\n  min-width: 0;\n  overflow-wrap: anywhere;\n  height: 100%;\n  overflow-y: auto;\n  color: var(--dsw-alias-label-primary);\n}\n.sbs-embedded { min-width: 0; color: var(--dsw-alias-label-primary); }\n.sbs-page :is(button, [role='tabpanel']):focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary));\n  outline-offset: 1px;\n}\n.sbs-tabs {\n  display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;\n  box-sizing: border-box; max-width: 100%; overflow-x: auto;\n  margin: 8px 0 24px; padding: 4px; border-radius: var(--dsw-radius-lg);\n  background: var(--dsw-alias-bg-module-platform);\n}\n.sbs-tabs button {\n  min-height: 34px; min-width: 0; padding: 0 12px; border: none;\n  border-radius: var(--dsw-radius-md); background: transparent;\n  color: var(--dsw-alias-label-secondary); font: inherit; font-size: 14px; line-height: 20px; cursor: pointer;\n}\n.sbs-tabs button:hover { color: var(--dsw-alias-label-primary); }\n.sbs-tabs button[aria-selected='true'] {\n  color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-3);\n  box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l3); font-weight: 500;\n}\n.sbs-tpl, .sbs-tpl-form { display: flex; flex-direction: column; gap: 12px; min-width: 0; }\n.sbs-tpl-head, .sbs-tpl-form-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }\n.sbs-tpl-dialog {\n  --sbs-gutter: clamp(16px, 4vw, 24px);\n  position: fixed; inset: 0; margin: auto; padding: 0; box-sizing: border-box;\n  width: min(600px, 100% - 24px); max-width: none;\n  max-height: calc(100dvh - 2 * max(12px, var(--dsh-frame-overlay-top, 20px)));\n  overflow: hidden; border: none; border-radius: var(--dsw-radius-panel, 16px);\n  color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2);\n  box-shadow: var(--dsw-elevation-prominent); font: inherit; pointer-events: auto;\n}\n.sbs-tpl-dialog[open] { display: flex; flex-direction: column; }\n.sbs-tpl-confirm { width: min(420px, 100% - 24px); }\n.sbs-tpl-confirm .sbs-tpl-form { gap: 6px; padding-bottom: 12px; }\n.sbs-save.sbs-delete { background: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-label-primary-foreground); }\n.sbs-tpl-dialog::backdrop { background: var(--dsw-alias-bg-mask-1); backdrop-filter: var(--dsw-mask-blur); pointer-events: auto; }\n.sbs-tpl-form-head { flex: none; padding: 14px var(--sbs-gutter) 10px; }\n.sbs-tpl-form-head .sbs-heading { font-size: 16px; font-weight: 500; }\n.sbs-tpl-close {\n  display: grid; place-items: center; flex: none; width: 30px; height: 30px;\n  border: none; border-radius: var(--dsw-radius-md); background: transparent;\n  color: var(--dsw-alias-label-secondary); cursor: pointer;\n}\n.sbs-tpl-close:enabled:hover { background: var(--dsw-alias-interactive-bg-hover); }\n.sbs-tpl-form {\n  min-height: 0; padding: 6px var(--sbs-gutter) 16px; gap: 8px;\n  overflow-y: auto; overscroll-behavior: contain; container-type: inline-size;\n}\n.sbs-tpl-form > * { flex: none; }\n.sbs-tpl-form > :is(label, .sbs-choice-row) { margin-top: 6px; }\n.sbs-tpl-form .sbs-choice-row { align-items: center; }\n.sbs-tpl-form .sbs-toggle-label { flex: 1 1 50%; }\n.sbs-tpl-form .sbs-model-field { flex: 1 1 45%; }\n.sbs-tpl-form .sbs-model-field > div { max-width: 100%; }\n.sbs-tpl-form .sbs-control { max-width: 48%; }\n.sbs-tpl-form .sbs-choice-row .sbs-hint { margin-top: 3px; }\n.sbs-tpl-form .sbs-label { flex: none; }\n.sbs-tpl-dialog .sbs-actions {\n  flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 14px;\n  padding: 14px var(--sbs-gutter); border-top: 1px solid var(--dsw-alias-border-l1);\n}\n.sbs-tpl-dialog .sbs-actions p { flex: 1; min-width: 0; }\n.sbs-tpl-dialog .sbs-actions button { flex: none; min-height: 32px; font-size: 13px; }\n.sbs-tpl-dialog .sbs-actions .sbs-reset { padding-inline: 6px; }\n.sbs-tpl-list { display: flex; flex-direction: column; gap: 8px; }\n.sbs-tpl-card {\n  display: flex; align-items: center; gap: 12px; padding: 12px 16px;\n  border: 0.5px solid var(--dsw-alias-settings-card-stroke); border-radius: var(--dsw-radius-xl);\n  background: var(--dsw-alias-settings-card-fill);\n}\n.sbs-tpl-card-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }\n.sbs-tpl-card-actions { display: flex; gap: 12px; flex: none; flex-wrap: wrap; max-width: 100%; }\n.sbs-tpl-card-actions .sbs-delete { color: var(--dsw-alias-state-error-primary); }\n.sbs-tpl-meta { margin: 0; font-size: 11px; color: var(--dsw-alias-label-tertiary); overflow-wrap: anywhere; }\n.sbs-tpl-avatar { border-radius: var(--dsw-radius-md); object-fit: contain; flex: none; display: block; }\n.sbs-avatar-chips { display: flex; gap: 8px; flex-wrap: wrap; }\n.sbs-avatar-chip {\n  padding: 4px; border: 1px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-layer-1); cursor: pointer;\n}\n.sbs-avatar-chip[data-on] { border-color: var(--dsw-alias-brand-primary); box-shadow: 0 0 0 1px var(--dsw-alias-brand-primary); }\n.sbs-avatar-chip img { display: block; object-fit: contain; }\n.sbs-input.sbs-tpl-textarea { height: auto; min-height: 72px; padding: 8px 12px; resize: vertical; }\n.sbs-input.sbs-tpl-system { min-height: 132px; }\n\n/* Dropdown mirroring the DSH 硅基配置 / official settings menu (sbs- prefixed). */\n.sbs-control {\n  position: relative;\n  anchor-scope: --sbs-anchor;\n  max-width: 100%;\n  margin-inline-start: auto;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n}\n.sbs-select {\n  anchor-name: --sbs-anchor;\n  min-width: 0;\n  overflow-wrap: anywhere;\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 36px;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  cursor: pointer;\n}\n.sbs-select:disabled { opacity: 0.5; cursor: default; }\n.sbs-control svg { flex: none; }\n.sbs-menu {\n  position: absolute;\n  inset: calc(100% + 4px) 0 auto auto;\n  z-index: 100;\n  box-sizing: border-box;\n  width: max-content;\n  min-width: min(144px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow: auto;\n  margin: 0;\n  padding: 4px;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n  color: var(--dsw-alias-label-primary);\n}\n.sbs-menu[popover] {\n  position: fixed;\n  position-anchor: --sbs-anchor;\n  --sbs-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));\n  inset: max(var(--sbs-window-top), anchor(bottom) + 4px) max(12px, anchor(right)) 12px 12px;\n  justify-self: end;\n  align-self: start;\n  height: fit-content;\n  position-try-fallbacks: --sbs-above, --sbs-window;\n}\n@position-try --sbs-above {\n  top: var(--sbs-window-top);\n  bottom: max(12px, anchor(top) + 4px);\n  align-self: end;\n}\n@position-try --sbs-window {\n  inset: var(--sbs-window-top) 12px 12px;\n  align-self: center;\n}\n.sbs-menu button {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  text-align: start;\n  overflow-wrap: anywhere;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  cursor: pointer;\n}\n.sbs-menu button:focus-visible { background: var(--dsw-alias-interactive-bg-hover); outline: none; }\n@media (hover: hover) {\n  .sbs-select:enabled:hover, .sbs-menu button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n.sbs-head {\n  padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px));\n  padding-bottom: 8px;\n}\n.sbs-title { margin: 0; font-size: 20px; font-weight: 500; line-height: 28px; }\n.sbs-desc { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); }\n.sbs-body { display: flex; flex-direction: column; padding-bottom: 48px; container-type: inline-size; }\n.sbs-body > section { min-width: 0; }\n.sbs-section { min-width: 0; padding: 16px 0; }\n.sbs-heading {\n  margin: 0;\n  font-size: 13px;\n  font-weight: 600;\n  line-height: 1.5;\n  color: var(--dsw-alias-label-primary);\n}\n.sbs-limits {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));\n  gap: 16px;\n}\n.sbs-field { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; min-width: 0; }\n.sbs-head-row, .sbs-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }\n.sbs-label-group { display: flex; align-items: center; min-width: 0; flex: 1 1 auto; gap: 4px; }\n.sbs-badge {\n  background: var(--dsw-alias-bg-module-platform); color: var(--dsw-alias-label-secondary);\n  padding: 2px 6px; border-radius: var(--dsw-radius-sm); font-size: 11px;\n}\n.sbs-label {\n  flex: 0 1 auto;\n  min-width: 0;\n  margin: 0;\n  font-size: 13px;\n  font-weight: 500;\n  line-height: 1.5;\n  color: var(--dsw-alias-label-primary);\n}\n.sbs-help-button {\n  display: inline-flex; align-items: center; justify-content: center;\n  flex: none; width: 24px; height: 24px; padding: 0;\n  border: 0; border-radius: var(--dsw-radius-sm);\n  background: none; color: var(--dsw-alias-label-tertiary); cursor: pointer;\n}\n.sbs-help-button[aria-expanded='true'] { background: var(--dsw-alias-bg-layer-4); color: var(--dsw-alias-label-secondary); }\n@media (hover: hover) {\n  .sbs-help-button:hover { background: var(--dsw-alias-bg-layer-4); color: var(--dsw-alias-label-secondary); }\n}\n.sbs-help-button:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 1px;\n}\n.sbs-help { padding: 10px 0 0; margin: 0; font-size: 12px; line-height: 1.6; color: var(--dsw-alias-label-secondary); }\n.sbs-help p { margin: 0; }\n.sbs-help table { margin: 6px 0; text-align: start; }\n.sbs-help th { padding-inline-end: 12px; }\n.sbs-input {\n  box-sizing: border-box; width: 100%; height: 34px; padding: 0 12px;\n  border: 0.5px solid var(--dsw-alias-border-l4); border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-layer-3);\n  font: inherit; font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums;\n  color: var(--dsw-alias-label-primary);\n}\n.sbs-input:focus-visible { outline: none; border-color: var(--dsw-alias-state-business-primary); }\n.sbs-input:disabled { color: var(--dsw-alias-label-tertiary); cursor: default; }\n.sbs-input[aria-invalid='true'] { border-color: var(--dsw-alias-state-error-primary); }\n.sbs-input.sbs-tpl-fixed {\n  resize: none; cursor: default;\n  color: var(--dsw-alias-label-secondary); background: var(--dsw-alias-bg-module-platform);\n}\n.sbs-invalid { margin: 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-state-error-primary); }\n.sbs-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-label-tertiary); }\n.sbs-notice { margin: 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-label-tertiary); }\n.sbs-permission { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 0; }\n.sbs-toggle-row {\n  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;\n  font-size: 13px; line-height: 1.5; color: var(--dsw-alias-label-primary);\n}\n.sbs-toggle-label { flex: 1; min-width: 0; }\n.sbs-model-field { flex: 1 1 220px; min-width: 0; max-width: 100%; display: flex; justify-content: flex-end; }\n.sbs-switch {\n  box-sizing: border-box; position: relative; flex: 0 0 auto;\n  width: 36px; height: 20px; padding: 2px;\n  border: 0; border-radius: 999px; corner-shape: round;\n  background: var(--dsw-alias-border-l3); cursor: pointer;\n}\n.sbs-switch[aria-checked='true'] { background: var(--dsw-alias-brand-primary); }\n.sbs-switch:disabled { cursor: default; opacity: 0.5; }\n.sbs-switch:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n.sbs-thumb {\n  display: block; width: 16px; height: 16px; border-radius: 50%; corner-shape: round;\n  background: var(--dsw-alias-label-primary-foreground); transition: transform 120ms ease;\n}\n.sbs-switch[aria-checked='false'] .sbs-thumb { background: var(--dsw-alias-switch-thumb); }\n.sbs-switch[aria-checked='true'] .sbs-thumb { transform: translateX(16px); }\n.sbs-selection { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }\n.sbs-catalog-error {\n  display: flex; align-items: center; justify-content: space-between; gap: 12px;\n  font-size: 12px; color: var(--dsw-alias-state-error-primary);\n}\n.sbs-catalog-error button {\n  border: 0; padding: 0; background: transparent;\n  color: var(--dsw-alias-brand-primary); cursor: pointer; font: inherit; font-size: 12px;\n}\n.sbs-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 16px; }\n.sbs-failed { flex: 1; min-width: 0; margin: 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-state-error-primary); }\n.sbs-save {\n  appearance: none; border: 1px solid transparent; border-radius: var(--dsw-radius-md);\n  padding: 5px 14px; font: inherit; font-size: 13px; line-height: 1.5; cursor: pointer;\n  background: var(--dsw-alias-label-primary); color: var(--dsw-alias-bg-layer-3);\n}\n.sbs-save:disabled { opacity: 0.4; cursor: default; }\n.sbs-save:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 1px;\n}\n.sbs-reset {\n  border: none; background: none; padding: 0; min-height: 24px; font: inherit; font-size: 12px; line-height: 1.5;\n  color: var(--dsw-alias-label-secondary); cursor: pointer;\n}\n@media (hover: hover) {\n  .sbs-reset:hover:not(:disabled) { color: var(--dsw-alias-label-primary); }\n}\n.sbs-reset:disabled, .sbs-avatar-chip:disabled { opacity: 0.5; cursor: default; }\n@container (max-width: 460px) {\n  .sbs-tabs { grid-auto-columns: auto; }\n  .sbs-choice-row { flex-direction: column; gap: 8px; }\n  .sbs-choice-row .sbs-model-field { flex: none; width: 100%; justify-content: flex-start; }\n  .sbs-choice-row .sbs-control { margin-inline-start: 0; }\n  .sbs-tpl-form .sbs-choice-row { align-items: stretch; }\n  .sbs-tpl-form .sbs-toggle-label { flex: none; }\n  .sbs-tpl-form .sbs-control { max-width: 100%; align-self: flex-start; }\n  .sbs-tpl-card { flex-wrap: wrap; }\n  .sbs-tpl-card-actions { width: 100%; justify-content: flex-end; }\n  .sbs-tpl-head, .sbs-tpl-form-head { flex-wrap: wrap; }\n  .sbs-failed { flex-basis: 100%; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .sbs-thumb { transition: none; }\n}\n";
 
   // src/SubagentsPanel.js
   var h12 = import_react14.default.createElement;

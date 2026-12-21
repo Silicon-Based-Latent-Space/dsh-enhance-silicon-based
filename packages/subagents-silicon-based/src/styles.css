@@ -42,6 +42,9 @@
   box-shadow: var(--dsw-elevation-prominent); font: inherit; pointer-events: auto;
 }
 .sbs-tpl-dialog[open] { display: flex; flex-direction: column; }
+.sbs-tpl-confirm { width: min(420px, 100% - 24px); }
+.sbs-tpl-confirm .sbs-tpl-form { gap: 6px; padding-bottom: 12px; }
+.sbs-save.sbs-delete { background: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-label-primary-foreground); }
 .sbs-tpl-dialog::backdrop { background: var(--dsw-alias-bg-mask-1); backdrop-filter: var(--dsw-mask-blur); pointer-events: auto; }
 .sbs-tpl-form-head { flex: none; padding: 14px var(--sbs-gutter) 10px; }
 .sbs-tpl-form-head .sbs-heading { font-size: 16px; font-weight: 500; }
