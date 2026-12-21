@@ -270,22 +270,23 @@ var client = (() => {
   }
 }
 
-/* The ribbon winds along the top edge, red with its green back showing at
-   each turn. Its red face passes in front of the card; the green back runs
-   behind the edge, so only the part above the edge shows. It grows from the
-   left corner to the right the first time the atmosphere is shown. */
+/* The ribbon winds along the top edge in several runs, red with its green
+   back showing at each turn. Its red face passes in front of the card; the
+   green back runs behind the edge, so only the part above the edge shows.
+   Each run appears from its left end to its right, one after another, the
+   first time the atmosphere is shown. */
 .sce-xmas-ribbon {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: -14px;
-  height: 28px;
-  background: left top / 100% 28px no-repeat;
-  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent), linear-gradient(var(--sce-dim), var(--sce-dim));
+  top: calc(var(--sce-h) / -2);
+  height: var(--sce-h);
+  background-repeat: no-repeat;
+  background-size: calc(100% * var(--sce-k)) var(--sce-h);
+  background-position: calc(var(--sce-p) * 100%) 0;
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent), linear-gradient(var(--sce-dim), var(--sce-dim));
   mask-composite: intersect;
   -webkit-mask-composite: source-in;
   clip-path: inset(-40% 100% -40% 0);
-  animation: sce-xmas-ribbon-grow 3.6s cubic-bezier(.45, 0, .2, 1) 1s both;
+  animation: sce-xmas-ribbon-grow 1.1s cubic-bezier(.45, 0, .2, 1) var(--sce-delay) both;
 }
 
 @keyframes sce-xmas-ribbon-grow {
@@ -297,7 +298,7 @@ var client = (() => {
 /* The holly pops out where the ribbon ends. */
 .sce-xmas-holly {
   position: absolute;
-  right: 40px;
+  right: 30px;
   top: -12px;
   width: 30px;
   height: auto;
@@ -405,12 +406,31 @@ var client = (() => {
 
   // src/effects/christmas/index.js
   var h5 = import_react5.default.createElement;
+  var RUNS = [
+    { left: "3%", width: "19%", height: "24px", k: 5.26, p: 0.037 },
+    { left: "27%", width: "13%", height: "18px", k: 7.69, p: 0.31 },
+    { left: "44%", width: "23%", height: "30px", k: 4.35, p: 0.571 },
+    { left: "70%", width: "11%", height: "20px", k: 9.09, p: 0.787 },
+    { left: "83%", width: "13%", height: "26px", k: 7.69, p: 0.954 }
+  ];
   function edge() {
     return h5(
       "div",
       { key: "edge", className: "sce-edge", "aria-hidden": "true" },
       h5("div", { key: "snow", className: "sce-xmas-snow", style: { backgroundImage: `url("${snow_default2}")` } }),
-      h5("div", { key: "ribbon", className: "sce-xmas-ribbon", style: { backgroundImage: `url("${ribbon_default}")` } }),
+      RUNS.map((run, index) => h5("div", {
+        key: `ribbon${index}`,
+        className: "sce-xmas-ribbon",
+        style: {
+          left: run.left,
+          width: run.width,
+          height: run.height,
+          backgroundImage: `url("${ribbon_default}")`,
+          "--sce-k": run.k,
+          "--sce-p": run.p,
+          "--sce-delay": `${round(1 + index * 0.62, 2)}s`
+        }
+      })),
       h5("img", { key: "holly", className: "sce-xmas-holly", src: holly_default, alt: "", draggable: false })
     );
   }

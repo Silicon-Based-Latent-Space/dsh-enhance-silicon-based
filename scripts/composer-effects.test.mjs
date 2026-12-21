@@ -298,11 +298,13 @@ test('节日装饰各归其位：圣诞是雪、丝带和冬青，春节是环�
   const f = fixture('christmas')
   const [style, edge, fx] = f.overlay().children
   assert.equal(edge.props.className, 'sce-edge', 'christmas')
-  const [snow, ribbon, holly] = edge.children
+  const [snow, ...rest] = flatten(edge.children)
+  const ribbons = rest.slice(0, 5)
+  const [holly] = rest.slice(5)
   assert.equal(snow.props.className, 'sce-xmas-snow', 'christmas')
   assert.match(snow.props.style.backgroundImage, /^url\("data:image\/webp;base64,/, 'christmas')
-  assert.equal(ribbon.props.className, 'sce-xmas-ribbon', 'christmas')
-  assert.match(ribbon.props.style.backgroundImage, /^url\("data:image\/webp;base64,/, 'christmas')
+  assert.equal(ribbons.length, 5, '丝带分成五段')
+  assert.ok(ribbons.every(node => node.props.className === 'sce-xmas-ribbon' && /^url\("data:image\/webp;base64,/.test(node.props.style.backgroundImage)), 'christmas')
   assert.equal(holly.type, 'img', 'christmas')
   assert.equal(holly.props.alt, '', 'christmas')
   assert.match(holly.props.src, /^data:image\/webp;base64,/, 'christmas')
