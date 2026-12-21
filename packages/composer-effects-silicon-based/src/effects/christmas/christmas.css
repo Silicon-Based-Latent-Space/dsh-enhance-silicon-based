@@ -1,14 +1,21 @@
-/* Christmas: a line drawing of Santa, a fir and a gift in the card's corner,
-   under a sky of slow stars. Every tone derives from a host semantic token,
-   so the scene follows the theme. */
+/* Christmas: a fir grown from frost crystals in the card's corner, under the
+   snow drift and a few gilt stars. Every tone derives from a host semantic
+   token, so the scene follows the theme. */
 .sce-root[data-sce-effect="christmas"],
 .sce-sky {
   --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
-  --sce-line: light-dark(
-    color-mix(in srgb, var(--sce-blue) 40%, var(--dsw-alias-label-secondary)),
-    color-mix(in srgb, var(--sce-blue) 34%, var(--dsw-alias-label-secondary))
+  --sce-snow: light-dark(
+    color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--sce-blue) 18%, var(--dsw-alias-label-primary))
   );
-  --sce-tint: var(--dsw-alias-state-error-primary);
+  --sce-ice: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 46%, var(--dsw-alias-label-secondary)),
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 52%, var(--dsw-alias-label-primary))
+  );
+  --sce-facet: light-dark(
+    color-mix(in srgb, var(--sce-blue) 22%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--sce-blue) 10%, var(--dsw-alias-label-primary))
+  );
   --sce-red: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-error-primary) 78%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-error-primary) 84%, var(--dsw-alias-bg-base))
@@ -17,18 +24,43 @@
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-label-primary))
   );
-  --sce-pine: var(--dsw-alias-state-success-primary);
-  --sce-snow: light-dark(
-    color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--sce-blue) 18%, var(--dsw-alias-label-primary))
-  );
 }
 
-.sce-hero .leaf {
-  fill: color-mix(in srgb, var(--sce-pine) 16%, var(--dsw-alias-bg-layer-1));
-  stroke: var(--sce-line);
-  stroke-width: 1.25;
-  stroke-linejoin: round;
+.sce-xmas-ridge {
+  fill: var(--sce-snow);
+  stroke: var(--sce-snow);
+}
+
+/* The fir stands clear of the send button. */
+.sce-xmas-fir {
+  top: 0;
+  right: 40px;
+  opacity: .86;
+}
+
+.sce-xmas-fir .mound {
+  fill: var(--sce-snow);
+  fill-opacity: .36;
+  stroke: var(--sce-snow);
+  stroke-opacity: .7;
+  stroke-width: .8;
+}
+
+.sce-xmas-fir .star,
+.sce-xmas-fir .gold {
+  fill: var(--sce-gold);
+}
+
+.sce-xmas-fir .red {
+  fill: var(--sce-red);
+}
+
+.sce-xmas-flake {
+  width: var(--sce-size);
+  height: var(--sce-size);
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--sce-snow);
 }
 
 .sce-xmas-star {
@@ -53,12 +85,4 @@
     opacity: .9;
     transform: scale(1);
   }
-}
-
-.sce-xmas-dot {
-  width: var(--sce-size);
-  height: var(--sce-size);
-  border-radius: 50%;
-  corner-shape: round;
-  background: var(--sce-snow);
 }

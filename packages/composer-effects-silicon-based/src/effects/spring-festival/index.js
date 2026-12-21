@@ -1,9 +1,15 @@
 import React from 'react'
-import { round, seededRandom } from '../particles.js'
+import { range, round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
 import css from './spring.css'
 
 const h = React.createElement
+const TAU = Math.PI * 2
+const point = (x, y) => `${round(x, 1)} ${round(y, 1)}`
+const dot = (x, y, r) => {
+  const s = round(r, 1)
+  return `M${point(x - r, y)}a${s} ${s} 0 1 0 ${round(r * 2, 1)} 0a${s} ${s} 0 1 0 ${round(-r * 2, 1)} 0Z`
+}
 
 // A row of cloud scallops along the top edge, tapering into both corners.
 const SCALLOPS = 14
@@ -21,79 +27,112 @@ function ridgePath() {
   return `${d}L1000 14`
 }
 
-// A four-point star centred on (x, y).
-function star(x, y, r) {
-  const k = r * 0.32
-  return `M${x} ${y - r}L${x + k} ${y - k}L${x + r} ${y}L${x + k} ${y + k}L${x} ${y + r}L${x - k} ${y + k}L${x - r} ${y}L${x - k} ${y - k}Z`
+// A plum branch in the frost's own language: an angular bough of thin wedges
+// that enters from the corner and thins toward its tip, twigs forking off the
+// joints, and a blossom or a bud at every twig end. Wood, petals and stamens
+// are each batched into one path. The bough stays shallow so it clears the
+// composer's bottom row.
+const NODES = [[170, 5], [148, 14], [120, 17], [98, 27], [68, 28], [50, 37], [32, 38]]
+
+function plum() {
+  const rnd = seededRandom(0x9b1a)
+  const wood = []
+  const grain = []
+  const petals = []
+  const stamens = []
+  const crystal = (x, y, angle, length, thickness) => {
+    const dx = Math.cos(angle)
+    const dy = Math.sin(angle)
+    const spine = `M${point(x, y)}L${point(x + dx * length, y + dy * length)}`
+    wood.push(`${spine}L${point(x - dy * thickness, y + dx * thickness)}Z`)
+    grain.push(`${spine}L${point(x + dy * thickness * .6, y - dx * thickness * .6)}Z`)
+  }
+  const bloom = (x, y, size) => {
+    const turn = rnd() * TAU
+    for (let k = 0; k < 5; k++) {
+      const a = turn + k * TAU / 5
+      petals.push(dot(x + Math.cos(a) * size * 0.62, y + Math.sin(a) * size * 0.62, size * 0.56))
+    }
+    stamens.push(dot(x, y, size * 0.26))
+  }
+  const twig = (x, y, angle, length, thickness, depth) => {
+    crystal(x, y, angle, length, thickness)
+    if (depth > 0 && rnd() < 0.75) {
+      const at = 0.3 + rnd() * 0.4
+      const turn = (rnd() < 0.5 ? -1 : 1) * (0.55 + rnd() * 0.5)
+      twig(x + Math.cos(angle) * length * at, y + Math.sin(angle) * length * at, angle + turn, length * (0.42 + rnd() * 0.2), thickness * 0.62, depth - 1)
+    }
+    const tip = [x + Math.cos(angle) * length, y + Math.sin(angle) * length]
+    if (rnd() < 0.72) bloom(tip[0], tip[1], 2.6 + rnd() * 1.1)
+    else petals.push(dot(tip[0], tip[1], 1.6))
+  }
+  for (let i = 0; i < NODES.length - 1; i++) {
+    const [x0, y0] = NODES[i]
+    const [x1, y1] = NODES[i + 1]
+    const angle = Math.atan2(y1 - y0, x1 - x0)
+    crystal(x0, y0, angle, Math.hypot(x1 - x0, y1 - y0), 2.6 - i * 0.34)
+    if (i === 0) continue
+    for (let k = 0; k < 1 + (rnd() < 0.55 ? 1 : 0); k++) {
+      let turn = (rnd() < 0.5 ? -1 : 1) * (0.6 + rnd() * 0.4)
+      const length = 8 + rnd() * 7
+      // A twig that would dip into the bottom row turns upward instead.
+      if (y0 + Math.sin(angle + turn) * length > 46) turn = -turn
+      twig(x0, y0, angle + turn, length, 0.85, 1)
+    }
+    if (rnd() < 0.4) bloom(x0, y0, 2.8 + rnd() * 0.8)
+  }
+  bloom(NODES.at(-1)[0], NODES.at(-1)[1], 3.2)
+  return { wood: wood.join(''), grain: grain.join(''), petals: petals.join(''), stamens: stamens.join('') }
 }
 
-// The corner vignette, drawn in a 120 x 84 box: a string of crackers and a
-// lantern, both hanging from the card's top edge and swaying a little. The
-// lantern's inner light breathes and the fuse spark flickers.
-const TUBES = [16, 23.5, 31, 38.5, 46].map((y, i) => ({ y, tilt: i % 2 ? 22 : -22 }))
-
-function vignette() {
+function ornament() {
+  const { wood, grain, petals, stamens } = plum()
   return h(
     'svg',
-    { key: 'hero', className: 'sce-hero', width: 120, height: 84, viewBox: '0 0 120 84', 'aria-hidden': 'true' },
-    h(
-      'defs',
-      null,
-      h(
-        'radialGradient',
-        { id: 'sce-cny-glow', cx: '50%', cy: '46%', r: '58%' },
-        h('stop', { className: 'glow-core', offset: 0 }),
-        h('stop', { className: 'glow-edge', offset: 1 }),
-      ),
-    ),
-    h(
-      'g',
-      { className: 'sway', style: { '--sce-px': '38px', '--sce-py': '0px', '--sce-delay': '-1.4s' } },
-      h('path', { className: 'line', d: 'M38 0V54' }),
-      TUBES.map(({ y, tilt }, i) => h(
-        'g',
-        { key: `tube${i}`, transform: `rotate(${tilt} 38 ${y})` },
-        h('rect', { className: 'tint', x: 31.5, y: y - 2.3, width: 13, height: 4.6, rx: 1.7 }),
-        h('rect', { className: 'gold', x: 33.4, y: y - 2.3, width: 1.5, height: 4.6 }),
-        h('rect', { className: 'gold', x: 41.1, y: y - 2.3, width: 1.5, height: 4.6 }),
-      )),
-      h('path', { className: 'line', d: 'M38 54V63M38 56L35.6 61.5M38 56L40.4 61.5' }),
-      h('path', { className: 'line fine', d: 'M38 63Q39.8 65 38.9 67.2' }),
-      h('path', { className: 'gold sce-twinkle', d: star(38.9, 67.6, 2.4), style: { '--sce-delay': '-0.8s' } }),
-    ),
-    h(
-      'g',
-      { className: 'sway', style: { '--sce-px': '78px', '--sce-py': '0px' } },
-      h('path', { className: 'line', d: 'M78 0V13' }),
-      h('rect', { className: 'gold', x: 71.5, y: 13, width: 13, height: 4.2, rx: 1.6 }),
-      h('ellipse', { className: 'tint', cx: 78, cy: 33.5, rx: 20, ry: 17.5 }),
-      h('ellipse', { className: 'glow', cx: 78, cy: 33.5, rx: 20, ry: 17.5 }),
-      h('path', { className: 'line fine', d: 'M78 16Q64 33.5 78 51M78 16Q92 33.5 78 51M78 16V51' }),
-      h('rect', { className: 'gold', x: 71.5, y: 50.6, width: 13, height: 4.2, rx: 1.6 }),
-      h('path', { className: 'line', d: 'M78 54.8V76M78 58L74.4 72M78 58L81.6 72' }),
-    ),
+    {
+      key: 'plum', className: 'sce-ornament sce-cny-plum', width: 176, height: 64, viewBox: '0 0 176 64',
+      'aria-hidden': 'true',
+    },
+    h('path', { className: 'wood', d: wood }),
+    h('path', { className: 'grain', d: grain }),
+    h('path', { className: 'petal', d: petals }),
+    h('path', { className: 'stamen', d: stamens }),
   )
 }
 
-// Gilt dust in two depths; every sixth speck is a soft, near, out-of-focus one.
-function dustfall() {
-  const rnd = seededRandom(0x7c1)
-  return Array.from({ length: 16 }, (_, key) => {
-    const soft = key % 6 === 5
-    const duration = soft ? 7 + rnd() * 4 : 9 + rnd() * 12
+// A few plum petals that sway as they fall, and a little gilt dust.
+function sky() {
+  const rnd = seededRandom(0x9e7a1)
+  const petals = Array.from({ length: 8 }, (_, key) => {
+    const duration = range(rnd, 12, 20, 2)
     return h('i', {
-      key: `dust${key}`,
-      className: soft ? 'sce-fall sce-cny-dust sce-cny-dust-soft' : 'sce-fall sce-cny-dust',
+      key: `petal${key}`, className: 'sce-cny-petal',
       style: {
-        '--sce-x': `${round(rnd() * 100, 1)}%`,
-        '--sce-size': `${round(soft ? 5 + rnd() * 3 : 0.9 + rnd() ** 1.8 * 1.6, 1)}px`,
-        '--sce-dur': `${round(duration, 2)}s`,
-        '--sce-delay': `-${round(rnd() * duration, 2)}s`,
-        '--sce-drift': `${round((rnd() - 0.5) * (soft ? 36 : 22), 1)}px`,
-        '--sce-o': String(round(soft ? 0.16 + rnd() * 0.12 : 0.3 + rnd() * 0.4, 2)),
+        '--sce-x': `${range(rnd, 4, 96, 1)}%`,
+        '--sce-size': `${range(rnd, 3.4, 4.8, 1)}px`,
+        '--sce-sway': `${range(rnd, 5, 10, 1)}px`,
+        '--sce-dur': `${duration}s`,
+        '--sce-delay': `-${range(rnd, 0, duration, 2)}s`,
+        '--sce-drift': `${range(rnd, -18, 18, 1)}px`,
+        '--sce-o': String(range(rnd, 0.4, 0.65, 2)),
       },
     })
   })
+  const dust = Array.from({ length: 10 }, (_, key) => {
+    const duration = 9 + rnd() * 12
+    return h('i', {
+      key: `dust${key}`, className: 'sce-fall sce-cny-dust',
+      style: {
+        '--sce-x': `${round(rnd() * 100, 1)}%`,
+        '--sce-size': `${round(0.9 + rnd() ** 1.8 * 1.6, 1)}px`,
+        '--sce-dur': `${round(duration, 2)}s`,
+        '--sce-delay': `-${round(rnd() * duration, 2)}s`,
+        '--sce-drift': `${round((rnd() - 0.5) * 22, 1)}px`,
+        '--sce-o': String(round(0.3 + rnd() * 0.4, 2)),
+      },
+    })
+  })
+  return [...petals, ...dust]
 }
 
 export default {
@@ -111,9 +150,9 @@ export default {
       h('path', { d }),
       h('path', { className: 'sce-glint', d, pathLength: 1000 }),
     )
-    return { css: holidayCss + css, edge, content: vignette() }
+    return { css: holidayCss + css, edge, content: ornament() }
   },
   createSky() {
-    return { css: holidayCss + css, content: dustfall() }
+    return { css: holidayCss + css, content: sky() }
   },
 }

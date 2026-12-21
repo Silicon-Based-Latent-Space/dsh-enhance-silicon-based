@@ -1,6 +1,7 @@
-/* Shared by the holiday atmospheres: the corner vignette's drawing rules, the
-   slow fall every sky particle uses and the one-shot fades. Tones stay in
-   each atmosphere's own file. */
+/* Shared by the holiday atmospheres: the ridge on the card's top edge, the
+   glint that runs along it, the corner piece's box, the slow fall every sky
+   particle uses and the one-shot fades. Tones stay in each atmosphere's own
+   file. */
 
 /* The ridge rests on the card's top edge, 30px in from both corners. */
 .sce-ridge {
@@ -10,8 +11,8 @@
   width: calc(100% - 60px);
   height: 14px;
   display: block;
-  fill-opacity: .16;
-  stroke-opacity: .55;
+  fill-opacity: .36;
+  stroke-opacity: .7;
   stroke-width: .8;
 }
 
@@ -36,65 +37,24 @@
   }
 }
 
-/* The vignette sits in the card's free top-right corner, behind the text:
-   one line weight, round joins, a faint tint inside closed shapes and small
-   accent fills, so it reads as a drawing rather than a sticker. */
-.sce-hero {
+/* The corner piece is drawn in the frost's own language: thin tapered
+   crystals, a lighter facet along one side, a soft fade away from the
+   corner. */
+.sce-ornament {
   position: absolute;
-  top: 6px;
-  right: 16px;
+  top: 0;
+  right: 0;
   display: block;
   overflow: visible;
-  opacity: .62;
   animation: sce-fade .9s ease-out;
 }
 
-.sce-hero .line {
-  fill: none;
-  stroke: var(--sce-line);
-  stroke-width: 1.25;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.sce-ornament .ice {
+  fill: var(--sce-ice);
 }
 
-.sce-hero .fine {
-  stroke-width: .9;
-}
-
-/* Closed shapes carry an opaque, barely tinted fill, so a nearer shape hides
-   the lines behind it. */
-.sce-hero .tint {
-  fill: color-mix(in srgb, var(--sce-tint) 12%, var(--dsw-alias-bg-layer-1));
-  stroke: var(--sce-line);
-  stroke-width: 1.25;
-  stroke-linejoin: round;
-}
-
-.sce-hero .ink {
-  fill: var(--sce-line);
-}
-
-.sce-hero .gold {
-  fill: var(--sce-gold);
-}
-
-.sce-hero .red {
-  fill: var(--sce-red);
-}
-
-.sce-hero .sway {
-  transform-origin: var(--sce-px) var(--sce-py);
-  animation: sce-sway 5.6s ease-in-out var(--sce-delay, 0s) infinite alternate;
-}
-
-@keyframes sce-sway {
-  from {
-    transform: rotate(-1.6deg);
-  }
-
-  to {
-    transform: rotate(1.6deg);
-  }
+.sce-ornament .facet {
+  fill: var(--sce-facet);
 }
 
 @keyframes sce-fade {

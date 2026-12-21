@@ -12,7 +12,7 @@
  *   7. 存储失败仍可关闭，跨窗口同步和高度监听均可释放
  *   8. 节日氛围可临时启用，但不进入用户选项，也不按日期自动展示
  *   9. 临时预览不写入宿主偏好，宿主偏好也不会切到节日氛围
- *  10. 节日氛围是一幅线描小景：贴在卡片右上角，不挡内容
+ *  10. 节日角饰沿用冰霜画法：贴在卡片右上角，不挡内容
  *  11. 节日天空稀疏，按需创建并复用
  */
 import assert from 'node:assert/strict'
@@ -294,32 +294,31 @@ test('临时预览不写入宿主偏好，宿主偏好也不会切到节日氛�
   assert.equal(g.settings().value, 'snow-frost')
 })
 
-test('节日氛围是一幅线描小景：贴在卡片右上角，不挡内容', () => {
-  const scenes = {
-    christmas: { ridge: false, tones: ['tint', 'line', 'ink', 'red', 'leaf', 'gold'] },
-    'spring-festival': { ridge: 'sce-ridge sce-cny-ridge', tones: ['tint', 'line', 'gold', 'glow'] },
+test('节日角饰沿用冰霜画法：贴在卡片右上角，不挡内容', () => {
+  const pieces = {
+    christmas: {
+      ridge: 'sce-ridge sce-xmas-ridge', piece: 'sce-ornament sce-xmas-fir', width: 72, height: 56,
+      parts: ['ice', 'facet', 'mound', 'star', 'red', 'gold', 'red', 'gold'],
+    },
+    'spring-festival': {
+      ridge: 'sce-ridge sce-cny-ridge', piece: 'sce-ornament sce-cny-plum', width: 176, height: 64,
+      parts: ['wood', 'grain', 'petal', 'stamen'],
+    },
   }
-  for (const [id, { ridge, tones }] of Object.entries(scenes)) {
+  for (const [id, { ridge, piece, width, height, parts }] of Object.entries(pieces)) {
     const f = fixture(id)
     const [style, edge, fx] = f.overlay().children
-    if (ridge) {
-      assert.equal(edge.props.className, ridge, id)
-      assert.deepEqual(edge.children.map(node => node.props.className), [undefined, 'sce-glint'], `${id} 顶边带一道流光`)
-      assert.equal(edge.children[1].props.pathLength, 1000, id)
-    } else {
-      assert.equal(edge, false, `${id} 没有顶边`)
-    }
-    const hero = fx.children[0]
-    assert.equal(hero.type, 'svg', id)
-    assert.equal(hero.props.className, 'sce-hero', id)
-    assert.equal(hero.props.width, 120, id)
-    assert.equal(hero.props.height, 84, id)
-    assert.equal(hero.props['aria-hidden'], 'true', id)
-    let shapes = 0
-    const used = new Set()
-    walk(hero, node => {
-      shapes++
-      for (const token of String(node.props?.className ?? '').split(/\s+/)) used.add(token)
+    assert.equal(edge.props.className, ridge, id)
+    assert.match(edge.children[0].props.d, /^M/, id)
+    assert.doesNotMatch(edge.children[0].props.d, /NaN|Infinity/, id)
+    const ornament = fx.children[0]
+    assert.equal(ornament.type, 'svg', id)
+    assert.equal(ornament.props.className, piece, id)
+    assert.equal(ornament.props.width, width, id)
+    assert.equal(ornament.props.height, height, id)
+    assert.equal(ornament.props['aria-hidden'], 'true', id)
+    assert.deepEqual(Array.from(flatten(ornament.children), node => node.props.className.split(' ')[0]), parts, id)
+    walk(ornament, node => {
       if (typeof node.props?.d === 'string') {
         assert.match(node.props.d, /^M/, id)
         assert.doesNotMatch(node.props.d, /NaN|Infinity/, id)
@@ -329,11 +328,9 @@ test('节日氛围是一幅线描小景：贴在卡片右上角，不挡内容',
         assert.match(node.props[key], /^(?:url\(|var\(|none$|currentColor$)/, `${id} ${key}`)
       }
     })
-    assert.ok(shapes >= 12 && shapes <= 40, `${id} 形状数 ${shapes}`)
-    for (const tone of tones) assert.ok(used.has(tone), `${id} 用到 ${tone}`)
     const css = style.children[0]
     assert.match(css, /@keyframes sce-fade/, id)
-    assert.match(css, /\.sce-hero\b/, id)
+    assert.match(css, /\.sce-ornament\b/, id)
     assert.doesNotMatch(painted(css), literal, `${id} 只用宿主语义 token`)
     const skyCss = f.sky().children[0].children[0]
     assert.match(skyCss, /@keyframes sce-fall/, id)
@@ -348,10 +345,10 @@ test('节日天空稀疏，按需创建并复用', () => {
   assert.equal(sky.props['aria-hidden'], 'true')
   const content = sky.children.at(-1).children[0]
   const of = name => content.filter(node => node.props.className?.includes(name))
-  assert.equal(of('sce-xmas-star').length, 10)
-  assert.equal(of('sce-xmas-dot').length, 10)
+  assert.equal(of('sce-xmas-flake').length, 40)
+  assert.equal(of('sce-xmas-star').length, 6)
   assert.equal(new Set(content.map(node => node.props.key)).size, content.length, '同级 key 不重复')
-  assert.equal(f.nodes.length, 20)
+  assert.equal(f.nodes.length, 46)
   assert.match(sky.children[0].children[0], /@keyframes sce-xmas-star-twinkle/)
   f.choose('off')
   assert.equal(f.sky(), null)
@@ -362,7 +359,8 @@ test('节日天空稀疏，按需创建并复用', () => {
   const spring = g.sky().children.at(-1).children[0]
   assert.equal(new Set(spring.map(node => node.props.key)).size, spring.length, '同级 key 不重复')
   const count = name => spring.filter(node => node.props.className?.includes(name)).length
-  assert.equal(count('sce-cny-dust'), 16)
-  assert.equal(count('sce-cny-dust-soft'), 2)
+  assert.equal(count('sce-cny-petal'), 8)
+  assert.equal(count('sce-cny-dust'), 10)
+  assert.match(g.sky().children[0].children[0], /@keyframes sce-cny-petal-fall/)
   assert.doesNotMatch(painted(g.sky().children[0].children[0]), literal)
 })

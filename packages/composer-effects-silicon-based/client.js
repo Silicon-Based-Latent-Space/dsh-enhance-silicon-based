@@ -74,16 +74,16 @@ var client = (() => {
   var h2 = import_react2.default.createElement;
   function makeFrost(corner, seed, width, height) {
     const rnd = seededRandom(seed);
-    const point = (x, y) => `${round(x, 1)} ${round(y, 1)}`;
+    const point3 = (x, y) => `${round(x, 1)} ${round(y, 1)}`;
     let ice = "";
     let glints = "";
     let grains = "";
     function crystal(x, y, angle, length, thickness) {
       const dx = Math.cos(angle);
       const dy = Math.sin(angle);
-      const spine = `M${point(x, y)}L${point(x + length * dx, y + length * dy)}`;
-      ice += `${spine}L${point(x - dy * thickness, y + dx * thickness)}Z`;
-      glints += `${spine}L${point(x + dy * thickness * 0.6, y - dx * thickness * 0.6)}Z`;
+      const spine = `M${point3(x, y)}L${point3(x + length * dx, y + length * dy)}`;
+      ice += `${spine}L${point3(x - dy * thickness, y + dx * thickness)}Z`;
+      glints += `${spine}L${point3(x + dy * thickness * 0.6, y - dx * thickness * 0.6)}Z`;
       if (thickness < 0.35) return;
       for (const side of [-1, 1]) {
         for (let d = 1 + rnd() * 3; d < length - 2; d += 2 + rnd() * 3) {
@@ -103,7 +103,7 @@ var client = (() => {
     }
     for (let i = 0; i < width * 3; i++) {
       const r = round(0.2 + rnd() ** 3 * 0.55, 1);
-      grains += `M${point(width * rnd() ** 2, height * rnd() ** 1.5)}l${r} ${r}l${-r} ${r}l${-r} ${-r}Z`;
+      grains += `M${point3(width * rnd() ** 2, height * rnd() ** 1.5)}l${r} ${r}l${-r} ${r}l${-r} ${-r}Z`;
     }
     return h2(
       "svg",
@@ -217,20 +217,27 @@ var client = (() => {
   var import_react5 = __toESM(__require("react"), 1);
 
   // src/effects/holiday.css
-  var holiday_default = "/* Shared by the holiday atmospheres: the corner vignette's drawing rules, the\n   slow fall every sky particle uses and the one-shot fades. Tones stay in\n   each atmosphere's own file. */\n\n/* The ridge rests on the card's top edge, 30px in from both corners. */\n.sce-ridge {\n  position: absolute;\n  bottom: 0;\n  left: 30px;\n  width: calc(100% - 60px);\n  height: 14px;\n  display: block;\n  fill-opacity: .16;\n  stroke-opacity: .55;\n  stroke-width: .8;\n}\n\n/* A short highlight that crosses the ridge and rests. The path carries\n   pathLength 1000, so the dash is a tenth of the ridge however wide it is. */\n.sce-glint {\n  fill: none;\n  stroke-linecap: round;\n  stroke-width: 1.3;\n  stroke-opacity: 1;\n  stroke-dasharray: 100 1200;\n  animation: sce-glint 11s linear infinite;\n}\n\n@keyframes sce-glint {\n  from {\n    stroke-dashoffset: 100;\n  }\n\n  to {\n    stroke-dashoffset: -1200;\n  }\n}\n\n/* The vignette sits in the card's free top-right corner, behind the text:\n   one line weight, round joins, a faint tint inside closed shapes and small\n   accent fills, so it reads as a drawing rather than a sticker. */\n.sce-hero {\n  position: absolute;\n  top: 6px;\n  right: 16px;\n  display: block;\n  overflow: visible;\n  opacity: .62;\n  animation: sce-fade .9s ease-out;\n}\n\n.sce-hero .line {\n  fill: none;\n  stroke: var(--sce-line);\n  stroke-width: 1.25;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n\n.sce-hero .fine {\n  stroke-width: .9;\n}\n\n/* Closed shapes carry an opaque, barely tinted fill, so a nearer shape hides\n   the lines behind it. */\n.sce-hero .tint {\n  fill: color-mix(in srgb, var(--sce-tint) 12%, var(--dsw-alias-bg-layer-1));\n  stroke: var(--sce-line);\n  stroke-width: 1.25;\n  stroke-linejoin: round;\n}\n\n.sce-hero .ink {\n  fill: var(--sce-line);\n}\n\n.sce-hero .gold {\n  fill: var(--sce-gold);\n}\n\n.sce-hero .red {\n  fill: var(--sce-red);\n}\n\n.sce-hero .sway {\n  transform-origin: var(--sce-px) var(--sce-py);\n  animation: sce-sway 5.6s ease-in-out var(--sce-delay, 0s) infinite alternate;\n}\n\n@keyframes sce-sway {\n  from {\n    transform: rotate(-1.6deg);\n  }\n\n  to {\n    transform: rotate(1.6deg);\n  }\n}\n\n@keyframes sce-fade {\n  from {\n    opacity: 0;\n  }\n}\n\n/* Small accents breathe slowly, each on its own phase. */\n.sce-twinkle {\n  transform-box: fill-box;\n  transform-origin: center;\n  animation: sce-twinkle 4.4s ease-in-out var(--sce-delay, 0s) infinite;\n}\n\n@keyframes sce-twinkle {\n  0%, 100% {\n    opacity: .35;\n  }\n\n  50% {\n    opacity: 1;\n  }\n}\n\n.sce-fall {\n  position: absolute;\n  top: 0;\n  left: var(--sce-x);\n  opacity: 0;\n  animation: sce-fall var(--sce-dur) linear var(--sce-delay) infinite both;\n}\n\n@keyframes sce-fall {\n  0% {\n    transform: translate3d(0, -10px, 0);\n    opacity: 0;\n  }\n\n  6%, 88% {\n    opacity: var(--sce-o);\n  }\n\n  100% {\n    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0);\n    opacity: 0;\n  }\n}\n";
+  var holiday_default = "/* Shared by the holiday atmospheres: the ridge on the card's top edge, the\n   glint that runs along it, the corner piece's box, the slow fall every sky\n   particle uses and the one-shot fades. Tones stay in each atmosphere's own\n   file. */\n\n/* The ridge rests on the card's top edge, 30px in from both corners. */\n.sce-ridge {\n  position: absolute;\n  bottom: 0;\n  left: 30px;\n  width: calc(100% - 60px);\n  height: 14px;\n  display: block;\n  fill-opacity: .36;\n  stroke-opacity: .7;\n  stroke-width: .8;\n}\n\n/* A short highlight that crosses the ridge and rests. The path carries\n   pathLength 1000, so the dash is a tenth of the ridge however wide it is. */\n.sce-glint {\n  fill: none;\n  stroke-linecap: round;\n  stroke-width: 1.3;\n  stroke-opacity: 1;\n  stroke-dasharray: 100 1200;\n  animation: sce-glint 11s linear infinite;\n}\n\n@keyframes sce-glint {\n  from {\n    stroke-dashoffset: 100;\n  }\n\n  to {\n    stroke-dashoffset: -1200;\n  }\n}\n\n/* The corner piece is drawn in the frost's own language: thin tapered\n   crystals, a lighter facet along one side, a soft fade away from the\n   corner. */\n.sce-ornament {\n  position: absolute;\n  top: 0;\n  right: 0;\n  display: block;\n  overflow: visible;\n  animation: sce-fade .9s ease-out;\n}\n\n.sce-ornament .ice {\n  fill: var(--sce-ice);\n}\n\n.sce-ornament .facet {\n  fill: var(--sce-facet);\n}\n\n@keyframes sce-fade {\n  from {\n    opacity: 0;\n  }\n}\n\n/* Small accents breathe slowly, each on its own phase. */\n.sce-twinkle {\n  transform-box: fill-box;\n  transform-origin: center;\n  animation: sce-twinkle 4.4s ease-in-out var(--sce-delay, 0s) infinite;\n}\n\n@keyframes sce-twinkle {\n  0%, 100% {\n    opacity: .35;\n  }\n\n  50% {\n    opacity: 1;\n  }\n}\n\n.sce-fall {\n  position: absolute;\n  top: 0;\n  left: var(--sce-x);\n  opacity: 0;\n  animation: sce-fall var(--sce-dur) linear var(--sce-delay) infinite both;\n}\n\n@keyframes sce-fall {\n  0% {\n    transform: translate3d(0, -10px, 0);\n    opacity: 0;\n  }\n\n  6%, 88% {\n    opacity: var(--sce-o);\n  }\n\n  100% {\n    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0);\n    opacity: 0;\n  }\n}\n";
 
   // src/effects/christmas/christmas.css
-  var christmas_default = `/* Christmas: a line drawing of Santa, a fir and a gift in the card's corner,
-   under a sky of slow stars. Every tone derives from a host semantic token,
-   so the scene follows the theme. */
+  var christmas_default = `/* Christmas: a fir grown from frost crystals in the card's corner, under the
+   snow drift and a few gilt stars. Every tone derives from a host semantic
+   token, so the scene follows the theme. */
 .sce-root[data-sce-effect="christmas"],
 .sce-sky {
   --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
-  --sce-line: light-dark(
-    color-mix(in srgb, var(--sce-blue) 40%, var(--dsw-alias-label-secondary)),
-    color-mix(in srgb, var(--sce-blue) 34%, var(--dsw-alias-label-secondary))
+  --sce-snow: light-dark(
+    color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--sce-blue) 18%, var(--dsw-alias-label-primary))
   );
-  --sce-tint: var(--dsw-alias-state-error-primary);
+  --sce-ice: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 46%, var(--dsw-alias-label-secondary)),
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 52%, var(--dsw-alias-label-primary))
+  );
+  --sce-facet: light-dark(
+    color-mix(in srgb, var(--sce-blue) 22%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--sce-blue) 10%, var(--dsw-alias-label-primary))
+  );
   --sce-red: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-error-primary) 78%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-error-primary) 84%, var(--dsw-alias-bg-base))
@@ -239,18 +246,43 @@ var client = (() => {
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-label-primary))
   );
-  --sce-pine: var(--dsw-alias-state-success-primary);
-  --sce-snow: light-dark(
-    color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--sce-blue) 18%, var(--dsw-alias-label-primary))
-  );
 }
 
-.sce-hero .leaf {
-  fill: color-mix(in srgb, var(--sce-pine) 16%, var(--dsw-alias-bg-layer-1));
-  stroke: var(--sce-line);
-  stroke-width: 1.25;
-  stroke-linejoin: round;
+.sce-xmas-ridge {
+  fill: var(--sce-snow);
+  stroke: var(--sce-snow);
+}
+
+/* The fir stands clear of the send button. */
+.sce-xmas-fir {
+  top: 0;
+  right: 40px;
+  opacity: .86;
+}
+
+.sce-xmas-fir .mound {
+  fill: var(--sce-snow);
+  fill-opacity: .36;
+  stroke: var(--sce-snow);
+  stroke-opacity: .7;
+  stroke-width: .8;
+}
+
+.sce-xmas-fir .star,
+.sce-xmas-fir .gold {
+  fill: var(--sce-gold);
+}
+
+.sce-xmas-fir .red {
+  fill: var(--sce-red);
+}
+
+.sce-xmas-flake {
+  width: var(--sce-size);
+  height: var(--sce-size);
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--sce-snow);
 }
 
 .sce-xmas-star {
@@ -276,64 +308,105 @@ var client = (() => {
     transform: scale(1);
   }
 }
-
-.sce-xmas-dot {
-  width: var(--sce-size);
-  height: var(--sce-size);
-  border-radius: 50%;
-  corner-shape: round;
-  background: var(--sce-snow);
-}
 `;
 
   // src/effects/christmas/index.js
   var h5 = import_react5.default.createElement;
+  var point = (x, y) => `${round(x, 1)} ${round(y, 1)}`;
+  function ridgePath() {
+    const rnd = seededRandom(12648430);
+    let d = "M0 14";
+    let y = 14;
+    for (let x = 0; x < 1e3; x += 20) {
+      const taper = Math.min(1, (x + 20) / 80, (980 - x) / 80);
+      const next = 14 - (2 + rnd() * 7) * taper;
+      d += `Q${x} ${round(y, 1)} ${x + 10} ${round((y + next) / 2, 1)}`;
+      y = next;
+    }
+    return `${d}L1000 14`;
+  }
   function star(x, y, r) {
     const k = r * 0.32;
     return `M${x} ${y - r}L${x + k} ${y - k}L${x + r} ${y}L${x + k} ${y + k}L${x} ${y + r}L${x - k} ${y + k}L${x - r} ${y}L${x - k} ${y - k}Z`;
   }
-  var BAUBLES = [[80.5, 46.5, "red", 0], [91.5, 49, "gold", -1.1], [78, 64.5, "gold", -2.2], [94.5, 65.5, "red", -3.3]];
-  function vignette() {
+  function fir(cx, base, height, half, tiers) {
+    const ice = [];
+    const facets = [];
+    const tips = [];
+    const crystal = (x, y, angle, length, thickness) => {
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      const spine = `M${point(x, y)}L${point(x + dx * length, y + dy * length)}`;
+      ice.push(`${spine}L${point(x - dy * thickness, y + dx * thickness)}Z`);
+      facets.push(`${spine}L${point(x + dy * thickness * 0.6, y - dx * thickness * 0.6)}Z`);
+    };
+    crystal(cx, base, -Math.PI / 2, height, 1.3);
+    for (let i = 0; i < tiers; i++) {
+      const t = i / (tiers - 1);
+      const y = base - height * (0.12 + 0.74 * t);
+      const reach = half * (1 - t * 0.8);
+      for (const side of [-1, 1]) {
+        const angle = side > 0 ? 0.2 : Math.PI - 0.2;
+        const dx = Math.cos(angle);
+        const dy = Math.sin(angle);
+        crystal(cx, y, angle, reach, 0.85);
+        for (let d = 3; d < reach - 1.5; d += 3) {
+          const needle = Math.min(4.6, (reach - d) * 0.55 + 1.2);
+          for (const turn of [-1, 1]) {
+            crystal(cx + dx * d, y + dy * d, angle + turn * 1.02, needle, 0.38);
+          }
+        }
+        tips.push([cx + dx * reach, y + dy * reach]);
+      }
+    }
+    return { ice: ice.join(""), facets: facets.join(""), tips };
+  }
+  var BAUBLES = [[0, "red", 0], [3, "gold", -1.1], [4, "red", -2.2], [7, "gold", -3.3]];
+  function ornament() {
+    const cx = 36;
+    const { ice, facets, tips } = fir(cx, 48, 39, 17, 5);
     return h5(
       "svg",
-      { key: "hero", className: "sce-hero", width: 120, height: 84, viewBox: "0 0 120 84", "aria-hidden": "true" },
-      // Santa: boots, coat, belt, beard, face, hat with a brim and a pom-pom.
-      h5("path", { className: "line", d: "M46.5 74.5V78H50.5V74.5M53.5 74.5V78H57.5V74.5" }),
-      h5("path", { className: "tint", d: "M46 61.5Q42.5 66.5 42.5 74.5H61.5Q61.5 66.5 58 61.5Z" }),
-      h5("path", { className: "line", d: "M42.8 69.8H61.2" }),
-      h5("rect", { className: "line", x: 50.3, y: 68.2, width: 3.4, height: 3.2, rx: 0.7 }),
-      h5("path", { className: "line", d: "M45.6 55Q45 62.5 52 64.5Q59 62.5 58.4 55" }),
-      h5("path", { className: "line", d: "M46.6 53.5Q46.6 58.6 52 58.6Q57.4 58.6 57.4 53.5" }),
-      h5("circle", { className: "ink", cx: 49.6, cy: 55.6, r: 0.65 }),
-      h5("circle", { className: "ink", cx: 54.4, cy: 55.6, r: 0.65 }),
-      h5("circle", { className: "red", cx: 52, cy: 57, r: 0.9 }),
-      h5("path", { className: "tint", d: "M44.6 50Q46.5 39.5 55.5 40.2Q60 40.8 61.2 44.6Q58 44.4 57.4 47.2L57 50Z" }),
-      h5("path", { className: "line", d: "M44.2 53.5V52Q44.2 50 46.2 50H57.8Q59.8 50 59.8 52V53.5Z" }),
-      h5("circle", { className: "line", cx: 61.6, cy: 44.2, r: 2.2 }),
-      // The fir: trunk and three bough tiers, widest at the base.
-      h5("path", { className: "line", d: "M83 72.5V78H89V72.5" }),
-      h5("path", { className: "leaf", d: "M86 43L106 72Q100.5 69 95.5 72.8Q86 69.6 76.5 72.8Q71.5 69 66 72Z" }),
-      h5("path", { className: "leaf", d: "M86 31L101 54Q96.5 51.6 92.5 54.6Q86 52 79.5 54.6Q75.5 51.6 71 54Z" }),
-      h5("path", { className: "leaf", d: "M86 20L96 38Q92.5 36.2 89.5 38.6Q86 36.6 82.5 38.6Q79.5 36.2 76 38Z" }),
-      h5("path", { className: "gold sce-twinkle", d: star(86, 13.5, 5.4) }),
-      BAUBLES.map(([x, y, tone, delay], i) => h5("circle", {
+      {
+        key: "fir",
+        className: "sce-ornament sce-xmas-fir",
+        width: 72,
+        height: 56,
+        viewBox: "0 0 72 56",
+        "aria-hidden": "true"
+      },
+      h5("path", { className: "ice", d: ice }),
+      h5("path", { className: "facet", d: facets }),
+      h5("path", { className: "mound", d: `M8 51Q${cx} 43.5 64 51` }),
+      h5("path", { className: "star sce-twinkle", d: star(cx, 5.2, 4.2) }),
+      BAUBLES.map(([index, tone, delay], i) => h5("circle", {
         key: `bauble${i}`,
         className: `${tone} sce-twinkle`,
-        cx: x,
-        cy: y,
-        r: 1.9,
+        cx: tips[index][0],
+        cy: tips[index][1],
+        r: 1.5,
         style: { "--sce-delay": `${delay}s` }
-      })),
-      // The gift: box, ribbon and bow.
-      h5("rect", { className: "tint", x: 107.5, y: 67, width: 12, height: 11, rx: 1.6 }),
-      h5("path", { className: "line", d: "M113.5 67V78M113.5 67Q110 63.4 111.2 61.6Q113 62.8 113.5 67Q114 62.8 115.8 61.6Q117 63.4 113.5 67" }),
-      // The drift they stand on.
-      h5("path", { className: "line fine", d: "M36 78.4Q54 76 74 78.4T119.5 77.6" })
+      }))
     );
   }
   function sky() {
-    const rnd = seededRandom(22434);
-    const stars = Array.from({ length: 10 }, (_, key) => h5("i", {
+    const rnd = seededRandom(1474);
+    const flakes = Array.from({ length: 40 }, (_, key) => {
+      const duration = 8 + rnd() * 14;
+      return h5("i", {
+        key: `flake${key}`,
+        className: "sce-fall sce-xmas-flake",
+        style: {
+          "--sce-x": `${round(rnd() * 100, 1)}%`,
+          "--sce-size": `${round(0.8 + rnd() ** 2.1 * 3, 1)}px`,
+          "--sce-dur": `${round(duration, 2)}s`,
+          "--sce-delay": `-${round(rnd() * duration, 2)}s`,
+          "--sce-drift": `${round((rnd() - 0.5) * 30, 1)}px`,
+          "--sce-o": String(round(0.25 + rnd() * 0.65, 2))
+        }
+      });
+    });
+    const stars = Array.from({ length: 6 }, (_, key) => h5("i", {
       key: `star${key}`,
       className: "sce-xmas-star",
       style: {
@@ -344,29 +417,25 @@ var client = (() => {
         "--sce-delay": `-${round(rnd() * 6, 2)}s`
       }
     }));
-    const dots = Array.from({ length: 10 }, (_, key) => {
-      const duration = 10 + rnd() * 12;
-      return h5("i", {
-        key: `dot${key}`,
-        className: "sce-fall sce-xmas-dot",
-        style: {
-          "--sce-x": `${round(rnd() * 100, 1)}%`,
-          "--sce-size": `${round(0.8 + rnd() ** 2 * 2, 1)}px`,
-          "--sce-dur": `${round(duration, 2)}s`,
-          "--sce-delay": `-${round(rnd() * duration, 2)}s`,
-          "--sce-drift": `${round((rnd() - 0.5) * 26, 1)}px`,
-          "--sce-o": String(round(0.3 + rnd() * 0.45, 2))
-        }
-      });
-    });
-    return [...stars, ...dots];
+    return [...flakes, ...stars];
   }
   var christmas_default2 = {
     id: "christmas",
     label: { en: "Christmas", zh: "圣诞节" },
     holiday: true,
     createOverlay() {
-      return { css: holiday_default + christmas_default, edge: null, content: vignette() };
+      const edge = h5(
+        "svg",
+        {
+          key: "ridge",
+          className: "sce-ridge sce-xmas-ridge",
+          viewBox: "0 0 1000 14",
+          preserveAspectRatio: "none",
+          "aria-hidden": "true"
+        },
+        h5("path", { d: ridgePath() })
+      );
+      return { css: holiday_default + christmas_default, edge, content: ornament() };
     },
     createSky() {
       return { css: holiday_default + christmas_default, content: sky() };
@@ -377,56 +446,60 @@ var client = (() => {
   var import_react6 = __toESM(__require("react"), 1);
 
   // src/effects/spring-festival/spring.css
-  var spring_default = `/* Spring Festival: a line drawing of a lantern and a string of crackers in
-   the card's corner, under a cloud ridge and gilt dust. Every tone derives
-   from a host semantic token, so the scene follows the theme. */
+  var spring_default = `/* Spring Festival: a plum branch in the card's corner, under a cloud ridge
+   and falling petals. Every tone derives from a host semantic token, so the
+   scene follows the theme. */
 .sce-root[data-sce-effect="spring-festival"],
 .sce-sky {
-  --sce-line: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 70%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 88%, var(--dsw-alias-bg-base))
+  --sce-red: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 74%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 86%, var(--dsw-alias-bg-base))
   );
-  --sce-tint: var(--dsw-alias-state-error-primary);
   --sce-gold: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 76%, var(--dsw-alias-label-primary))
   );
   --sce-glint: var(--sce-gold);
+  --sce-wood: light-dark(
+    color-mix(in srgb, var(--dsw-alias-label-primary) 62%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--dsw-alias-label-secondary) 64%, var(--dsw-alias-bg-base))
+  );
+  --sce-grain: light-dark(
+    color-mix(in srgb, var(--dsw-alias-label-secondary) 70%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--dsw-alias-label-primary) 60%, var(--dsw-alias-bg-base))
+  );
 }
 
 .sce-cny-ridge {
-  fill: var(--sce-line);
-  stroke: var(--sce-line);
+  fill: var(--sce-red);
+  stroke: var(--sce-red);
+  fill-opacity: .16;
+  stroke-opacity: .55;
 }
 
 .sce-cny-ridge .sce-glint {
   stroke: var(--sce-glint);
 }
 
-/* The lantern's inner light. */
-.sce-hero .glow {
-  fill: url(#sce-cny-glow);
-  animation: sce-cny-glow 4.4s ease-in-out infinite alternate;
+.sce-cny-plum {
+  opacity: .84;
 }
 
-.sce-hero .glow-core {
-  stop-color: var(--sce-gold);
-  stop-opacity: .34;
+.sce-cny-plum .wood {
+  fill: var(--sce-wood);
 }
 
-.sce-hero .glow-edge {
-  stop-color: var(--sce-gold);
-  stop-opacity: 0;
+.sce-cny-plum .grain {
+  fill: var(--sce-grain);
 }
 
-@keyframes sce-cny-glow {
-  from {
-    opacity: .35;
-  }
+.sce-cny-plum .petal {
+  fill: var(--sce-red);
+  fill-opacity: .78;
+}
 
-  to {
-    opacity: 1;
-  }
+.sce-cny-plum .stamen {
+  fill: var(--sce-gold);
 }
 
 .sce-cny-dust {
@@ -437,15 +510,53 @@ var client = (() => {
   background: var(--sce-gold);
 }
 
-.sce-cny-dust-soft {
-  background: radial-gradient(circle, var(--sce-gold) 0 30%, transparent 72%);
+.sce-cny-petal {
+  position: absolute;
+  top: 0;
+  left: var(--sce-x);
+  width: var(--sce-size);
+  height: calc(var(--sce-size) * .72);
+  border-radius: 70% 20% 70% 20%;
+  background: var(--sce-red);
+  opacity: 0;
+  animation: sce-cny-petal-fall var(--sce-dur) linear var(--sce-delay) infinite both;
+}
+
+@keyframes sce-cny-petal-fall {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+
+  8%, 88% {
+    opacity: var(--sce-o);
+  }
+
+  33% {
+    transform: translate3d(calc(var(--sce-drift) * .33 + var(--sce-sway)), calc(var(--sce-sky-h) * .33), 0) rotate(80deg);
+  }
+
+  66% {
+    transform: translate3d(calc(var(--sce-drift) * .66 - var(--sce-sway)), calc(var(--sce-sky-h) * .66), 0) rotate(160deg);
+  }
+
+  100% {
+    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0) rotate(240deg);
+    opacity: 0;
+  }
 }
 `;
 
   // src/effects/spring-festival/index.js
   var h6 = import_react6.default.createElement;
+  var TAU = Math.PI * 2;
+  var point2 = (x, y) => `${round(x, 1)} ${round(y, 1)}`;
+  var dot = (x, y, r) => {
+    const s = round(r, 1);
+    return `M${point2(x - r, y)}a${s} ${s} 0 1 0 ${round(r * 2, 1)} 0a${s} ${s} 0 1 0 ${round(-r * 2, 1)} 0Z`;
+  };
   var SCALLOPS = 14;
-  function ridgePath() {
+  function ridgePath2() {
     const rnd = seededRandom(793101);
     const width = 1e3 / SCALLOPS;
     let d = "M0 14";
@@ -457,78 +568,115 @@ var client = (() => {
     }
     return `${d}L1000 14`;
   }
-  function star2(x, y, r) {
-    const k = r * 0.32;
-    return `M${x} ${y - r}L${x + k} ${y - k}L${x + r} ${y}L${x + k} ${y + k}L${x} ${y + r}L${x - k} ${y + k}L${x - r} ${y}L${x - k} ${y - k}Z`;
+  var NODES = [[170, 5], [148, 14], [120, 17], [98, 27], [68, 28], [50, 37], [32, 38]];
+  function plum() {
+    const rnd = seededRandom(39706);
+    const wood = [];
+    const grain = [];
+    const petals = [];
+    const stamens = [];
+    const crystal = (x, y, angle, length, thickness) => {
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      const spine = `M${point2(x, y)}L${point2(x + dx * length, y + dy * length)}`;
+      wood.push(`${spine}L${point2(x - dy * thickness, y + dx * thickness)}Z`);
+      grain.push(`${spine}L${point2(x + dy * thickness * 0.6, y - dx * thickness * 0.6)}Z`);
+    };
+    const bloom = (x, y, size) => {
+      const turn = rnd() * TAU;
+      for (let k = 0; k < 5; k++) {
+        const a = turn + k * TAU / 5;
+        petals.push(dot(x + Math.cos(a) * size * 0.62, y + Math.sin(a) * size * 0.62, size * 0.56));
+      }
+      stamens.push(dot(x, y, size * 0.26));
+    };
+    const twig = (x, y, angle, length, thickness, depth) => {
+      crystal(x, y, angle, length, thickness);
+      if (depth > 0 && rnd() < 0.75) {
+        const at = 0.3 + rnd() * 0.4;
+        const turn = (rnd() < 0.5 ? -1 : 1) * (0.55 + rnd() * 0.5);
+        twig(x + Math.cos(angle) * length * at, y + Math.sin(angle) * length * at, angle + turn, length * (0.42 + rnd() * 0.2), thickness * 0.62, depth - 1);
+      }
+      const tip = [x + Math.cos(angle) * length, y + Math.sin(angle) * length];
+      if (rnd() < 0.72) bloom(tip[0], tip[1], 2.6 + rnd() * 1.1);
+      else petals.push(dot(tip[0], tip[1], 1.6));
+    };
+    for (let i = 0; i < NODES.length - 1; i++) {
+      const [x0, y0] = NODES[i];
+      const [x1, y1] = NODES[i + 1];
+      const angle = Math.atan2(y1 - y0, x1 - x0);
+      crystal(x0, y0, angle, Math.hypot(x1 - x0, y1 - y0), 2.6 - i * 0.34);
+      if (i === 0) continue;
+      for (let k = 0; k < 1 + (rnd() < 0.55 ? 1 : 0); k++) {
+        let turn = (rnd() < 0.5 ? -1 : 1) * (0.6 + rnd() * 0.4);
+        const length = 8 + rnd() * 7;
+        if (y0 + Math.sin(angle + turn) * length > 46) turn = -turn;
+        twig(x0, y0, angle + turn, length, 0.85, 1);
+      }
+      if (rnd() < 0.4) bloom(x0, y0, 2.8 + rnd() * 0.8);
+    }
+    bloom(NODES.at(-1)[0], NODES.at(-1)[1], 3.2);
+    return { wood: wood.join(""), grain: grain.join(""), petals: petals.join(""), stamens: stamens.join("") };
   }
-  var TUBES = [16, 23.5, 31, 38.5, 46].map((y, i) => ({ y, tilt: i % 2 ? 22 : -22 }));
-  function vignette2() {
+  function ornament2() {
+    const { wood, grain, petals, stamens } = plum();
     return h6(
       "svg",
-      { key: "hero", className: "sce-hero", width: 120, height: 84, viewBox: "0 0 120 84", "aria-hidden": "true" },
-      h6(
-        "defs",
-        null,
-        h6(
-          "radialGradient",
-          { id: "sce-cny-glow", cx: "50%", cy: "46%", r: "58%" },
-          h6("stop", { className: "glow-core", offset: 0 }),
-          h6("stop", { className: "glow-edge", offset: 1 })
-        )
-      ),
-      h6(
-        "g",
-        { className: "sway", style: { "--sce-px": "38px", "--sce-py": "0px", "--sce-delay": "-1.4s" } },
-        h6("path", { className: "line", d: "M38 0V54" }),
-        TUBES.map(({ y, tilt }, i) => h6(
-          "g",
-          { key: `tube${i}`, transform: `rotate(${tilt} 38 ${y})` },
-          h6("rect", { className: "tint", x: 31.5, y: y - 2.3, width: 13, height: 4.6, rx: 1.7 }),
-          h6("rect", { className: "gold", x: 33.4, y: y - 2.3, width: 1.5, height: 4.6 }),
-          h6("rect", { className: "gold", x: 41.1, y: y - 2.3, width: 1.5, height: 4.6 })
-        )),
-        h6("path", { className: "line", d: "M38 54V63M38 56L35.6 61.5M38 56L40.4 61.5" }),
-        h6("path", { className: "line fine", d: "M38 63Q39.8 65 38.9 67.2" }),
-        h6("path", { className: "gold sce-twinkle", d: star2(38.9, 67.6, 2.4), style: { "--sce-delay": "-0.8s" } })
-      ),
-      h6(
-        "g",
-        { className: "sway", style: { "--sce-px": "78px", "--sce-py": "0px" } },
-        h6("path", { className: "line", d: "M78 0V13" }),
-        h6("rect", { className: "gold", x: 71.5, y: 13, width: 13, height: 4.2, rx: 1.6 }),
-        h6("ellipse", { className: "tint", cx: 78, cy: 33.5, rx: 20, ry: 17.5 }),
-        h6("ellipse", { className: "glow", cx: 78, cy: 33.5, rx: 20, ry: 17.5 }),
-        h6("path", { className: "line fine", d: "M78 16Q64 33.5 78 51M78 16Q92 33.5 78 51M78 16V51" }),
-        h6("rect", { className: "gold", x: 71.5, y: 50.6, width: 13, height: 4.2, rx: 1.6 }),
-        h6("path", { className: "line", d: "M78 54.8V76M78 58L74.4 72M78 58L81.6 72" })
-      )
+      {
+        key: "plum",
+        className: "sce-ornament sce-cny-plum",
+        width: 176,
+        height: 64,
+        viewBox: "0 0 176 64",
+        "aria-hidden": "true"
+      },
+      h6("path", { className: "wood", d: wood }),
+      h6("path", { className: "grain", d: grain }),
+      h6("path", { className: "petal", d: petals }),
+      h6("path", { className: "stamen", d: stamens })
     );
   }
-  function dustfall() {
-    const rnd = seededRandom(1985);
-    return Array.from({ length: 16 }, (_, key) => {
-      const soft = key % 6 === 5;
-      const duration = soft ? 7 + rnd() * 4 : 9 + rnd() * 12;
+  function sky2() {
+    const rnd = seededRandom(649121);
+    const petals = Array.from({ length: 8 }, (_, key) => {
+      const duration = range(rnd, 12, 20, 2);
       return h6("i", {
-        key: `dust${key}`,
-        className: soft ? "sce-fall sce-cny-dust sce-cny-dust-soft" : "sce-fall sce-cny-dust",
+        key: `petal${key}`,
+        className: "sce-cny-petal",
         style: {
-          "--sce-x": `${round(rnd() * 100, 1)}%`,
-          "--sce-size": `${round(soft ? 5 + rnd() * 3 : 0.9 + rnd() ** 1.8 * 1.6, 1)}px`,
-          "--sce-dur": `${round(duration, 2)}s`,
-          "--sce-delay": `-${round(rnd() * duration, 2)}s`,
-          "--sce-drift": `${round((rnd() - 0.5) * (soft ? 36 : 22), 1)}px`,
-          "--sce-o": String(round(soft ? 0.16 + rnd() * 0.12 : 0.3 + rnd() * 0.4, 2))
+          "--sce-x": `${range(rnd, 4, 96, 1)}%`,
+          "--sce-size": `${range(rnd, 3.4, 4.8, 1)}px`,
+          "--sce-sway": `${range(rnd, 5, 10, 1)}px`,
+          "--sce-dur": `${duration}s`,
+          "--sce-delay": `-${range(rnd, 0, duration, 2)}s`,
+          "--sce-drift": `${range(rnd, -18, 18, 1)}px`,
+          "--sce-o": String(range(rnd, 0.4, 0.65, 2))
         }
       });
     });
+    const dust = Array.from({ length: 10 }, (_, key) => {
+      const duration = 9 + rnd() * 12;
+      return h6("i", {
+        key: `dust${key}`,
+        className: "sce-fall sce-cny-dust",
+        style: {
+          "--sce-x": `${round(rnd() * 100, 1)}%`,
+          "--sce-size": `${round(0.9 + rnd() ** 1.8 * 1.6, 1)}px`,
+          "--sce-dur": `${round(duration, 2)}s`,
+          "--sce-delay": `-${round(rnd() * duration, 2)}s`,
+          "--sce-drift": `${round((rnd() - 0.5) * 22, 1)}px`,
+          "--sce-o": String(round(0.3 + rnd() * 0.4, 2))
+        }
+      });
+    });
+    return [...petals, ...dust];
   }
   var spring_festival_default = {
     id: "spring-festival",
     label: { en: "Spring Festival", zh: "春节" },
     holiday: true,
     createOverlay() {
-      const d = ridgePath();
+      const d = ridgePath2();
       const edge = h6(
         "svg",
         {
@@ -541,10 +689,10 @@ var client = (() => {
         h6("path", { d }),
         h6("path", { className: "sce-glint", d, pathLength: 1e3 })
       );
-      return { css: holiday_default + spring_default, edge, content: vignette2() };
+      return { css: holiday_default + spring_default, edge, content: ornament2() };
     },
     createSky() {
-      return { css: holiday_default + spring_default, content: dustfall() };
+      return { css: holiday_default + spring_default, content: sky2() };
     }
   };
 
@@ -760,13 +908,13 @@ var client = (() => {
     );
   }
   function ComposerEffectsSky({ useMediaQuery }) {
-    const sky2 = useActiveEffect(useMediaQuery).sky();
-    if (!sky2) return null;
+    const sky3 = useActiveEffect(useMediaQuery).sky();
+    if (!sky3) return null;
     return h7(
       "div",
       { className: "sce-sky-dock", "aria-hidden": "true" },
-      h7("style", { key: "sce-sky-css" }, sky_default + sky2.css),
-      h7("div", { key: "sce-sky", className: "sce-sky" }, sky2.content)
+      h7("style", { key: "sce-sky-css" }, sky_default + sky3.css),
+      h7("div", { key: "sce-sky", className: "sce-sky" }, sky3.content)
     );
   }
 

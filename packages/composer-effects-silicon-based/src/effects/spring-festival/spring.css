@@ -1,53 +1,57 @@
-/* Spring Festival: a line drawing of a lantern and a string of crackers in
-   the card's corner, under a cloud ridge and gilt dust. Every tone derives
-   from a host semantic token, so the scene follows the theme. */
+/* Spring Festival: a plum branch in the card's corner, under a cloud ridge
+   and falling petals. Every tone derives from a host semantic token, so the
+   scene follows the theme. */
 .sce-root[data-sce-effect="spring-festival"],
 .sce-sky {
-  --sce-line: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 70%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 88%, var(--dsw-alias-bg-base))
+  --sce-red: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 74%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 86%, var(--dsw-alias-bg-base))
   );
-  --sce-tint: var(--dsw-alias-state-error-primary);
   --sce-gold: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 76%, var(--dsw-alias-label-primary))
   );
   --sce-glint: var(--sce-gold);
+  --sce-wood: light-dark(
+    color-mix(in srgb, var(--dsw-alias-label-primary) 62%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--dsw-alias-label-secondary) 64%, var(--dsw-alias-bg-base))
+  );
+  --sce-grain: light-dark(
+    color-mix(in srgb, var(--dsw-alias-label-secondary) 70%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--dsw-alias-label-primary) 60%, var(--dsw-alias-bg-base))
+  );
 }
 
 .sce-cny-ridge {
-  fill: var(--sce-line);
-  stroke: var(--sce-line);
+  fill: var(--sce-red);
+  stroke: var(--sce-red);
+  fill-opacity: .16;
+  stroke-opacity: .55;
 }
 
 .sce-cny-ridge .sce-glint {
   stroke: var(--sce-glint);
 }
 
-/* The lantern's inner light. */
-.sce-hero .glow {
-  fill: url(#sce-cny-glow);
-  animation: sce-cny-glow 4.4s ease-in-out infinite alternate;
+.sce-cny-plum {
+  opacity: .84;
 }
 
-.sce-hero .glow-core {
-  stop-color: var(--sce-gold);
-  stop-opacity: .34;
+.sce-cny-plum .wood {
+  fill: var(--sce-wood);
 }
 
-.sce-hero .glow-edge {
-  stop-color: var(--sce-gold);
-  stop-opacity: 0;
+.sce-cny-plum .grain {
+  fill: var(--sce-grain);
 }
 
-@keyframes sce-cny-glow {
-  from {
-    opacity: .35;
-  }
+.sce-cny-plum .petal {
+  fill: var(--sce-red);
+  fill-opacity: .78;
+}
 
-  to {
-    opacity: 1;
-  }
+.sce-cny-plum .stamen {
+  fill: var(--sce-gold);
 }
 
 .sce-cny-dust {
@@ -58,6 +62,38 @@
   background: var(--sce-gold);
 }
 
-.sce-cny-dust-soft {
-  background: radial-gradient(circle, var(--sce-gold) 0 30%, transparent 72%);
+.sce-cny-petal {
+  position: absolute;
+  top: 0;
+  left: var(--sce-x);
+  width: var(--sce-size);
+  height: calc(var(--sce-size) * .72);
+  border-radius: 70% 20% 70% 20%;
+  background: var(--sce-red);
+  opacity: 0;
+  animation: sce-cny-petal-fall var(--sce-dur) linear var(--sce-delay) infinite both;
+}
+
+@keyframes sce-cny-petal-fall {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+
+  8%, 88% {
+    opacity: var(--sce-o);
+  }
+
+  33% {
+    transform: translate3d(calc(var(--sce-drift) * .33 + var(--sce-sway)), calc(var(--sce-sky-h) * .33), 0) rotate(80deg);
+  }
+
+  66% {
+    transform: translate3d(calc(var(--sce-drift) * .66 - var(--sce-sway)), calc(var(--sce-sky-h) * .66), 0) rotate(160deg);
+  }
+
+  100% {
+    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0) rotate(240deg);
+    opacity: 0;
+  }
 }
