@@ -12,8 +12,8 @@
   /* The ribbon's two faces, and the veils that light and shade them: light
      and dark in either theme. */
   --sce-red: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 88%, var(--dsw-alias-label-primary)),
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 90%, var(--dsw-alias-bg-base))
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 82%, var(--dsw-alias-label-primary)),
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 82%, var(--dsw-alias-bg-base))
   );
   --sce-green: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-success-primary) 66%, var(--dsw-alias-label-primary)),
@@ -39,15 +39,15 @@
   filter: blur(4px);
 }
 
-/* Snow resting on the top edge, behind the ribbon; it settles in when the
-   atmosphere is shown. The ribbon stays inside its band. */
+/* A thin drift of snow on the top edge, behind the ribbon; it settles in when
+   the atmosphere is shown. */
 .sce-xmas-snow {
   position: absolute;
   left: 0;
   right: 0;
-  top: -10px;
-  height: 16px;
-  background: left top / 200% 16px repeat-x;
+  top: -9px;
+  height: 12px;
+  background: left top / 200% 12px repeat-x;
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent));
   mask-image: linear-gradient(90deg, transparent, #000 1.5%, #000 98.5%, transparent);
   animation: sce-xmas-snow-in 1.1s ease-out both;
@@ -60,21 +60,38 @@
   }
 }
 
-/* The ribbon, drawn as a 1000 x 32 picture stretched across the card, 30px in
-   from both corners and fading out at its ends. It stays inside the band of
-   snow behind it. It grows from the left corner to the right the first time
-   the atmosphere is shown. */
+/* The ribbon, drawn as a 1000 x 32 picture stretched over the right part of
+   the top edge. It stays inside the band of snow behind it, and each of its
+   ends is tucked under a clump of snow. It grows from its left end to its
+   right the first time the atmosphere is shown. */
 .sce-xmas-ribbon {
   position: absolute;
-  left: 30px;
-  right: 30px;
+  left: 30%;
+  width: 63%;
   top: -14px;
   height: 32px;
   overflow: visible;
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 22%, transparent));
-  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
   clip-path: inset(-20% 100% -20% 0);
   animation: sce-xmas-ribbon-grow 3.6s cubic-bezier(.45, 0, .2, 1) 1s both;
+}
+
+.sce-xmas-tuft {
+  position: absolute;
+  top: -10px;
+  height: auto;
+  animation: sce-fade .9s ease-out 4.2s both;
+}
+
+.sce-xmas-tuft-a {
+  left: calc(30% - 20px);
+  width: 44px;
+}
+
+.sce-xmas-tuft-b {
+  right: calc(7% - 16px);
+  width: 40px;
+  transform: scaleX(-1);
 }
 
 .sce-xmas-quad {

@@ -246,8 +246,8 @@ var client = (() => {
   /* The ribbon's two faces, and the veils that light and shade them: light
      and dark in either theme. */
   --sce-red: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 88%, var(--dsw-alias-label-primary)),
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 90%, var(--dsw-alias-bg-base))
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 82%, var(--dsw-alias-label-primary)),
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 82%, var(--dsw-alias-bg-base))
   );
   --sce-green: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-success-primary) 66%, var(--dsw-alias-label-primary)),
@@ -273,15 +273,15 @@ var client = (() => {
   filter: blur(4px);
 }
 
-/* Snow resting on the top edge, behind the ribbon; it settles in when the
-   atmosphere is shown. The ribbon stays inside its band. */
+/* A thin drift of snow on the top edge, behind the ribbon; it settles in when
+   the atmosphere is shown. */
 .sce-xmas-snow {
   position: absolute;
   left: 0;
   right: 0;
-  top: -10px;
-  height: 16px;
-  background: left top / 200% 16px repeat-x;
+  top: -9px;
+  height: 12px;
+  background: left top / 200% 12px repeat-x;
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent));
   mask-image: linear-gradient(90deg, transparent, #000 1.5%, #000 98.5%, transparent);
   animation: sce-xmas-snow-in 1.1s ease-out both;
@@ -294,21 +294,38 @@ var client = (() => {
   }
 }
 
-/* The ribbon, drawn as a 1000 x 32 picture stretched across the card, 30px in
-   from both corners and fading out at its ends. It stays inside the band of
-   snow behind it. It grows from the left corner to the right the first time
-   the atmosphere is shown. */
+/* The ribbon, drawn as a 1000 x 32 picture stretched over the right part of
+   the top edge. It stays inside the band of snow behind it, and each of its
+   ends is tucked under a clump of snow. It grows from its left end to its
+   right the first time the atmosphere is shown. */
 .sce-xmas-ribbon {
   position: absolute;
-  left: 30px;
-  right: 30px;
+  left: 30%;
+  width: 63%;
   top: -14px;
   height: 32px;
   overflow: visible;
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 22%, transparent));
-  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
   clip-path: inset(-20% 100% -20% 0);
   animation: sce-xmas-ribbon-grow 3.6s cubic-bezier(.45, 0, .2, 1) 1s both;
+}
+
+.sce-xmas-tuft {
+  position: absolute;
+  top: -10px;
+  height: auto;
+  animation: sce-fade .9s ease-out 4.2s both;
+}
+
+.sce-xmas-tuft-a {
+  left: calc(30% - 20px);
+  width: 44px;
+}
+
+.sce-xmas-tuft-b {
+  right: calc(7% - 16px);
+  width: 40px;
+  transform: scaleX(-1);
 }
 
 .sce-xmas-quad {
@@ -501,8 +518,8 @@ var client = (() => {
   // src/effects/christmas/index.js
   var h5 = import_react5.default.createElement;
   var EDGE = 14;
-  var LINE = [[0, 13], [60, 11], [130, 9.5], [200, 14], [270, 11.5], [340, 15], [410, 12], [470, 16.5], [540, 12.5], [610, 15.5], [680, 11], [760, 14.5], [840, 10], [920, 15], [1e3, 12.5]];
-  var TURNS = [95, 150, 430, 520, 700, 745];
+  var LINE = [[0, 13], [90, 10.5], [200, 14.5], [310, 11], [430, 15.5], [540, 12], [660, 15], [780, 10.5], [890, 14], [1e3, 12.5]];
+  var TURNS = [180, 300, 620, 760];
   var WIDTH = 8;
   var STEPS = 280;
   var unit = (v) => {
@@ -575,6 +592,13 @@ var client = (() => {
       h5("div", { key: "halo", className: "sce-xmas-halo" }),
       h5("div", { key: "snow", className: "sce-xmas-snow", style: { backgroundImage: `url("${snow_default2}")` } }),
       ribbon(),
+      ["a", "b"].map((key) => h5("img", {
+        key: `tuft-${key}`,
+        className: `sce-xmas-tuft sce-xmas-tuft-${key}`,
+        src: pile_default,
+        alt: "",
+        draggable: false
+      })),
       ["a", "b", "c"].map((key) => h5("img", {
         key: `holly-${key}`,
         className: `sce-xmas-holly sce-xmas-holly-${key}`,

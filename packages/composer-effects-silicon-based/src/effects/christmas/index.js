@@ -17,8 +17,8 @@ const h = React.createElement
 // each of these x positions, so it shows its red face, then its green back,
 // and so on.
 const EDGE = 14
-const LINE = [[0, 13], [60, 11], [130, 9.5], [200, 14], [270, 11.5], [340, 15], [410, 12], [470, 16.5], [540, 12.5], [610, 15.5], [680, 11], [760, 14.5], [840, 10], [920, 15], [1000, 12.5]]
-const TURNS = [95, 150, 430, 520, 700, 745]
+const LINE = [[0, 13], [90, 10.5], [200, 14.5], [310, 11], [430, 15.5], [540, 12], [660, 15], [780, 10.5], [890, 14], [1000, 12.5]]
+const TURNS = [180, 300, 620, 760]
 const WIDTH = 8
 const STEPS = 280
 const unit = v => { const n = Math.hypot(...v); return v.map(c => c / n) }
@@ -96,10 +96,10 @@ function ribbon() {
   )
 }
 
-// A warm glow behind the top edge, a drift of snow on it, the ribbon winding
-// through the snow with three sprigs of holly at the right end, and gilt
-// sparks on the snow. The ribbon grows from the left corner to the right the
-// first time the atmosphere is shown.
+// A warm glow behind the top edge, a thin drift of snow on it, a short ribbon
+// lying on the snow with a clump of snow over each end, three sprigs of holly
+// at the right and gilt sparks on the snow. The ribbon grows from its left end
+// to its right the first time the atmosphere is shown.
 function edge() {
   return h(
     'div',
@@ -107,6 +107,9 @@ function edge() {
     h('div', { key: 'halo', className: 'sce-xmas-halo' }),
     h('div', { key: 'snow', className: 'sce-xmas-snow', style: { backgroundImage: `url("${snow}")` } }),
     ribbon(),
+    ['a', 'b'].map(key => h('img', {
+      key: `tuft-${key}`, className: `sce-xmas-tuft sce-xmas-tuft-${key}`, src: pile, alt: '', draggable: false,
+    })),
     ['a', 'b', 'c'].map(key => h('img', {
       key: `holly-${key}`, className: `sce-xmas-holly sce-xmas-holly-${key}`, src: holly, alt: '', draggable: false,
     })),
