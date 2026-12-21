@@ -102,3 +102,18 @@
   outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
   outline-offset: 2px;
 }
+
+/* Main-column host for the same page, opened from the sidebar entry below Subagents. */
+.sbc-main {
+  box-sizing: border-box;
+  height: 100%;
+  min-width: 0;
+  overflow-y: auto;
+  color: var(--dsw-alias-label-primary);
+}
+
+.sbc-main-body {
+  padding-top: calc(20px + var(--dsh-frame-top-clearance, 0px));
+  padding-bottom: 40px;
+  container-type: inline-size;
+}

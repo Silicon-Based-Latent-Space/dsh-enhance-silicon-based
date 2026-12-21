@@ -98,11 +98,12 @@ for (const pkg of expected) {
   const settings = pkg.dir === 'settings-silicon-based'
   const rewind = pkg.dir === 'rewind-silicon-based'
   const subagents = pkg.dir === 'subagents-silicon-based'
+  const shellPanel = settings || subagents
   check('每个包只带自己需要的 client 依赖',
     manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-locale')
     && (settings || rewind || subagents) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-settings')
-    && subagents === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-layout')
-    && subagents === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-sidebar')
+    && shellPanel === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-layout')
+    && shellPanel === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-sidebar')
     && !(settings || subagents) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-conversation')
     && (pkg.dir === 'mermaid-silicon-based' || rewind) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-chat')
     && (pkg.dir === 'model-picker-silicon-based') === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-model-selection'))

@@ -52,7 +52,7 @@ var client = (() => {
   var import_client2 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
 
   // src/page.css
-  var page_default = ".sbc-page {\n  display: flex;\n  flex-direction: column;\n  gap: 28px;\n  min-width: 0;\n  width: 100%;\n  padding: 8px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n/* Same title rhythm as GeneralSection: 24px to the first child. */\n.sbc-page h2 {\n  margin: 0 0 -4px;\n  font-size: 18px;\n  line-height: 28px;\n  font-weight: 500;\n}\n\n/* SegmentedTabs owns its surface and geometry; only constrain its width here. */\n.sbc-plugins {\n  width: fit-content;\n  max-width: 100%;\n}\n\n.sbc-panel {\n  display: flex;\n  flex-direction: column;\n  gap: 28px;\n  min-width: 0;\n}\n.sbc-panel[hidden] { display: none; }\n\n.sbc-section {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  min-width: 0;\n}\n\n.sbc-section h3 {\n  margin: 0;\n  font-size: 13px;\n  line-height: 22px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-empty {\n  margin: 0;\n  padding: 16px 0;\n  font-size: 14px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-card {\n  min-width: 0;\n  padding: 0 16px;\n  border: 0.5px solid var(--dsw-alias-settings-card-stroke);\n  border-radius: var(--dsw-radius-xl);\n  background: var(--dsw-alias-settings-card-fill);\n}\n\n.sbc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 24px;\n  padding: 16px 0;\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 400;\n}\n\n.sbc-row[data-control='choice'] { gap: 8px; line-height: 22px; }\n.sbc-row[data-control='model'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-row[data-control='number'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-text { min-width: 0; overflow-wrap: anywhere; }\n.sbc-text [role='alert'] { margin-top: 4px; font-size: 12px; color: var(--dsw-alias-state-error-primary); }\n.sbc-row[data-control='choice'] .sbc-text { flex: 1; min-width: 0; padding-inline-end: 48px; }\n.sbc-row[data-control='model'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-row[data-control='number'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-model-field { flex: 1 1 220px; min-width: 0; max-width: 100%; display: flex; justify-content: flex-end; }\n.sbc-number-field { flex: 1 1 120px; min-width: 0; display: flex; justify-content: flex-end; }\n.sbc-number-input { width: 112px; }\n@media (max-width: 767px) {\n  html:not([data-windows-titlebar]):not([data-platform='darwin']) .sbc-row[data-control='choice'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='model'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='number'] .sbc-text { padding-inline-end: 16px; }\n}\n.sbc-card > * + .sbc-row { border-top: 0.5px solid var(--dsw-alias-border-l2); }\n.sbc-row[data-control='switch'] small { color: var(--dsw-alias-label-secondary); }\n\n.sbc-row small {\n  display: block;\n  margin-top: 4px;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-page :is(.sbc-select, [role='tabpanel']):focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n";
+  var page_default = ".sbc-page {\n  display: flex;\n  flex-direction: column;\n  gap: 28px;\n  min-width: 0;\n  width: 100%;\n  padding: 8px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n/* Same title rhythm as GeneralSection: 24px to the first child. */\n.sbc-page h2 {\n  margin: 0 0 -4px;\n  font-size: 18px;\n  line-height: 28px;\n  font-weight: 500;\n}\n\n/* SegmentedTabs owns its surface and geometry; only constrain its width here. */\n.sbc-plugins {\n  width: fit-content;\n  max-width: 100%;\n}\n\n.sbc-panel {\n  display: flex;\n  flex-direction: column;\n  gap: 28px;\n  min-width: 0;\n}\n.sbc-panel[hidden] { display: none; }\n\n.sbc-section {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  min-width: 0;\n}\n\n.sbc-section h3 {\n  margin: 0;\n  font-size: 13px;\n  line-height: 22px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-empty {\n  margin: 0;\n  padding: 16px 0;\n  font-size: 14px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-card {\n  min-width: 0;\n  padding: 0 16px;\n  border: 0.5px solid var(--dsw-alias-settings-card-stroke);\n  border-radius: var(--dsw-radius-xl);\n  background: var(--dsw-alias-settings-card-fill);\n}\n\n.sbc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 24px;\n  padding: 16px 0;\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 400;\n}\n\n.sbc-row[data-control='choice'] { gap: 8px; line-height: 22px; }\n.sbc-row[data-control='model'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-row[data-control='number'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-text { min-width: 0; overflow-wrap: anywhere; }\n.sbc-text [role='alert'] { margin-top: 4px; font-size: 12px; color: var(--dsw-alias-state-error-primary); }\n.sbc-row[data-control='choice'] .sbc-text { flex: 1; min-width: 0; padding-inline-end: 48px; }\n.sbc-row[data-control='model'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-row[data-control='number'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-model-field { flex: 1 1 220px; min-width: 0; max-width: 100%; display: flex; justify-content: flex-end; }\n.sbc-number-field { flex: 1 1 120px; min-width: 0; display: flex; justify-content: flex-end; }\n.sbc-number-input { width: 112px; }\n@media (max-width: 767px) {\n  html:not([data-windows-titlebar]):not([data-platform='darwin']) .sbc-row[data-control='choice'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='model'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='number'] .sbc-text { padding-inline-end: 16px; }\n}\n.sbc-card > * + .sbc-row { border-top: 0.5px solid var(--dsw-alias-border-l2); }\n.sbc-row[data-control='switch'] small { color: var(--dsw-alias-label-secondary); }\n\n.sbc-row small {\n  display: block;\n  margin-top: 4px;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-page :is(.sbc-select, [role='tabpanel']):focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n\n/* Main-column host for the same page, opened from the sidebar entry below Subagents. */\n.sbc-main {\n  box-sizing: border-box;\n  height: 100%;\n  min-width: 0;\n  overflow-y: auto;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-main-body {\n  padding-top: calc(20px + var(--dsh-frame-top-clearance, 0px));\n  padding-bottom: 40px;\n  container-type: inline-size;\n}\n";
 
   // src/menu.css
   var menu_default = ".sbc-select {\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  height: 36px;\n  max-width: 100%;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-module-platform);\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n}\n\n.sbc-select:disabled { opacity: 0.5; cursor: default; }\n.sbc-select svg { flex: none; }\n\n@media (hover: hover) {\n  .sbc-select:enabled:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n";
@@ -3144,6 +3144,27 @@ var client = (() => {
       style: { display: "block", objectFit: "contain" }
     });
   }
+  function SettingsMain({ tabs, sections, modelCatalog, ...props }) {
+    const inset = props.useMobile() ? 20 : "max(clamp(24px, 4vw, 48px), (100% - 960px) / 2)";
+    return h14(
+      "div",
+      { className: "sbc-main" },
+      h14(
+        "div",
+        { className: "sbc-main-body", style: { paddingInline: inset } },
+        h14(SettingsPage, {
+          tabs,
+          sections,
+          modelCatalog,
+          t: props.t,
+          useMediaQuery: props.useMediaQuery,
+          useDocumentPortal: props.useDocumentPortal,
+          useDocumentViewport: props.useDocumentViewport,
+          useMobile: props.useMobile
+        })
+      )
+    );
+  }
   var main_default = {
     name,
     inject: ["slots", "locale"],
@@ -3182,6 +3203,18 @@ var client = (() => {
         useDocumentViewport: props.useDocumentViewport,
         useMobile: props.useMobile
       })));
+      ctx.slots.inject("main", () => ctx.slots.register({
+        name: "main",
+        key: name,
+        locale: name
+      }, (props) => h14(SettingsMain, { tabs, sections, modelCatalog, ...props })));
+      ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({
+        name: "sidebar.panellist",
+        id: name,
+        order: 6,
+        label: () => t("title"),
+        locale: name
+      }, SettingsIcon));
       ctx.slots.inject("settings.section.icon", () => ctx.slots.register({
         name: "settings.section.icon",
         id: name

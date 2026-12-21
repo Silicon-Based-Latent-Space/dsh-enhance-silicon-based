@@ -39,7 +39,7 @@ const cases = [
   {
     dir: 'settings-silicon-based',
     name: 'settings-silicon-based',
-    slots: ['settings.section', 'settings.section.icon'],
+    slots: ['main', 'settings.section', 'settings.section.icon', 'sidebar.panellist'],
     menus: 0,
   },
   {
@@ -122,6 +122,24 @@ for (const expected of cases) {
             check('子智能体入口对应独立的本地化面板', options.key === expected.name && options.locale === expected.name)
             const page = component({ t: ctx.locale.bind(expected.name), useMobile: () => true })
             check('子智能体面板渲染移植的设置页', typeof page.type === 'function')
+          }
+        }
+        if (expected.name === 'settings-silicon-based') {
+          if (options.name === 'sidebar.panellist') {
+            check('DSH 硅基配置入口位于子智能体之后', options.id === expected.name
+              && options.order === 6 && options.label() === 'title')
+            const icon = component({ size: 16, active: false })
+            check('配置侧栏使用插件图标', icon.type === 'img' && icon.props.src.startsWith('data:image/svg+xml')
+              && icon.props.width === 16 && icon.props.height === 16 && icon.props.alt === '')
+          } else if (options.name === 'main') {
+            check('DSH 硅基配置有主面板入口', options.key === expected.name && options.locale === expected.name)
+            const page = component({
+              t: ctx.locale.bind(expected.name), useMediaQuery: () => false,
+              useDocumentPortal: () => 'portal', useDocumentViewport: () => ({ width: 1024, height: 768 }),
+              useMobile: () => false,
+            })
+            const view = page.type(page.props)
+            check('配置主面板复用同一设置页', view.type === 'div' && view.props.className === 'sbc-main')
           }
         }
         if (expected.name === 'mermaid-silicon-based') {
