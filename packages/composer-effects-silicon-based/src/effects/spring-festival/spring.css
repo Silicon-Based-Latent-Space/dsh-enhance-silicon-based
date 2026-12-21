@@ -11,22 +11,10 @@
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 76%, var(--dsw-alias-label-primary))
   );
-  --sce-glint: var(--sce-gold);
   --sce-etch: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-error-primary) 62%, var(--dsw-alias-label-secondary)),
     color-mix(in srgb, var(--dsw-alias-state-error-primary) 80%, var(--dsw-alias-label-primary))
   );
-}
-
-.sce-cny-ridge {
-  fill: var(--sce-red);
-  stroke: var(--sce-red);
-  fill-opacity: .16;
-  stroke-opacity: .55;
-}
-
-.sce-cny-ridge .sce-glint {
-  stroke: var(--sce-glint);
 }
 
 .sce-cny-fireworks {

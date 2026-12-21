@@ -9,22 +9,6 @@ import css from './spring.css'
 
 const h = React.createElement
 
-// A row of cloud scallops along the top edge, tapering into both corners.
-const SCALLOPS = 14
-
-function ridgePath() {
-  const rnd = seededRandom(0xc1a0d)
-  const width = 1000 / SCALLOPS
-  let d = 'M0 14'
-  for (let i = 0; i < SCALLOPS; i++) {
-    const centre = (i + 0.5) * width
-    const taper = Math.min(1, centre / 110, (1000 - centre) / 110)
-    const lift = (4 + rnd() * 2.5) * taper
-    d += `Q${round(centre, 1)} ${round(14 - lift * 2, 1)} ${round((i + 1) * width, 1)} 14`
-  }
-  return `${d}L1000 14`
-}
-
 // Five fireworks on a twelve-second cycle, one every 2.4s: x% across the sky,
 // height, reach, tone and delay.
 const BURSTS = [
@@ -120,18 +104,7 @@ export default {
   label: { en: 'Spring Festival', zh: '春节' },
   holiday: true,
   createOverlay() {
-    const d = ridgePath()
-    const edge = h(
-      'div',
-      { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
-      h(
-        'svg',
-        { key: 'ridge', className: 'sce-ridge sce-cny-ridge', viewBox: '0 0 1000 14', preserveAspectRatio: 'none' },
-        h('path', { d }),
-        h('path', { className: 'sce-glint', d, pathLength: 1000 }),
-      ),
-    )
-    return { css: holidayCss + css, edge, content: vignette() }
+    return { css: holidayCss + css, edge: null, content: vignette() }
   },
   createSky() {
     return { css: holidayCss + css, content: [fireworks(), ...dustfall(), ...petals()] }

@@ -295,15 +295,19 @@ test('临时预览不写入宿主偏好，宿主偏好也不会切到节日氛�
 })
 
 test('节日线描贴在卡片右上角，顶边和天空各归其位', () => {
-  const scenes = { christmas: 'sce-ridge sce-xmas-ridge', 'spring-festival': 'sce-ridge sce-cny-ridge' }
+  const scenes = { christmas: 'sce-ridge sce-xmas-ridge', 'spring-festival': false }
   for (const [id, ridge] of Object.entries(scenes)) {
     const f = fixture(id)
     const [style, edge, fx] = f.overlay().children
-    assert.equal(edge.props.className, 'sce-edge', id)
-    const line = edge.children.find(node => node.type === 'svg')
-    assert.equal(line.props.className, ridge, id)
-    assert.match(line.children[0].props.d, /^M/, id)
-    assert.doesNotMatch(line.children[0].props.d, /NaN|Infinity/, id)
+    if (ridge) {
+      assert.equal(edge.props.className, 'sce-edge', id)
+      const line = edge.children.find(node => node.type === 'svg')
+      assert.equal(line.props.className, ridge, id)
+      assert.match(line.children[0].props.d, /^M/, id)
+      assert.doesNotMatch(line.children[0].props.d, /NaN|Infinity/, id)
+    } else {
+      assert.equal(edge, false, `${id} 没有顶边`)
+    }
     const etch = fx.children[0]
     assert.equal(etch.type, 'div', id)
     assert.equal(etch.props.className, 'sce-etch', id)

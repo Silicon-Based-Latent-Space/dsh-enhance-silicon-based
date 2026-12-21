@@ -46,19 +46,20 @@
   }
 }
 
-/* The drawing sits in the card's free top-right corner, left of the send
-   button, and fades in once. It is a mask: the lines take the host's colour
-   and thin out toward the card's interior, the way the frost does. */
+/* The drawing sits in the card's top-right corner, above the send button and
+   clear of every line of text, and fades in once. It is a mask: the lines take
+   the host's colour and thin out toward the card's interior, the way the
+   frost does. */
 .sce-etch {
   position: absolute;
-  top: 0;
-  right: 52px;
-  width: var(--sce-etch-size, 76px);
-  height: var(--sce-etch-size, 76px);
+  top: 2px;
+  right: 12px;
+  width: var(--sce-etch-size, 48px);
+  height: var(--sce-etch-size, 48px);
   background: var(--sce-etch);
   mask-image:
     var(--sce-etch-mask),
-    radial-gradient(ellipse 140% 140% at 100% 0, #000 50%, #000d 85%, transparent);
+    radial-gradient(ellipse 150% 150% at 100% 0, #000 55%, #000d 88%, transparent);
   mask-size: 100% 100%;
   mask-repeat: no-repeat;
   mask-composite: intersect;
