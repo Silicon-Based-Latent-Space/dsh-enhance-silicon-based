@@ -49,88 +49,34 @@ var client = (() => {
 
   // src/page.js
   var import_react13 = __toESM(__require("react"), 1);
+  var import_client2 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
 
   // src/page.css
-  var page_default = ".sbc-page {\n  min-width: 0;\n  width: 100%;\n  padding: 8px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-page h2 {\n  margin: 0 0 24px;\n  font-size: 18px;\n  line-height: 28px;\n  font-weight: 500;\n}\n\n.sbc-plugins {\n  display: inline-grid;\n  grid-auto-flow: column;\n  grid-auto-columns: 1fr;\n  box-sizing: border-box;\n  max-width: 100%;\n  overflow-x: auto;\n  margin-bottom: 28px;\n  padding: 4px;\n  border-radius: var(--dsw-radius-lg);\n  background: var(--dsw-alias-bg-module-platform);\n}\n\n.sbc-plugins button {\n  height: 34px;\n  white-space: nowrap;\n  padding: 0 12px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font: inherit;\n  font-size: 14px;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n.sbc-plugins button:hover { color: var(--dsw-alias-label-primary); }\n.sbc-plugins button[aria-selected='true'] {\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-3);\n  box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l3);\n  font-weight: 500;\n}\n\n.sbc-section + .sbc-section { margin-top: 28px; }\n.sbc-section h3 {\n  margin: 0 0 10px;\n  font-size: 13px;\n  line-height: 22px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-empty {\n  margin: 0;\n  padding: 16px 0;\n  font-size: 14px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-card {\n  padding: 0 16px;\n  border: 0.5px solid var(--dsw-alias-settings-card-stroke);\n  border-radius: var(--dsw-radius-xl);\n  background: var(--dsw-alias-settings-card-fill);\n}\n\n.sbc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 24px;\n  padding: 16px 0;\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 400;\n}\n\n.sbc-row[data-control='choice'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-row[data-control='model'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-text { min-width: 0; overflow-wrap: anywhere; }\n.sbc-text [role='alert'] { margin-top: 4px; font-size: 12px; color: var(--dsw-alias-state-error-primary); }\n.sbc-row[data-control='choice'] .sbc-text { flex: 1 1 120px; padding-inline-end: 48px; }\n.sbc-row[data-control='model'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-model-field { flex: 1 1 220px; min-width: 0; max-width: 100%; display: flex; justify-content: flex-end; }\n@media (max-width: 767px) {\n  .sbc-row[data-control='choice'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='model'] .sbc-text { padding-inline-end: 16px; }\n}\n.sbc-card > * + .sbc-row { border-top: 0.5px solid var(--dsw-alias-border-l2); }\n.sbc-row[data-control='switch'] small { color: var(--dsw-alias-label-secondary); }\n\n.sbc-row small {\n  display: block;\n  margin-top: 4px;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-switch {\n  display: flex;\n  justify-content: flex-start;\n  align-items: center;\n  flex: none;\n  box-sizing: border-box;\n  width: 36px;\n  height: 20px;\n  padding: 2px;\n  border: 0;\n  border-radius: 999px;\n  corner-shape: round;\n  background: var(--dsw-alias-border-l3);\n  cursor: pointer;\n}\n\n.sbc-switch::before {\n  content: '';\n  display: block;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--dsw-alias-switch-thumb);\n}\n\n.sbc-switch[aria-checked='true'] { background: var(--dsw-alias-brand-primary); }\n.sbc-switch[aria-checked='true']::before {\n  background: var(--dsw-alias-label-primary-foreground);\n  transform: translateX(16px);\n}\n.sbc-switch:disabled { opacity: 0.5; cursor: default; }\n.sbc-page :is(.sbc-switch, .sbc-select, [role='tab']):focus-visible,\n.sbc-page [role='tabpanel']:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n.sbc-page .sbc-plugins button:focus-visible { outline-offset: -2px; }\n@media (prefers-reduced-motion: no-preference) {\n  .sbc-switch::before { transition: transform 120ms ease; }\n}\n";
+  var page_default = ".sbc-page {\n  display: flex;\n  flex-direction: column;\n  gap: 28px;\n  min-width: 0;\n  width: 100%;\n  padding: 8px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n/* Same title rhythm as GeneralSection: 24px to the first child. */\n.sbc-page h2 {\n  margin: 0 0 -4px;\n  font-size: 18px;\n  line-height: 28px;\n  font-weight: 500;\n}\n\n/* SegmentedTabs owns its surface and geometry; only constrain its width here. */\n.sbc-plugins {\n  width: fit-content;\n  max-width: 100%;\n}\n\n.sbc-panel {\n  display: flex;\n  flex-direction: column;\n  gap: 28px;\n  min-width: 0;\n}\n.sbc-panel[hidden] { display: none; }\n\n.sbc-section {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  min-width: 0;\n}\n\n.sbc-section h3 {\n  margin: 0;\n  font-size: 13px;\n  line-height: 22px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-empty {\n  margin: 0;\n  padding: 16px 0;\n  font-size: 14px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-card {\n  min-width: 0;\n  padding: 0 16px;\n  border: 0.5px solid var(--dsw-alias-settings-card-stroke);\n  border-radius: var(--dsw-radius-xl);\n  background: var(--dsw-alias-settings-card-fill);\n}\n\n.sbc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 24px;\n  padding: 16px 0;\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 400;\n}\n\n.sbc-row[data-control='choice'] { gap: 8px; line-height: 22px; }\n.sbc-row[data-control='model'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-row[data-control='number'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-text { min-width: 0; overflow-wrap: anywhere; }\n.sbc-text [role='alert'] { margin-top: 4px; font-size: 12px; color: var(--dsw-alias-state-error-primary); }\n.sbc-row[data-control='choice'] .sbc-text { flex: 1; min-width: 0; padding-inline-end: 48px; }\n.sbc-row[data-control='model'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-row[data-control='number'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-model-field { flex: 1 1 220px; min-width: 0; max-width: 100%; display: flex; justify-content: flex-end; }\n.sbc-number-field { flex: 1 1 120px; min-width: 0; display: flex; justify-content: flex-end; }\n.sbc-number-input { width: 112px; }\n@media (max-width: 767px) {\n  html:not([data-windows-titlebar]):not([data-platform='darwin']) .sbc-row[data-control='choice'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='model'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='number'] .sbc-text { padding-inline-end: 16px; }\n}\n.sbc-card > * + .sbc-row { border-top: 0.5px solid var(--dsw-alias-border-l2); }\n.sbc-row[data-control='switch'] small { color: var(--dsw-alias-label-secondary); }\n\n.sbc-row small {\n  display: block;\n  margin-top: 4px;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-page :is(.sbc-select, [role='tabpanel']):focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n\n/* Main-column host for the same page, opened from the sidebar entry below Subagents. */\n.sbc-main {\n  box-sizing: border-box;\n  height: 100%;\n  min-width: 0;\n  overflow-y: auto;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-main-body {\n  padding-top: calc(20px + var(--dsh-frame-top-clearance, 0px));\n  padding-bottom: 40px;\n  container-type: inline-size;\n}\n";
 
   // src/menu.css
-  var menu_default = ".sbc-control {\n  position: relative;\n  anchor-scope: --sbc-anchor;\n  max-width: 100%;\n  margin-inline-start: auto;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n}\n\n.sbc-select {\n  anchor-name: --sbc-anchor;\n  min-width: 0;\n  overflow-wrap: anywhere;\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 36px;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  cursor: pointer;\n}\n\n.sbc-select:disabled { opacity: 0.5; cursor: default; }\n.sbc-control svg { flex: none; }\n\n.sbc-menu {\n  position: absolute;\n  inset: calc(100% + 4px) 0 auto auto;\n  z-index: 100;\n  box-sizing: border-box;\n  width: max-content;\n  min-width: min(144px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow: auto;\n  margin: 0;\n  padding: 4px;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-menu[popover] {\n  position: fixed;\n  position-anchor: --sbc-anchor;\n  --sbc-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));\n  inset: max(var(--sbc-window-top), anchor(bottom) + 4px) max(12px, anchor(right)) 12px 12px;\n  justify-self: end;\n  align-self: start;\n  height: fit-content;\n  position-try-fallbacks: --sbc-above, --sbc-window;\n}\n\n@position-try --sbc-above {\n  top: var(--sbc-window-top);\n  bottom: max(12px, anchor(top) + 4px);\n  align-self: end;\n}\n@position-try --sbc-window {\n  inset: var(--sbc-window-top) 12px 12px;\n  align-self: center;\n}\n\n.sbc-menu button {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  text-align: start;\n  overflow-wrap: anywhere;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n.sbc-menu button:focus-visible {\n  background: var(--dsw-alias-interactive-bg-hover);\n  outline: none;\n}\n\n@media (hover: hover) {\n  .sbc-select:enabled:hover, .sbc-menu button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n";
+  var menu_default = ".sbc-select {\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  height: 36px;\n  max-width: 100%;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-module-platform);\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n}\n\n.sbc-select:disabled { opacity: 0.5; cursor: default; }\n.sbc-select svg { flex: none; }\n\n@media (hover: hover) {\n  .sbc-select:enabled:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n";
 
   // src/menu.js
   var import_react = __toESM(__require("react"), 1);
+  var import_client = __require("@deepseek-ai/dsh-client-ui-primitives/client");
   var h = import_react.default.createElement;
-  function icon(path) {
-    return h("svg", {
-      width: 14,
-      height: 14,
-      viewBox: "0 0 16 16",
-      "aria-hidden": true,
-      fill: "none",
-      stroke: "currentColor",
-      strokeWidth: 1.2,
-      strokeLinecap: "round",
-      strokeLinejoin: "round"
-    }, h("path", { d: path }));
-  }
   function ChoiceMenu({ label, hintId, options, value, onChange, disabled }) {
     const [open, setOpen] = import_react.default.useState(false);
-    const trigger = import_react.default.useRef(null);
-    const menu = import_react.default.useRef(null);
-    const menuId = import_react.default.useId();
+    const close = import_react.default.useCallback(() => setOpen(false), []);
     const selected = options.find((item) => item.id === value);
-    import_react.default.useLayoutEffect(() => {
-      if (!open) return;
-      const popup = menu.current;
-      const doc = popup.ownerDocument;
-      const topLayer = popup.showPopover && doc.defaultView.CSS.supports("anchor-scope: --sbc-anchor");
-      if (topLayer) {
-        popup.setAttribute("popover", "manual");
-        popup.showPopover();
-      }
-      const focused = popup.querySelector('[aria-checked="true"]') ?? popup.querySelector('[role="menuitemradio"]');
-      focused?.focus({ preventScroll: true });
-      if (focused && popup.scrollHeight > popup.clientHeight) {
-        popup.scrollTop = focused.offsetTop - (popup.clientHeight - focused.offsetHeight) / 2;
-      }
-      function dismiss(event) {
-        if (!popup.contains(event.target) && !trigger.current.contains(event.target)) setOpen(false);
-      }
-      doc.addEventListener("pointerdown", dismiss, true);
-      doc.addEventListener("focusin", dismiss, true);
-      return () => {
-        doc.removeEventListener("pointerdown", dismiss, true);
-        doc.removeEventListener("focusin", dismiss, true);
-        if (topLayer && popup.matches(":popover-open")) popup.hidePopover();
-      };
-    }, [open]);
-    function close() {
-      setOpen(false);
-      trigger.current.focus({ preventScroll: true });
-    }
-    function onKeyDown(event) {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing) return;
-      const { key: key4 } = event;
-      if (key4 === "Escape" || key4 === "Tab") {
-        event.preventDefault();
-        event.stopPropagation();
-        if (key4 === "Tab" && !event.shiftKey) event.target.click();
-        else close();
-        return;
-      }
-      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(key4)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      const rows = Array.from(event.currentTarget.children);
-      const offset = key4 === "ArrowDown" ? 1 : -1;
-      const index = (rows.indexOf(event.target) + offset + rows.length) % rows.length;
-      rows[key4 === "Home" ? 0 : key4 === "End" ? rows.length - 1 : index].focus();
-    }
-    return h(
-      "div",
-      { className: "sbc-control" },
-      h("button", {
-        // Keep the menu operable while choices exist even when the stored value is no longer listed (shows "—").
-        ref: trigger,
+    return h(import_client.Menu, {
+      open,
+      onClose: close,
+      onSelect: (id) => {
+        setOpen(false);
+        if (!disabled) onChange(id);
+      },
+      portal: true,
+      align: "end",
+      selectedId: value,
+      items: options.map((item) => ({ id: item.id, label: item.label })),
+      anchor: h("button", {
         type: "button",
         className: "sbc-select",
         disabled: disabled || !options.length,
@@ -138,34 +84,9 @@ var client = (() => {
         "aria-describedby": hintId,
         "aria-haspopup": "menu",
         "aria-expanded": open,
-        "aria-controls": open ? menuId : void 0,
-        onClick: () => setOpen(!open),
-        onKeyDown(event) {
-          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-            event.preventDefault();
-            setOpen(true);
-          }
-        }
-      }, selected?.label ?? "—", icon("M4 6.25 8 10.25 12 6.25")),
-      open && h(
-        "div",
-        { ref: menu, id: menuId, role: "menu", "aria-label": label, className: "sbc-menu", onKeyDown },
-        options.map(({ id, label: label2 }) => h("button", {
-          key: id,
-          type: "button",
-          role: "menuitemradio",
-          tabIndex: -1,
-          "aria-checked": id === value,
-          onPointerMove(event) {
-            if (event.pointerType === "mouse") event.currentTarget.focus({ preventScroll: true });
-          },
-          onClick() {
-            if (!disabled) onChange(id);
-            close();
-          }
-        }, label2, id === value && icon("M3 8.5 6.5 12 13 4.5")))
-      )
-    );
+        onClick: () => setOpen((open2) => !open2)
+      }, selected?.label ?? "—", h(import_client.IconChevronDownOutlineRegular, { size: 14 }))
+    });
   }
 
   // src/model-choice.js
@@ -327,8 +248,85 @@ var client = (() => {
     );
   }
 
+  // src/host-config.js
+  var API = "api/settings-silicon-based/config";
+  function createHostConfig({ id, collect, apply, defaults = {}, fetchImpl, force = false }) {
+    const enabled = force || Boolean(globalThis.window?.__DSH_BOOT__);
+    const doFetch = fetchImpl ?? ((...args) => globalThis.fetch(...args));
+    let revision = 0;
+    let initialized = false;
+    let writing = false;
+    let queued = false;
+    async function request(method, body) {
+      const res = await doFetch(
+        method === "GET" ? `${API}?id=${encodeURIComponent(id)}` : API,
+        method === "GET" ? void 0 : {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body)
+        }
+      );
+      const data = await res.json();
+      if (!res.ok || data?.ok !== true) throw Object.assign(new Error("config request failed"), { code: data?.code });
+      return data;
+    }
+    const isDefault = (data) => JSON.stringify(data) === JSON.stringify(defaults);
+    async function push() {
+      if (!enabled) return;
+      if (writing) {
+        queued = true;
+        return;
+      }
+      writing = true;
+      try {
+        const data = await request("POST", { id, data: collect(), revision });
+        revision = data.revision ?? revision;
+      } catch (error) {
+        if (error?.code === "conflict") {
+          try {
+            const fresh = await request("GET");
+            revision = fresh.revision ?? revision;
+            if (fresh.data) apply(fresh.data);
+          } catch {
+          }
+        }
+      } finally {
+        writing = false;
+        if (queued) {
+          queued = false;
+          void push();
+        }
+      }
+    }
+    async function init() {
+      if (!enabled || initialized) return;
+      initialized = true;
+      try {
+        const data = await request("GET");
+        revision = data.revision ?? 0;
+        if (data.absent) {
+          if (!isDefault(collect())) await push();
+        } else if (data.data) {
+          apply(data.data);
+        }
+      } catch {
+      }
+    }
+    void init();
+    return {
+      sync() {
+        void push();
+      },
+      reload() {
+        initialized = false;
+        return init();
+      }
+    };
+  }
+
   // ../model-picker-silicon-based/src/preferences.js
   var key = "dsh.silicon-based.model-picker.show-icons";
+  var RAIL_WIDTH_KEY = "dsh.silicon-based.model-picker.rail-width";
   var listeners = /* @__PURE__ */ new Set();
   var snapshot = { showModelIcons: true };
   var memoryOnly = false;
@@ -344,25 +342,62 @@ var client = (() => {
     if (event.key !== key && event.key !== null) return;
     const previous = snapshot;
     restore();
-    if (snapshot !== previous) for (const notify3 of listeners) notify3();
+    if (snapshot !== previous) for (const notify4 of listeners) notify4();
   }
   var pickerPreferences = {
     getSnapshot() {
       if (!listeners.size && !memoryOnly) restore();
       return snapshot;
     },
-    subscribe(notify3) {
+    subscribe(notify4) {
       if (!listeners.size) {
         window.addEventListener("storage", onStorage);
         if (!memoryOnly) restore();
       }
-      listeners.add(notify3);
+      listeners.add(notify4);
       return () => {
-        listeners.delete(notify3);
+        listeners.delete(notify4);
         if (!listeners.size) window.removeEventListener("storage", onStorage);
       };
     }
   };
+  function readRailWidth() {
+    try {
+      const raw = window.localStorage.getItem(RAIL_WIDTH_KEY);
+      const value = raw === null ? Number.NaN : Number(raw);
+      return Number.isFinite(value) ? value : null;
+    } catch {
+      return null;
+    }
+  }
+  function applyHostPreferences(data) {
+    if (!data || typeof data !== "object") return;
+    if (typeof data.showModelIcons === "boolean" && data.showModelIcons !== snapshot.showModelIcons) {
+      snapshot = { showModelIcons: data.showModelIcons };
+      try {
+        window.localStorage.setItem(key, String(data.showModelIcons));
+        memoryOnly = false;
+      } catch {
+        memoryOnly = true;
+      }
+      for (const notify4 of listeners) notify4();
+    }
+    if (typeof data.railWidth === "number" && Number.isFinite(data.railWidth)) {
+      try {
+        window.localStorage.setItem(RAIL_WIDTH_KEY, String(data.railWidth));
+      } catch {
+      }
+    }
+  }
+  var modelPickerHostConfig = createHostConfig({
+    id: "model-picker-silicon-based",
+    defaults: { showModelIcons: true, railWidth: null },
+    collect: () => ({ showModelIcons: getSnapshot().showModelIcons, railWidth: readRailWidth() }),
+    apply: applyHostPreferences
+  });
+  function syncModelPickerHost() {
+    modelPickerHostConfig.sync();
+  }
 
   // ../model-picker-silicon-based/src/ModelList.js
   var h4 = import_react4.default.createElement;
@@ -518,14 +553,14 @@ var client = (() => {
   // ../model-picker-silicon-based/src/ProviderRail.js
   var import_react6 = __toESM(__require("react"), 1);
   var h6 = import_react6.default.createElement;
-  var RAIL_WIDTH_KEY = "dsh.silicon-based.model-picker.rail-width";
+  var RAIL_WIDTH_KEY2 = "dsh.silicon-based.model-picker.rail-width";
   var RAIL_WIDTH_DEFAULT = 176;
   var RAIL_WIDTH_MIN = 110;
   var RAIL_WIDTH_MAX = 360;
   var clampRailWidth = (value) => Math.min(RAIL_WIDTH_MAX, Math.max(RAIL_WIDTH_MIN, value));
-  var readRailWidth = () => {
+  var readRailWidth2 = () => {
     try {
-      const raw = window.localStorage?.getItem(RAIL_WIDTH_KEY);
+      const raw = window.localStorage?.getItem(RAIL_WIDTH_KEY2);
       const value = raw === null || raw === void 0 ? Number.NaN : Number(raw);
       return Number.isFinite(value) ? clampRailWidth(value) : RAIL_WIDTH_DEFAULT;
     } catch {
@@ -534,21 +569,22 @@ var client = (() => {
   };
   var writeRailWidth = (value) => {
     try {
-      window.localStorage?.setItem(RAIL_WIDTH_KEY, String(clampRailWidth(value)));
+      window.localStorage?.setItem(RAIL_WIDTH_KEY2, String(clampRailWidth(value)));
     } catch {
     }
+    syncModelPickerHost();
   };
   function useRailWidth(viewportWidth) {
-    const [railW, setRailW] = import_react6.default.useState(readRailWidth);
+    const [railW, setRailW] = import_react6.default.useState(readRailWidth2);
     const resize = import_react6.default.useRef(null);
     import_react6.default.useEffect(() => {
-      const onStorage4 = (event) => {
-        if (event.key !== RAIL_WIDTH_KEY) return;
+      const onStorage5 = (event) => {
+        if (event.key !== RAIL_WIDTH_KEY2) return;
         const next = event.newValue === null ? RAIL_WIDTH_DEFAULT : Number(event.newValue);
         if (Number.isFinite(next)) setRailW(clampRailWidth(next));
       };
-      window.addEventListener("storage", onStorage4);
-      return () => window.removeEventListener("storage", onStorage4);
+      window.addEventListener("storage", onStorage5);
+      return () => window.removeEventListener("storage", onStorage5);
     }, []);
     const panelWidth = Math.max(0, Math.min(520, viewportWidth - 24));
     const railMax = Math.round(Math.max(panelWidth * 0.35, panelWidth - 160));
@@ -1054,10 +1090,10 @@ var client = (() => {
   }
 
   // ../model-picker-silicon-based/src/styles/picker.css
-  var picker_default = ".lmp-trigger {\n  anchor-name: var(--lmp-anchor);\n}\n\n.lmp-pop {\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--lmp-anchor);\n  right: anchor(right, 12px);\n  bottom: calc(anchor(top, 88px) + 8px);\n  left: 12px;\n  top: max(12px, var(--dsh-frame-overlay-top,12px));\n  align-self: safe end;\n  justify-self: safe end;\n  margin: 0;\n  z-index: 1100;\n  display: flex;\n  flex-direction: column;\n  width: min(520px, calc(100vw - 24px));\n  height: min(384px, calc(100dvh - 96px));\n  overflow: hidden;\n  border: 0;\n  border-radius: var(--dsw-radius-panel,16px);\n  background: var(--dsw-alias-bg-layer-1);\n  box-shadow: var(--dsw-elevation-prominent);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2);\n  transform-origin: 100% 100%;\n  animation: lmp-in .18s cubic-bezier(.16, 1, .3, 1) both;\n}\n\n.lmp-pop[data-leaving] {\n  animation: lmp-out .14s cubic-bezier(.4, 0, 1, 1) both;\n  pointer-events: none;\n}\n\n@keyframes lmp-in {\n  from {\n    opacity: 0;\n    transform: translateY(6px) scale(.97);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n@keyframes lmp-out {\n  from {\n    opacity: 1;\n    transform: none;\n  }\n  to {\n    opacity: 0;\n    transform: translateY(4px) scale(.98);\n  }\n}\n\n.lmp-search {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px;\n  border-bottom: 1px solid var(--dsw-alias-border-l1);\n}\n\n.lmp-search-icon {\n  flex: none;\n  display: flex;\n  align-items: center;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-search-icon svg {\n  width: 15px;\n  height: 15px;\n  display: block;\n}\n\n.lmp-search input {\n  flex: 1;\n  min-width: 0;\n  border: none;\n  outline: none;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n}\n\n.lmp-body {\n  display: flex;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: hidden;\n}\n\n.lmp-rail {\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 8px;\n  min-width: 0;\n  overflow-y: auto;\n}\n\n.lmp-pnav {\n  flex: none;\n  box-sizing: border-box;\n  display: block;\n  width: 100%;\n  padding: 7px 10px;\n  border: none;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 18px;\n  text-align: left;\n  cursor: pointer;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-pnav:hover {\n  background: var(--dsw-alias-bg-layer-2);\n}\n\n.lmp-pnav[data-active] {\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font-weight: 600;\n}\n\n.lmp-resizer {\n  flex: 0 0 5px;\n  width: 5px;\n  cursor: col-resize;\n  border-left: 1px solid var(--dsw-alias-border-l1);\n  background: transparent;\n  touch-action: none;\n}\n\n.lmp-resizer[aria-disabled=true] {\n  cursor: default;\n}\n\n.lmp-resizer:hover {\n  background: var(--dsw-alias-bg-layer-2);\n  border-left-color: var(--dsw-alias-border-l2);\n}\n\n.lmp-resizer:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-list {\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 8px;\n}\n\n.lmp-group {\n  padding: 12px 12px 4px;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-row {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  padding: 8px 12px;\n  border: none;\n  border-radius: 9px;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n  text-align: left;\n  cursor: pointer;\n  transition: background .12s ease;\n}\n\n.lmp-row:hover {\n  background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-row:active {\n  background: var(--dsw-alias-interactive-bg-hover-solid,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-row[data-sel] {\n  background: var(--dsw-alias-bg-module-platform);\n}\n\n.lmp-row[data-sel]:hover {\n  background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-pop:has(.lmp-search input:focus) .lmp-row[data-highlight] {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-row:disabled {\n  cursor: default;\n  opacity: .6;\n}\n\n.lmp-saving {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.lmp-name {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-logo {\n  flex: 0 0 16px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 16px;\n  height: 16px;\n  margin-right: -3px;\n  color: var(--dsw-alias-label-secondary);\n  opacity: .92;\n}\n\n.lmp-logo svg {\n  width: 100%;\n  height: 100%;\n  display: block;\n}\n\n.lmp-logo[data-generic] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-check {\n  flex: 0 0 auto;\n  display: flex;\n  color: var(--dsw-alias-brand-primary);\n}\n\n.lmp-status {\n  padding: 14px 12px;\n  font-size: 13px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-error {\n  margin: 4px 8px;\n  padding: 6px 10px;\n  max-height: 64px;\n  overflow: auto;\n  overflow-wrap: anywhere;\n  border-radius: 8px;\n  background: var(--dsw-alias-interactive-bg-hover-danger,rgba(0,0,0,.06));\n  color: var(--dsw-alias-state-error-primary);\n  font-size: 12px;\n  line-height: 18px;\n}\n\n.lmp-error button {\n  margin-left: 8px;\n  border: none;\n  background: none;\n  color: inherit;\n  text-decoration: underline;\n  cursor: pointer;\n}\n\n@media (pointer: coarse) {\n  .lmp-search input {\n    font-size: 16px;\n  }\n}\n\n@media (max-width: 420px) {\n  .lmp-rail,\n  .lmp-list {\n    padding: 4px;\n  }\n  .lmp-pnav,\n  .lmp-row,\n  .lmp-group {\n    padding-inline: 6px;\n  }\n  .lmp-row {\n    gap: 6px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .lmp-pop,\n  .lmp-pop[data-leaving] {\n    animation-duration: 1ms;\n  }\n}\n";
+  var picker_default = ".lmp-trigger {\n  anchor-name: var(--lmp-anchor);\n}\n\n.lmp-pop {\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--lmp-anchor);\n  right: anchor(right, 12px);\n  bottom: calc(anchor(top, 88px) + 8px);\n  left: 12px;\n  top: max(12px, var(--dsh-frame-overlay-top,12px));\n  align-self: safe end;\n  justify-self: safe end;\n  margin: 0;\n  z-index: 1100;\n  display: flex;\n  flex-direction: column;\n  width: min(520px, calc(100vw - 24px));\n  height: min(384px, calc(100dvh - 96px));\n  overflow: hidden;\n  border: 0;\n  border-radius: var(--dsw-radius-panel,16px);\n  background: var(--dsw-alias-bg-layer-1);\n  box-shadow: var(--dsw-elevation-prominent);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2);\n  transform-origin: 100% 100%;\n  animation: lmp-in .18s cubic-bezier(.16, 1, .3, 1) both;\n}\n\n.lmp-pop[data-leaving] {\n  animation: lmp-out .14s cubic-bezier(.4, 0, 1, 1) both;\n  pointer-events: none;\n}\n\n@keyframes lmp-in {\n  from {\n    opacity: 0;\n    transform: translateY(6px) scale(.97);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n@keyframes lmp-out {\n  from {\n    opacity: 1;\n    transform: none;\n  }\n  to {\n    opacity: 0;\n    transform: translateY(4px) scale(.98);\n  }\n}\n\n.lmp-search {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px;\n  border-bottom: 1px solid var(--dsw-alias-border-l1);\n}\n\n.lmp-search-icon {\n  flex: none;\n  display: flex;\n  align-items: center;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-search-icon svg {\n  width: 15px;\n  height: 15px;\n  display: block;\n}\n\n.lmp-search input {\n  flex: 1;\n  min-width: 0;\n  border: none;\n  outline: none;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n}\n\n.lmp-body {\n  display: flex;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: hidden;\n}\n\n.lmp-rail {\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 8px;\n  min-width: 0;\n  overflow-y: auto;\n}\n\n.lmp-pnav {\n  flex: none;\n  box-sizing: border-box;\n  display: block;\n  width: 100%;\n  padding: 7px 10px;\n  border: none;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 18px;\n  text-align: left;\n  cursor: pointer;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n@media (hover: hover) {\n  .lmp-pnav:hover {\n    background: var(--dsw-alias-bg-layer-2);\n  }\n}\n\n.lmp-pnav[data-active] {\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font-weight: 600;\n}\n\n.lmp-resizer {\n  flex: 0 0 5px;\n  width: 5px;\n  cursor: col-resize;\n  border-left: 1px solid var(--dsw-alias-border-l1);\n  background: transparent;\n  touch-action: none;\n}\n\n.lmp-resizer[aria-disabled=true] {\n  cursor: default;\n}\n\n@media (hover: hover) {\n  .lmp-resizer:hover {\n    background: var(--dsw-alias-bg-layer-2);\n    border-left-color: var(--dsw-alias-border-l2);\n  }\n}\n\n.lmp-resizer:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-list {\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 8px;\n}\n\n.lmp-group {\n  padding: 12px 12px 4px;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-row {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  padding: 8px 12px;\n  border: none;\n  border-radius: 9px;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n  text-align: left;\n  cursor: pointer;\n  transition: background .12s ease;\n}\n\n@media (hover: hover) {\n  .lmp-row:hover {\n    background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n  }\n}\n\n.lmp-row:active {\n  background: var(--dsw-alias-interactive-bg-hover-solid,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-row[data-sel] {\n  background: var(--dsw-alias-bg-module-platform);\n}\n\n.lmp-row[data-sel]:hover {\n  background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-pop:has(.lmp-search input:focus) .lmp-row[data-highlight] {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-row:disabled {\n  cursor: default;\n  opacity: .6;\n}\n\n.lmp-saving {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.lmp-name {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-logo {\n  flex: 0 0 16px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 16px;\n  height: 16px;\n  margin-right: -3px;\n  color: var(--dsw-alias-label-secondary);\n  opacity: .92;\n}\n\n.lmp-logo svg {\n  width: 100%;\n  height: 100%;\n  display: block;\n}\n\n.lmp-logo[data-generic] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-check {\n  flex: 0 0 auto;\n  display: flex;\n  color: var(--dsw-alias-brand-primary);\n}\n\n.lmp-status {\n  padding: 14px 12px;\n  font-size: 13px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-error {\n  margin: 4px 8px;\n  padding: 6px 10px;\n  max-height: 64px;\n  overflow: auto;\n  overflow-wrap: anywhere;\n  border-radius: 8px;\n  background: var(--dsw-alias-interactive-bg-hover-danger);\n  color: var(--dsw-alias-state-error-primary);\n  font-size: 12px;\n  line-height: 18px;\n}\n\n.lmp-error button {\n  margin-left: 8px;\n  border: none;\n  background: none;\n  color: inherit;\n  text-decoration: underline;\n  cursor: pointer;\n}\n\n@media (pointer: coarse) {\n  .lmp-search input {\n    font-size: 16px;\n  }\n}\n\n@media (max-width: 420px) {\n  .lmp-rail,\n  .lmp-list {\n    padding: 4px;\n  }\n  .lmp-pnav,\n  .lmp-row,\n  .lmp-group {\n    padding-inline: 6px;\n  }\n  .lmp-row {\n    gap: 6px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .lmp-pop,\n  .lmp-pop[data-leaving] {\n    animation-duration: 1ms;\n  }\n}\n";
 
   // ../model-picker-silicon-based/src/styles/effort.css
-  var effort_default = '.lmp-effort {\n  --lmp-low:var(--dsw-alias-state-success-primary);\n  --lmp-blue:oklch(from var(--dsw-alias-brand-primary) clamp(.6,l,.72) .19 258);\n  --lmp-violet:oklch(from var(--lmp-blue) l .21 298);\n  --lmp-indigo:color-mix(in oklch,var(--lmp-blue),var(--lmp-violet));\n  --lmp-light:var(--dsw-alias-bg-layer-1);\n  --lmp-sheen:color-mix(in oklab,var(--lmp-indigo) 68%,var(--lmp-light));\n  --lmp-ramp:var(--lmp-blue),var(--lmp-indigo),var(--lmp-violet);\n  --lmp-gradient:linear-gradient(90deg,var(--lmp-ramp));\n  --lmp-fade:220ms ease;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 10px 14px 12px;\n  border-top: 1px solid var(--dsw-alias-border-l1);\n}\n\nbody[data-ds-dark-theme] .lmp-effort {\n  --lmp-light:var(--dsw-alias-label-primary);\n}\n\n.lmp-effort-head {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n}\n\n.lmp-effort-label {\n  flex: none;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.lmp-effort-value {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  position: relative;\n  min-width: 0;\n  padding: 0 7px;\n  border-radius: 6px;\n  font-size: 13px;\n  line-height: 20px;\n  font-weight: 600;\n  color: color-mix(in oklab, var(--lmp-tone) 56%, var(--dsw-alias-label-primary));\n  background-color: color-mix(in srgb, var(--lmp-tone) 10%, transparent);\n  transition: color var(--lmp-fade), background-color var(--lmp-fade);\n}\n\n.lmp-effort-value::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  background:\n    linear-gradient(\n      90deg,\n      var(--lmp-blue),\n      transparent);\n  opacity: 0;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-value[data-max]::before {\n  opacity: .12;\n}\n\n.lmp-effort-name {\n  position: relative;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-effort-spark {\n  flex: none;\n  color: var(--lmp-violet);\n}\n\n@media (prefers-reduced-motion: no-preference) {\n  .lmp-effort-name {\n    animation: lmp-effort-enter 160ms ease-out;\n  }\n}\n\n@keyframes lmp-effort-enter {\n  from {\n    opacity: .72;\n    transform: translateY(2px);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n.lmp-effort-bar {\n  --lmp-inset:17px;\n  --lmp-slide:120ms;\n  position: relative;\n  height: 28px;\n  border-radius: 999px;\n  background: color-mix(in srgb, var(--dsw-alias-label-secondary) 13%, var(--dsw-alias-bg-layer-1));\n  box-shadow: inset 0 0 0 .5px var(--dsw-alias-border-l1);\n}\n\n.lmp-effort-bar:has(:focus-visible) {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-effort-bar[data-dragging] {\n  --lmp-slide:0ms;\n}\n\n.lmp-effort-fill,\n.lmp-effort-glow {\n  position: absolute;\n  inset: 0 auto 0 0;\n  border-radius: inherit;\n  width: var(--lmp-fill-width,0);\n  pointer-events: none;\n}\n\n.lmp-effort-fill {\n  overflow: hidden;\n  background-color: var(--lmp-tone);\n  transition: width var(--lmp-slide) ease, background-color var(--lmp-fade);\n}\n\n.lmp-effort-fill::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  background: var(--lmp-gradient);\n  opacity: 0;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-glow {\n  background: var(--lmp-gradient);\n  filter: blur(7px);\n  opacity: 0;\n  transition: width var(--lmp-slide) ease, opacity var(--lmp-fade);\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-fill::before {\n  opacity: 1;\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-glow {\n  opacity: .28;\n}\n\n.lmp-effort-dots {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  z-index: 2;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-dots {\n  opacity: 0;\n}\n\n.lmp-effort-dot {\n  position: absolute;\n  top: 50%;\n  width: 4px;\n  height: 4px;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n  background: var(--dsw-alias-label-secondary);\n  opacity: .5;\n  transition: background-color var(--lmp-fade), opacity var(--lmp-fade);\n}\n\n.lmp-effort-dot[data-on] {\n  background: var(--lmp-light);\n  opacity: .62;\n}\n\n.lmp-effort-thumb {\n  position: absolute;\n  top: 50%;\n  left: calc(var(--lmp-inset) + (100% - 2 * var(--lmp-inset)) * var(--lmp-frac,0));\n  width: 34px;\n  height: 34px;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n  background: var(--lmp-light);\n  box-shadow: inset 0 0 0 2px var(--lmp-tone), 0 1px 5px var(--dsw-alias-border-l2);\n  pointer-events: none;\n  z-index: 3;\n  transition: left var(--lmp-slide) ease, box-shadow var(--lmp-fade);\n}\n\n.lmp-effort-particles {\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n}\n\n.lmp-effort-particle {\n  position: absolute;\n  left: var(--lmp-x);\n  top: var(--lmp-y);\n  width: var(--lmp-size);\n  height: var(--lmp-size);\n  margin-left: calc(var(--lmp-size) / -2);\n  margin-top: calc(var(--lmp-size) / -2);\n  border-radius: 50%;\n  background: var(--lmp-light);\n  opacity: var(--lmp-opacity);\n  animation: lmp-drift var(--lmp-duration) linear var(--lmp-delay) infinite;\n}\n\n@keyframes lmp-drift {\n  0% {\n    transform: translateX(30px) scale(1);\n    opacity: 0;\n  }\n  10%, 78% {\n    opacity: var(--lmp-opacity);\n  }\n  100% {\n    transform: translateX(-52px) scale(.55);\n    opacity: 0;\n  }\n}\n\n.lmp-effort-bar[data-peak] .lmp-effort-thumb::after {\n  content: "";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  opacity: 0;\n  box-shadow: 0 0 0 1.5px var(--lmp-violet), 0 0 7px 3px var(--lmp-indigo);\n  animation: lmp-ripple 640ms ease-out 80ms 1;\n}\n\n/* The outer thirds match. Move at a steady speed and fade once across both passes. */\n.lmp-effort-bar[data-peak] .lmp-effort-fill::after {\n  --lmp-pass:1200ms;\n  content: "";\n  position: absolute;\n  inset: 0 -200% 0 0;\n  opacity: 0;\n  background:\n    linear-gradient(\n      90deg,\n      var(--lmp-ramp),\n      var(--lmp-sheen),\n      var(--lmp-ramp));\n  animation: lmp-sweep var(--lmp-pass) linear 80ms 2, lmp-sheen-fade calc(2 * var(--lmp-pass)) ease-in-out 80ms;\n}\n\n@keyframes lmp-ripple {\n  0% {\n    transform: scale(.92);\n    opacity: 0;\n  }\n  15% {\n    opacity: .8;\n  }\n  100% {\n    transform: scale(1.55);\n    opacity: 0;\n  }\n}\n\n@keyframes lmp-sweep {\n  from {\n    transform: translateX(0);\n  }\n  to {\n    transform: translateX(-66.667%);\n  }\n}\n\n@keyframes lmp-sheen-fade {\n  0%, 100% {\n    opacity: 0;\n  }\n  20% {\n    opacity: .9;\n  }\n  66% {\n    opacity: .8;\n  }\n}\n\n.lmp-effort-input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  padding: 0;\n  -webkit-appearance: none;\n  appearance: none;\n  background: transparent;\n  border: 0;\n  outline: none;\n  opacity: 0;\n  cursor: pointer;\n  z-index: 5;\n}\n\n.lmp-effort-input:disabled {\n  cursor: default;\n}\n\n.lmp-effort-input::-webkit-slider-runnable-track {\n  height: 28px;\n  background: transparent;\n  border: 0;\n}\n\n.lmp-effort-input::-webkit-slider-thumb {\n  -webkit-appearance: none;\n  appearance: none;\n  width: 34px;\n  height: 34px;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  box-shadow: none;\n}\n\n.lmp-effort-input::-moz-range-track {\n  height: 28px;\n  background: transparent;\n  border: 0;\n}\n\n.lmp-effort-input::-moz-range-thumb {\n  width: 34px;\n  height: 34px;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .lmp-effort *,\n  .lmp-effort-fill::before,\n  .lmp-effort-value::before {\n    transition: none;\n  }\n  .lmp-effort-particle {\n    animation: none;\n  }\n}\n';
+  var effort_default = '.lmp-effort {\n  --lmp-low:var(--dsw-alias-state-success-primary);\n  --lmp-blue:oklch(from var(--dsw-alias-brand-primary) clamp(.6,l,.72) .19 258);\n  --lmp-violet:oklch(from var(--lmp-blue) l .21 298);\n  --lmp-indigo:color-mix(in oklch,var(--lmp-blue),var(--lmp-violet));\n  --lmp-light:light-dark(var(--dsw-alias-bg-layer-1),var(--dsw-alias-label-primary));\n  --lmp-sheen:color-mix(in oklab,var(--lmp-indigo) 68%,var(--lmp-light));\n  --lmp-ramp:var(--lmp-blue),var(--lmp-indigo),var(--lmp-violet);\n  --lmp-gradient:linear-gradient(90deg,var(--lmp-ramp));\n  --lmp-fade:220ms ease;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 10px 14px 12px;\n  border-top: 1px solid var(--dsw-alias-border-l1);\n}\n\n.lmp-effort-head {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n}\n\n.lmp-effort-label {\n  flex: none;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.lmp-effort-value {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  position: relative;\n  min-width: 0;\n  padding: 0 7px;\n  border-radius: 6px;\n  font-size: 13px;\n  line-height: 20px;\n  font-weight: 600;\n  color: color-mix(in oklab, var(--lmp-tone) 56%, var(--dsw-alias-label-primary));\n  background-color: color-mix(in srgb, var(--lmp-tone) 10%, transparent);\n  transition: color var(--lmp-fade), background-color var(--lmp-fade);\n}\n\n.lmp-effort-value::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  background:\n    linear-gradient(\n      90deg,\n      var(--lmp-blue),\n      transparent);\n  opacity: 0;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-value[data-max]::before {\n  opacity: .12;\n}\n\n.lmp-effort-name {\n  position: relative;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-effort-spark {\n  flex: none;\n  color: var(--lmp-violet);\n}\n\n@media (prefers-reduced-motion: no-preference) {\n  .lmp-effort-name {\n    animation: lmp-effort-enter 160ms ease-out;\n  }\n}\n\n@keyframes lmp-effort-enter {\n  from {\n    opacity: .72;\n    transform: translateY(2px);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n.lmp-effort-bar {\n  --lmp-inset:17px;\n  --lmp-slide:120ms;\n  position: relative;\n  height: 28px;\n  border-radius: 999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--dsw-alias-label-secondary) 13%, var(--dsw-alias-bg-layer-1));\n  box-shadow: inset 0 0 0 .5px var(--dsw-alias-border-l1);\n}\n\n.lmp-effort-bar:has(:focus-visible) {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-effort-bar[data-dragging] {\n  --lmp-slide:0ms;\n}\n\n.lmp-effort-fill,\n.lmp-effort-glow {\n  position: absolute;\n  inset: 0 auto 0 0;\n  border-radius: inherit;\n  width: var(--lmp-fill-width,0);\n  pointer-events: none;\n}\n\n.lmp-effort-fill {\n  overflow: hidden;\n  background-color: var(--lmp-tone);\n  transition: width var(--lmp-slide) ease, background-color var(--lmp-fade);\n}\n\n.lmp-effort-fill::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  background: var(--lmp-gradient);\n  opacity: 0;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-glow {\n  background: var(--lmp-gradient);\n  filter: blur(7px);\n  opacity: 0;\n  transition: width var(--lmp-slide) ease, opacity var(--lmp-fade);\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-fill::before {\n  opacity: 1;\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-glow {\n  opacity: .28;\n}\n\n.lmp-effort-dots {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  z-index: 2;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-dots {\n  opacity: 0;\n}\n\n.lmp-effort-dot {\n  position: absolute;\n  top: 50%;\n  width: 4px;\n  height: 4px;\n  border-radius: 50%;\n  corner-shape: round;\n  transform: translate(-50%, -50%);\n  background: var(--dsw-alias-label-secondary);\n  opacity: .5;\n  transition: background-color var(--lmp-fade), opacity var(--lmp-fade);\n}\n\n.lmp-effort-dot[data-on] {\n  background: var(--lmp-light);\n  opacity: .62;\n}\n\n.lmp-effort-thumb {\n  position: absolute;\n  top: 50%;\n  left: calc(var(--lmp-inset) + (100% - 2 * var(--lmp-inset)) * var(--lmp-frac,0));\n  width: 34px;\n  height: 34px;\n  border-radius: 50%;\n  corner-shape: round;\n  transform: translate(-50%, -50%);\n  background: var(--lmp-light);\n  box-shadow: inset 0 0 0 2px var(--lmp-tone), 0 1px 5px var(--dsw-alias-border-l2);\n  pointer-events: none;\n  z-index: 3;\n  transition: left var(--lmp-slide) ease, box-shadow var(--lmp-fade);\n}\n\n.lmp-effort-particles {\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n}\n\n.lmp-effort-particle {\n  position: absolute;\n  left: var(--lmp-x);\n  top: var(--lmp-y);\n  width: var(--lmp-size);\n  height: var(--lmp-size);\n  margin-left: calc(var(--lmp-size) / -2);\n  margin-top: calc(var(--lmp-size) / -2);\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--lmp-light);\n  opacity: var(--lmp-opacity);\n  animation: lmp-drift var(--lmp-duration) linear var(--lmp-delay) infinite;\n}\n\n@keyframes lmp-drift {\n  0% {\n    transform: translateX(30px) scale(1);\n    opacity: 0;\n  }\n  10%, 78% {\n    opacity: var(--lmp-opacity);\n  }\n  100% {\n    transform: translateX(-52px) scale(.55);\n    opacity: 0;\n  }\n}\n\n.lmp-effort-bar[data-peak] .lmp-effort-thumb::after {\n  content: "";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  opacity: 0;\n  box-shadow: 0 0 0 1.5px var(--lmp-violet), 0 0 7px 3px var(--lmp-indigo);\n  animation: lmp-ripple 640ms ease-out 80ms 1;\n}\n\n/* The outer thirds match. Move at a steady speed and fade once across both passes. */\n.lmp-effort-bar[data-peak] .lmp-effort-fill::after {\n  --lmp-pass:1200ms;\n  content: "";\n  position: absolute;\n  inset: 0 -200% 0 0;\n  opacity: 0;\n  background:\n    linear-gradient(\n      90deg,\n      var(--lmp-ramp),\n      var(--lmp-sheen),\n      var(--lmp-ramp));\n  animation: lmp-sweep var(--lmp-pass) linear 80ms 2, lmp-sheen-fade calc(2 * var(--lmp-pass)) ease-in-out 80ms;\n}\n\n@keyframes lmp-ripple {\n  0% {\n    transform: scale(.92);\n    opacity: 0;\n  }\n  15% {\n    opacity: .8;\n  }\n  100% {\n    transform: scale(1.55);\n    opacity: 0;\n  }\n}\n\n@keyframes lmp-sweep {\n  from {\n    transform: translateX(0);\n  }\n  to {\n    transform: translateX(-66.667%);\n  }\n}\n\n@keyframes lmp-sheen-fade {\n  0%, 100% {\n    opacity: 0;\n  }\n  20% {\n    opacity: .9;\n  }\n  66% {\n    opacity: .8;\n  }\n}\n\n.lmp-effort-input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  padding: 0;\n  -webkit-appearance: none;\n  appearance: none;\n  background: transparent;\n  border: 0;\n  outline: none;\n  opacity: 0;\n  cursor: pointer;\n  z-index: 5;\n}\n\n.lmp-effort-input:disabled {\n  cursor: default;\n}\n\n.lmp-effort-input::-webkit-slider-runnable-track {\n  height: 28px;\n  background: transparent;\n  border: 0;\n}\n\n.lmp-effort-input::-webkit-slider-thumb {\n  -webkit-appearance: none;\n  appearance: none;\n  width: 34px;\n  height: 34px;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round;\n  background: transparent;\n  box-shadow: none;\n}\n\n.lmp-effort-input::-moz-range-track {\n  height: 28px;\n  background: transparent;\n  border: 0;\n}\n\n.lmp-effort-input::-moz-range-thumb {\n  width: 34px;\n  height: 34px;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round;\n  background: transparent;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .lmp-effort *,\n  .lmp-effort-fill::before,\n  .lmp-effort-value::before {\n    transition: none;\n  }\n  .lmp-effort-particle {\n    animation: none;\n  }\n}\n';
 
   // ../model-picker-silicon-based/src/ModelPicker.js
   var h9 = import_react11.default.createElement;
@@ -1342,22 +1378,22 @@ var client = (() => {
 
   // src/model-catalog.js
   function createModelCatalog(getModels) {
-    let snapshot4 = { value: null, status: "idle", error: null };
+    let snapshot5 = { value: null, status: "idle", error: null };
     let inflight = null;
-    const listeners4 = /* @__PURE__ */ new Set();
+    const listeners5 = /* @__PURE__ */ new Set();
     function publish(next) {
-      snapshot4 = next;
-      for (const notify3 of listeners4) notify3();
+      snapshot5 = next;
+      for (const notify4 of listeners5) notify4();
     }
     async function refresh() {
-      publish({ value: snapshot4.value, status: "loading", error: null });
+      publish({ value: snapshot5.value, status: "loading", error: null });
       try {
         const response = await getModels()?.catalog?.();
         if (response?.ok !== true || !Array.isArray(response.value?.groups)) throw new Error("unavailable");
         publish({ value: response.value, status: "ready", error: null });
         return response.value;
       } catch {
-        publish({ value: snapshot4.value, status: "error", error: "unavailable" });
+        publish({ value: snapshot5.value, status: "error", error: "unavailable" });
         return null;
       }
     }
@@ -1368,10 +1404,10 @@ var client = (() => {
       return inflight;
     }
     return {
-      getSnapshot: () => snapshot4,
-      subscribe(notify3) {
-        listeners4.add(notify3);
-        return () => listeners4.delete(notify3);
+      getSnapshot: () => snapshot5,
+      subscribe(notify4) {
+        listeners5.add(notify4);
+        return () => listeners5.delete(notify4);
       },
       load
     };
@@ -1389,17 +1425,17 @@ var client = (() => {
     return left !== null && sameModel2(left.current, right.current) && left.groups === right.groups && left.failures === right.failures && left.status === right.status && left.error === right.error;
   }
   function createModelDirectory(catalog, { readValue, onChange, errorText }) {
-    const listeners4 = /* @__PURE__ */ new Set();
+    const listeners5 = /* @__PURE__ */ new Set();
     let cached = null;
     let groupsSource;
     let groups = [];
     let previousProp = normalizeModel(readValue());
     let current = previousProp;
     let unsubscribeCatalog = null;
-    function notify3() {
-      for (const listener of listeners4) listener();
+    function notify4() {
+      for (const listener of listeners5) listener();
     }
-    function getSnapshot() {
+    function getSnapshot2() {
       const incoming = normalizeModel(readValue());
       if (!sameModel2(incoming, previousProp)) {
         previousProp = incoming;
@@ -1432,17 +1468,17 @@ var client = (() => {
         return { ok: false };
       }
       current = next;
-      notify3();
+      notify4();
       return { ok: true, value: void 0 };
     }
     return {
-      getSnapshot,
+      getSnapshot: getSnapshot2,
       subscribe(listener) {
-        listeners4.add(listener);
-        if (!unsubscribeCatalog) unsubscribeCatalog = catalog.subscribe(notify3);
+        listeners5.add(listener);
+        if (!unsubscribeCatalog) unsubscribeCatalog = catalog.subscribe(notify4);
         return () => {
-          listeners4.delete(listener);
-          if (!listeners4.size) {
+          listeners5.delete(listener);
+          if (!listeners5.size) {
             unsubscribeCatalog?.();
             unsubscribeCatalog = null;
           }
@@ -1553,33 +1589,64 @@ var client = (() => {
   function fields(rows, local) {
     if (!Array.isArray(rows)) throw new TypeError("Expected settings rows");
     const seen = /* @__PURE__ */ new Set();
-    return Array.from(rows, ({ field, label, hint, options, onChange, control, ...extra }) => {
+    return Array.from(rows, ({ field, label, hint, options, onChange, control, min, max, step, when, ...extra }) => {
       rejectExtra(extra);
       if (typeof field !== "string" || !field.trim() || seen.has(field)) throw new Error("Invalid or duplicate settings field");
       seen.add(field);
-      if (control !== void 0 && (!local || control !== "model")) throw new TypeError(`Invalid control: ${field}`);
-      if (!local) return { field, label, hint };
+      const numeric = control === "number";
+      if (control !== void 0 && (!local || control !== "model" && !numeric)) {
+        throw new TypeError(`Invalid control: ${field}`);
+      }
+      if (!local) {
+        if (when !== void 0) throw new TypeError(`Unsupported settings options: when`);
+        return { field, label, hint };
+      }
+      if (when !== void 0 && typeof when !== "function") throw new TypeError(`Invalid visibility predicate: ${field}`);
+      const visible = when === void 0 ? {} : { when };
       if (typeof onChange !== "function") throw new TypeError(`Missing settings writer: ${field}`);
-      if (control === "model" && options !== void 0) throw new TypeError(`Invalid options: ${field}`);
+      if ((control === "model" || numeric) && options !== void 0) throw new TypeError(`Invalid options: ${field}`);
       if (options !== void 0 && typeof options !== "function" && !Array.isArray(options)) {
         throw new TypeError(`Invalid options: ${field}`);
       }
       const choices = options === void 0 ? void 0 : typeof options === "function" ? () => normalizeOptions(field, options()) : normalizeOptions(field, options);
-      return { field, label, hint, options: choices, onChange, ...control === "model" ? { control } : {} };
+      if (numeric) {
+        for (const [name2, bound] of [["min", min], ["max", max], ["step", step]]) {
+          if (bound !== void 0 && (typeof bound !== "number" || !Number.isFinite(bound))) {
+            throw new TypeError(`Invalid number ${name2}: ${field}`);
+          }
+        }
+        if (min !== void 0 && max !== void 0 && min > max) throw new TypeError(`Invalid number range: ${field}`);
+        if (step !== void 0 && step <= 0) throw new TypeError(`Invalid number step: ${field}`);
+        return {
+          field,
+          label,
+          hint,
+          onChange,
+          control: "number",
+          ...visible,
+          ...min === void 0 ? {} : { min },
+          ...max === void 0 ? {} : { max },
+          ...step === void 0 ? {} : { step }
+        };
+      }
+      if (min !== void 0 || max !== void 0 || step !== void 0) {
+        throw new TypeError(`Numeric bounds require the number control: ${field}`);
+      }
+      return { field, label, hint, options: choices, onChange, ...control === "model" ? { control } : {}, ...visible };
     });
   }
   function createPanelRegistry() {
     let panels = [];
-    const listeners4 = /* @__PURE__ */ new Set();
+    const listeners5 = /* @__PURE__ */ new Set();
     function publish(next) {
       panels = next;
-      for (const notify3 of listeners4) notify3();
+      for (const notify4 of listeners5) notify4();
     }
     return {
       getSnapshot: () => panels,
-      subscribe(notify3) {
-        listeners4.add(notify3);
-        return () => listeners4.delete(notify3);
+      subscribe(notify4) {
+        listeners5.add(notify4);
+        return () => listeners5.delete(notify4);
       },
       register({ id, order, title, form, switches = [], store, rows = [], ...extra }) {
         if (typeof id !== "string" || !id.trim()) throw new Error("Missing settings panel id");
@@ -1608,32 +1675,6 @@ var client = (() => {
 
   // src/page.js
   var h11 = import_react13.default.createElement;
-  function navigateTabs(event) {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const buttons = Array.from(event.currentTarget.querySelectorAll('[role="tab"]'));
-    const index = buttons.indexOf(event.target);
-    if (index < 0) return;
-    let next;
-    switch (event.key) {
-      case "ArrowRight":
-        next = (index + 1) % buttons.length;
-        break;
-      case "ArrowLeft":
-        next = (index + buttons.length - 1) % buttons.length;
-        break;
-      case "Home":
-        next = 0;
-        break;
-      case "End":
-        next = buttons.length - 1;
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    buttons[next].focus();
-    buttons[next].click();
-  }
   function SettingsPage({
     tabs,
     sections,
@@ -1652,6 +1693,12 @@ var client = (() => {
     const items = [null, ...plugins];
     const current = plugins.includes(selected) ? selected : null;
     const id = import_react13.default.useId();
+    const tabItems = items.map((item, index) => ({
+      value: item?.id ?? "",
+      label: item ? item.title() : t("general"),
+      id: `${id}-tab-${index}`,
+      panelId: `${id}-panel-${index}`
+    }));
     async function toggle(panel, field, next) {
       const { form } = panel;
       if (pending.has(form)) return;
@@ -1704,24 +1751,18 @@ var client = (() => {
       { className: "sbc-page" },
       h11("style", null, page_default + "\n" + menu_default),
       h11("h2", null, t("title")),
-      h11(
-        "div",
-        { className: "sbc-plugins", role: "tablist", "aria-label": t("plugins"), onKeyDown: navigateTabs },
-        items.map((item, index) => h11("button", {
-          key: item?.id ?? "",
-          type: "button",
-          role: "tab",
-          id: `${id}-tab-${index}`,
-          "aria-selected": item === current,
-          tabIndex: item === current ? 0 : -1,
-          "aria-controls": `${id}-panel-${index}`,
-          onClick: () => select(item)
-        }, item ? item.title() : t("general")))
-      ),
+      h11(import_client2.SegmentedTabs, {
+        className: "sbc-plugins",
+        label: t("plugins"),
+        value: current?.id ?? "",
+        items: tabItems,
+        onChange: (value) => select(value === "" ? null : plugins.find((item) => item.id === value) ?? null)
+      }),
       items.map((item, index) => h11("section", {
         key: item?.id ?? "",
         id: `${id}-panel-${index}`,
         role: "tabpanel",
+        className: "sbc-panel",
         "aria-labelledby": `${id}-tab-${index}`,
         hidden: item !== current,
         tabIndex: 0
@@ -1737,29 +1778,98 @@ var client = (() => {
       return [];
     }
   }
+  function rowShown(field, when, snapshot5) {
+    if (typeof when !== "function") return true;
+    try {
+      return Boolean(when(snapshot5));
+    } catch (error) {
+      console.warn(`[settings-silicon-based] when() for "${field}" failed:`, error);
+      return true;
+    }
+  }
   function PreferenceRows({ panel: { store, rows }, ...runtime }) {
     const subscribe = import_react13.default.useCallback((listener) => store.subscribe(listener), [store]);
-    const snapshot4 = import_react13.default.useSyncExternalStore(subscribe, () => store.getSnapshot());
+    const snapshot5 = import_react13.default.useSyncExternalStore(subscribe, () => store.getSnapshot());
     const reducedMotion = runtime.useMediaQuery("(prefers-reduced-motion: reduce)");
-    return rows.map(({ field, label, hint, options, onChange, control }) => {
-      const value = snapshot4?.[field];
+    return rows.map((row) => {
+      if (!rowShown(row.field, row.when, snapshot5)) return null;
+      const { field, label, hint, options, onChange, control, min, max, step } = row;
+      const value = snapshot5?.[field];
       const model = control === "model";
+      const number = control === "number";
       const choices = resolveChoices(field, options);
-      const valid = model ? value === null || typeof value?.provider === "string" && typeof value?.model === "string" : choices ? typeof value === "string" : typeof value === "boolean";
+      const valid = model ? value === null || typeof value?.provider === "string" && typeof value?.model === "string" : number ? Number.isInteger(value) && (min === void 0 || value >= min) && (max === void 0 || value <= max) : choices ? typeof value === "string" : typeof value === "boolean";
       return h11(SettingRow, {
         key: field,
         label: text(label, field),
         hint: text(hint, "", { reducedMotion }),
         options: choices?.map((item) => ({ id: item.id, label: text(item.label, item.id) })),
-        control: model ? "model" : void 0,
-        value: valid ? value : model ? null : false,
+        control: model ? "model" : number ? "number" : void 0,
+        min,
+        max,
+        step,
+        value: valid ? value : model ? null : number ? min ?? 0 : false,
         disabled: !valid,
         onChange,
         runtime
       });
     });
   }
-  function SettingRow({ label, hint, options, value, onChange, disabled = false, busy = false, error, control, runtime }) {
+  function NumberChoice({ label, hintId, value, min, max, step, onChange, disabled }) {
+    const [text2, setText] = import_react13.default.useState(() => String(value ?? ""));
+    const [lastValue, setLastValue] = import_react13.default.useState(value);
+    if (lastValue !== value) {
+      setLastValue(value);
+      setText(String(value ?? ""));
+    }
+    function commit3(raw) {
+      const number = Number(raw);
+      if (raw.trim() === "" || !Number.isInteger(number) || min !== void 0 && number < min || max !== void 0 && number > max) {
+        setText(String(value ?? ""));
+        return;
+      }
+      setText(String(number));
+      if (number !== value) onChange(number);
+    }
+    return h11(
+      "div",
+      { className: "sbc-number-field" },
+      h11(import_client2.Input, {
+        type: "number",
+        inputMode: "numeric",
+        className: "sbc-number-input",
+        value: text2,
+        min,
+        max,
+        step,
+        disabled,
+        "aria-label": label,
+        "aria-describedby": hintId,
+        onChange: (event) => setText(event.target.value),
+        onBlur: (event) => commit3(event.target.value),
+        onKeyDown: (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault?.();
+            commit3(event.currentTarget.value);
+          }
+        }
+      })
+    );
+  }
+  function SettingRow({
+    label,
+    hint,
+    options,
+    value,
+    onChange,
+    disabled = false,
+    error,
+    control,
+    min,
+    max,
+    step,
+    runtime
+  }) {
     const id = import_react13.default.useId();
     const hintId = hint ? id : void 0;
     if (control === "model") {
@@ -1768,6 +1878,20 @@ var client = (() => {
         { className: "sbc-row", "data-control": "model" },
         h11("div", { className: "sbc-text" }, label, hint && h11("small", { id, role: "status" }, hint)),
         h11(ModelChoice, { label, hintId, value, onChange, disabled, catalog: runtime.modelCatalog, ...runtime })
+      );
+    }
+    if (control === "number") {
+      return h11(
+        "div",
+        { className: "sbc-row", "data-control": "number" },
+        h11(
+          "div",
+          { className: "sbc-text" },
+          label,
+          hint && h11("small", { id, role: "status" }, hint),
+          error && h11("div", { role: "alert" }, error)
+        ),
+        h11(NumberChoice, { label, hintId, value, min, max, step, onChange, disabled })
       );
     }
     return h11(
@@ -1780,17 +1904,7 @@ var client = (() => {
         hint && h11("small", { id, role: "status" }, hint),
         error && h11("div", { role: "alert" }, error)
       ),
-      options ? h11(ChoiceMenu, { label, hintId, options, value, onChange, disabled }) : h11("button", {
-        className: "sbc-switch",
-        type: "button",
-        role: "switch",
-        "aria-label": label,
-        "aria-describedby": hintId,
-        "aria-checked": value,
-        "aria-busy": busy,
-        disabled,
-        onClick: () => onChange(!value)
-      })
+      options ? h11(ChoiceMenu, { label, hintId, options, value, onChange, disabled }) : h11(import_client2.Switch, { checked: value, onChange: (next) => onChange(next), label, disabled, describedBy: hintId })
     );
   }
   function SwitchPanel({ panel, t, pending, failed, toggle }) {
@@ -1806,7 +1920,6 @@ var client = (() => {
         hint: text(hint),
         value: value[field] === true,
         error: failed === field && t("failed"),
-        busy: pending?.panel === panel && pending.field === field,
         disabled: !writable || Boolean(pending),
         onChange: (next) => toggle(panel, field, next)
       })),
@@ -1825,6 +1938,23 @@ var client = (() => {
       autoReviewSkipLabel: "关闭[自动审查]确认弹窗",
       autoReviewSkipHint: "我已知晓风险，干掉烦人的弹窗。",
       mode: "明暗模式",
+      fontStyle: "字体风格",
+      projectLabel: "更好的 DSH - 硅基",
+      fontDefault: "默认",
+      fontSourceHanSerif: "思源宋体",
+      fontLxgwWenkai: "霞鹜文楷",
+      textSize: "文字大小",
+      textSizeSmall: "小",
+      textSizeDefault: "默认",
+      textSizeLarge: "大",
+      fontDownloadTitle: "下载字体",
+      fontDownloadSize: "{name} · 约 {size} MB",
+      fontDownloadConfirm: "下载并切换",
+      fontDownloadCancel: "取消",
+      fontDownloading: "正在下载…",
+      fontDownloadFailed: "下载失败，请重试。",
+      fontDownloadRetry: "重试",
+      close: "关闭",
       plugins: "设置分类",
       general: "通用",
       empty: "暂无通用设置。",
@@ -1861,6 +1991,23 @@ var client = (() => {
       autoReviewSkipLabel: "Turn off the Auto review confirmation dialog",
       autoReviewSkipHint: "I understand the risks. Ditch that annoying dialog.",
       mode: "Color mode",
+      fontStyle: "Font style",
+      projectLabel: "Better DSH - Silicon-based",
+      fontDefault: "Default",
+      fontSourceHanSerif: "Source Han Serif",
+      fontLxgwWenkai: "LXGW WenKai",
+      textSize: "Text size",
+      textSizeSmall: "Small",
+      textSizeDefault: "Default",
+      textSizeLarge: "Large",
+      fontDownloadTitle: "Download font",
+      fontDownloadSize: "{name} · ~{size} MB",
+      fontDownloadConfirm: "Download and switch",
+      fontDownloadCancel: "Cancel",
+      fontDownloading: "Downloading…",
+      fontDownloadFailed: "Download failed. Try again.",
+      fontDownloadRetry: "Retry",
+      close: "Close",
       plugins: "Settings categories",
       general: "General",
       empty: "No general settings yet.",
@@ -1898,6 +2045,7 @@ var client = (() => {
 
   // src/appearance.js
   var import_react14 = __toESM(__require("react"), 1);
+  var import_client3 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
 
   // src/launcher.js
   var slot = "settings.launcher";
@@ -1922,7 +2070,12 @@ var client = (() => {
       remove?.();
     };
   }
-  function appearanceGroups({ theme, locale }, preference, t) {
+  var TEXT_SIZE_PRESETS = Object.freeze({ small: 13, default: 14, large: 16 });
+  function appearanceGroups({
+    theme,
+    locale
+  }, preference, t, fontStyle = "default", selectFontStyle = () => {
+  }, fontSize = TEXT_SIZE_PRESETS.default) {
     const themeText = locale.bind("settings.theme");
     const { active, locales } = locale.getLocale();
     return [
@@ -1948,6 +2101,56 @@ var client = (() => {
             if (locale.getLocale().locales.some((option) => option.id === id)) locale.setLocale(id);
           }
         }))
+      },
+      {
+        id: "fontStyle",
+        label: t("fontStyle"),
+        choices: [
+          {
+            id: "silicon.fontStyle.default",
+            label: t("fontDefault"),
+            selected: fontStyle === "default",
+            select: () => selectFontStyle("default")
+          },
+          {
+            id: "silicon.fontStyle.source-han-serif",
+            label: t("fontSourceHanSerif"),
+            selected: fontStyle === "source-han-serif",
+            preview: "source-han-serif",
+            select: () => selectFontStyle("source-han-serif")
+          },
+          {
+            id: "silicon.fontStyle.lxgw-wenkai",
+            label: t("fontLxgwWenkai"),
+            selected: fontStyle === "lxgw-wenkai",
+            preview: "lxgw-wenkai",
+            select: () => selectFontStyle("lxgw-wenkai")
+          }
+        ]
+      },
+      {
+        id: "textSize",
+        label: t("textSize"),
+        choices: [
+          {
+            id: "silicon.textSize.small",
+            label: t("textSizeSmall"),
+            selected: fontSize === TEXT_SIZE_PRESETS.small,
+            select: () => theme.setFontSize("text", TEXT_SIZE_PRESETS.small)
+          },
+          {
+            id: "silicon.textSize.default",
+            label: t("textSizeDefault"),
+            selected: fontSize === TEXT_SIZE_PRESETS.default,
+            select: () => theme.setFontSize("text", TEXT_SIZE_PRESETS.default)
+          },
+          {
+            id: "silicon.textSize.large",
+            label: t("textSizeLarge"),
+            selected: fontSize === TEXT_SIZE_PRESETS.large,
+            select: () => theme.setFontSize("text", TEXT_SIZE_PRESETS.large)
+          }
+        ]
       }
     ];
   }
@@ -1957,29 +2160,36 @@ var client = (() => {
     if (right + width <= viewportWidth - 12) return { top, left: right };
     return null;
   }
-  function extendMenu({ items, onSelect }, appearance) {
-    if (!Array.isArray(items) || typeof onSelect !== "function" || items.some((item) => item.id === appearance.id)) return;
+  function extendMenu({ items, onSelect }, appearance, extraItems = []) {
+    if (!Array.isArray(items) || typeof onSelect !== "function" || !Array.isArray(extraItems)) return;
+    if (items.some((item) => item.id === appearance.id)) return;
+    if (extraItems.some((extra) => items.some((item) => item.id === extra.id))) return;
     const index = items.findIndex((item) => item.id === "settings");
     if (index < 0 || items[index + 1]?.id !== "contact") return;
     return {
-      items: [...items.slice(0, index + 1), appearance, ...items.slice(index + 1)],
+      items: [...items.slice(0, index + 1), appearance, ...extraItems, ...items.slice(index + 1)],
       onSelect(id) {
+        const extra = extraItems.find((item) => item.id === id);
+        if (extra) {
+          if (!extra.disabled && !extra.type) extra.onSelect?.();
+          return;
+        }
         if (items.some((item) => item.id === id && !item.disabled && !item.type)) onSelect(id);
       }
     };
   }
 
-  // src/preferences.js
-  var key2 = "dsh.silicon-based.settings.menu";
-  var DEFAULT_MENU = true;
+  // src/auto-review-preferences.js
+  var key2 = "dsh.silicon-based.settings.skip-auto-review-confirmation";
   var listeners2 = /* @__PURE__ */ new Set();
-  var snapshot2 = { menu: DEFAULT_MENU };
+  var snapshot2 = { skipAutoReviewConfirmation: false };
   var memoryOnly2 = false;
   function restore2() {
     try {
-      const stored = window.localStorage.getItem(key2);
-      const menu = stored === null ? DEFAULT_MENU : stored !== "false";
-      if (menu !== snapshot2.menu) snapshot2 = { menu };
+      const skipAutoReviewConfirmation = window.localStorage.getItem(key2) === "true";
+      if (skipAutoReviewConfirmation !== snapshot2.skipAutoReviewConfirmation) {
+        snapshot2 = { skipAutoReviewConfirmation };
+      }
       memoryOnly2 = false;
     } catch {
     }
@@ -1993,40 +2203,272 @@ var client = (() => {
     restore2();
     if (snapshot2 !== previous) notify();
   }
-  var menuPreferences = {
+  var autoReviewPreferences = {
     getSnapshot() {
       if (!listeners2.size && !memoryOnly2) restore2();
       return snapshot2;
     },
-    subscribe(notify3) {
+    subscribe(notify4) {
       if (!listeners2.size) {
         window.addEventListener("storage", onStorage2);
         if (!memoryOnly2) restore2();
       }
-      listeners2.add(notify3);
+      listeners2.add(notify4);
       return () => {
-        listeners2.delete(notify3);
+        listeners2.delete(notify4);
         if (!listeners2.size) window.removeEventListener("storage", onStorage2);
       };
     }
   };
-  function setSiliconMenu(menu) {
-    if (menu === snapshot2.menu) return;
-    snapshot2 = { menu };
+  function setSkipAutoReviewConfirmation(skipAutoReviewConfirmation) {
+    if (skipAutoReviewConfirmation === snapshot2.skipAutoReviewConfirmation) return;
+    commit(skipAutoReviewConfirmation);
+    syncSettingsHost();
+  }
+  function commit(skipAutoReviewConfirmation) {
+    snapshot2 = { skipAutoReviewConfirmation };
     try {
-      window.localStorage.setItem(key2, String(menu));
+      window.localStorage.setItem(key2, String(skipAutoReviewConfirmation));
       memoryOnly2 = false;
     } catch {
       memoryOnly2 = true;
     }
     notify();
   }
+  function applyAutoReviewFromHost(skipAutoReviewConfirmation) {
+    if (typeof skipAutoReviewConfirmation !== "boolean" || skipAutoReviewConfirmation === snapshot2.skipAutoReviewConfirmation) return;
+    commit(skipAutoReviewConfirmation);
+  }
+
+  // src/font-style.js
+  var FONT_STYLE_KEY = "dsh.silicon-based.settings.fontStyle";
+  var DEFAULT_FONT_STYLE = "default";
+  var FONT_STYLE_VALUES = ["default", "source-han-serif", "lxgw-wenkai"];
+  var FONT_FAMILY_ALIASES = {
+    "source-han-serif": "SBC Source Han Serif",
+    "lxgw-wenkai": "SBC LXGW WenKai"
+  };
+  var API2 = "api/settings-silicon-based/font";
+  var listeners3 = /* @__PURE__ */ new Set();
+  var snapshot3 = DEFAULT_FONT_STYLE;
+  var memoryOnly3 = false;
+  function normalizeFontStyle(value) {
+    if (value === "source-han-serif" || value === "lxgw-wenkai") return value;
+    if (value === "serif") return "source-han-serif";
+    return "default";
+  }
+  function restore3() {
+    try {
+      const stored = globalThis.window?.localStorage.getItem(FONT_STYLE_KEY);
+      const next = normalizeFontStyle(stored);
+      if (next !== snapshot3) snapshot3 = next;
+      memoryOnly3 = false;
+    } catch {
+    }
+  }
+  function notify2() {
+    for (const listener of Array.from(listeners3)) listener();
+  }
+  function onStorage3(event) {
+    if (event.key !== null && event.key !== FONT_STYLE_KEY) return;
+    const previous = snapshot3;
+    restore3();
+    if (snapshot3 !== previous) notify2();
+  }
+  var fontStylePreferences = {
+    getSnapshot() {
+      if (!listeners3.size && !memoryOnly3) restore3();
+      return snapshot3;
+    },
+    subscribe(listener) {
+      if (!listeners3.size) {
+        globalThis.window?.addEventListener("storage", onStorage3);
+        if (!memoryOnly3) restore3();
+      }
+      listeners3.add(listener);
+      return () => {
+        listeners3.delete(listener);
+        if (!listeners3.size) globalThis.window?.removeEventListener("storage", onStorage3);
+      };
+    }
+  };
+  function setFontStyle(value) {
+    if (!FONT_STYLE_VALUES.includes(value)) return false;
+    if (value === snapshot3) return true;
+    snapshot3 = value;
+    try {
+      globalThis.window?.localStorage.setItem(FONT_STYLE_KEY, value);
+      memoryOnly3 = false;
+    } catch {
+      memoryOnly3 = true;
+    }
+    notify2();
+    syncSettingsHost();
+    return true;
+  }
+  function applyFontStyleFromHost(value) {
+    const next = normalizeFontStyle(value);
+    if (next === snapshot3) return;
+    snapshot3 = next;
+    try {
+      globalThis.window?.localStorage.setItem(FONT_STYLE_KEY, next);
+      memoryOnly3 = false;
+    } catch {
+      memoryOnly3 = true;
+    }
+    notify2();
+  }
+  async function getFontState(id) {
+    const response = await globalThis.fetch(`${API2}?id=${encodeURIComponent(id)}`, { cache: "no-store" });
+    if (!response.ok) throw new Error("font status failed");
+    return await response.json();
+  }
+  async function getFontStatus(id) {
+    if (typeof globalThis.fetch !== "function") return false;
+    return (await getFontState(id))?.installed === true;
+  }
+  async function downloadFont(id) {
+    const preferProxy = typeof globalThis.navigator !== "undefined" && /^zh/i.test(globalThis.navigator.language ?? "");
+    const response = await globalThis.fetch(API2, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id, preferProxy })
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || data?.ok !== true) {
+      throw Object.assign(new Error(data?.code ?? "download-failed"), { code: data?.code ?? "download-failed" });
+    }
+    return data;
+  }
+  async function loadFontFamily(id) {
+    const alias = FONT_FAMILY_ALIASES[id];
+    if (!alias || typeof document === "undefined" || document.fonts === void 0) return;
+    try {
+      await document.fonts.load(`500 16px "${alias}"`);
+    } catch {
+    }
+  }
+  function installFontStyle(css) {
+    if (typeof document === "undefined") return () => {
+    };
+    const style = document.createElement("style");
+    style.dataset.sbcFontStyle = "";
+    style.textContent = css;
+    document.head.appendChild(style);
+    const root = document.documentElement;
+    const apply = () => {
+      const value2 = fontStylePreferences.getSnapshot();
+      if (value2 === "default") delete root.dataset.sbcFontStyle;
+      else root.dataset.sbcFontStyle = value2;
+    };
+    apply();
+    const unsubscribe = fontStylePreferences.subscribe(apply);
+    const value = fontStylePreferences.getSnapshot();
+    if (value !== "default" && typeof globalThis.fetch === "function") {
+      void getFontStatus(value).then((installed) => {
+        if (!installed) setFontStyle("default");
+      }).catch(() => {
+      });
+    }
+    return () => {
+      unsubscribe();
+      style.remove();
+      delete root.dataset.sbcFontStyle;
+    };
+  }
+
+  // src/host-preferences.js
+  var settingsHostConfig = createHostConfig({
+    id: "settings-silicon-based",
+    defaults: { menu: true, skipAutoReviewConfirmation: false, fontStyle: "default" },
+    collect: () => ({
+      menu: menuPreferences.getSnapshot().menu,
+      skipAutoReviewConfirmation: autoReviewPreferences.getSnapshot().skipAutoReviewConfirmation,
+      fontStyle: fontStylePreferences.getSnapshot()
+    }),
+    apply: (data) => {
+      applyMenuFromHost(data?.menu);
+      applyAutoReviewFromHost(data?.skipAutoReviewConfirmation);
+      applyFontStyleFromHost(data?.fontStyle);
+    }
+  });
+  function syncSettingsHost() {
+    settingsHostConfig.sync();
+  }
+
+  // src/preferences.js
+  var key3 = "dsh.silicon-based.settings.menu";
+  var DEFAULT_MENU = true;
+  var listeners4 = /* @__PURE__ */ new Set();
+  var snapshot4 = { menu: DEFAULT_MENU };
+  var memoryOnly4 = false;
+  function restore4() {
+    try {
+      const stored = window.localStorage.getItem(key3);
+      const menu = stored === null ? DEFAULT_MENU : stored !== "false";
+      if (menu !== snapshot4.menu) snapshot4 = { menu };
+      memoryOnly4 = false;
+    } catch {
+    }
+  }
+  function notify3() {
+    for (const listener of Array.from(listeners4)) listener();
+  }
+  function onStorage4(event) {
+    if (event.key !== null && event.key !== key3) return;
+    const previous = snapshot4;
+    restore4();
+    if (snapshot4 !== previous) notify3();
+  }
+  var menuPreferences = {
+    getSnapshot() {
+      if (!listeners4.size && !memoryOnly4) restore4();
+      return snapshot4;
+    },
+    subscribe(notify4) {
+      if (!listeners4.size) {
+        window.addEventListener("storage", onStorage4);
+        if (!memoryOnly4) restore4();
+      }
+      listeners4.add(notify4);
+      return () => {
+        listeners4.delete(notify4);
+        if (!listeners4.size) window.removeEventListener("storage", onStorage4);
+      };
+    }
+  };
+  function setSiliconMenu(menu) {
+    if (menu === snapshot4.menu) return;
+    commit2(menu);
+    syncSettingsHost();
+  }
+  function commit2(menu) {
+    snapshot4 = { menu };
+    try {
+      window.localStorage.setItem(key3, String(menu));
+      memoryOnly4 = false;
+    } catch {
+      memoryOnly4 = true;
+    }
+    notify3();
+  }
+  function applyMenuFromHost(menu) {
+    if (typeof menu !== "boolean" || menu === snapshot4.menu) return;
+    commit2(menu);
+  }
+
+  // src/font-style.css
+  var font_style_default = "/* Downloaded on demand from the projects' GitHub latest releases by the Host\n   plugin and served by /api/settings-silicon-based/font. The font-family aliases\n   are referenced only by the conversation prose rules below. */\n@font-face {\n  font-family: 'SBC Source Han Serif';\n  src: url('/api/settings-silicon-based/font?id=source-han-serif&file=1') format('opentype');\n  font-weight: 500;\n  font-style: normal;\n  font-display: swap;\n}\n\n@font-face {\n  font-family: 'SBC LXGW WenKai';\n  src: url('/api/settings-silicon-based/font?id=lxgw-wenkai&file=1') format('truetype');\n  font-weight: 500;\n  font-style: normal;\n  font-display: swap;\n}\n\nhtml[data-sbc-font-style='source-han-serif'] {\n  --sbc-font-serif: 'SBC Source Han Serif', 'Source Han Serif SC', 'Source Han Serif CN',\n    'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;\n}\n\nhtml[data-sbc-font-style='lxgw-wenkai'] {\n  --sbc-font-serif: 'SBC LXGW WenKai', 'LXGW WenKai', 'LXGW WenKai Screen',\n    'Songti SC', 'SimSun', serif;\n}\n\n/* Only prose in conversation messages follows the chosen font. The selectors\n   use the chat surface's stable data attributes; code, tool rows and other\n   conversation chrome keep the host font stack. */\nhtml[data-sbc-font-style] [data-chat-flow] [data-message-bubble],\nhtml[data-sbc-font-style] [data-chat-flow]\n  :is([data-chat-group-part='response'], [data-chat-group-part='reasoning'])\n  :where(p, li, blockquote, td, dt, dd, summary, figcaption) {\n  font-family: var(--sbc-font-serif);\n  font-weight: 500;\n}\n\nhtml[data-sbc-font-style] [data-chat-flow]\n  :is([data-chat-group-part='response'], [data-chat-group-part='reasoning'])\n  :where(h1, h2, h3, h4, h5, h6, th) {\n  font-family: var(--sbc-font-serif);\n}\n";
+
+  // src/font-preview.css
+  var font_preview_default = "/* Four-glyph preview subsets (思源宋体 / 霞鹜文楷) embedded only for the font\n   style menu labels. Full fonts are downloaded on demand by the Host route.\n   Source Han Serif and LXGW WenKai are licensed under SIL OFL 1.1; see assets/. */\n@font-face {\n  font-family: 'SBC Preview Song';\n  src: url(data:font/woff2;base64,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) format('woff2');\n  font-style: normal;\n  font-weight: 500;\n  font-display: swap;\n}\n\n@font-face {\n  font-family: 'SBC Preview Kai';\n  src: url(data:font/woff2;base64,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) format('woff2');\n  font-style: normal;\n  font-weight: 500;\n  font-display: swap;\n}\n\n.sbc-font-preview-source-han-serif { font-family: 'SBC Preview Song', var(--dsw-font-family); }\n.sbc-font-preview-lxgw-wenkai { font-family: 'SBC Preview Kai', var(--dsw-font-family); }\n";
 
   // src/appearance.css
-  var appearance_default = ".sbc-appearance {\n  /* Cancel the host's heading inset so these rows align with native rows. */\n  margin: -6px -8px;\n}\n\n.sbc-appearance button {\n  display: flex;\n  align-items: center;\n  box-sizing: border-box;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: 0;\n  border-radius: var(--dsw-radius-md);\n  color: var(--dsw-alias-label-primary);\n  background: transparent;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  text-align: start;\n  cursor: pointer;\n}\n\n.sbc-appearance button span {\n  flex: 1 1 auto;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-appearance svg { flex: none; }\n.sbc-appearance svg:first-child { color: var(--dsw-alias-menu-icon); }\n.sbc-choices [aria-checked='false']::after {\n  content: '';\n  flex: 0 0 14px;\n}\n\n/* Only one back action on the stacked, narrow-screen page. */\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > :has([data-menu-back]),\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > [role='separator'] {\n  display: none;\n}\n\n.sbc-appearance button:is(:focus-visible, [aria-expanded='true']) {\n  outline: none;\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n@media (hover: hover) {\n  .sbc-appearance button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n\n.sbc-choices[popover] {\n  position: fixed;\n  inset: auto;\n  box-sizing: border-box;\n  margin: 0;\n  padding: 4px;\n  width: max-content;\n  min-width: min(163px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow: auto;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n}\n";
+  var appearance_default = ".sbc-appearance {\n  /* Cancel the host's heading inset so these rows align with native rows. */\n  margin: -6px -8px;\n}\n\n.sbc-appearance button {\n  display: flex;\n  align-items: center;\n  box-sizing: border-box;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: 0;\n  border-radius: var(--dsw-radius-md);\n  color: var(--dsw-alias-label-primary);\n  background: transparent;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  text-align: start;\n  cursor: pointer;\n}\n\n.sbc-appearance button span {\n  flex: 1 1 auto;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-appearance svg { flex: none; }\n.sbc-appearance svg:first-child { color: var(--dsw-alias-menu-icon); }\n.sbc-choices [aria-checked='false']::after {\n  content: '';\n  flex: 0 0 14px;\n}\n\n/* Only one back action on the stacked, narrow-screen page. */\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > :has([data-menu-back]),\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > [role='separator'] {\n  display: none;\n}\n\n.sbc-appearance button:is(:focus-visible, [aria-expanded='true']) {\n  outline: none;\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n@media (hover: hover) {\n  .sbc-appearance button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n\n.sbc-choices[popover] {\n  position: fixed;\n  inset: auto;\n  box-sizing: border-box;\n  margin: 0;\n  padding: 4px;\n  width: max-content;\n  min-width: min(163px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow: auto;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n}\n\n.sbc-font-download-error {\n  margin: 0;\n  font-size: 13px;\n  line-height: 20px;\n  color: var(--dsw-alias-state-error-primary);\n}\n.sbc-font-progress {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n.sbc-font-progress > [role='progressbar'] {\n  height: 4px;\n  overflow: hidden;\n  border-radius: 999px;\n  corner-shape: round;\n  background: var(--dsw-alias-bg-module-platform);\n}\n.sbc-font-progress-fill {\n  height: 100%;\n  background: var(--dsw-alias-brand-primary);\n  transition: width 120ms linear;\n}\n.sbc-font-progress-text {\n  margin: 0;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-secondary);\n}\n@media (prefers-reduced-motion: reduce) {\n  .sbc-font-progress-fill { transition: none; }\n}\n";
 
   // src/appearance.js
   var h12 = import_react14.default.createElement;
+  var PROJECT_URL = "https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based";
   var icons = {
     appearance: "M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1v12a6 6 0 0 1 0-12Z",
     light: "M11.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1m8 8 1 1M3 13l1-1m8-8 1-1",
@@ -2034,10 +2476,12 @@ var client = (() => {
     system: "M3 2h10q1.5 0 1.5 1.5v6Q14.5 11 13 11H3q-1.5 0-1.5-1.5v-6Q1.5 2 3 2ZM8 11v3m-3 0h6",
     check: "M2.5 8.2 6 11.7 13.5 4",
     language: "M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0ZM1 8h14M8 1C4 4 4 12 8 15c4-3 4-11 0-14Z",
+    font: "M3 3h10M8 3v10M5.5 13h5",
+    textSize: "M2 4h6M5 4v9M8.5 8 10.5 6 12.5 8M10.5 6v7",
     next: "m6 3 5 5-5 5",
     back: "m10 3-5 5 5 5"
   };
-  function icon2(name2) {
+  function icon(name2) {
     const filled = name2 === "appearance";
     return h12("svg", {
       width: 14,
@@ -2063,11 +2507,54 @@ var client = (() => {
     rows[next].focus();
     return true;
   }
+  var FONT_DOWNLOAD_MB = { "source-han-serif": 66, "lxgw-wenkai": 25 };
+  function FontDownloadDialog({ download, t, onConfirm, onCancel }) {
+    const name2 = download.id === "source-han-serif" ? t("fontSourceHanSerif") : t("fontLxgwWenkai");
+    const busy = download.phase === "downloading";
+    const failed = download.phase === "error";
+    const cancel = busy ? () => {
+    } : onCancel;
+    const received = Math.max(0, Number(download.progress?.received) || 0);
+    const total = Math.max(0, Number(download.progress?.total) || 0);
+    const percent = total > 0 ? Math.min(100, Math.round(received / total * 100)) : 0;
+    const footer = failed ? [
+      h12(import_client3.Button, { key: "cancel", onClick: cancel }, t("fontDownloadCancel")),
+      h12(import_client3.Button, { key: "retry", variant: "primary", "data-modal-autofocus": "", onClick: onConfirm }, t("fontDownloadRetry"))
+    ] : busy ? void 0 : [
+      h12(import_client3.Button, { key: "cancel", onClick: cancel }, t("fontDownloadCancel")),
+      h12(import_client3.Button, { key: "confirm", variant: "primary", "data-modal-autofocus": "", onClick: onConfirm }, t("fontDownloadConfirm"))
+    ];
+    return h12(
+      import_client3.Modal,
+      {
+        open: true,
+        onClose: cancel,
+        title: t("fontDownloadTitle"),
+        closeLabel: t("close"),
+        footer,
+        description: t("fontDownloadSize", { name: name2, size: FONT_DOWNLOAD_MB[download.id] ?? "" })
+      },
+      busy && h12(
+        "div",
+        { className: "sbc-font-progress" },
+        h12("div", {
+          role: "progressbar",
+          "aria-label": t("fontDownloadTitle"),
+          "aria-valuemin": 0,
+          "aria-valuemax": 100,
+          "aria-valuenow": percent,
+          "aria-valuetext": `${percent}%`
+        }, h12("div", { className: "sbc-font-progress-fill", style: { width: `${percent}%` } })),
+        h12("p", { className: "sbc-font-progress-text" }, `${t("fontDownloading")} ${percent}%`)
+      ),
+      failed && h12("p", { role: "alert", className: "sbc-font-download-error" }, t("fontDownloadFailed"))
+    );
+  }
   function AppearanceGroups({ groups }) {
     const id = import_react14.default.useId();
     const triggers = import_react14.default.useRef([]);
     const panel = import_react14.default.useRef(null);
-    const restore4 = import_react14.default.useRef(null);
+    const restore5 = import_react14.default.useRef(null);
     const hoverTimer = import_react14.default.useRef(null);
     const [open, setOpen] = import_react14.default.useState(null);
     const group = groups[open?.index];
@@ -2087,13 +2574,13 @@ var client = (() => {
     }
     function back() {
       cancelHover();
-      restore4.current = open.index;
+      restore5.current = open.index;
       setOpen(null);
     }
     import_react14.default.useLayoutEffect(() => {
       if (!open) {
-        if (restore4.current !== null) triggers.current[restore4.current]?.focus();
-        restore4.current = null;
+        if (restore5.current !== null) triggers.current[restore5.current]?.focus();
+        restore5.current = null;
         return;
       }
       const list = panel.current;
@@ -2152,32 +2639,38 @@ var client = (() => {
     return h12(
       "div",
       { className: "sbc-appearance" },
-      h12("style", null, appearance_default),
-      !open?.page && groups.map(({ id: key4, label }, index) => h12("button", {
-        key: key4,
-        type: "button",
-        role: "menuitem",
-        ref: (node) => {
-          triggers.current[index] = node;
+      h12("style", null, appearance_default + "\n" + font_preview_default),
+      !open?.page && groups.map(({ id: key4, label }, index) => h12(
+        "button",
+        {
+          key: key4,
+          type: "button",
+          role: "menuitem",
+          ref: (node) => {
+            triggers.current[index] = node;
+          },
+          "aria-haspopup": "menu",
+          "aria-expanded": open?.index === index,
+          "aria-controls": open?.index === index ? id : void 0,
+          onPointerEnter(event) {
+            if (event.pointerType === "mouse") hover(index);
+          },
+          onKeyDown(event) {
+            cancelHover();
+            if (open && event.key === "ArrowLeft") {
+              event.preventDefault();
+              back();
+            } else if (walk(event, triggers.current)) setOpen(null);
+          },
+          onClick() {
+            cancelHover();
+            setOpen({ index, enter: true });
+          }
         },
-        "aria-haspopup": "menu",
-        "aria-expanded": open?.index === index,
-        "aria-controls": open?.index === index ? id : void 0,
-        onPointerEnter(event) {
-          if (event.pointerType === "mouse") hover(index);
-        },
-        onKeyDown(event) {
-          cancelHover();
-          if (open && event.key === "ArrowLeft") {
-            event.preventDefault();
-            back();
-          } else if (walk(event, triggers.current)) setOpen(null);
-        },
-        onClick() {
-          cancelHover();
-          setOpen({ index, enter: true });
-        }
-      }, icon2(key4 === "mode" ? "appearance" : "language"), h12("span", null, label), icon2("next"))),
+        icon(key4 === "mode" ? "appearance" : key4 === "fontStyle" ? "font" : key4 === "textSize" ? "textSize" : "language"),
+        h12("span", null, label),
+        icon("next")
+      )),
       group && h12(
         "div",
         {
@@ -2191,48 +2684,123 @@ var client = (() => {
           onKeyDown: navigate,
           onPointerEnter: cancelHover
         },
-        open.page && h12("button", { type: "button", role: "menuitem", onClick: back }, icon2("back"), group.label),
-        group.choices.map((choice) => h12("button", {
-          key: choice.id,
-          type: "button",
-          role: "menuitemradio",
-          "aria-checked": choice.selected,
-          onClick: choice.select
-        }, choice.icon && icon2(choice.icon), h12("span", null, choice.label), choice.selected && icon2("check")))
+        open.page && h12("button", { type: "button", role: "menuitem", onClick: back }, icon("back"), group.label),
+        group.choices.map((choice) => h12(
+          "button",
+          {
+            key: choice.id,
+            type: "button",
+            role: "menuitemradio",
+            "aria-checked": choice.selected,
+            onClick() {
+              choice.select();
+              if (group.id === "fontStyle") setOpen(null);
+            }
+          },
+          choice.icon && icon(choice.icon),
+          h12("span", { className: choice.preview ? `sbc-font-preview-${choice.preview}` : void 0 }, choice.label),
+          choice.selected && icon("check")
+        ))
       )
     );
   }
-  function appearanceMenu(ctx, t, preference, menu) {
+  function appearanceMenu(ctx, t, preference, fontStyle, selectFontStyle, fontSize, menu) {
     const appearance = {
       id: "silicon.appearance",
       label: ctx.locale.bind("settings.theme")("appearance.title"),
-      icon: icon2("appearance"),
+      icon: h12(import_client3.IconSlidersTwoOutlineRegular, { size: 14 }),
       // Stock submenu entries are leaf buttons. Use its presentation container
       // to host both triggers and the next level without nesting buttons.
       submenu: [{ type: "label", id: "groups", text: h12(AppearanceGroups, {
-        groups: appearanceGroups(ctx, preference, t)
+        groups: appearanceGroups(ctx, preference, t, fontStyle, selectFontStyle, fontSize)
       }) }]
     };
-    return extendMenu(menu, appearance);
+    const project = {
+      id: "silicon.project",
+      label: t("projectLabel"),
+      icon: h12("img", {
+        src: icon_default,
+        width: 14,
+        height: 14,
+        alt: "",
+        draggable: false,
+        style: { display: "block", objectFit: "contain" }
+      }),
+      onSelect: () => window.open(PROJECT_URL, "_blank", "noopener,noreferrer")
+    };
+    return extendMenu(menu, appearance, [project]);
   }
   function installAppearance(ctx, t) {
     const { slots } = ctx;
-    if (!slots.entries || !slots.subscribe) return;
+    const stopFontStyle = installFontStyle(font_style_default);
+    if (!slots.entries || !slots.subscribe) return stopFontStyle;
     let remove;
     function sync() {
       const enabled = menuPreferences.getSnapshot().menu;
       if (enabled && !remove) {
         remove = slots.inject("settings.launcher", () => followAccountLauncher(slots, (useLauncher) => {
           return function AppearanceLauncher(props) {
-            const preference = props.useTheme((snapshot4) => snapshot4.preference);
+            const theme = props.useTheme((snapshot5) => snapshot5);
+            const preference = theme.preference;
+            const fontSize = theme.fontSizes?.text ?? 14;
+            const fontStyle = import_react14.default.useSyncExternalStore(
+              fontStylePreferences.subscribe,
+              fontStylePreferences.getSnapshot
+            );
+            const [download, setDownload] = import_react14.default.useState(null);
             const root = useLauncher(props);
+            const withDialog = (content) => download ? h12(import_react14.default.Fragment, null, content, h12(FontDownloadDialog, {
+              download,
+              t,
+              onConfirm: confirmDownload,
+              onCancel: () => setDownload(null)
+            })) : content;
+            function chooseFontStyle(value) {
+              if (value === "default") {
+                setFontStyle("default");
+                return;
+              }
+              void (async () => {
+                try {
+                  if (await getFontStatus(value)) {
+                    await loadFontFamily(value);
+                    setFontStyle(value);
+                    return;
+                  }
+                } catch {
+                }
+                setDownload({ id: value, phase: "confirm" });
+              })();
+            }
+            async function confirmDownload() {
+              if (!download) return;
+              const id = download.id;
+              setDownload((current) => current?.id === id ? { ...current, phase: "downloading", progress: { received: 0, total: 0 } } : current);
+              const timer = setInterval(() => {
+                void getFontState(id).then((state) => {
+                  if (!state?.progress) return;
+                  setDownload((current) => current?.id === id && current.phase === "downloading" ? { ...current, progress: state.progress } : current);
+                }).catch(() => {
+                });
+              }, 500);
+              try {
+                await downloadFont(id);
+                await loadFontFamily(id);
+                setFontStyle(id);
+                setDownload((current) => current?.id === id ? null : current);
+              } catch {
+                setDownload((current) => current?.id === id ? { ...current, phase: "error" } : current);
+              } finally {
+                clearInterval(timer);
+              }
+            }
             const children = root?.props?.children;
-            if (!Array.isArray(children)) return root;
+            if (!Array.isArray(children)) return withDialog(root);
             const menu = children.find((child) => child?.props?.open && Array.isArray(child.props.items));
-            if (!menu) return root;
-            const extra = appearanceMenu(ctx, t, preference, menu.props);
-            if (!extra) return root;
-            return import_react14.default.cloneElement(root, { children: children.map((child) => child === menu ? import_react14.default.cloneElement(menu, extra) : child) });
+            if (!menu) return withDialog(root);
+            const extra = appearanceMenu(ctx, t, preference, fontStyle, chooseFontStyle, fontSize, menu.props);
+            if (!extra) return withDialog(root);
+            return withDialog(import_react14.default.cloneElement(root, { children: children.map((child) => child === menu ? import_react14.default.cloneElement(menu, extra) : child) }));
           };
         }));
       } else if (!enabled && remove) {
@@ -2245,6 +2813,7 @@ var client = (() => {
     return () => {
       unsubscribe();
       remove?.();
+      stopFontStyle();
     };
   }
 
@@ -2256,59 +2825,6 @@ var client = (() => {
 
   // src/permission.css
   var permission_default = ".sbc-perm-root {\n  position: relative;\n  display: inline-flex;\n  min-width: 0;\n}\n\n.sbc-perm-trigger {\n  anchor-name: var(--sbc-perm-anchor);\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  min-width: 0;\n  max-width: 220px;\n  height: 28px;\n  padding: 0 4px 0 12px;\n  border: none;\n  border-radius: var(--dsw-radius-sm);\n  outline: none;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-family: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n@media (hover: hover) {\n  .sbc-perm-trigger:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-trigger:focus-visible {\n  box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n}\n\n.sbc-perm-trigger:disabled {\n  color: var(--dsw-alias-label-dimmed);\n  cursor: default;\n}\n\n.sbc-perm-trigger-icon {\n  display: inline-flex;\n  flex: 0 0 auto;\n}\n\n.sbc-perm-trigger-icon svg {\n  display: block;\n  width: 16px;\n  height: 16px;\n}\n\n.sbc-perm-trigger-label {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-perm-chevron {\n  display: inline-flex;\n  flex: 0 0 auto;\n  color: var(--dsw-alias-label-caption);\n  transition: transform 120ms ease;\n}\n\n.sbc-perm-chevron svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-chevron-open {\n  transform: rotate(180deg);\n}\n\n/* Match the composer permission chip: the narrow row keeps the icon and\n   chevron while the text label collapses. */\n@container (max-width: 460px) {\n  .sbc-perm-trigger-icon ~ .sbc-perm-trigger-label {\n    display: none;\n  }\n}\n\n.sbc-perm-menu {\n  --dsh-menu-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));\n  --dsh-menu-above-inset: max(12px, calc(anchor(top) + 4px));\n  --dsh-menu-row-height: 34px;\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--sbc-perm-anchor);\n  position-area: none;\n  top: var(--dsh-menu-window-top);\n  bottom: var(--dsh-menu-above-inset);\n  left: max(12px, anchor(left));\n  right: 12px;\n  align-self: end;\n  justify-self: start;\n  margin: 0;\n  z-index: 1100;\n  width: max-content;\n  height: fit-content;\n  min-width: min(144px, calc(100vw - 24px));\n  max-width: min(360px, calc(100vw - 24px));\n  max-height: calc(100vh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  display: flex;\n  flex-direction: column;\n  gap: 0;\n  padding: 4px;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-1));\n  box-shadow: var(--dsw-elevation-prominent);\n  backdrop-filter: var(--dsw-menu-backdrop-filter);\n  -webkit-backdrop-filter: var(--dsw-menu-backdrop-filter);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);\n  position-try-fallbacks: --sbc-perm-below, --sbc-perm-wide-above, --sbc-perm-wide-below, --sbc-perm-window, --sbc-perm-wide-window;\n}\n\n@position-try --sbc-perm-below {\n  top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));\n  bottom: 12px;\n  align-self: start;\n}\n\n@position-try --sbc-perm-wide-above {\n  top: var(--dsh-menu-window-top);\n  bottom: var(--dsh-menu-above-inset);\n  left: 12px;\n  right: 12px;\n  align-self: end;\n  justify-self: safe end;\n}\n\n@position-try --sbc-perm-wide-below {\n  top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));\n  bottom: 12px;\n  left: 12px;\n  right: 12px;\n  align-self: start;\n  justify-self: safe end;\n}\n\n@position-try --sbc-perm-window {\n  top: var(--dsh-menu-window-top);\n  bottom: 12px;\n  align-self: safe start;\n}\n\n@position-try --sbc-perm-wide-window {\n  top: var(--dsh-menu-window-top);\n  left: 12px;\n  right: 12px;\n  bottom: 12px;\n  align-self: safe start;\n  justify-self: safe end;\n}\n\n.sbc-perm-item {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  width: 100%;\n  min-height: var(--dsh-menu-row-height);\n  padding: 6px 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  cursor: pointer;\n  font-family: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  color: var(--dsw-alias-label-primary);\n  text-align: left;\n}\n\n@media (hover: hover) {\n  .sbc-perm-item:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-item:focus-visible {\n  background: var(--dsw-alias-interactive-bg-hover);\n  outline: none;\n}\n\n.sbc-perm-item:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n\n.sbc-perm-item-icon {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 14px;\n  height: 14px;\n  color: var(--dsw-alias-menu-icon);\n}\n\n.sbc-perm-item-icon svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-item-label {\n  flex: 1;\n  min-width: 0;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  overflow: hidden;\n}\n\n.sbc-perm-item-text {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-perm-badge {\n  flex: none;\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 8px;\n  line-height: 10px;\n  font-weight: 500;\n  letter-spacing: 0.2px;\n}\n\n.sbc-perm-check {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 14px;\n  height: 14px;\n  color: var(--dsw-alias-label-primary);\n  visibility: hidden;\n}\n\n.sbc-perm-check[data-checked] {\n  visibility: visible;\n}\n\n.sbc-perm-check svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n/* Risk confirmation modal copied from the Web UI's compact warning dialog\n   geometry and tokens; it stays local to this plugin and never targets the\n   settings page classes. */\n.sbc-perm-modal-root {\n  pointer-events: auto;\n  position: fixed;\n  inset: 0;\n  z-index: 1000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: max(24px, var(--dsh-frame-overlay-top, 24px)) 24px;\n}\n\n.sbc-perm-mask {\n  position: absolute;\n  inset: var(--dsh-frame-chrome-top, 0px) 0 0;\n  backdrop-filter: var(--dsw-mask-blur);\n  -webkit-backdrop-filter: var(--dsw-mask-blur);\n}\n\n.sbc-perm-mask::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  background: var(--dsw-alias-bg-mask-1);\n  animation: sbc-perm-modal-enter var(--ds-transition-duration) var(--ds-ease-in-out);\n}\n\n.sbc-perm-dialog {\n  box-sizing: border-box;\n  position: relative;\n  z-index: 1;\n  display: flex;\n  flex-direction: column;\n  gap: 20px;\n  width: min(440px, 100%);\n  max-height: 100%;\n  padding: 0 0 24px;\n  overflow: hidden;\n  border: 0;\n  border-radius: var(--dsw-radius-panel);\n  background: var(--dsw-alias-bg-layer-2);\n  box-shadow: var(--dsw-elevation-prominent);\n  color: var(--dsw-alias-label-primary);\n  animation: sbc-perm-modal-enter var(--ds-transition-duration) var(--ds-ease-in-out);\n}\n\n@supports (height: 100dvh) {\n  .sbc-perm-dialog {\n    max-height: calc(100dvh - 48px);\n  }\n}\n\n@keyframes sbc-perm-modal-enter {\n  from { opacity: 0; }\n  to { opacity: 1; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .sbc-perm-mask::after,\n  .sbc-perm-dialog {\n    animation: none;\n  }\n}\n\n.sbc-perm-dialog:focus {\n  outline: none;\n}\n\n.sbc-perm-dialog-content {\n  display: flex;\n  flex-direction: column;\n  width: 100%;\n  min-height: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n}\n\n.sbc-perm-dialog-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 22px 24px 12px;\n}\n\n.sbc-perm-dialog-title {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  margin: 0;\n  font-size: 16px;\n  line-height: 24px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-perm-dialog-warning {\n  flex: none;\n  margin-top: 3px;\n  color: var(--dsw-alias-state-warn-primary);\n}\n\n.sbc-perm-dialog-warning svg {\n  display: block;\n  width: 18px;\n  height: 18px;\n}\n\n.sbc-perm-dialog-close {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: none;\n  border-radius: var(--dsw-radius-sm);\n  background: transparent;\n  cursor: pointer;\n  color: var(--dsw-alias-label-secondary);\n}\n\n@media (hover: hover) {\n  .sbc-perm-dialog-close:hover {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-dialog-close svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-dialog-description {\n  margin: 0;\n  padding: 0 24px 12px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 14px;\n  line-height: 22px;\n  overflow-wrap: anywhere;\n}\n\n.sbc-perm-dialog-body {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  padding: 0 24px;\n}\n\n.sbc-perm-checkbox {\n  position: relative;\n  display: inline-flex;\n  align-items: flex-start;\n  gap: 6px;\n  margin-top: 16px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 14px;\n  font-weight: 400;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n.sbc-perm-checkbox input {\n  appearance: none;\n  box-sizing: border-box;\n  flex: 0 0 auto;\n  width: 14px;\n  height: 14px;\n  margin: 3px 0 0;\n  border: 0.5px solid var(--dsw-alias-border-l4);\n  border-radius: var(--dsw-radius-xs);\n  background: var(--dsw-alias-bg-layer-1);\n  cursor: inherit;\n}\n\n.sbc-perm-checkbox input:checked {\n  border-color: var(--dsw-alias-button-primary-fill);\n  background: var(--dsw-alias-button-primary-fill);\n}\n\n.sbc-perm-checkbox input:focus-visible {\n  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n\n.sbc-perm-checkbox-mark {\n  position: absolute;\n  top: 0;\n  left: 0;\n  display: flex;\n  width: 10px;\n  height: 10px;\n  margin: 5px 0 0 2px;\n  align-items: center;\n  justify-content: center;\n  visibility: hidden;\n  pointer-events: none;\n  color: var(--dsw-alias-label-primary-foreground);\n}\n\n.sbc-perm-checkbox input:checked + .sbc-perm-checkbox-mark {\n  visibility: visible;\n}\n\n.sbc-perm-checkbox-mark svg {\n  display: block;\n  width: 10px;\n  height: 10px;\n}\n\n.sbc-perm-checkbox:has(input:disabled) {\n  cursor: default;\n  opacity: 0.5;\n}\n\n.sbc-perm-dialog-footer {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  padding: 0 24px;\n}\n\n.sbc-perm-button {\n  box-sizing: border-box;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 4px;\n  height: 36px;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  cursor: pointer;\n  background: transparent;\n  font-family: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-perm-button:disabled {\n  cursor: not-allowed;\n  opacity: 0.4;\n}\n\n.sbc-perm-button-outline {\n  border: 0.5px solid transparent;\n  box-shadow: inset 0 0 0 var(--dsh-hairline-width, 0.5px) var(--dsh-button-outline-color, var(--dsw-alias-border-l3));\n}\n\n@media (hover: hover) {\n  .sbc-perm-button-outline:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-button-primary {\n  background: var(--dsw-alias-button-primary-fill);\n  color: var(--dsw-alias-label-primary-foreground);\n}\n\n@media (hover: hover) {\n  .sbc-perm-button-primary:hover:not(:disabled) {\n    background: var(--dsw-alias-button-primary-hover);\n  }\n}\n";
-
-  // src/auto-review-preferences.js
-  var key3 = "dsh.silicon-based.settings.skip-auto-review-confirmation";
-  var listeners3 = /* @__PURE__ */ new Set();
-  var snapshot3 = { skipAutoReviewConfirmation: false };
-  var memoryOnly3 = false;
-  function restore3() {
-    try {
-      const skipAutoReviewConfirmation = window.localStorage.getItem(key3) === "true";
-      if (skipAutoReviewConfirmation !== snapshot3.skipAutoReviewConfirmation) {
-        snapshot3 = { skipAutoReviewConfirmation };
-      }
-      memoryOnly3 = false;
-    } catch {
-    }
-  }
-  function notify2() {
-    for (const listener of Array.from(listeners3)) listener();
-  }
-  function onStorage3(event) {
-    if (event.key !== null && event.key !== key3) return;
-    const previous = snapshot3;
-    restore3();
-    if (snapshot3 !== previous) notify2();
-  }
-  var autoReviewPreferences = {
-    getSnapshot() {
-      if (!listeners3.size && !memoryOnly3) restore3();
-      return snapshot3;
-    },
-    subscribe(notify3) {
-      if (!listeners3.size) {
-        window.addEventListener("storage", onStorage3);
-        if (!memoryOnly3) restore3();
-      }
-      listeners3.add(notify3);
-      return () => {
-        listeners3.delete(notify3);
-        if (!listeners3.size) window.removeEventListener("storage", onStorage3);
-      };
-    }
-  };
-  function setSkipAutoReviewConfirmation(skipAutoReviewConfirmation) {
-    if (skipAutoReviewConfirmation === snapshot3.skipAutoReviewConfirmation) return;
-    snapshot3 = { skipAutoReviewConfirmation };
-    try {
-      window.localStorage.setItem(key3, String(skipAutoReviewConfirmation));
-      memoryOnly3 = false;
-    } catch {
-      memoryOnly3 = true;
-    }
-    notify2();
-  }
 
   // src/permission-logic.js
   var FULL_ACCESS_PRESET = "danger-full-access";
@@ -2713,7 +3229,7 @@ var client = (() => {
       items2[next]?.focus?.();
     };
     const items = catalog.options.map((option, index) => {
-      const icon3 = h13(PermissionIcon, { value: option.value });
+      const icon2 = h13(PermissionIcon, { value: option.value });
       const label = permissionLabel(option.value, option.name, t);
       const badge = option.value === AUTO_REVIEW_PRESET ? t("auto.badge") : void 0;
       const checked = option.value === currentValue;
@@ -2733,7 +3249,7 @@ var client = (() => {
             choose(option.value);
           }
         },
-        h13("span", { className: "sbc-perm-item-icon", "aria-hidden": "true" }, icon3),
+        h13("span", { className: "sbc-perm-item-icon", "aria-hidden": "true" }, icon2),
         h13(
           "span",
           { className: "sbc-perm-item-label" },
@@ -2833,21 +3349,21 @@ var client = (() => {
 
   // src/shared-store.js
   function createSharedStore(initial) {
-    let snapshot4 = initial;
-    const listeners4 = /* @__PURE__ */ new Set();
+    let snapshot5 = initial;
+    const listeners5 = /* @__PURE__ */ new Set();
     return {
       getSnapshot() {
-        return snapshot4;
+        return snapshot5;
       },
       set(next) {
-        if (Object.is(next, snapshot4)) return;
-        snapshot4 = next;
-        for (const listener of Array.from(listeners4)) listener();
+        if (Object.is(next, snapshot5)) return;
+        snapshot5 = next;
+        for (const listener of Array.from(listeners5)) listener();
       },
       subscribe(listener) {
-        listeners4.add(listener);
+        listeners5.add(listener);
         return () => {
-          listeners4.delete(listener);
+          listeners5.delete(listener);
         };
       }
     };
@@ -2998,6 +3514,27 @@ var client = (() => {
       style: { display: "block", objectFit: "contain" }
     });
   }
+  function SettingsMain({ tabs, sections, modelCatalog, ...props }) {
+    const inset = props.useMobile() ? 20 : "max(clamp(24px, 4vw, 48px), (100% - 960px) / 2)";
+    return h14(
+      "div",
+      { className: "sbc-main" },
+      h14(
+        "div",
+        { className: "sbc-main-body", style: { paddingInline: inset } },
+        h14(SettingsPage, {
+          tabs,
+          sections,
+          modelCatalog,
+          t: props.t,
+          useMediaQuery: props.useMediaQuery,
+          useDocumentPortal: props.useDocumentPortal,
+          useDocumentViewport: props.useDocumentViewport,
+          useMobile: props.useMobile
+        })
+      )
+    );
+  }
   var main_default = {
     name,
     inject: ["slots", "locale"],
@@ -3036,6 +3573,18 @@ var client = (() => {
         useDocumentViewport: props.useDocumentViewport,
         useMobile: props.useMobile
       })));
+      ctx.slots.inject("main", () => ctx.slots.register({
+        name: "main",
+        key: name,
+        locale: name
+      }, (props) => h14(SettingsMain, { tabs, sections, modelCatalog, ...props })));
+      ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({
+        name: "sidebar.panellist",
+        id: name,
+        order: 6,
+        label: () => t("title"),
+        locale: name
+      }, SettingsIcon));
       ctx.slots.inject("settings.section.icon", () => ctx.slots.register({
         name: "settings.section.icon",
         id: name

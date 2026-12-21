@@ -60,7 +60,7 @@ export async function resolveModel(preference, directory, signal, timeoutMs = TI
 }
 
 export async function requestOptimization({
-  text, provider, model, signal, fetchImpl = globalThis.fetch, timeoutMs = TIMEOUT_MS,
+  text, provider, model, context, signal, fetchImpl = globalThis.fetch, timeoutMs = TIMEOUT_MS,
 }) {
   if (typeof text !== 'string' || !text.trim()) throw new OptimizeFailure('invalid')
   if (typeof provider !== 'string' || !provider || typeof model !== 'string' || !model) {
@@ -73,10 +73,12 @@ export async function requestOptimization({
   signal?.addEventListener('abort', abort, { once: true })
   const timer = setTimeout(() => { timedOut = true; controller.abort() }, timeoutMs)
   try {
+    const body = { text, provider, model }
+    if (Array.isArray(context) && context.length) body.context = context
     const response = await fetchImpl(`api/${NS}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-dsh-prompt-optimizer': '1' },
-      body: JSON.stringify({ text, provider, model }),
+      body: JSON.stringify(body),
       signal: controller.signal,
     })
     let data
@@ -95,6 +97,17 @@ export async function requestOptimization({
     clearTimeout(timer)
     signal?.removeEventListener('abort', abort)
   }
+}
+
+const RESULT_LENGTH_FACTOR = 4
+const RESULT_LENGTH_SLACK = 2000
+
+export function implausibleResult(original, optimized) {
+  if (optimized.length > original.length * RESULT_LENGTH_FACTOR + RESULT_LENGTH_SLACK) return true
+  const text = optimized.trim()
+  if (text.startsWith('```') && text.endsWith('```') && !original.trim().startsWith('```')
+    && (text.match(/^```/gm)?.length ?? 0) === 2) return true
+  return false
 }
 
 const reasonKeys = {

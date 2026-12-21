@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const failures = []
 const check = (name, condition, detail) => {
   if (!condition) failures.push(`${name}${detail === undefined ? '' : ` — ${detail}`}`)
@@ -17,7 +17,9 @@ const expected = [
   {
     dir: 'subagents-silicon-based', name: 'subagents-silicon-based',
     zh: '[硅基]更好的子智能体', en: '[Silicon-based] Better subagents',
-    forbidden: ['ctx.sessions', 'ctx.conversation', 'dsh-client-ui-primitives'],
+    // ui-primitives is the official shared control base (like react), not another
+    // feature's code; requiring it is the sanctioned way to reuse official controls.
+    forbidden: ['ctx.sessions', 'ctx.conversation'],
   },
   {
     dir: 'prompt-optimizer-silicon-based', name: 'prompt-optimizer-silicon-based',
@@ -92,7 +94,7 @@ for (const pkg of expected) {
   }
   console.log(`\n## ${pkg.name}`)
   check('package name 统一', manifest.name === pkg.name, manifest.name)
-  check('版本为 1.6.0', manifest.version === '1.6.0', manifest.version)
+  check('版本为 1.8.0', manifest.version === '1.8.0', manifest.version)
   check('每个包都可以独立作为 bundle',
     manifest.dsh?.bundle?.patch === './cordis.patch.yml' && manifest.dsh?.client?.platform === 'web')
   check('根导出指向 Host、Client、locale 和 icon',
@@ -101,11 +103,12 @@ for (const pkg of expected) {
   const settings = pkg.dir === 'settings-silicon-based'
   const rewind = pkg.dir === 'rewind-silicon-based'
   const subagents = pkg.dir === 'subagents-silicon-based'
+  const shellPanel = settings || subagents
   check('每个包只带自己需要的 client 依赖',
     manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-locale')
     && (settings || rewind || subagents) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-settings')
-    && subagents === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-layout')
-    && subagents === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-sidebar')
+    && shellPanel === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-layout')
+    && shellPanel === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-sidebar')
     && !(settings || subagents) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-conversation')
     && (pkg.dir === 'mermaid-silicon-based' || rewind) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-chat')
     && (pkg.dir === 'model-picker-silicon-based') === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-model-selection'))

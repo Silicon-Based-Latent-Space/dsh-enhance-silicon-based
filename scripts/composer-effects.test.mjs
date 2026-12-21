@@ -1,4 +1,16 @@
-/** Exercise registered atmosphere slots and preferences in the standalone client. */
+/**
+ * composer-effects 插件测试:独立客户端的氛围槽位回调与偏好(节日开关、效果选择、粒子、存储同步)。
+ * 运行:node --test scripts/composer-effects.test.mjs
+  *
+ * 用例索引（7，供快速定位）：
+ *   1. 节日开关默认开启，非法值被拒绝
+ *   2. 未知效果 id 回退到默认落雪与冰霜
+ *   3. 选择跟随存储变更，只订阅 environment 键
+ *   4. 设置按注册顺序提供双语选项，每项可保存，查看设置不创建粒子
+ *   5. 无效配置回退到落雪，雪花与角霜分别按需创建并复用
+ *   6. 雨丝和近景水花按需创建，减少动态效果保留选择
+ *   7. 存储失败仍可关闭，跨窗口同步和高度监听均可释放
+ */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'

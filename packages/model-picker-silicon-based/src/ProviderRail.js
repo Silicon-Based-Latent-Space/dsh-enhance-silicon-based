@@ -1,5 +1,6 @@
 import React from 'react'
 import { isComposing } from './keyboard.js'
+import { syncModelPickerHost } from './preferences.js'
 
 const h = React.createElement
 
@@ -26,6 +27,7 @@ const writeRailWidth = (value) => {
   } catch {
     // Storage can be unavailable in a sandboxed realm; the current run still keeps the width.
   }
+  syncModelPickerHost()
 }
 
 // The width preference stays subscribed even while the popup is closed.

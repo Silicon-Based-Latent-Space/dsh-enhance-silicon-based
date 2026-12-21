@@ -1,4 +1,5 @@
 import React from 'react'
+import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { SubagentPicker } from './SubagentsSettings.js'
 import { routeKey } from './settings.js'
 import { PERMISSIONS } from './templates.js'
@@ -25,6 +26,8 @@ export function TemplatesManager({ active, store, t, controller, ...hooks }) {
   const [error, setError] = React.useState(null)
   const id = React.useId()
   const dialog = React.useRef(null)
+  const confirmDialog = React.useRef(null)
+  const confirmCancel = React.useRef(null)
   const nameInput = React.useRef(null)
   const list = React.useRef(null)
   const returnId = React.useRef(null)
@@ -39,6 +42,8 @@ export function TemplatesManager({ active, store, t, controller, ...hooks }) {
   const unauthorized = route => Boolean(route && allowed && !allowed.some(item => routeKey(item) === routeKey(route)))
   const invalidModel = !isDefault && unauthorized(editing?.model)
   const open = active && Boolean(editing)
+  const deletingItem = state.items.find(item => item.id === deleting)
+  const confirmOpen = active && Boolean(deletingItem)
   React.useLayoutEffect(() => {
     if (!open) return
     const modal = dialog.current
@@ -46,6 +51,13 @@ export function TemplatesManager({ active, store, t, controller, ...hooks }) {
     nameInput.current.focus({ preventScroll: true })
     return () => modal.close()
   }, [open])
+  React.useLayoutEffect(() => {
+    if (!confirmOpen) return
+    const modal = confirmDialog.current
+    modal.showModal()
+    confirmCancel.current.focus({ preventScroll: true })
+    return () => modal.close()
+  }, [confirmOpen])
   React.useLayoutEffect(() => {
     if (open && !busy && error === 'tplDuplicate') nameInput.current?.focus()
   }, [open, busy, error])
@@ -57,7 +69,7 @@ export function TemplatesManager({ active, store, t, controller, ...hooks }) {
     if (open && controller.catalog.getSnapshot().status === 'idle') void controller.catalog.load()
   }, [open, controller])
   React.useLayoutEffect(() => {
-    if (!active || editing || busy || returnId.current === null) return
+    if (!active || editing || deleting || busy || returnId.current === null) return
     const buttons = [...list.current.querySelectorAll('[data-template-action]')]
     const target = buttons.find(button => button.dataset.templateAction === returnId.current) ?? buttons[0]
     target?.focus()
@@ -121,7 +133,17 @@ export function TemplatesManager({ active, store, t, controller, ...hooks }) {
     if (item.id === DEFAULT_ID || store.getSnapshot().saving) return
     setError(null)
     returnId.current = item.id
-    try { await store.remove(item.id) } catch { setError('tplDeleteFailed') }
+    try {
+      await store.remove(item.id)
+      setDeleting(null)
+    } catch {
+      // Keep the confirmation open so the failure is visible in context.
+      setError('tplDeleteFailed')
+    }
+  }
+  const dismissDelete = () => {
+    if (store.getSnapshot().saving) return
+    setError(null)
     setDeleting(null)
   }
 
@@ -201,18 +223,44 @@ export function TemplatesManager({ active, store, t, controller, ...hooks }) {
         busy ? t('saving') : t('save'))))
   }
 
+  let confirm = null
+  if (deletingItem) {
+    confirm = h('dialog', {
+      ref: confirmDialog, className: 'sbs-tpl-dialog sbs-tpl-confirm', 'aria-modal': true,
+      'aria-labelledby': `${id}-delete-title`, 'aria-describedby': `${id}-delete-warning`, 'aria-busy': busy,
+      onCancel: event => { event.preventDefault(); dismissDelete() },
+      onKeyDown: event => {
+        if (event.key === 'Escape' && (event.repeat || event.nativeEvent.isComposing)) event.preventDefault()
+      },
+    },
+    h('header', { className: 'sbs-tpl-form-head' },
+      h('h2', { className: 'sbs-heading', id: `${id}-delete-title` }, t('tplDeleteTitle')),
+      h('button', { type: 'button', className: 'sbs-tpl-close', disabled: busy, onClick: dismissDelete, 'aria-label': t('tplClose') },
+        h('svg', { width: 16, height: 16, viewBox: '0 0 16 16', 'aria-hidden': true },
+          h('path', { d: 'M4 4l8 8M4 12l8-8', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' })))),
+    h('div', { className: 'sbs-tpl-form' },
+      h('p', { className: 'sbs-label' }, displayName(deletingItem)),
+      h('p', { className: 'sbs-hint', id: `${id}-delete-warning` }, t('tplDeleteWarning'))),
+    h('footer', { className: 'sbs-actions' },
+      error && h('p', { className: 'sbs-invalid', role: 'alert' }, t(error)),
+      h('button', { type: 'button', className: 'sbs-reset', ref: confirmCancel, disabled: busy, onClick: dismissDelete }, t('tplCancel')),
+      h('button', { type: 'button', className: 'sbs-save sbs-delete', disabled: busy, onClick: () => remove(deletingItem) },
+        busy ? t('saving') : t('tplConfirmDelete'))))
+  }
+
   return h('div', { className: 'sbs-tpl', ref: list, 'aria-busy': busy },
     h('div', { className: 'sbs-tpl-head' },
       h('h2', { className: 'sbs-heading' }, t('tplTitle')),
-      h('button', { type: 'button', className: 'sbs-save', 'data-template-action': '', 'aria-haspopup': 'dialog', disabled: busy, onClick: startCreate }, t('tplCreate'))),
+      h(Button, { variant: 'primary', size: 'sm', 'data-template-action': '', 'aria-haspopup': 'dialog', disabled: busy, onClick: startCreate }, t('tplCreate'))),
     editor,
+    confirm,
     !editing && error && h('p', { className: 'sbs-invalid', role: 'alert' }, t(error)),
     state.status === 'loading' && state.items.length === 0
       ? h('p', { className: 'sbs-notice', role: 'status' }, t('tplLoading')) : null,
     state.status === 'error'
       ? h('div', { className: 'sbs-catalog-error', role: 'alert' },
         h('span', null, t('tplLoadFailed')),
-        h('button', { type: 'button', disabled: busy, onClick: () => { void store.load() } }, t('retry'))) : null,
+        h(Button, { variant: 'ghost', size: 'sm', disabled: busy, onClick: () => { void store.load() } }, t('retry'))) : null,
     state.items.length === 0 && state.status === 'ready'
       ? h('p', { className: 'sbs-notice' }, t('tplEmpty')) : null,
     h('div', { className: 'sbs-tpl-list' },
@@ -225,13 +273,7 @@ export function TemplatesManager({ active, store, t, controller, ...hooks }) {
           h('p', { className: 'sbs-tpl-meta' },
             `${modelLabel(item)} · ${permissionLabel(t, item.permission)}`),
           unauthorized(item.model) && h('p', { className: 'sbs-invalid' }, t('tplUnauthorized'))),
-        deleting === item.id
-          ? h('div', { key: 'confirm', className: 'sbs-tpl-card-actions', onKeyDown: event => {
-            if (!busy && event.key === 'Escape') { event.stopPropagation(); setDeleting(null); returnId.current = item.id }
-          } },
-          h('button', { type: 'button', className: 'sbs-reset', autoFocus: true, disabled: busy, onClick: () => { returnId.current = item.id; setDeleting(null) } }, t('tplCancel')),
-          h('button', { type: 'button', className: 'sbs-reset sbs-delete', disabled: busy, onClick: () => { void remove(item) } }, t('tplConfirmDelete')))
-          : h('div', { className: 'sbs-tpl-card-actions' },
-            h('button', { type: 'button', className: 'sbs-reset', 'data-template-action': item.id, 'aria-haspopup': 'dialog', 'aria-label': `${t('tplEdit')} ${displayName(item)}`, disabled: busy || (item.id === DEFAULT_ID && modelsPending), onClick: () => startEdit(item) }, t('tplEdit')),
-            item.id !== DEFAULT_ID && h('button', { type: 'button', className: 'sbs-reset', 'aria-label': `${t('tplDelete')} ${item.name}`, disabled: busy, onClick: () => { setError(null); setDeleting(item.id) } }, t('tplDelete')))))))
+        h('div', { className: 'sbs-tpl-card-actions' },
+          h(Button, { variant: 'ghost', size: 'sm', 'data-template-action': item.id, 'aria-haspopup': 'dialog', 'aria-label': `${t('tplEdit')} ${displayName(item)}`, disabled: busy || (item.id === DEFAULT_ID && modelsPending), onClick: () => startEdit(item) }, t('tplEdit')),
+          item.id !== DEFAULT_ID && h(Button, { variant: 'ghost', size: 'sm', 'aria-haspopup': 'dialog', 'aria-label': `${t('tplDelete')} ${item.name}`, disabled: busy, onClick: () => { setError(null); returnId.current = item.id; setDeleting(item.id) } }, t('tplDelete')))))))
 }

@@ -14,22 +14,9 @@
   outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary));
   outline-offset: 1px;
 }
-.sbs-tabs {
-  display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;
-  box-sizing: border-box; max-width: 100%; overflow-x: auto;
-  margin: 8px 0 24px; padding: 4px; border-radius: var(--dsw-radius-lg);
-  background: var(--dsw-alias-bg-module-platform);
-}
-.sbs-tabs button {
-  min-height: 34px; min-width: 0; padding: 0 12px; border: none;
-  border-radius: var(--dsw-radius-md); background: transparent;
-  color: var(--dsw-alias-label-secondary); font: inherit; font-size: 14px; line-height: 20px; cursor: pointer;
-}
-.sbs-tabs button:hover { color: var(--dsw-alias-label-primary); }
-.sbs-tabs button[aria-selected='true'] {
-  color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-3);
-  box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l3); font-weight: 500;
-}
+/* Tablist placement only; markup, indicator and keyboard walk come from the
+   official SegmentedTabs primitive. */
+.sbs-tablist { display: inline-grid; max-width: 100%; margin: 8px 0 24px; }
 .sbs-tpl, .sbs-tpl-form { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .sbs-tpl-head, .sbs-tpl-form-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sbs-tpl-dialog {
@@ -42,6 +29,9 @@
   box-shadow: var(--dsw-elevation-prominent); font: inherit; pointer-events: auto;
 }
 .sbs-tpl-dialog[open] { display: flex; flex-direction: column; }
+.sbs-tpl-confirm { width: min(420px, 100% - 24px); }
+.sbs-tpl-confirm .sbs-tpl-form { gap: 6px; padding-bottom: 12px; }
+.sbs-save.sbs-delete { background: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-label-primary-foreground); }
 .sbs-tpl-dialog::backdrop { background: var(--dsw-alias-bg-mask-1); backdrop-filter: var(--dsw-mask-blur); pointer-events: auto; }
 .sbs-tpl-form-head { flex: none; padding: 14px var(--sbs-gutter) 10px; }
 .sbs-tpl-form-head .sbs-heading { font-size: 16px; font-weight: 500; }
@@ -50,7 +40,9 @@
   border: none; border-radius: var(--dsw-radius-md); background: transparent;
   color: var(--dsw-alias-label-secondary); cursor: pointer;
 }
-.sbs-tpl-close:enabled:hover { background: var(--dsw-alias-interactive-bg-hover); }
+@media (hover: hover) {
+  .sbs-tpl-close:enabled:hover { background: var(--dsw-alias-interactive-bg-hover); }
+}
 .sbs-tpl-form {
   min-height: 0; padding: 6px var(--sbs-gutter) 16px; gap: 8px;
   overflow-y: auto; overscroll-behavior: contain; container-type: inline-size;
@@ -263,24 +255,6 @@
 }
 .sbs-toggle-label { flex: 1; min-width: 0; }
 .sbs-model-field { flex: 1 1 220px; min-width: 0; max-width: 100%; display: flex; justify-content: flex-end; }
-.sbs-switch {
-  box-sizing: border-box; position: relative; flex: 0 0 auto;
-  width: 36px; height: 20px; padding: 2px;
-  border: 0; border-radius: 999px; corner-shape: round;
-  background: var(--dsw-alias-border-l3); cursor: pointer;
-}
-.sbs-switch[aria-checked='true'] { background: var(--dsw-alias-brand-primary); }
-.sbs-switch:disabled { cursor: default; opacity: 0.5; }
-.sbs-switch:focus-visible {
-  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
-  outline-offset: 2px;
-}
-.sbs-thumb {
-  display: block; width: 16px; height: 16px; border-radius: 50%; corner-shape: round;
-  background: var(--dsw-alias-label-primary-foreground); transition: transform 120ms ease;
-}
-.sbs-switch[aria-checked='false'] .sbs-thumb { background: var(--dsw-alias-switch-thumb); }
-.sbs-switch[aria-checked='true'] .sbs-thumb { transform: translateX(16px); }
 .sbs-selection { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .sbs-catalog-error {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -311,7 +285,6 @@
 }
 .sbs-reset:disabled, .sbs-avatar-chip:disabled { opacity: 0.5; cursor: default; }
 @container (max-width: 460px) {
-  .sbs-tabs { grid-auto-columns: auto; }
   .sbs-choice-row { flex-direction: column; gap: 8px; }
   .sbs-choice-row .sbs-model-field { flex: none; width: 100%; justify-content: flex-start; }
   .sbs-choice-row .sbs-control { margin-inline-start: 0; }
@@ -322,7 +295,4 @@
   .sbs-tpl-card-actions { width: 100%; justify-content: flex-end; }
   .sbs-tpl-head, .sbs-tpl-form-head { flex-wrap: wrap; }
   .sbs-failed { flex-basis: 100%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sbs-thumb { transition: none; }
 }

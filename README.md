@@ -9,7 +9,7 @@
 
 **简体中文** · [English](./README.en.md)
 
-![版本](https://img.shields.io/badge/version-1.6.0-4c6ef5?style=flat-square)
+![版本](https://img.shields.io/badge/version-1.8.0-4c6ef5?style=flat-square)
 ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.4-5f3dc4?style=flat-square)
 
 </div>
@@ -27,7 +27,7 @@
 | ✨ [提示词优化](./packages/prompt-optimizer-silicon-based/) | 点击发送按钮左侧的魔法棒，把输入框里的提示词改写得更清晰。 |
 | 💬 [输入预测](./packages/composer-predict-silicon-based/) | 助手回复后，在空输入框预览下一条消息。按 `Tab` 填入可编辑草稿。 |
 | ❄️ [氛围](./packages/composer-effects-silicon-based/) | 为输入框添加落雪、冰霜等动效。 |
-| ⚙️ [DSH 硅基配置](./packages/settings-silicon-based/) | 在一个页面管理各插件的设置。 |
+| ⚙️ [DSH 硅基配置](./packages/settings-silicon-based/) | 在一个页面管理各插件的设置；可从设置对话框或主界面侧栏「DSH 硅基配置」打开。 |
 | 🗑️ [删除会话](./packages/delete-session-silicon-based/) | 永久删除本地会话记录，**无法撤销**。 |
 
 <details>
@@ -98,16 +98,16 @@
 ## 数据与边界
 
 - 插件不增加第三方服务、账号或遥测。模型选择器沿用 DSH 已有的模型目录和 `/model` 状态。回溯插件在本地运行，无需调用模型。
-- 提示词优化会把你点击时的草稿文本发送给当前模型，或在「DSH 硅基配置 → 通用 → 提示词优化」中指定的模型。结果只写回输入框，不会自动发送，也不会新建对话。优化偏好保存在浏览器 `localStorage`。暂只支持纯文本草稿，结果返回前草稿若被修改则不会覆盖。
+- 提示词优化会把你点击时的草稿文本发送给当前模型，或在「DSH 硅基配置 → 通用 → 提示词优化」中指定的模型。默认不发送对话上下文；开启「参考当前对话」后，还会发送按设置（1–20 轮、最多 200–20,000 字符）在本地截取的最近几轮用户/助手纯文本，不含工具输出、附件和思考内容。结果只写回输入框，不会自动发送，也不会新建对话。优化偏好由「DSH 硅基配置」统一持久化到 `~/.dsh/silicon-based/settings-silicon-based/config-prompt-optimizer-silicon-based.json`，浏览器 `localStorage` 仅作缓存。暂只支持纯文本草稿，结果返回前草稿若被修改则不会覆盖。
 - 输入预测默认跟随当前会话。可在「DSH 硅基配置 → 通用 → 输入预测 → 输入预测使用的模型」单独选择模型，不影响主对话。每次预测会将近期用户和助手的对话文本发给所选模型，额外调用一次。指定模型调用失败时会跳过本次预测。模型选择保存在浏览器 `localStorage`，开关沿用独立版偏好。建议只缓存在页面内存中，不会自动发送。请先停用独立版，避免重复调用。
 - 回溯插件从启用检查点起，在当前 DSH 配置目录下的 `rewind-silicon-based` 中保存本地 SQLite 快照。快照可能包含敏感文本。仅支持当前工作区内通过 DSH 文件工具写入、编辑、移动或删除的普通 UTF-8 文件，单文件不超过 4 MiB。命令行、外部编辑、符号链接、远程文件和二进制文件不在恢复范围内。检查点过期或记录不完整时无法恢复相应区间。
 - 删除仅支持使用绝对路径的本地 JSONL 存储（含 Zstd 压缩）。插件逐个移除会话日志，并尝试清理锁文件和空目录。遇到未知文件、符号链接、其他实例的写锁或无法确认活动状态时会停止。
 - DSH 尚未提供正式删除接口。其他窗口、内存中的会话和搜索索引可能暂时保留旧内容。若删除结果未知，请先刷新列表核对。
 - 模型选择器的供应商栏宽度和图标开关、环境氛围的选择、左下角菜单的「DSH 硅基菜单 / 原版菜单」选择和 Mermaid 显示偏好保存在浏览器 `localStorage`。
-- 「DSH 硅基配置 → 通用 → 自动审查」中的「关闭[自动审查]确认弹窗」开关默认关闭，偏好保存在浏览器 `localStorage`。启用后，从访问模式菜单或 `/permission` 切换到自动审查会直接生效，不再显示实验风险确认；完全权限的确认不受影响。
+- 「DSH 硅基配置 → 通用 → 自动审查」中的「关闭[自动审查]确认弹窗」开关默认关闭，偏好由「DSH 硅基配置」统一持久化。启用后，从访问模式菜单或 `/permission` 切换到自动审查会直接生效，不再显示实验风险确认；完全权限的确认不受影响。
 - Mermaid 13 在本地 Web Worker 中生成静态 SVG，禁用交互链接与外部图片。单图上限为 50,000 个 UTF-16 代码单元、500 个节点、600 条边，超限或绘制超过 10 秒时回退至源码。图表主题以插件设置为准。
 - 模型选择器会替换 DSH 自带的模型菜单。需要使用原生菜单中的 Agent Team 设置或其他插件添加的菜单项时，请先停用模型选择器。
-- 更好的子智能体替换官方设置页，沿用 `subagent` 和 `subagent-model-selection-settings` 配置。模板存放在当前 DSH 配置目录的 JSON 存储中。停用后如官方页面未恢复，请刷新或重启 DSH。
+- 更好的子智能体替换官方设置页，沿用 `subagent` 和 `subagent-model-selection-settings` 配置。模板独立持久化到 `~/.dsh/silicon-based/config-subagents-silicon-based.json`，不依赖「DSH 硅基配置」是否启用；旧版 `storages/silicon_subagents.json` 会在首次加载时一次性迁入。停用后如官方页面未恢复，请刷新或重启 DSH。
 - 插件接管内置 Standard、Cordis 和 PTC 预设已开放的委派、模型发现和控制工具。Chat、Minimal 和第三方预设保持原样。会话内的浏览、停止、续聊和后台执行仍由 DSH 提供。PTC 工具查询依赖 DSH 0.3.0-rc.4 的内部接口，升级时需复验。
 
 ## 项目结构
@@ -133,7 +133,7 @@ dsh-enhance-silicon-based/
 
 ## 开发
 
-构建 Mermaid 需要 Node.js 20 或更高版本。客户端已内置绘图引擎，安装构建好的插件无需单独安装 Mermaid。回溯测试使用内置 `node:sqlite`，建议使用 Node.js 24。在 DSH 桌面版提供的环境中可额外运行 `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/test-rewind-*.mjs`，用临时目录验证实际宿主模块。
+构建 Mermaid 需要 Node.js 20 或更高版本。客户端已内置绘图引擎，安装构建好的插件无需单独安装 Mermaid。回溯测试使用内置 `node:sqlite`，建议使用 Node.js 24。在 DSH 桌面版提供的环境中可额外运行 `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/rewind.test.mjs scripts/subagents.test.mjs`，用临时目录验证实际宿主模块。
 
 ```sh
 npm ci
@@ -142,6 +142,16 @@ npm test
 ```
 
 修改各插件 `src/` 下的客户端源码时，可用 `npm run dev` 自动构建。提交时请带上生成的 `client.js`。
+
+提示词优化带有一组 28 条草稿的确定性评测（模糊、已清晰、代码、约束、缺信息、长草稿和注入）：
+
+```sh
+node scripts/prompt-optimizer-eval.mjs list
+node scripts/prompt-optimizer-eval.mjs dump > eval-input.json
+node scripts/prompt-optimizer-eval.mjs score results.json
+```
+
+`results.json` 是 `[{ "id": "...", "output": "..." }]` 或 `{ "<id>": "..." }`。评测脚本不调用模型：先用 `dump` 导出草稿，让真实的优化模型改写后填入 `output`，再运行 `score`。
 
 ### 注册插件设置
 
@@ -158,6 +168,21 @@ ctx.inject(['siliconSettings'], child => {
 ```
 
 独立标签页使用 `registerTab`，宿主开关可用 `form` 配合 `switches`。`child.effect` 在卸载时移除注册。整个页面由配置插件绘制，旧的 `Content` 自绘入口已移除。请一并更新配置插件和接入插件。
+
+## 鸣谢·开源项目
+
+本项目使用或分发以下开源项目：
+
+- DeepSeek Harness（DSH 官方）：插件宿主与共享 UI/API
+- [React](https://github.com/facebook/react)：插件界面
+- [Mermaid](https://github.com/mermaid-js/mermaid)（含 [@mermaid-js/diagram-sankey](https://github.com/mermaid-js/mermaid/tree/develop/packages/diagram-sankey)）：对话图表渲染
+- [DOMPurify](https://github.com/cure53/DOMPurify)：渲染内容清理
+- [esbuild](https://github.com/evanw/esbuild)：客户端构建
+- Schemastery（DSH 官方 vendor）：插件配置 schema
+- [思源宋体 Source Han Serif](https://github.com/adobe-fonts/source-han-serif)：按需下载的字体风格（SIL OFL 1.1）
+- [霞鹜文楷 LXGW WenKai](https://github.com/lxgw/LxgwWenKai)：按需下载的字体风格（SIL OFL 1.1）
+
+字体许可证见 [Source Han Serif](./packages/settings-silicon-based/assets/SourceHanSerif-LICENSE.txt) 与 [LXGW WenKai](./packages/settings-silicon-based/assets/LXGWWenKai-LICENSE.txt)；其他项目适用各自仓库中的许可证。
 
 ## 许可证
 

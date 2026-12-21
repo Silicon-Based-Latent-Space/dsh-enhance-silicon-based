@@ -1,0 +1,45 @@
+/* Downloaded on demand from the projects' GitHub latest releases by the Host
+   plugin and served by /api/settings-silicon-based/font. The font-family aliases
+   are referenced only by the conversation prose rules below. */
+@font-face {
+  font-family: 'SBC Source Han Serif';
+  src: url('/api/settings-silicon-based/font?id=source-han-serif&file=1') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'SBC LXGW WenKai';
+  src: url('/api/settings-silicon-based/font?id=lxgw-wenkai&file=1') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+html[data-sbc-font-style='source-han-serif'] {
+  --sbc-font-serif: 'SBC Source Han Serif', 'Source Han Serif SC', 'Source Han Serif CN',
+    'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+}
+
+html[data-sbc-font-style='lxgw-wenkai'] {
+  --sbc-font-serif: 'SBC LXGW WenKai', 'LXGW WenKai', 'LXGW WenKai Screen',
+    'Songti SC', 'SimSun', serif;
+}
+
+/* Only prose in conversation messages follows the chosen font. The selectors
+   use the chat surface's stable data attributes; code, tool rows and other
+   conversation chrome keep the host font stack. */
+html[data-sbc-font-style] [data-chat-flow] [data-message-bubble],
+html[data-sbc-font-style] [data-chat-flow]
+  :is([data-chat-group-part='response'], [data-chat-group-part='reasoning'])
+  :where(p, li, blockquote, td, dt, dd, summary, figcaption) {
+  font-family: var(--sbc-font-serif);
+  font-weight: 500;
+}
+
+html[data-sbc-font-style] [data-chat-flow]
+  :is([data-chat-group-part='response'], [data-chat-group-part='reasoning'])
+  :where(h1, h2, h3, h4, h5, h6, th) {
+  font-family: var(--sbc-font-serif);
+}

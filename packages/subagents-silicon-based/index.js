@@ -3,7 +3,7 @@
 import { createTemplateRegistry, route } from './host/templates.js'
 import { registerToolsPerAgent } from './host/tools.js'
 
-export const inject = ['connection', 'storage', 'tools', 'subagents', 'agents', 'systemPrompt']
+export const inject = ['connection', 'tools', 'subagents', 'agents', 'systemPrompt']
 
 export function apply(ctx) {
   const registry = createTemplateRegistry(ctx)

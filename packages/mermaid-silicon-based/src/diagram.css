@@ -70,7 +70,9 @@
 @media (pointer: coarse) {
   .smm-bar button, .smm-card .smm-reset { min-width: 40px; min-height: 40px; }
 }
-.smm-bar button:enabled:hover { background: var(--smm-hover); color: var(--dsw-alias-label-primary); }
+@media (hover: hover) {
+  .smm-bar button:enabled:hover { background: var(--smm-hover); color: var(--dsw-alias-label-primary); }
+}
 .smm-bar .smm-tabs button[aria-pressed=true] {
   background: var(--dsw-alias-markdown-code-segment-selected, var(--dsw-alias-bg-base));
   color: var(--dsw-alias-label-primary);
@@ -120,7 +122,9 @@
   cursor: pointer;
 }
 .smm-percent { color: var(--dsw-alias-label-secondary); margin-inline-end: 3px; }
-.smm-reset:hover { background: var(--dsw-alias-bg-layer-2); }
+@media (hover: hover) {
+  .smm-reset:hover { background: var(--dsw-alias-bg-layer-2); }
+}
 /* Chat can be narrow inside a wide desktop window with split panes. */
 @container (max-width: 440px) {
   /* Make room for 1:1 before we know whether the diagram needs it. */

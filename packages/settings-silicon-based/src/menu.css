@@ -1,102 +1,23 @@
-.sbc-control {
-  position: relative;
-  anchor-scope: --sbc-anchor;
-  max-width: 100%;
-  margin-inline-start: auto;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-}
-
 .sbc-select {
-  anchor-name: --sbc-anchor;
-  min-width: 0;
-  overflow-wrap: anywhere;
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  min-height: 36px;
+  height: 36px;
+  max-width: 100%;
   padding: 0 14px;
   border: none;
   border-radius: var(--dsw-radius-md);
   background: var(--dsw-alias-bg-module-platform);
-  color: var(--dsw-alias-label-primary);
   font: inherit;
   font-size: 14px;
   line-height: 22px;
+  color: var(--dsw-alias-label-primary);
   cursor: pointer;
 }
 
 .sbc-select:disabled { opacity: 0.5; cursor: default; }
-.sbc-control svg { flex: none; }
-
-.sbc-menu {
-  position: absolute;
-  inset: calc(100% + 4px) 0 auto auto;
-  z-index: 100;
-  box-sizing: border-box;
-  width: max-content;
-  min-width: min(144px, 100vw - 24px);
-  max-width: min(360px, 100vw - 24px);
-  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));
-  overflow: auto;
-  margin: 0;
-  padding: 4px;
-  border: 0;
-  border-radius: var(--dsw-radius-lg);
-  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
-  box-shadow: var(--dsw-elevation-prominent);
-  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));
-  backdrop-filter: var(--dsw-menu-backdrop-filter, none);
-  color: var(--dsw-alias-label-primary);
-}
-
-.sbc-menu[popover] {
-  position: fixed;
-  position-anchor: --sbc-anchor;
-  --sbc-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));
-  inset: max(var(--sbc-window-top), anchor(bottom) + 4px) max(12px, anchor(right)) 12px 12px;
-  justify-self: end;
-  align-self: start;
-  height: fit-content;
-  position-try-fallbacks: --sbc-above, --sbc-window;
-}
-
-@position-try --sbc-above {
-  top: var(--sbc-window-top);
-  bottom: max(12px, anchor(top) + 4px);
-  align-self: end;
-}
-@position-try --sbc-window {
-  inset: var(--sbc-window-top) 12px 12px;
-  align-self: center;
-}
-
-.sbc-menu button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  text-align: start;
-  overflow-wrap: anywhere;
-  gap: 6px;
-  width: 100%;
-  min-height: 34px;
-  padding: 6px 8px;
-  border: none;
-  border-radius: var(--dsw-radius-md);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 13px;
-  line-height: 20px;
-  cursor: pointer;
-}
-
-.sbc-menu button:focus-visible {
-  background: var(--dsw-alias-interactive-bg-hover);
-  outline: none;
-}
+.sbc-select svg { flex: none; }
 
 @media (hover: hover) {
-  .sbc-select:enabled:hover, .sbc-menu button:hover { background: var(--dsw-alias-interactive-bg-hover); }
+  .sbc-select:enabled:hover { background: var(--dsw-alias-interactive-bg-hover); }
 }

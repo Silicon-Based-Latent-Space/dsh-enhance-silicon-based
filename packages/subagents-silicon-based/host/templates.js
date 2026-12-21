@@ -4,6 +4,7 @@
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { DEFAULT_DESCRIPTION, DEFAULT_ID, DEFAULT_NAME } from './default.js'
+import { createTemplateFile } from './config-file.js'
 
 export const NS = 'subagents-silicon-based'
 export const PERMISSIONS = ['workspace-write', 'auto-review', 'danger-full-access']
@@ -86,7 +87,7 @@ function readTemplates(records) {
   return templates
 }
 
-export function createTemplateRegistry(ctx) {
+export function createTemplateRegistry(ctx, options = {}) {
   let unit = null
   let cache = new Map()
   let pending = Promise.resolve()
@@ -105,9 +106,7 @@ export function createTemplateRegistry(ctx) {
   }
 
   async function openUnit() {
-    const backend = ctx.get('storage')?.backend?.get('json')
-    if (!backend?.kv) throw failure('unavailable')
-    unit = await backend.kv.open({ name: 'silicon_subagents', version: 1, tables: [TABLE], hasGlobal: false })
+    unit = createTemplateFile(options)
     try {
       const { tables } = await unit.loadAll()
       cache = readTemplates(tables[TABLE])
@@ -118,10 +117,10 @@ export function createTemplateRegistry(ctx) {
     publish()
   }
 
-  // DSH permits one live handle and leaves ordering of whole-file writes to us.
-  // Serialize the read/modify/write as a unit, including name checks and teardown.
+  // Serialize the read/modify/write of the single config file, including name
+  // checks and teardown, so concurrent edits never interleave a whole-file write.
   function enqueue(operation) {
-    if (closing) return Promise.reject(failure('unavailable'))
+    if (closing) return Promise.reject(failure('closed'))
     const result = pending.then(async () => {
       if (!unit) await openUnit()
       return operation?.()
@@ -205,7 +204,8 @@ export function createTemplateRegistry(ctx) {
 
 export function route(registry) {
   const json = (status, body) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
-  const statuses = new Map([['invalid', 400], ['protected', 403], ['not-found', 404], ['duplicate-name', 409], ['unavailable', 503]])
+  const statuses = new Map([['invalid', 400], ['protected', 403], ['not-found', 404], ['duplicate-name', 409],
+    ['malformed', 422], ['too-large', 413], ['closed', 503], ['unavailable', 503]])
   return {
     // Exact Connection routes are dispatched only for an authenticated owner.
     path: `/api/${NS}/templates`, methods: ['GET', 'POST'], requestBody: 'buffered',
@@ -229,7 +229,7 @@ export function route(registry) {
         if (body.action === 'remove') { await registry.remove(body.id); return json(200, { ok: true }) }
         return json(400, { ok: false, code: 'invalid' })
       } catch (error) {
-        const code = ['backend-not-found', 'closed'].includes(error?.code) ? 'unavailable' : error?.code
+        const code = error?.code === 'backend-not-found' ? 'unavailable' : error?.code
         if (statuses.has(code)) return json(statuses.get(code), { ok: false, code })
         return json(500, { ok: false, code: 'failed' })
       }

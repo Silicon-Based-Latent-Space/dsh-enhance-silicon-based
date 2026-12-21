@@ -1,4 +1,5 @@
 import { resolveEffect } from './effects/registry.js'
+import { createHostConfig } from '../../settings-silicon-based/src/host-config.js'
 
 const storageKey = 'dsh.silicon-based.composer-effects.environment'
 const listeners = new Set()
@@ -51,4 +52,23 @@ export function writeComposerEffect(value) {
     sessionEffect = next
   }
   notify()
+  composerHostConfig.sync()
 }
+
+function applyHostPreference(data) {
+  const next = resolveEffect(data?.environment)
+  try {
+    window.localStorage.setItem(storageKey, next.id)
+    sessionEffect = undefined
+  } catch {
+    sessionEffect = next
+  }
+  notify()
+}
+
+const composerHostConfig = createHostConfig({
+  id: 'composer-effects-silicon-based',
+  defaults: { environment: resolveEffect().id },
+  collect: () => ({ environment: readComposerEffect().id }),
+  apply: applyHostPreference,
+})

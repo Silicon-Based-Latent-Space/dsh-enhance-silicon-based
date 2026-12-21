@@ -7,8 +7,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
 import { fileURLToPath } from 'node:url'
+import { clientRequire } from '../primitives-stub.mjs'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const failures = []
 const check = (name, condition, detail) => {
   if (!condition) failures.push(`${name}${detail === undefined ? '' : ` — ${detail}`}`)
@@ -42,7 +43,7 @@ const cases = [
   {
     dir: 'settings-silicon-based',
     name: 'settings-silicon-based',
-    slots: ['settings.section', 'settings.section.icon'],
+    slots: ['main', 'settings.section', 'settings.section.icon', 'sidebar.panellist'],
     menus: 0,
   },
   {
@@ -80,10 +81,7 @@ for (const expected of cases) {
   let mod
   const react = { createElement: (type, props, ...children) => ({ type, props, children }) }
   try {
-    mod = definition.factory(id => {
-      if (id !== 'react') throw new Error(`Unexpected runtime dependency ${id}`)
-      return react
-    })
+    mod = definition.factory(id => clientRequire(react, id))
   } catch (error) {
     check(`${expected.dir}: factory 可执行`, false, error.message)
     continue
@@ -128,6 +126,24 @@ for (const expected of cases) {
             check('子智能体入口对应独立的本地化面板', options.key === expected.name && options.locale === expected.name)
             const page = component({ t: ctx.locale.bind(expected.name), useMobile: () => true })
             check('子智能体面板渲染移植的设置页', typeof page.type === 'function')
+          }
+        }
+        if (expected.name === 'settings-silicon-based') {
+          if (options.name === 'sidebar.panellist') {
+            check('DSH 硅基配置入口位于子智能体之后', options.id === expected.name
+              && options.order === 6 && options.label() === 'title')
+            const icon = component({ size: 16, active: false })
+            check('配置侧栏使用插件图标', icon.type === 'img' && icon.props.src.startsWith('data:image/svg+xml')
+              && icon.props.width === 16 && icon.props.height === 16 && icon.props.alt === '')
+          } else if (options.name === 'main') {
+            check('DSH 硅基配置有主面板入口', options.key === expected.name && options.locale === expected.name)
+            const page = component({
+              t: ctx.locale.bind(expected.name), useMediaQuery: () => false,
+              useDocumentPortal: () => 'portal', useDocumentViewport: () => ({ width: 1024, height: 768 }),
+              useMobile: () => false,
+            })
+            const view = page.type(page.props)
+            check('配置主面板复用同一设置页', view.type === 'div' && view.props.className === 'sbc-main')
           }
         }
         if (expected.name === 'mermaid-silicon-based') {

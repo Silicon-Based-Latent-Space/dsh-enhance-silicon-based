@@ -1,9 +1,17 @@
 import React from 'react'
+import { Button, IconSlidersTwoOutlineRegular, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import logo from '../icon.svg'
 import { appearanceGroups, extendMenu, followAccountLauncher, placeChoices } from './launcher.js'
 import { menuPreferences } from './preferences.js'
+import {
+  downloadFont, fontStylePreferences, getFontState, getFontStatus, installFontStyle, loadFontFamily, setFontStyle,
+} from './font-style.js'
+import fontCss from './font-style.css'
+import previewCss from './font-preview.css'
 import styles from './appearance.css'
 
 const h = React.createElement
+const PROJECT_URL = 'https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based'
 const icons = {
   appearance: 'M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1v12a6 6 0 0 1 0-12Z',
   light: 'M11.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1m8 8 1 1M3 13l1-1m8-8 1-1',
@@ -11,6 +19,8 @@ const icons = {
   system: 'M3 2h10q1.5 0 1.5 1.5v6Q14.5 11 13 11H3q-1.5 0-1.5-1.5v-6Q1.5 2 3 2ZM8 11v3m-3 0h6',
   check: 'M2.5 8.2 6 11.7 13.5 4',
   language: 'M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0ZM1 8h14M8 1C4 4 4 12 8 15c4-3 4-11 0-14Z',
+  font: 'M3 3h10M8 3v10M5.5 13h5',
+  textSize: 'M2 4h6M5 4v9M8.5 8 10.5 6 12.5 8M10.5 6v7',
   next: 'm6 3 5 5-5 5',
   back: 'm10 3-5 5 5 5',
 }
@@ -35,6 +45,35 @@ function walk(event, rows) {
   event.stopPropagation()
   rows[next].focus()
   return true
+}
+
+const FONT_DOWNLOAD_MB = { 'source-han-serif': 66, 'lxgw-wenkai': 25 }
+
+function FontDownloadDialog({ download, t, onConfirm, onCancel }) {
+  const name = download.id === 'source-han-serif' ? t('fontSourceHanSerif') : t('fontLxgwWenkai')
+  const busy = download.phase === 'downloading'
+  const failed = download.phase === 'error'
+  const cancel = busy ? () => {} : onCancel
+  const received = Math.max(0, Number(download.progress?.received) || 0)
+  const total = Math.max(0, Number(download.progress?.total) || 0)
+  const percent = total > 0 ? Math.min(100, Math.round((received / total) * 100)) : 0
+  const footer = failed
+    ? [h(Button, { key: 'cancel', onClick: cancel }, t('fontDownloadCancel')),
+       h(Button, { key: 'retry', variant: 'primary', 'data-modal-autofocus': '', onClick: onConfirm }, t('fontDownloadRetry'))]
+    : busy ? undefined
+      : [h(Button, { key: 'cancel', onClick: cancel }, t('fontDownloadCancel')),
+         h(Button, { key: 'confirm', variant: 'primary', 'data-modal-autofocus': '', onClick: onConfirm }, t('fontDownloadConfirm'))]
+  return h(Modal, {
+    open: true, onClose: cancel, title: t('fontDownloadTitle'), closeLabel: t('close'), footer,
+    description: t('fontDownloadSize', { name, size: FONT_DOWNLOAD_MB[download.id] ?? '' }),
+  },
+  busy && h('div', { className: 'sbc-font-progress' },
+    h('div', {
+      role: 'progressbar', 'aria-label': t('fontDownloadTitle'), 'aria-valuemin': 0,
+      'aria-valuemax': 100, 'aria-valuenow': percent, 'aria-valuetext': `${percent}%`,
+    }, h('div', { className: 'sbc-font-progress-fill', style: { width: `${percent}%` } })),
+    h('p', { className: 'sbc-font-progress-text' }, `${t('fontDownloading')} ${percent}%`)),
+  failed && h('p', { role: 'alert', className: 'sbc-font-download-error' }, t('fontDownloadFailed')))
 }
 
 function AppearanceGroups({ groups }) {
@@ -131,7 +170,7 @@ function AppearanceGroups({ groups }) {
   }
 
   return h('div', { className: 'sbc-appearance' },
-    h('style', null, styles),
+    h('style', null, styles + '\n' + previewCss),
     !open?.page && groups.map(({ id: key, label }, index) => h('button', {
       key, type: 'button', role: 'menuitem', ref: node => { triggers.current[index] = node },
       'aria-haspopup': 'menu', 'aria-expanded': open?.index === index,
@@ -143,7 +182,8 @@ function AppearanceGroups({ groups }) {
         else if (walk(event, triggers.current)) setOpen(null)
       },
       onClick() { cancelHover(); setOpen({ index, enter: true }) },
-    }, icon(key === 'mode' ? 'appearance' : 'language'), h('span', null, label), icon('next'))),
+    }, icon(key === 'mode' ? 'appearance' : key === 'fontStyle' ? 'font' : key === 'textSize' ? 'textSize' : 'language'),
+    h('span', null, label), icon('next'))),
     group && h('div', {
       key: `${group.id}-${!!open.page}`, ref: panel, role: 'menu', id, 'aria-label': group.label,
       className: 'sbc-choices', popover: open.page ? undefined : 'manual', onKeyDown: navigate,
@@ -152,25 +192,37 @@ function AppearanceGroups({ groups }) {
     open.page && h('button', { type: 'button', role: 'menuitem', onClick: back }, icon('back'), group.label),
     group.choices.map(choice => h('button', {
       key: choice.id, type: 'button', role: 'menuitemradio', 'aria-checked': choice.selected,
-      onClick: choice.select,
-    }, choice.icon && icon(choice.icon), h('span', null, choice.label), choice.selected && icon('check')))))
+      onClick() { choice.select(); if (group.id === 'fontStyle') setOpen(null) },
+    }, choice.icon && icon(choice.icon),
+    h('span', { className: choice.preview ? `sbc-font-preview-${choice.preview}` : undefined }, choice.label),
+    choice.selected && icon('check')))))
 }
 
-function appearanceMenu(ctx, t, preference, menu) {
+function appearanceMenu(ctx, t, preference, fontStyle, selectFontStyle, fontSize, menu) {
   const appearance = {
-    id: 'silicon.appearance', label: ctx.locale.bind('settings.theme')('appearance.title'), icon: icon('appearance'),
+    id: 'silicon.appearance', label: ctx.locale.bind('settings.theme')('appearance.title'),
+    icon: h(IconSlidersTwoOutlineRegular, { size: 14 }),
     // Stock submenu entries are leaf buttons. Use its presentation container
     // to host both triggers and the next level without nesting buttons.
     submenu: [{ type: 'label', id: 'groups', text: h(AppearanceGroups, {
-      groups: appearanceGroups(ctx, preference, t),
+      groups: appearanceGroups(ctx, preference, t, fontStyle, selectFontStyle, fontSize),
     }) }],
   }
-  return extendMenu(menu, appearance)
+  const project = {
+    id: 'silicon.project', label: t('projectLabel'),
+    icon: h('img', {
+      src: logo, width: 14, height: 14, alt: '', draggable: false,
+      style: { display: 'block', objectFit: 'contain' },
+    }),
+    onSelect: () => window.open(PROJECT_URL, '_blank', 'noopener,noreferrer'),
+  }
+  return extendMenu(menu, appearance, [project])
 }
 
 export function installAppearance(ctx, t) {
   const { slots } = ctx
-  if (!slots.entries || !slots.subscribe) return
+  const stopFontStyle = installFontStyle(fontCss)
+  if (!slots.entries || !slots.subscribe) return stopFontStyle
   let remove
   function sync() {
     const enabled = menuPreferences.getSnapshot().menu
@@ -179,15 +231,64 @@ export function installAppearance(ctx, t) {
         // DSH 0.3 has no account-row slot. Keep this adapter tied to one launcher
         // for its full hook lifetime. Preserve its anchor, dialogs and native Menu.
         return function AppearanceLauncher(props) {
-          const preference = props.useTheme(snapshot => snapshot.preference)
+          const theme = props.useTheme(snapshot => snapshot)
+          const preference = theme.preference
+          const fontSize = theme.fontSizes?.text ?? 14
+          const fontStyle = React.useSyncExternalStore(
+            fontStylePreferences.subscribe, fontStylePreferences.getSnapshot,
+          )
+          const [download, setDownload] = React.useState(null)
           const root = useLauncher(props)
+          const withDialog = content => download
+            ? h(React.Fragment, null, content, h(FontDownloadDialog, {
+              download, t, onConfirm: confirmDownload, onCancel: () => setDownload(null),
+            }))
+            : content
+          function chooseFontStyle(value) {
+            if (value === 'default') { setFontStyle('default'); return }
+            void (async () => {
+              try {
+                if (await getFontStatus(value)) {
+                  await loadFontFamily(value)
+                  setFontStyle(value)
+                  return
+                }
+              } catch {}
+              setDownload({ id: value, phase: 'confirm' })
+            })()
+          }
+          async function confirmDownload() {
+            if (!download) return
+            const id = download.id
+            setDownload(current => current?.id === id
+              ? { ...current, phase: 'downloading', progress: { received: 0, total: 0 } }
+              : current)
+            const timer = setInterval(() => {
+              void getFontState(id).then(state => {
+                if (!state?.progress) return
+                setDownload(current => current?.id === id && current.phase === 'downloading'
+                  ? { ...current, progress: state.progress }
+                  : current)
+              }).catch(() => {})
+            }, 500)
+            try {
+              await downloadFont(id)
+              await loadFontFamily(id)
+              setFontStyle(id)
+              setDownload(current => current?.id === id ? null : current)
+            } catch {
+              setDownload(current => current?.id === id ? { ...current, phase: 'error' } : current)
+            } finally {
+              clearInterval(timer)
+            }
+          }
           const children = root?.props?.children
-          if (!Array.isArray(children)) return root
+          if (!Array.isArray(children)) return withDialog(root)
           const menu = children.find(child => child?.props?.open && Array.isArray(child.props.items))
-          if (!menu) return root
-          const extra = appearanceMenu(ctx, t, preference, menu.props)
-          if (!extra) return root
-          return React.cloneElement(root, { children: children.map(child => child === menu ? React.cloneElement(menu, extra) : child) })
+          if (!menu) return withDialog(root)
+          const extra = appearanceMenu(ctx, t, preference, fontStyle, chooseFontStyle, fontSize, menu.props)
+          if (!extra) return withDialog(root)
+          return withDialog(React.cloneElement(root, { children: children.map(child => child === menu ? React.cloneElement(menu, extra) : child) }))
         }
       }))
     } else if (!enabled && remove) {
@@ -200,5 +301,6 @@ export function installAppearance(ctx, t) {
   return () => {
     unsubscribe()
     remove?.()
+    stopFontStyle()
   }
 }

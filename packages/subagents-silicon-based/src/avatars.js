@@ -1,5 +1,5 @@
-// Selectable avatar presets derived from the project's metallic logo
-// (scripts/generate-avatars.mjs): recolor + sheen/bounce retune per variant.
+// Selectable avatar presets: the project logo silhouette in five flat colors,
+// stored as committed SVG assets under ../assets/avatars/.
 import silver from '../assets/avatars/silver.svg'
 import gold from '../assets/avatars/gold.svg'
 import copper from '../assets/avatars/copper.svg'

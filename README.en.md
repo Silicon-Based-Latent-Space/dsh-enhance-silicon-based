@@ -9,7 +9,7 @@
 
 **English** · [简体中文](./README.md)
 
-![Version](https://img.shields.io/badge/version-1.6.0-4c6ef5?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.8.0-4c6ef5?style=flat-square)
 ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.4-5f3dc4?style=flat-square)
 
 </div>
@@ -27,7 +27,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 | ✨ [Prompt optimizer](./packages/prompt-optimizer-silicon-based/) | Click the wand beside Send to rewrite the prompt in your composer more clearly. |
 | 💬 [Composer Predict](./packages/composer-predict-silicon-based/) | Preview a suggested follow-up in the empty composer after a reply. Press `Tab` to edit it. |
 | ❄️ [Atmosphere](./packages/composer-effects-silicon-based/) | Add animated snow, frost and other effects to the composer. |
-| ⚙️ [DSH Silicon-based settings](./packages/settings-silicon-based/) | Manage settings for supported plugins in one place. |
+| ⚙️ [DSH Silicon-based settings](./packages/settings-silicon-based/) | Manage settings for supported plugins in one place; open it from Settings or the **DSH Silicon-based settings** entry in the main sidebar. |
 | 🗑️ [Delete session](./packages/delete-session-silicon-based/) | Permanently delete local session logs. **This cannot be undone.** |
 
 <details>
@@ -98,16 +98,16 @@ When installing directly from Git, point each package at its own subdirectory in
 ## Data and boundaries
 
 - The plugins add no third-party service, account or telemetry. The model picker uses DSH's existing model directory and `/model` state. Rewind runs locally without calling a model.
-- Prompt optimizer sends the draft text at the moment you click to the current model, or the model specified in **DSH Silicon-based settings → General → Prompt optimizer**. It only writes the result back to the composer: it does not send the message or start a conversation. The optimizer preference is stored in browser `localStorage`. Only plain-text drafts are supported, and an edited draft is not overwritten when a result returns.
+- Prompt optimizer sends the draft text at the moment you click to the current model, or the model specified in **DSH Silicon-based settings → General → Prompt optimizer**. No conversation context is sent by default; when **Use conversation context** is enabled, it also sends the locally selected last few turns of plain user/assistant text (1–20 turns, 200–20,000 characters; no tool output, attachments or thinking). It only writes the result back to the composer: it does not send the message or start a conversation. The preference is persisted by DSH Silicon-based settings to `~/.dsh/silicon-based/settings-silicon-based/config-prompt-optimizer-silicon-based.json`; browser `localStorage` is only a cache. Only plain-text drafts are supported, and an edited draft is not overwritten when a result returns.
 - Composer Predict follows the session model by default. Choose a separate model under **DSH Silicon-based settings → General → Composer Predict → Model for input predictions** without changing the conversation model. Each prediction sends recent user and assistant text to the selected model in one additional call. If that call fails, the prediction is skipped. The browser stores the selection in `localStorage` and shares the enable switch with the standalone plugin. Suggestions stay in page memory and are never sent automatically. Disable the standalone plugin first to avoid duplicate calls.
 - Rewind stores local SQLite snapshots under `rewind-silicon-based` in the active DSH profile directory. Snapshots may contain sensitive text. Recording starts when checkpoints are enabled and covers regular UTF-8 files up to 4 MiB in the current workspace written, edited, moved or deleted by DSH file tools. Shell changes, external edits, symbolic links, remote files and binary files are excluded. Expired or incomplete checkpoints prevent file recovery across that range.
 - Deletion supports local JSONL storage with an absolute root path, including Zstd compression. It removes individual logs and attempts to clean up the lock file and empty directory. Unknown files, symbolic links, another instance’s write lock, or an inconclusive activity check stop deletion.
 - DSH has no official deletion API. Other windows, in-memory sessions and search indexes may temporarily retain old content. If the outcome is unknown, refresh the list to check it first.
 - The model picker's provider-rail width and icon preference, atmosphere selection, the bottom-left menu choice (DSH Silicon-based menu or the original one) and Mermaid display preferences are stored in browser `localStorage`.
-- The **Turn off the Auto review confirmation dialog** switch in **DSH Silicon-based settings → General → Auto review** is off by default and stored in browser `localStorage`. With it on, switching to Auto review from the access mode menu or `/permission` takes effect directly without the experimental-risk dialog; Full access confirmations are unchanged.
+- The **Turn off the Auto review confirmation dialog** switch in **DSH Silicon-based settings → General → Auto review** is off by default and persisted by DSH Silicon-based settings. With it on, switching to Auto review from the access mode menu or `/permission` takes effect directly without the experimental-risk dialog; Full access confirmations are unchanged.
 - Mermaid 13 generates static SVGs in a local Web Worker with interactive links and external images disabled. Each diagram is limited to 50,000 UTF-16 code units, 500 nodes and 600 edges. Exceeding a limit or a 10-second timeout restores the source. The plugin controls the diagram theme.
 - The model picker replaces DSH’s built-in model menu. Disable it to access Agent Team settings or menu items added by other plugins.
-- Better subagents replaces the built-in settings page and writes to `subagent` and `subagent-model-selection-settings`. Templates use JSON storage in the active DSH profile. If the built-in page does not return after disabling the plugin, refresh or restart DSH.
+- Better subagents replaces the built-in settings page and writes to `subagent` and `subagent-model-selection-settings`. Templates persist independently to `~/.dsh/silicon-based/config-subagents-silicon-based.json`, without depending on DSH Silicon-based settings being enabled; the legacy `storages/silicon_subagents.json` is migrated once on first load. If the built-in page does not return after disabling the plugin, refresh or restart DSH.
 - The plugin replaces delegation, model discovery and control tools exposed by the built-in Standard, Cordis and PTC presets. Chat, Minimal and third-party presets keep their own tools. DSH still runs child sessions and provides the in-session controls for browsing, stopping and continuing them. PTC lookup uses an internal interface verified on DSH 0.3.0-rc.4 and needs retesting on upgrade.
 
 ## Project structure
@@ -133,7 +133,7 @@ Each `packages/<name>/` directory is a complete DSH bundle with its own `package
 
 ## Development
 
-Building Mermaid requires Node.js 20 or newer. The prebuilt client includes the rendering engine and needs no separate Mermaid installation. Use Node.js 24 for Rewind tests with built-in `node:sqlite`. In the DSH desktop environment, run `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/test-rewind-*.mjs` to exercise installed host modules in temporary directories.
+Building Mermaid requires Node.js 20 or newer. The prebuilt client includes the rendering engine and needs no separate Mermaid installation. Use Node.js 24 for Rewind tests with built-in `node:sqlite`. In the DSH desktop environment, run `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/rewind.test.mjs scripts/subagents.test.mjs` to exercise installed host modules in temporary directories.
 
 ```sh
 npm ci
@@ -142,6 +142,16 @@ npm test
 ```
 
 Run `npm run dev` to rebuild clients as you edit each plugin’s `src/` directory. Commit the generated `client.js` with your changes.
+
+The prompt optimizer ships a deterministic 28-draft evaluation set (vague, already clear, code, constraints, missing input, long drafts and prompt injection):
+
+```sh
+node scripts/prompt-optimizer-eval.mjs list
+node scripts/prompt-optimizer-eval.mjs dump > eval-input.json
+node scripts/prompt-optimizer-eval.mjs score results.json
+```
+
+`results.json` is either `[{ "id": "...", "output": "..." }]` or `{ "<id>": "..." }`. The evaluator does not call a model: use `dump` to export the drafts, rewrite them with the real optimizer model, fill in `output`, then run `score`.
 
 ### Register plugin settings
 
@@ -158,6 +168,21 @@ ctx.inject(['siliconSettings'], child => {
 ```
 
 Use `registerTab` for a dedicated tab and `form` with `switches` for host settings. `child.effect` removes registrations on unload. The settings plugin now rejects custom `Content` components. Update the settings plugin and its contributors together.
+
+## Acknowledgements · Open-source projects
+
+This project uses or redistributes the following open-source projects:
+
+- DeepSeek Harness (DSH official): plugin host and shared UI/API
+- [React](https://github.com/facebook/react): plugin UI
+- [Mermaid](https://github.com/mermaid-js/mermaid) (including [@mermaid-js/diagram-sankey](https://github.com/mermaid-js/mermaid/tree/develop/packages/diagram-sankey)): conversation diagram rendering
+- [DOMPurify](https://github.com/cure53/DOMPurify): rendered-content sanitization
+- [esbuild](https://github.com/evanw/esbuild): client builds
+- Schemastery (DSH official vendor): plugin config schema
+- [Source Han Serif](https://github.com/adobe-fonts/source-han-serif): on-demand font style (SIL OFL 1.1)
+- [LXGW WenKai](https://github.com/lxgw/LxgwWenKai): on-demand font style (SIL OFL 1.1)
+
+Font licenses: [Source Han Serif](./packages/settings-silicon-based/assets/SourceHanSerif-LICENSE.txt) and [LXGW WenKai](./packages/settings-silicon-based/assets/LXGWWenKai-LICENSE.txt). Other projects use the licenses in their repositories.
 
 ## License
 

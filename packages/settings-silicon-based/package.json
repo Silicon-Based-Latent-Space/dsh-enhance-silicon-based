@@ -1,6 +1,6 @@
 {
   "name": "settings-silicon-based",
-  "version": "1.6.0",
+  "version": "1.8.0",
   "description": "DSH 硅基配置，集中管理已接入插件的设置。",
   "license": "MIT",
   "repository": {
@@ -17,7 +17,7 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg"],
+  "files": ["index.js", "host/*.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "assets/*.txt"],
   "keywords": ["dsh", "dsh-plugin", "dsh-bundle", "deepseek-harness", "silicon-based", "settings"],
   "engines": { "dsh": "^0.3.0-rc.3" },
   "dependencies": { "@deepseek-ai/schemastery": "3.20.1" },
@@ -26,7 +26,12 @@
     "client": {
       "platform": "web",
       "immediately": true,
-      "inject": ["@deepseek-ai/dsh-client-locale", "@deepseek-ai/dsh-client-ui-settings"]
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
     }
   }
 }

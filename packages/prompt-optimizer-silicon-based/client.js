@@ -56,6 +56,7 @@ var client = (() => {
       switching: "正在切换模型，请稍后重试。",
       locked: "输入框已锁定，暂时无法优化。",
       failed: "优化失败，请重试。",
+      implausible: "优化结果与原文差异异常，未应用到草稿。请重试或换一个模型。",
       network: "连接失败，请检查网络后重试。",
       timeout: "优化超时，请重试。",
       aborted: "已取消优化。",
@@ -67,7 +68,13 @@ var client = (() => {
       modelUnavailable: "所选模型不可用，请在 DSH 硅基配置中更换优化模型。",
       settingTitle: "提示词优化",
       modelLabel: "优化提示词使用的模型",
-      modelHint: "默认跟随当前会话的模型。"
+      modelHint: "默认跟随当前会话的模型。",
+      contextLabel: "参考当前对话",
+      contextHint: "只取最近几轮用户和助手的文本，不含工具输出、附件或思考。",
+      contextTurnsLabel: "参考的对话轮数",
+      contextTurnsHint: "1–20 轮，按用户消息计数。",
+      contextMaxCharsLabel: "最大参考字符数",
+      contextMaxCharsHint: "200–20,000 字符，超出时丢弃最旧的轮次。"
     },
     en: {
       button: "Optimize prompt",
@@ -79,6 +86,7 @@ var client = (() => {
       switching: "The model is changing. Try again in a moment.",
       locked: "The composer is locked. Try again later.",
       failed: "Couldn’t optimize the prompt. Try again.",
+      implausible: "The optimized result differs unusually from your draft, so it was not applied. Try again or choose another model.",
       network: "Connection failed. Check your network and try again.",
       timeout: "Optimization timed out. Try again.",
       aborted: "Optimization cancelled.",
@@ -90,7 +98,13 @@ var client = (() => {
       modelUnavailable: "The selected model is unavailable. Choose another optimizer model in DSH Silicon-based settings.",
       settingTitle: "Prompt optimizer",
       modelLabel: "Model for optimizing prompts",
-      modelHint: "Uses the current conversation’s model by default."
+      modelHint: "Uses the current conversation’s model by default.",
+      contextLabel: "Use conversation context",
+      contextHint: "Only recent user and assistant text — no tool output, attachments or thinking.",
+      contextTurnsLabel: "Conversation turns to reference",
+      contextTurnsHint: "1–20 turns, counted by user messages.",
+      contextMaxCharsLabel: "Maximum reference characters",
+      contextMaxCharsHint: "200–20,000 characters; the oldest turns are dropped first."
     }
   };
   function failureMessage(t, error) {
@@ -101,7 +115,7 @@ var client = (() => {
   var import_react = __toESM(__require("react"), 1);
 
   // src/style.css
-  var style_default = ".spo-button {\n  display: inline-grid;\n  place-items: center;\n  flex: none;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n}\n\n.spo-button:enabled:hover {\n  background: var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-2));\n  color: var(--dsw-alias-label-primary);\n}\n\n.spo-button:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 1px;\n}\n\n.spo-button:disabled {\n  opacity: 0.4;\n  cursor: default;\n}\n\n.spo-button[aria-busy='true']:disabled {\n  opacity: 1;\n  cursor: progress;\n}\n\n.spo-spinner {\n  display: block;\n  flex: none;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.spo-spinner-arc {\n  transform-origin: center;\n  transform-box: fill-box;\n  animation: spo-spin 0.8s linear infinite;\n}\n\n@keyframes spo-spin {\n  to { transform: rotate(360deg); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .spo-spinner-arc { animation-duration: 2.4s; }\n}\n";
+  var style_default = ".spo-button {\n  display: inline-grid;\n  place-items: center;\n  flex: none;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n}\n\n@media (hover: hover) {\n  .spo-button:enabled:hover {\n    background: var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-2));\n    color: var(--dsw-alias-label-primary);\n  }\n}\n\n.spo-button:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 1px;\n}\n\n.spo-button:disabled {\n  opacity: 0.4;\n  cursor: default;\n}\n\n.spo-button[aria-busy='true']:disabled {\n  opacity: 1;\n  cursor: progress;\n}\n\n.spo-spinner {\n  display: block;\n  flex: none;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.spo-spinner-arc {\n  transform-origin: center;\n  transform-box: fill-box;\n  animation: spo-spin 0.8s linear infinite;\n}\n\n@keyframes spo-spin {\n  to { transform: rotate(360deg); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .spo-spinner-arc { animation-duration: 2.4s; }\n}\n";
 
   // src/flow.js
   var NS = "prompt-optimizer-silicon-based";
@@ -158,6 +172,7 @@ var client = (() => {
     text,
     provider,
     model,
+    context,
     signal,
     fetchImpl = globalThis.fetch,
     timeoutMs = TIMEOUT_MS
@@ -176,10 +191,12 @@ var client = (() => {
       controller.abort();
     }, timeoutMs);
     try {
+      const body = { text, provider, model };
+      if (Array.isArray(context) && context.length) body.context = context;
       const response = await fetchImpl(`api/${NS}`, {
         method: "POST",
         headers: { "content-type": "application/json", "x-dsh-prompt-optimizer": "1" },
-        body: JSON.stringify({ text, provider, model }),
+        body: JSON.stringify(body),
         signal: controller.signal
       });
       let data;
@@ -203,6 +220,14 @@ var client = (() => {
       signal?.removeEventListener("abort", abort);
     }
   }
+  var RESULT_LENGTH_FACTOR = 4;
+  var RESULT_LENGTH_SLACK = 2e3;
+  function implausibleResult(original, optimized) {
+    if (optimized.length > original.length * RESULT_LENGTH_FACTOR + RESULT_LENGTH_SLACK) return true;
+    const text = optimized.trim();
+    if (text.startsWith("```") && text.endsWith("```") && !original.trim().startsWith("```") && (text.match(/^```/gm)?.length ?? 0) === 2) return true;
+    return false;
+  }
   var reasonKeys = {
     RATE_LIMIT: "rateLimit",
     QUOTA: "rateLimit",
@@ -224,28 +249,139 @@ var client = (() => {
     return "failed";
   }
 
+  // ../settings-silicon-based/src/host-config.js
+  var API = "api/settings-silicon-based/config";
+  function createHostConfig({ id, collect, apply, defaults = {}, fetchImpl, force = false }) {
+    const enabled = force || Boolean(globalThis.window?.__DSH_BOOT__);
+    const doFetch = fetchImpl ?? ((...args) => globalThis.fetch(...args));
+    let revision = 0;
+    let initialized = false;
+    let writing = false;
+    let queued = false;
+    async function request(method, body) {
+      const res = await doFetch(
+        method === "GET" ? `${API}?id=${encodeURIComponent(id)}` : API,
+        method === "GET" ? void 0 : {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body)
+        }
+      );
+      const data = await res.json();
+      if (!res.ok || data?.ok !== true) throw Object.assign(new Error("config request failed"), { code: data?.code });
+      return data;
+    }
+    const isDefault = (data) => JSON.stringify(data) === JSON.stringify(defaults);
+    async function push() {
+      if (!enabled) return;
+      if (writing) {
+        queued = true;
+        return;
+      }
+      writing = true;
+      try {
+        const data = await request("POST", { id, data: collect(), revision });
+        revision = data.revision ?? revision;
+      } catch (error) {
+        if (error?.code === "conflict") {
+          try {
+            const fresh = await request("GET");
+            revision = fresh.revision ?? revision;
+            if (fresh.data) apply(fresh.data);
+          } catch {
+          }
+        }
+      } finally {
+        writing = false;
+        if (queued) {
+          queued = false;
+          void push();
+        }
+      }
+    }
+    async function init() {
+      if (!enabled || initialized) return;
+      initialized = true;
+      try {
+        const data = await request("GET");
+        revision = data.revision ?? 0;
+        if (data.absent) {
+          if (!isDefault(collect())) await push();
+        } else if (data.data) {
+          apply(data.data);
+        }
+      } catch {
+      }
+    }
+    void init();
+    return {
+      sync() {
+        void push();
+      },
+      reload() {
+        initialized = false;
+        return init();
+      }
+    };
+  }
+
+  // src/context-limits.js
+  var CONTEXT_TURNS_DEFAULT = 3;
+  var CONTEXT_TURNS_MIN = 1;
+  var CONTEXT_TURNS_MAX = 20;
+  var CONTEXT_MAX_CHARS_DEFAULT = 4e3;
+  var CONTEXT_MAX_CHARS_MIN = 200;
+  var CONTEXT_MAX_CHARS_MAX = 2e4;
+
   // src/preferences.js
-  var STORAGE_KEY = "dsh.silicon-based.prompt-optimizer.model";
-  function normalize(value) {
+  var STORAGE_KEY = "dsh.silicon-based.prompt-optimizer.preferences";
+  var LEGACY_MODEL_KEY = "dsh.silicon-based.prompt-optimizer.model";
+  var DEFAULT_PREFERENCES = Object.freeze({
+    model: null,
+    injectContext: false,
+    contextTurns: CONTEXT_TURNS_DEFAULT,
+    contextMaxChars: CONTEXT_MAX_CHARS_DEFAULT
+  });
+  function normalizeModel(value) {
     if (value === null) return null;
     if (!value || typeof value !== "object") return void 0;
     const { provider, model } = value;
     if (typeof provider !== "string" || !provider || typeof model !== "string" || !model) return void 0;
     return { provider, model };
   }
-  function same(left, right) {
+  function validInteger(value, min, max) {
+    return Number.isInteger(value) && value >= min && value <= max ? value : void 0;
+  }
+  function sameModel(left, right) {
     return left === right || left?.provider === right?.provider && left?.model === right?.model;
   }
-  function parsePreference(raw) {
-    if (raw === null || raw === void 0) return null;
+  function samePreferences(left, right) {
+    return left === right || sameModel(left?.model, right?.model) && left?.injectContext === right?.injectContext && left?.contextTurns === right?.contextTurns && left?.contextMaxChars === right?.contextMaxChars;
+  }
+  function normalizePreferences(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+    if (typeof value.provider === "string" && typeof value.model === "string") {
+      const model2 = normalizeModel(value);
+      return model2 === void 0 ? null : { ...DEFAULT_PREFERENCES, model: model2 };
+    }
+    const model = normalizeModel(value.model);
+    return {
+      model: model === void 0 ? null : model,
+      injectContext: value.injectContext === true,
+      contextTurns: validInteger(value.contextTurns, CONTEXT_TURNS_MIN, CONTEXT_TURNS_MAX) ?? CONTEXT_TURNS_DEFAULT,
+      contextMaxChars: validInteger(value.contextMaxChars, CONTEXT_MAX_CHARS_MIN, CONTEXT_MAX_CHARS_MAX) ?? CONTEXT_MAX_CHARS_DEFAULT
+    };
+  }
+  function parsePreferences(raw) {
+    if (raw === null || raw === void 0) return DEFAULT_PREFERENCES;
     try {
-      return normalize(JSON.parse(raw)) ?? null;
+      return normalizePreferences(JSON.parse(raw)) ?? DEFAULT_PREFERENCES;
     } catch {
-      return null;
+      return DEFAULT_PREFERENCES;
     }
   }
-  function createPreferences(storage = () => globalThis.window?.localStorage) {
-    let snapshot = { model: null };
+  function createPreferences(storage = () => globalThis.window?.localStorage, { onSync } = {}) {
+    let snapshot = DEFAULT_PREFERENCES;
     let memoryOnly = false;
     const listeners = /* @__PURE__ */ new Set();
     function storageOrThrow() {
@@ -253,20 +389,50 @@ var client = (() => {
       if (!target) throw new Error("storage unavailable");
       return target;
     }
+    function readStored(target) {
+      const raw = target.getItem(STORAGE_KEY);
+      if (raw !== null) return parsePreferences(raw);
+      const legacy = target.getItem(LEGACY_MODEL_KEY);
+      if (legacy === null) return DEFAULT_PREFERENCES;
+      try {
+        const model = normalizeModel(JSON.parse(legacy));
+        return model === void 0 ? DEFAULT_PREFERENCES : { ...DEFAULT_PREFERENCES, model };
+      } catch {
+        return DEFAULT_PREFERENCES;
+      }
+    }
     function restore() {
       try {
-        const next = parsePreference(storageOrThrow().getItem(STORAGE_KEY));
-        if (!same(next, snapshot.model)) snapshot = { model: next };
+        const next = readStored(storageOrThrow());
+        if (!samePreferences(next, snapshot)) snapshot = next;
         memoryOnly = false;
       } catch {
         memoryOnly = true;
       }
     }
     function onStorage(event) {
-      if (event.key !== STORAGE_KEY && event.key !== null) return;
+      if (event.key !== STORAGE_KEY && event.key !== LEGACY_MODEL_KEY && event.key !== null) return;
       const previous = snapshot;
       restore();
       if (snapshot !== previous) for (const notify of listeners) notify();
+    }
+    function persist(target, next) {
+      if (samePreferences(next, DEFAULT_PREFERENCES)) target.removeItem(STORAGE_KEY);
+      else target.setItem(STORAGE_KEY, JSON.stringify(next));
+      target.removeItem(LEGACY_MODEL_KEY);
+    }
+    function commit(next) {
+      const previous = snapshot;
+      if (!samePreferences(previous, next)) snapshot = next;
+      try {
+        persist(storageOrThrow(), next);
+        memoryOnly = false;
+      } catch {
+        memoryOnly = true;
+      }
+      if (snapshot !== previous) for (const notify of listeners) notify();
+      onSync?.();
+      return true;
     }
     return {
       getSnapshot() {
@@ -284,26 +450,65 @@ var client = (() => {
           if (!listeners.size) globalThis.window?.removeEventListener?.("storage", onStorage);
         };
       },
-      set(next) {
-        const model = normalize(next);
-        if (model === void 0) return false;
-        const previous = snapshot;
-        if (!same(previous.model, model)) snapshot = { model };
+      /** Set the optimizer model, or `null` to follow the conversation's model. */
+      set(model) {
+        const normalized = normalizeModel(model);
+        if (normalized === void 0) return false;
+        return commit({ ...snapshot, model: normalized });
+      },
+      setInjectContext(value) {
+        if (typeof value !== "boolean") return false;
+        return commit({ ...snapshot, injectContext: value });
+      },
+      setContextTurns(value) {
+        const turns = validInteger(value, CONTEXT_TURNS_MIN, CONTEXT_TURNS_MAX);
+        if (turns === void 0) return false;
+        return commit({ ...snapshot, contextTurns: turns });
+      },
+      setContextMaxChars(value) {
+        const maxChars = validInteger(value, CONTEXT_MAX_CHARS_MIN, CONTEXT_MAX_CHARS_MAX);
+        if (maxChars === void 0) return false;
+        return commit({ ...snapshot, contextMaxChars: maxChars });
+      },
+      collect() {
+        const current = getSnapshot();
+        return {
+          model: current.model,
+          injectContext: current.injectContext,
+          contextTurns: current.contextTurns,
+          contextMaxChars: current.contextMaxChars
+        };
+      },
+      applyHost(data) {
+        const next = normalizePreferences(data);
+        if (!next || samePreferences(next, snapshot)) return;
         try {
-          const target = storageOrThrow();
-          if (model === null) target.removeItem(STORAGE_KEY);
-          else target.setItem(STORAGE_KEY, JSON.stringify(model));
+          persist(storageOrThrow(), next);
           memoryOnly = false;
         } catch {
           memoryOnly = true;
         }
-        if (snapshot !== previous) for (const notify of listeners) notify();
-        return true;
+        snapshot = next;
+        for (const notify of listeners) notify();
       }
     };
   }
-  var optimizerPreferences = createPreferences();
+  var optimizerPreferences = createPreferences(void 0, { onSync: () => optimizerHostConfig.sync() });
   var setOptimizerModel = (model) => optimizerPreferences.set(model);
+  var setInjectContext = (value) => optimizerPreferences.setInjectContext(value);
+  var setContextTurns = (value) => optimizerPreferences.setContextTurns(value);
+  var setContextMaxChars = (value) => optimizerPreferences.setContextMaxChars(value);
+  var optimizerHostConfig = createHostConfig({
+    id: "prompt-optimizer-silicon-based",
+    defaults: {
+      model: null,
+      injectContext: DEFAULT_PREFERENCES.injectContext,
+      contextTurns: DEFAULT_PREFERENCES.contextTurns,
+      contextMaxChars: DEFAULT_PREFERENCES.contextMaxChars
+    },
+    collect: () => optimizerPreferences.collect(),
+    apply: (data) => optimizerPreferences.applyHost(data)
+  });
 
   // src/PromptOptimizerButton.js
   var h = import_react.default.createElement;
@@ -349,7 +554,16 @@ var client = (() => {
       })
     );
   }
-  function PromptOptimizerButton({ t, useInput, readInput, inputActions, modelDirectory, notify, locked = false }) {
+  function PromptOptimizerButton({
+    t,
+    useInput,
+    readInput,
+    inputActions,
+    modelDirectory,
+    notify,
+    readContext,
+    locked = false
+  }) {
     const idle = useInput((state) => idleLabelKey(readInput(state)));
     const [busy, setBusy] = import_react.default.useState(false);
     const active = import_react.default.useRef(null);
@@ -369,6 +583,8 @@ var client = (() => {
       const controller = new AbortController();
       active.current = controller;
       const draft = input.draft;
+      const preferences = optimizerPreferences.getSnapshot();
+      const context = preferences.injectContext && readContext ? readContext({ turns: preferences.contextTurns, maxChars: preferences.contextMaxChars }) : void 0;
       const span = { start: 0, end: draft.length, draftRev: input.draftRev };
       function stillPlain() {
         const latest = readInput();
@@ -376,7 +592,7 @@ var client = (() => {
       }
       setBusy(true);
       try {
-        const selection = await resolveModel(optimizerPreferences.getSnapshot().model, modelDirectory, controller.signal);
+        const selection = await resolveModel(preferences.model, modelDirectory, controller.signal);
         if (controller.signal.aborted) return;
         if (!stillPlain()) return notify("error", t("stale"));
         if (!selection) {
@@ -387,10 +603,19 @@ var client = (() => {
           text: draft,
           provider: selection.provider,
           model: selection.model,
+          context,
           signal: controller.signal
         });
         if (controller.signal.aborted) return;
-        if (stillPlain() && inputActions.insertText(optimized, span)) inputActions.persistDraft();
+        if (!stillPlain()) {
+          notify("error", t("stale"));
+          return;
+        }
+        if (implausibleResult(draft, optimized)) {
+          notify("error", t("implausible"));
+          return;
+        }
+        if (inputActions.insertText(optimized, span)) inputActions.persistDraft();
         else notify("error", t("stale"));
       } catch (error) {
         if (controller.signal.aborted) return;
@@ -420,6 +645,70 @@ var client = (() => {
     );
   }
 
+  // src/context.js
+  function textOf(content) {
+    if (!Array.isArray(content)) return "";
+    const parts = [];
+    for (const block of content) {
+      if (block && block.type === "text" && typeof block.text === "string") parts.push(block.text);
+    }
+    return parts.join("\n").trim();
+  }
+  function conversationMessages(entries) {
+    const messages = [];
+    if (!Array.isArray(entries)) return messages;
+    for (const entry of entries) {
+      if (!entry || entry.type !== "event" || !entry.event) continue;
+      const event = entry.event;
+      if (event.type === "user/message") {
+        if (event.data?.source?.kind !== "user") continue;
+        const text = textOf(event.data?.content);
+        if (text) messages.push({ role: "user", text });
+      } else if (event.type === "assistant/message") {
+        const text = textOf(event.data?.message?.content);
+        if (text) messages.push({ role: "assistant", text });
+      }
+    }
+    return messages;
+  }
+  function selectConversationContext(entries, {
+    turns = CONTEXT_TURNS_DEFAULT,
+    maxChars = CONTEXT_MAX_CHARS_DEFAULT
+  } = {}) {
+    const messages = conversationMessages(entries);
+    let start = 0;
+    let seen = 0;
+    for (let index = messages.length - 1; index >= 0; index--) {
+      if (messages[index].role !== "user") continue;
+      seen += 1;
+      start = index;
+      if (seen >= turns) break;
+    }
+    const selected = messages.slice(start);
+    const kept = [];
+    let budget = maxChars;
+    for (let index = selected.length - 1; index >= 0 && budget > 0; index--) {
+      const message = selected[index];
+      if (message.text.length <= budget) {
+        kept.unshift(message);
+        budget -= message.text.length;
+      } else {
+        const text = budget > 1 ? `…${message.text.slice(-(budget - 1))}` : message.text.slice(-budget);
+        kept.unshift({ role: message.role, text });
+        budget = 0;
+      }
+    }
+    return kept;
+  }
+  function readConversationContext(ctx, sessionId, options) {
+    try {
+      const entries = ctx.sessions?.binding?.(sessionId)?.eventSource?.getSnapshot?.()?.entries;
+      return selectConversationContext(entries, options);
+    } catch {
+      return [];
+    }
+  }
+
   // src/main.js
   var name = "prompt-optimizer-silicon-based";
   var slot = "conversation.input.activity";
@@ -442,6 +731,31 @@ var client = (() => {
             label: () => t("modelLabel"),
             hint: () => t("modelHint"),
             onChange: setOptimizerModel
+          }, {
+            field: "injectContext",
+            label: () => t("contextLabel"),
+            hint: () => t("contextHint"),
+            onChange: setInjectContext
+          }, {
+            field: "contextTurns",
+            control: "number",
+            when: (snapshot) => snapshot.injectContext === true,
+            min: CONTEXT_TURNS_MIN,
+            max: CONTEXT_TURNS_MAX,
+            step: 1,
+            label: () => t("contextTurnsLabel"),
+            hint: () => t("contextTurnsHint"),
+            onChange: setContextTurns
+          }, {
+            field: "contextMaxChars",
+            control: "number",
+            when: (snapshot) => snapshot.injectContext === true,
+            min: CONTEXT_MAX_CHARS_MIN,
+            max: CONTEXT_MAX_CHARS_MAX,
+            step: 100,
+            label: () => t("contextMaxCharsLabel"),
+            hint: () => t("contextMaxCharsHint"),
+            onChange: setContextMaxChars
           }]
         }));
       });
@@ -464,6 +778,7 @@ var client = (() => {
               ...state,
               quotes: state.quotes ?? input.draftSnapshot?.quotes
             }),
+            readContext: (options) => readConversationContext(ctx, sessionId, options),
             notify: (level, text) => input.notify(level, text)
           };
         }
