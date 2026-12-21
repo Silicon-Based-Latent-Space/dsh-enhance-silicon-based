@@ -1,10 +1,9 @@
 import React from 'react'
-import { particles, round, seededRandom } from '../particles.js'
+import { round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
 import css from './spring.css'
 
 const h = React.createElement
-const TAU = Math.PI * 2
 
 // A row of cloud scallops along the top edge, tapering into both corners.
 const SCALLOPS = 14
@@ -22,66 +21,64 @@ function ridgePath() {
   return `${d}L1000 14`
 }
 
-// A round paper-cut medallion drawn as lace: a scalloped rim, two rings of
-// petals and a six-petal core, with a gilt bead in every outer petal.
-function medallion(cx, cy, R, petals) {
-  const at = (r, a) => `${round(cx + Math.cos(a) * r, 1)} ${round(cy + Math.sin(a) * r, 1)}`
-  const dot = (r, a, size) => {
-    const s = round(size, 1)
-    return `M${at(r - size, a)}a${s} ${s} 0 1 0 ${round(size * 2, 1)} 0a${s} ${s} 0 1 0 ${round(-size * 2, 1)} 0Z`
-  }
-  const ring = r => {
-    const s = round(r, 1)
-    return `M${at(r, 0)}a${s} ${s} 0 1 0 ${round(r * 2, 1)} 0a${s} ${s} 0 1 0 ${round(-r * 2, 1)} 0Z`
-  }
-  const lace = []
-  const beads = []
-  const rim = petals * 2
-  for (let i = 0; i < rim; i++) {
-    const a = i / rim * TAU
-    lace.push(`${i ? 'L' : 'M'}${at(R, a)}Q${at(R * 1.12, a + TAU / rim / 2)} ${at(R, a + TAU / rim)}`)
-  }
-  lace.push('Z', ring(R * 0.86))
-  for (let i = 0; i < petals; i++) {
-    const a = i / petals * TAU
-    const b = a + TAU / petals / 2
-    lace.push(`M${at(R * 0.38, a)}Q${at(R * 0.66, a - 0.3)} ${at(R * 0.8, a)}Q${at(R * 0.66, a + 0.3)} ${at(R * 0.38, a)}Z`)
-    lace.push(`M${at(R * 0.22, b)}Q${at(R * 0.42, b - 0.24)} ${at(R * 0.54, b)}Q${at(R * 0.42, b + 0.24)} ${at(R * 0.22, b)}Z`)
-    beads.push(dot(R * 0.62, a, R * 0.035))
-  }
-  for (let i = 0; i < 6; i++) {
-    const a = i / 6 * TAU
-    lace.push(`M${at(R * 0.05, a)}Q${at(R * 0.14, a - 0.5)} ${at(R * 0.19, a)}Q${at(R * 0.14, a + 0.5)} ${at(R * 0.05, a)}Z`)
-  }
-  beads.push(dot(0, 0, R * 0.04))
-  return { lace: lace.join(''), beads: beads.join('') }
+// A four-point star centred on (x, y).
+function star(x, y, r) {
+  const k = r * 0.32
+  return `M${x} ${y - r}L${x + k} ${y - k}L${x + r} ${y}L${x + k} ${y + k}L${x} ${y + r}L${x - k} ${y + k}L${x - r} ${y}L${x - k} ${y - k}Z`
 }
 
-function ornament({ key, width, height, cx, cy, radius, petals }) {
-  const { lace, beads } = medallion(cx, cy, radius, petals)
+// The corner vignette, drawn in a 120 x 84 box: a string of crackers and a
+// lantern, both hanging from the card's top edge and swaying a little. The
+// lantern's inner light breathes and the fuse spark flickers.
+const TUBES = [16, 23.5, 31, 38.5, 46].map((y, i) => ({ y, tilt: i % 2 ? 22 : -22 }))
+
+function vignette() {
   return h(
     'svg',
-    {
-      key, className: `sce-ornament sce-cny-lace sce-cny-lace-${key}`, width, height,
-      viewBox: `0 0 ${width} ${height}`,
-      style: { '--sce-ox': `${cx}px`, '--sce-oy': `${cy}px` },
-      'aria-hidden': 'true',
-    },
-    h('path', { className: 'lace', d: lace }),
-    h('path', { className: 'bead', d: beads }),
+    { key: 'hero', className: 'sce-hero', width: 120, height: 84, viewBox: '0 0 120 84', 'aria-hidden': 'true' },
+    h(
+      'defs',
+      null,
+      h(
+        'radialGradient',
+        { id: 'sce-cny-glow', cx: '50%', cy: '46%', r: '58%' },
+        h('stop', { className: 'glow-core', offset: 0 }),
+        h('stop', { className: 'glow-edge', offset: 1 }),
+      ),
+    ),
+    h(
+      'g',
+      { className: 'sway', style: { '--sce-px': '38px', '--sce-py': '0px', '--sce-delay': '-1.4s' } },
+      h('path', { className: 'line', d: 'M38 0V54' }),
+      TUBES.map(({ y, tilt }, i) => h(
+        'g',
+        { key: `tube${i}`, transform: `rotate(${tilt} 38 ${y})` },
+        h('rect', { className: 'tint', x: 31.5, y: y - 2.3, width: 13, height: 4.6, rx: 1.7 }),
+        h('rect', { className: 'gold', x: 33.4, y: y - 2.3, width: 1.5, height: 4.6 }),
+        h('rect', { className: 'gold', x: 41.1, y: y - 2.3, width: 1.5, height: 4.6 }),
+      )),
+      h('path', { className: 'line', d: 'M38 54V63M38 56L35.6 61.5M38 56L40.4 61.5' }),
+      h('path', { className: 'line fine', d: 'M38 63Q39.8 65 38.9 67.2' }),
+      h('path', { className: 'gold sce-twinkle', d: star(38.9, 67.6, 2.4), style: { '--sce-delay': '-0.8s' } }),
+    ),
+    h(
+      'g',
+      { className: 'sway', style: { '--sce-px': '78px', '--sce-py': '0px' } },
+      h('path', { className: 'line', d: 'M78 0V13' }),
+      h('rect', { className: 'gold', x: 71.5, y: 13, width: 13, height: 4.2, rx: 1.6 }),
+      h('ellipse', { className: 'tint', cx: 78, cy: 33.5, rx: 20, ry: 17.5 }),
+      h('ellipse', { className: 'glow', cx: 78, cy: 33.5, rx: 20, ry: 17.5 }),
+      h('path', { className: 'line fine', d: 'M78 16Q64 33.5 78 51M78 16Q92 33.5 78 51M78 16V51' }),
+      h('rect', { className: 'gold', x: 71.5, y: 50.6, width: 13, height: 4.2, rx: 1.6 }),
+      h('path', { className: 'line', d: 'M78 54.8V76M78 58L74.4 72M78 58L81.6 72' }),
+    ),
   )
 }
-
-const CORNERS = [
-  { key: 'tr', width: 134, height: 110, cx: 90, cy: 48, radius: 41, petals: 8 },
-  { key: 'bl', width: 84, height: 70, cx: 36, cy: 37, radius: 26, petals: 8 },
-  { key: 'br', width: 68, height: 56, cx: 35, cy: 30, radius: 20, petals: 6 },
-]
 
 // Gilt dust in two depths; every sixth speck is a soft, near, out-of-focus one.
 function dustfall() {
   const rnd = seededRandom(0x7c1)
-  return Array.from({ length: 18 }, (_, key) => {
+  return Array.from({ length: 16 }, (_, key) => {
     const soft = key % 6 === 5
     const duration = soft ? 7 + rnd() * 4 : 9 + rnd() * 12
     return h('i', {
@@ -114,7 +111,7 @@ export default {
       h('path', { d }),
       h('path', { className: 'sce-glint', d, pathLength: 1000 }),
     )
-    return { css: holidayCss + css, edge, content: CORNERS.map(ornament) }
+    return { css: holidayCss + css, edge, content: vignette() }
   },
   createSky() {
     return { css: holidayCss + css, content: dustfall() }

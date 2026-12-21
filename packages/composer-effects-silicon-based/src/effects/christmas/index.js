@@ -1,25 +1,9 @@
 import React from 'react'
-import { particles, round, seededRandom } from '../particles.js'
+import { round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
 import css from './christmas.css'
 
 const h = React.createElement
-const TAU = Math.PI * 2
-const point = (x, y) => `${round(x, 1)} ${round(y, 1)}`
-
-// A low drift along the top edge that tapers into both corners.
-function ridgePath() {
-  const rnd = seededRandom(0xc0ffee)
-  let d = 'M0 14'
-  let y = 14
-  for (let x = 0; x < 1000; x += 20) {
-    const taper = Math.min(1, (x + 20) / 80, (980 - x) / 80)
-    const next = 14 - (2 + rnd() * 7) * taper
-    d += `Q${x} ${round(y, 1)} ${x + 10} ${round((y + next) / 2, 1)}`
-    y = next
-  }
-  return `${d}L1000 14`
-}
 
 // A four-point star centred on (x, y).
 function star(x, y, r) {
@@ -27,105 +11,73 @@ function star(x, y, r) {
   return `M${x} ${y - r}L${x + k} ${y - k}L${x + r} ${y}L${x + k} ${y + k}L${x} ${y + r}L${x - k} ${y + k}L${x - r} ${y}L${x - k} ${y - k}Z`
 }
 
-// A six-fold snow crystal in the frost's own language: every arm is a thin
-// kite with a lighter facet along one side and carries three pairs of
-// branches. The kites are batched into one path per tone.
-const BRANCHES = [[0.36, 0.4], [0.58, 0.3], [0.78, 0.17]]
+// The corner vignette, drawn in a 120 x 84 box: Santa beside a fir, a gift at
+// its foot, all standing on a short drift. The fir's star and baubles breathe.
+const BAUBLES = [[80.5, 46.5, 'red', 0], [91.5, 49, 'gold', -1.1], [78, 64.5, 'gold', -2.2], [94.5, 65.5, 'red', -3.3]]
 
-function snowflake(cx, cy, radius, seed) {
-  const rnd = seededRandom(seed)
-  const ice = []
-  const facets = []
-  const arm = (x, y, angle, length, half) => {
-    const dx = Math.cos(angle)
-    const dy = Math.sin(angle)
-    const px = -dy * half
-    const py = dx * half
-    const mx = x + dx * length * 0.16
-    const my = y + dy * length * 0.16
-    const tip = point(x + dx * length, y + dy * length)
-    ice.push(`M${point(x, y)}L${point(mx + px, my + py)}L${tip}L${point(mx - px, my - py)}Z`)
-    facets.push(`M${point(x, y)}L${point(mx + px, my + py)}L${tip}Z`)
-  }
-  for (let k = 0; k < 6; k++) {
-    const angle = k * TAU / 6 + TAU / 4
-    const dx = Math.cos(angle)
-    const dy = Math.sin(angle)
-    arm(cx, cy, angle, radius, radius * 0.034)
-    for (const [at, reach] of BRANCHES) {
-      const length = radius * reach * (0.92 + rnd() * 0.16)
-      for (const side of [-1, 1]) {
-        arm(cx + dx * radius * at, cy + dy * radius * at, angle + side * TAU / 12, length, radius * 0.022)
-      }
-    }
-    // A short spike between neighbouring arms completes the core.
-    arm(cx + dx * radius * 0.1, cy + dy * radius * 0.1, angle + TAU / 12, radius * 0.2, radius * 0.02)
-  }
-  return { ice: ice.join(''), facets: facets.join('') }
-}
-
-// One corner crystal, with a few warm sparks that breathe beside it.
-function ornament({ key, width, height, cx, cy, radius, seed, sparks }) {
-  const { ice, facets } = snowflake(cx, cy, radius, seed)
+function vignette() {
   return h(
     'svg',
-    {
-      key, className: `sce-ornament sce-xmas-flake sce-xmas-flake-${key}`, width, height,
-      viewBox: `0 0 ${width} ${height}`,
-      style: { '--sce-ox': `${cx}px`, '--sce-oy': `${cy}px` },
-      'aria-hidden': 'true',
-    },
-    h('path', { className: 'ice', d: ice }),
-    h('path', { className: 'facet', d: facets }),
-    sparks.map(([x, y, r, delay], i) => h('path', {
-      key: `spark${i}`, className: 'spark sce-twinkle', d: star(x, y, r), style: { '--sce-delay': `${delay}s` },
+    { key: 'hero', className: 'sce-hero', width: 120, height: 84, viewBox: '0 0 120 84', 'aria-hidden': 'true' },
+    // Santa: boots, coat, belt, beard, face, hat with a brim and a pom-pom.
+    h('path', { className: 'line', d: 'M46.5 74.5V78H50.5V74.5M53.5 74.5V78H57.5V74.5' }),
+    h('path', { className: 'tint', d: 'M46 61.5Q42.5 66.5 42.5 74.5H61.5Q61.5 66.5 58 61.5Z' }),
+    h('path', { className: 'line', d: 'M42.8 69.8H61.2' }),
+    h('rect', { className: 'line', x: 50.3, y: 68.2, width: 3.4, height: 3.2, rx: 0.7 }),
+    h('path', { className: 'line', d: 'M45.6 55Q45 62.5 52 64.5Q59 62.5 58.4 55' }),
+    h('path', { className: 'line', d: 'M46.6 53.5Q46.6 58.6 52 58.6Q57.4 58.6 57.4 53.5' }),
+    h('circle', { className: 'ink', cx: 49.6, cy: 55.6, r: 0.65 }),
+    h('circle', { className: 'ink', cx: 54.4, cy: 55.6, r: 0.65 }),
+    h('circle', { className: 'red', cx: 52, cy: 57, r: 0.9 }),
+    h('path', { className: 'tint', d: 'M44.6 50Q46.5 39.5 55.5 40.2Q60 40.8 61.2 44.6Q58 44.4 57.4 47.2L57 50Z' }),
+    h('path', { className: 'line', d: 'M44.2 53.5V52Q44.2 50 46.2 50H57.8Q59.8 50 59.8 52V53.5Z' }),
+    h('circle', { className: 'line', cx: 61.6, cy: 44.2, r: 2.2 }),
+    // The fir: trunk and three bough tiers, widest at the base.
+    h('path', { className: 'line', d: 'M83 72.5V78H89V72.5' }),
+    h('path', { className: 'leaf', d: 'M86 43L106 72Q100.5 69 95.5 72.8Q86 69.6 76.5 72.8Q71.5 69 66 72Z' }),
+    h('path', { className: 'leaf', d: 'M86 31L101 54Q96.5 51.6 92.5 54.6Q86 52 79.5 54.6Q75.5 51.6 71 54Z' }),
+    h('path', { className: 'leaf', d: 'M86 20L96 38Q92.5 36.2 89.5 38.6Q86 36.6 82.5 38.6Q79.5 36.2 76 38Z' }),
+    h('path', { className: 'gold sce-twinkle', d: star(86, 13.5, 5.4) }),
+    BAUBLES.map(([x, y, tone, delay], i) => h('circle', {
+      key: `bauble${i}`, className: `${tone} sce-twinkle`, cx: x, cy: y, r: 1.9,
+      style: { '--sce-delay': `${delay}s` },
     })),
+    // The gift: box, ribbon and bow.
+    h('rect', { className: 'tint', x: 107.5, y: 67, width: 12, height: 11, rx: 1.6 }),
+    h('path', { className: 'line', d: 'M113.5 67V78M113.5 67Q110 63.4 111.2 61.6Q113 62.8 113.5 67Q114 62.8 115.8 61.6Q117 63.4 113.5 67' }),
+    // The drift they stand on.
+    h('path', { className: 'line fine', d: 'M36 78.4Q54 76 74 78.4T119.5 77.6' }),
   )
 }
 
-const CORNERS = [
-  { key: 'tr', width: 176, height: 100, cx: 132, cy: 42, radius: 46, seed: 0x5f10c, sparks: [[88, 20, 3.6, 0], [152, 80, 3, -1.7], [100, 74, 2.5, -3.1]] },
-  { key: 'bl', width: 84, height: 60, cx: 30, cy: 34, radius: 26, seed: 0x5f10b, sparks: [[60, 12, 2.4, -2.2]] },
-  { key: 'br', width: 64, height: 48, cx: 38, cy: 28, radius: 18, seed: 0x5f10a, sparks: [] },
-]
-
-// Slow snow: fine dots, every eighth of them gilt, and a few whole crystals
-// that turn as they fall.
-function snowfall() {
-  let index = 0
-  const dots = particles('sce-fall sce-xmas-dot', 24, 0x5c2, rnd => {
+// A quiet sky: a few stars that breathe in place and a little slow snow.
+function sky() {
+  const rnd = seededRandom(0x57a2)
+  const stars = Array.from({ length: 10 }, (_, key) => h('i', {
+    key: `star${key}`, className: 'sce-xmas-star',
+    style: {
+      '--sce-x': `${round(4 + rnd() * 92, 1)}%`,
+      '--sce-y': `${round(8 + rnd() * 68, 1)}%`,
+      '--sce-size': `${round(5 + rnd() * 4, 1)}px`,
+      '--sce-dur': `${round(3.6 + rnd() * 3, 2)}s`,
+      '--sce-delay': `-${round(rnd() * 6, 2)}s`,
+    },
+  }))
+  const dots = Array.from({ length: 10 }, (_, key) => {
     const duration = 10 + rnd() * 12
-    const dot = {
-      '--sce-x': `${round(rnd() * 100, 1)}%`,
-      '--sce-size': `${round(0.8 + rnd() ** 2 * 2.2, 1)}px`,
-      '--sce-dur': `${round(duration, 2)}s`,
-      '--sce-delay': `-${round(rnd() * duration, 2)}s`,
-      '--sce-drift': `${round((rnd() - 0.5) * 26, 1)}px`,
-      '--sce-o': String(round(0.3 + rnd() * 0.5, 2)),
-    }
-    if (index++ % 8 === 7) dot['--sce-tint'] = 'var(--sce-gold)'
-    return dot
-  })
-  const rnd = seededRandom(0xf1ec)
-  const flecks = Array.from({ length: 5 }, (_, key) => {
-    const duration = 13 + rnd() * 9
-    return h(
-      'svg',
-      {
-        key: `fleck${key}`, className: 'sce-fall sce-xmas-fleck', width: 12, height: 12, viewBox: '0 0 12 12',
-        style: {
-          '--sce-x': `${round(4 + rnd() * 92, 1)}%`,
-          '--sce-dur': `${round(duration, 2)}s`,
-          '--sce-delay': `-${round(rnd() * duration, 2)}s`,
-          '--sce-drift': `${round((rnd() - 0.5) * 30, 1)}px`,
-          '--sce-o': String(round(0.4 + rnd() * 0.3, 2)),
-        },
-        'aria-hidden': 'true',
+    return h('i', {
+      key: `dot${key}`, className: 'sce-fall sce-xmas-dot',
+      style: {
+        '--sce-x': `${round(rnd() * 100, 1)}%`,
+        '--sce-size': `${round(0.8 + rnd() ** 2 * 2, 1)}px`,
+        '--sce-dur': `${round(duration, 2)}s`,
+        '--sce-delay': `-${round(rnd() * duration, 2)}s`,
+        '--sce-drift': `${round((rnd() - 0.5) * 26, 1)}px`,
+        '--sce-o': String(round(0.3 + rnd() * 0.45, 2)),
       },
-      h('path', { d: snowflake(6, 6, 3.4 + rnd() * 2, 0xa11ce + key).ice }),
-    )
+    })
   })
-  return [...dots, ...flecks]
+  return [...stars, ...dots]
 }
 
 export default {
@@ -133,19 +85,9 @@ export default {
   label: { en: 'Christmas', zh: '圣诞节' },
   holiday: true,
   createOverlay() {
-    const d = ridgePath()
-    const edge = h(
-      'svg',
-      {
-        key: 'ridge', className: 'sce-ridge sce-xmas-ridge', viewBox: '0 0 1000 14',
-        preserveAspectRatio: 'none', 'aria-hidden': 'true',
-      },
-      h('path', { d }),
-      h('path', { className: 'sce-glint', d, pathLength: 1000 }),
-    )
-    return { css: holidayCss + css, edge, content: CORNERS.map(ornament) }
+    return { css: holidayCss + css, edge: null, content: vignette() }
   },
   createSky() {
-    return { css: holidayCss + css, content: snowfall() }
+    return { css: holidayCss + css, content: sky() }
   },
 }

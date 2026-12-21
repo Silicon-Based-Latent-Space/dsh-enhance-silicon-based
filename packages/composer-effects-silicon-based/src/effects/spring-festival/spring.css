@@ -1,11 +1,13 @@
-/* Spring Festival: paper-cut lace in the corners and a cloud ridge. Every
-   tone derives from a host semantic token, so the scene follows the theme. */
+/* Spring Festival: a line drawing of a lantern and a string of crackers in
+   the card's corner, under a cloud ridge and gilt dust. Every tone derives
+   from a host semantic token, so the scene follows the theme. */
 .sce-root[data-sce-effect="spring-festival"],
 .sce-sky {
-  --sce-red: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 68%, var(--dsw-alias-bg-base)),
+  --sce-line: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 70%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-error-primary) 88%, var(--dsw-alias-bg-base))
   );
+  --sce-tint: var(--dsw-alias-state-error-primary);
   --sce-gold: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 76%, var(--dsw-alias-label-primary))
@@ -14,48 +16,38 @@
 }
 
 .sce-cny-ridge {
-  fill: var(--sce-red);
-  stroke: var(--sce-red);
-  fill-opacity: .16;
-  stroke-opacity: .55;
+  fill: var(--sce-line);
+  stroke: var(--sce-line);
 }
 
 .sce-cny-ridge .sce-glint {
   stroke: var(--sce-glint);
 }
 
-/* Corner lace sits behind the text and thins out away from the corner. */
-.sce-cny-lace .lace {
-  fill: none;
-  stroke: var(--sce-red);
-  stroke-width: .8;
-  stroke-linejoin: round;
-  stroke-linecap: round;
+/* The lantern's inner light. */
+.sce-hero .glow {
+  fill: url(#sce-cny-glow);
+  animation: sce-cny-glow 4.4s ease-in-out infinite alternate;
 }
 
-.sce-cny-lace .bead {
-  fill: var(--sce-gold);
+.sce-hero .glow-core {
+  stop-color: var(--sce-gold);
+  stop-opacity: .34;
 }
 
-.sce-cny-lace-tr {
-  top: 0;
-  right: 0;
-  opacity: .7;
-  mask-image: radial-gradient(ellipse 100% 100% at 100% 0, #000 12%, #000a 55%, transparent);
+.sce-hero .glow-edge {
+  stop-color: var(--sce-gold);
+  stop-opacity: 0;
 }
 
-.sce-cny-lace-bl {
-  left: 0;
-  bottom: 0;
-  opacity: .58;
-  mask-image: radial-gradient(ellipse 100% 100% at 0 100%, #000 12%, #000a 55%, transparent);
-}
+@keyframes sce-cny-glow {
+  from {
+    opacity: .35;
+  }
 
-.sce-cny-lace-br {
-  right: 0;
-  bottom: 0;
-  opacity: .4;
-  mask-image: radial-gradient(ellipse 100% 100% at 100% 100%, #000 12%, #000a 55%, transparent);
+  to {
+    opacity: 1;
+  }
 }
 
 .sce-cny-dust {

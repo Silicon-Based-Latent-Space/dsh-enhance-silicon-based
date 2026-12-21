@@ -1,85 +1,58 @@
-/* Christmas: snow crystals in the frost's own language. Every tone derives
-   from a host semantic token, so the scene follows the theme. */
+/* Christmas: a line drawing of Santa, a fir and a gift in the card's corner,
+   under a sky of slow stars. Every tone derives from a host semantic token,
+   so the scene follows the theme. */
 .sce-root[data-sce-effect="christmas"],
 .sce-sky {
   --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
+  --sce-line: light-dark(
+    color-mix(in srgb, var(--sce-blue) 40%, var(--dsw-alias-label-secondary)),
+    color-mix(in srgb, var(--sce-blue) 34%, var(--dsw-alias-label-secondary))
+  );
+  --sce-tint: var(--dsw-alias-state-error-primary);
+  --sce-red: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 78%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 84%, var(--dsw-alias-bg-base))
+  );
+  --sce-gold: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-label-primary))
+  );
+  --sce-pine: var(--dsw-alias-state-success-primary);
   --sce-snow: light-dark(
     color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--sce-blue) 18%, var(--dsw-alias-label-primary))
   );
-  --sce-ice: light-dark(
-    color-mix(in srgb, var(--sce-blue) 50%, var(--dsw-alias-label-secondary)),
-    color-mix(in srgb, var(--sce-blue) 45%, var(--dsw-alias-label-primary))
-  );
-  --sce-facet: light-dark(
-    color-mix(in srgb, var(--sce-blue) 24%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--sce-blue) 8%, var(--dsw-alias-label-primary))
-  );
-  --sce-gold: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 75%, var(--dsw-alias-label-primary))
-  );
-  --sce-glint: light-dark(
-    color-mix(in srgb, var(--sce-blue) 72%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--sce-blue) 8%, var(--dsw-alias-label-primary))
-  );
-  --sce-rime: color-mix(in srgb, var(--sce-snow) 18%, transparent);
 }
 
-.sce-xmas-ridge {
-  fill: var(--sce-snow);
-  stroke: var(--sce-snow);
+.sce-hero .leaf {
+  fill: color-mix(in srgb, var(--sce-pine) 16%, var(--dsw-alias-bg-layer-1));
+  stroke: var(--sce-line);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
 }
 
-.sce-xmas-ridge .sce-glint {
-  stroke: var(--sce-glint);
+.sce-xmas-star {
+  position: absolute;
+  left: var(--sce-x);
+  top: var(--sce-y);
+  width: var(--sce-size);
+  height: var(--sce-size);
+  background: var(--sce-gold);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity: 0;
+  animation: sce-xmas-star-twinkle var(--sce-dur) ease-in-out var(--sce-delay) infinite;
 }
 
-/* Corner crystals sit behind the text, densest at the corner, on a breath
-   of rime. */
-.sce-xmas-flake .ice {
-  fill: var(--sce-ice);
-}
+@keyframes sce-xmas-star-twinkle {
+  0%, 100% {
+    opacity: .22;
+    transform: scale(.75);
+  }
 
-.sce-xmas-flake .facet {
-  fill: var(--sce-facet);
-}
-
-.sce-xmas-flake .spark {
-  fill: var(--sce-gold);
-}
-
-.sce-xmas-flake-tr {
-  top: 0;
-  right: 0;
-  opacity: .72;
-  background:
-    radial-gradient(ellipse 70% 90% at 100% 0, color-mix(in srgb, var(--sce-snow) 32%, transparent), transparent),
-    linear-gradient(var(--sce-rime), transparent 15px),
-    linear-gradient(270deg, var(--sce-rime), transparent 12px);
-  mask-image: radial-gradient(ellipse 100% 100% at 100% 0, #000 8%, #0008 47%, transparent);
-}
-
-.sce-xmas-flake-bl {
-  left: 0;
-  bottom: 0;
-  opacity: .6;
-  background:
-    radial-gradient(ellipse 70% 90% at 0 100%, color-mix(in srgb, var(--sce-snow) 32%, transparent), transparent),
-    linear-gradient(0deg, var(--sce-rime), transparent 12px),
-    linear-gradient(90deg, var(--sce-rime), transparent 12px);
-  mask-image: radial-gradient(ellipse 100% 100% at 0 100%, #000 8%, #0008 47%, transparent);
-}
-
-.sce-xmas-flake-br {
-  right: 0;
-  bottom: 0;
-  opacity: .38;
-  background:
-    radial-gradient(ellipse 70% 90% at 100% 100%, color-mix(in srgb, var(--sce-snow) 32%, transparent), transparent),
-    linear-gradient(0deg, var(--sce-rime), transparent 12px),
-    linear-gradient(270deg, var(--sce-rime), transparent 12px);
-  mask-image: radial-gradient(ellipse 100% 100% at 100% 100%, #000 8%, #0008 47%, transparent);
+  50% {
+    opacity: .9;
+    transform: scale(1);
+  }
 }
 
 .sce-xmas-dot {
@@ -87,34 +60,5 @@
   height: var(--sce-size);
   border-radius: 50%;
   corner-shape: round;
-  background: var(--sce-tint, var(--sce-snow));
-}
-
-.sce-xmas-fleck {
-  overflow: visible;
-  animation-name: sce-xmas-fleck-fall;
-}
-
-.sce-xmas-fleck path {
-  fill: none;
-  stroke: var(--sce-snow);
-  stroke-width: .55;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-@keyframes sce-xmas-fleck-fall {
-  0% {
-    transform: translate3d(0, -14px, 0) rotate(0deg);
-    opacity: 0;
-  }
-
-  8%, 88% {
-    opacity: var(--sce-o);
-  }
-
-  100% {
-    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 18px), 0) rotate(220deg);
-    opacity: 0;
-  }
+  background: var(--sce-snow);
 }
