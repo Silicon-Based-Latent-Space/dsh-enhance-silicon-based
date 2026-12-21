@@ -1,5 +1,5 @@
 import React from 'react'
-import { range, round, seededRandom } from '../particles.js'
+import { round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
 import css from './spring.css'
 
@@ -27,112 +27,83 @@ function ridgePath() {
   return `${d}L1000 14`
 }
 
-// A plum branch in the frost's own language: an angular bough of thin wedges
-// that enters from the corner and thins toward its tip, twigs forking off the
-// joints, and a blossom or a bud at every twig end. Wood, petals and stamens
-// are each batched into one path. The bough stays shallow so it clears the
-// composer's bottom row.
-const NODES = [[170, 5], [148, 14], [120, 17], [98, 27], [68, 28], [50, 37], [32, 38]]
-
-function plum() {
-  const rnd = seededRandom(0x9b1a)
-  const wood = []
-  const grain = []
-  const petals = []
-  const stamens = []
-  const crystal = (x, y, angle, length, thickness) => {
-    const dx = Math.cos(angle)
-    const dy = Math.sin(angle)
-    const spine = `M${point(x, y)}L${point(x + dx * length, y + dy * length)}`
-    wood.push(`${spine}L${point(x - dy * thickness, y + dx * thickness)}Z`)
-    grain.push(`${spine}L${point(x + dy * thickness * .6, y - dx * thickness * .6)}Z`)
-  }
-  const bloom = (x, y, size) => {
-    const turn = rnd() * TAU
-    for (let k = 0; k < 5; k++) {
-      const a = turn + k * TAU / 5
-      petals.push(dot(x + Math.cos(a) * size * 0.62, y + Math.sin(a) * size * 0.62, size * 0.56))
-    }
-    stamens.push(dot(x, y, size * 0.26))
-  }
-  const twig = (x, y, angle, length, thickness, depth) => {
-    crystal(x, y, angle, length, thickness)
-    if (depth > 0 && rnd() < 0.75) {
-      const at = 0.3 + rnd() * 0.4
-      const turn = (rnd() < 0.5 ? -1 : 1) * (0.55 + rnd() * 0.5)
-      twig(x + Math.cos(angle) * length * at, y + Math.sin(angle) * length * at, angle + turn, length * (0.42 + rnd() * 0.2), thickness * 0.62, depth - 1)
-    }
-    const tip = [x + Math.cos(angle) * length, y + Math.sin(angle) * length]
-    if (rnd() < 0.72) bloom(tip[0], tip[1], 2.6 + rnd() * 1.1)
-    else petals.push(dot(tip[0], tip[1], 1.6))
-  }
-  for (let i = 0; i < NODES.length - 1; i++) {
-    const [x0, y0] = NODES[i]
-    const [x1, y1] = NODES[i + 1]
-    const angle = Math.atan2(y1 - y0, x1 - x0)
-    crystal(x0, y0, angle, Math.hypot(x1 - x0, y1 - y0), 2.6 - i * 0.34)
-    if (i === 0) continue
-    for (let k = 0; k < 1 + (rnd() < 0.55 ? 1 : 0); k++) {
-      let turn = (rnd() < 0.5 ? -1 : 1) * (0.6 + rnd() * 0.4)
-      const length = 8 + rnd() * 7
-      // A twig that would dip into the bottom row turns upward instead.
-      if (y0 + Math.sin(angle + turn) * length > 46) turn = -turn
-      twig(x0, y0, angle + turn, length, 0.85, 1)
-    }
-    if (rnd() < 0.4) bloom(x0, y0, 2.8 + rnd() * 0.8)
-  }
-  bloom(NODES.at(-1)[0], NODES.at(-1)[1], 3.2)
-  return { wood: wood.join(''), grain: grain.join(''), petals: petals.join(''), stamens: stamens.join('') }
+// A four-point star centred on (x, y).
+function star(x, y, r) {
+  const k = r * 0.32
+  return `M${x} ${y - r}L${x + k} ${y - k}L${x + r} ${y}L${x + k} ${y + k}L${x} ${y + r}L${x - k} ${y + k}L${x - r} ${y}L${x - k} ${y - k}Z`
 }
 
-function ornament() {
-  const { wood, grain, petals, stamens } = plum()
+// One firework in the frost's own language: two rings of thin wedges around an
+// open core, a dot beyond the end of every long ray and a small star at the
+// centre. Rays and dots are each batched into one path.
+function burst(cx, cy, R, rays, seed) {
+  const rnd = seededRandom(seed)
+  const lines = []
+  const tips = []
+  const wedge = (angle, from, to, thickness) => {
+    const dx = Math.cos(angle)
+    const dy = Math.sin(angle)
+    lines.push(`M${point(cx + dx * from, cy + dy * from)}L${point(cx + dx * to, cy + dy * to)}L${point(cx + dx * from - dy * thickness, cy + dy * from + dx * thickness)}Z`)
+  }
+  for (let i = 0; i < rays; i++) {
+    const angle = (i + (rnd() - 0.5) * 0.5) / rays * TAU
+    const long = i % 2 === 0
+    const from = R * (long ? 0.34 : 0.16)
+    const to = R * (long ? 0.86 + rnd() * 0.14 : 0.48 + rnd() * 0.14)
+    wedge(angle, from, to, R * (long ? 0.034 : 0.026))
+    if (long) tips.push(dot(cx + Math.cos(angle) * (to + R * 0.07), cy + Math.sin(angle) * (to + R * 0.07), R * 0.03))
+  }
+  return { lines: lines.join(''), tips: tips.join('') }
+}
+
+function firework(key, tone, cx, cy, R, rays, seed, delay) {
+  const { lines, tips } = burst(cx, cy, R, rays, seed)
   return h(
-    'svg',
+    'g',
     {
-      key: 'plum', className: 'sce-ornament sce-cny-plum', width: 176, height: 64, viewBox: '0 0 176 64',
-      'aria-hidden': 'true',
+      key, className: `sce-cny-burst ${tone}`,
+      style: { '--sce-px': `${cx}px`, '--sce-py': `${cy}px`, '--sce-delay': `${delay}s` },
     },
-    h('path', { className: 'wood', d: wood }),
-    h('path', { className: 'grain', d: grain }),
-    h('path', { className: 'petal', d: petals }),
-    h('path', { className: 'stamen', d: stamens }),
+    h('path', { className: 'ray', d: lines }),
+    h('path', { className: 'tip', d: tips }),
+    h('path', { className: 'core sce-twinkle', d: star(cx, cy, R * 0.16) }),
   )
 }
 
-// A few plum petals that sway as they fall, and a little gilt dust.
-function sky() {
-  const rnd = seededRandom(0x9e7a1)
-  const petals = Array.from({ length: 8 }, (_, key) => {
-    const duration = range(rnd, 12, 20, 2)
+// The corner piece, drawn in a 176 x 64 box so it clears the composer's
+// bottom row: three bursts that bloom, hang and fade in turn.
+function ornament() {
+  return h(
+    'svg',
+    {
+      key: 'firework', className: 'sce-ornament sce-cny-firework', width: 176, height: 64, viewBox: '0 0 176 64',
+      'aria-hidden': 'true',
+    },
+    firework('gold', 'gold', 126, 26, 21, 28, 0x6f1e, 0),
+    firework('red', 'red', 78, 21, 14, 20, 0x6f1f, -3),
+    firework('small', 'gold', 48, 34, 8.5, 14, 0x6f20, -6),
+  )
+}
+
+// Gilt dust in two depths; every sixth speck is a soft, near, out-of-focus one.
+function dustfall() {
+  const rnd = seededRandom(0x7c1)
+  return Array.from({ length: 12 }, (_, key) => {
+    const soft = key % 6 === 5
+    const duration = soft ? 7 + rnd() * 4 : 9 + rnd() * 12
     return h('i', {
-      key: `petal${key}`, className: 'sce-cny-petal',
-      style: {
-        '--sce-x': `${range(rnd, 4, 96, 1)}%`,
-        '--sce-size': `${range(rnd, 3.4, 4.8, 1)}px`,
-        '--sce-sway': `${range(rnd, 5, 10, 1)}px`,
-        '--sce-dur': `${duration}s`,
-        '--sce-delay': `-${range(rnd, 0, duration, 2)}s`,
-        '--sce-drift': `${range(rnd, -18, 18, 1)}px`,
-        '--sce-o': String(range(rnd, 0.4, 0.65, 2)),
-      },
-    })
-  })
-  const dust = Array.from({ length: 10 }, (_, key) => {
-    const duration = 9 + rnd() * 12
-    return h('i', {
-      key: `dust${key}`, className: 'sce-fall sce-cny-dust',
+      key: `dust${key}`,
+      className: soft ? 'sce-fall sce-cny-dust sce-cny-dust-soft' : 'sce-fall sce-cny-dust',
       style: {
         '--sce-x': `${round(rnd() * 100, 1)}%`,
-        '--sce-size': `${round(0.9 + rnd() ** 1.8 * 1.6, 1)}px`,
+        '--sce-size': `${round(soft ? 5 + rnd() * 3 : 0.9 + rnd() ** 1.8 * 1.6, 1)}px`,
         '--sce-dur': `${round(duration, 2)}s`,
         '--sce-delay': `-${round(rnd() * duration, 2)}s`,
-        '--sce-drift': `${round((rnd() - 0.5) * 22, 1)}px`,
-        '--sce-o': String(round(0.3 + rnd() * 0.4, 2)),
+        '--sce-drift': `${round((rnd() - 0.5) * (soft ? 36 : 22), 1)}px`,
+        '--sce-o': String(round(soft ? 0.16 + rnd() * 0.12 : 0.3 + rnd() * 0.4, 2)),
       },
     })
   })
-  return [...petals, ...dust]
 }
 
 export default {
@@ -153,6 +124,6 @@ export default {
     return { css: holidayCss + css, edge, content: ornament() }
   },
   createSky() {
-    return { css: holidayCss + css, content: sky() }
+    return { css: holidayCss + css, content: dustfall() }
   },
 }

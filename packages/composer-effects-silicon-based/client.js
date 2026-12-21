@@ -446,9 +446,9 @@ var client = (() => {
   var import_react6 = __toESM(__require("react"), 1);
 
   // src/effects/spring-festival/spring.css
-  var spring_default = `/* Spring Festival: a plum branch in the card's corner, under a cloud ridge
-   and falling petals. Every tone derives from a host semantic token, so the
-   scene follows the theme. */
+  var spring_default = `/* Spring Festival: fireworks in the frost's own language in the card's
+   corner, under a cloud ridge and gilt dust. Every tone derives from a host
+   semantic token, so the scene follows the theme. */
 .sce-root[data-sce-effect="spring-festival"],
 .sce-sky {
   --sce-red: light-dark(
@@ -460,14 +460,6 @@ var client = (() => {
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 76%, var(--dsw-alias-label-primary))
   );
   --sce-glint: var(--sce-gold);
-  --sce-wood: light-dark(
-    color-mix(in srgb, var(--dsw-alias-label-primary) 62%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--dsw-alias-label-secondary) 64%, var(--dsw-alias-bg-base))
-  );
-  --sce-grain: light-dark(
-    color-mix(in srgb, var(--dsw-alias-label-secondary) 70%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--dsw-alias-label-primary) 60%, var(--dsw-alias-bg-base))
-  );
 }
 
 .sce-cny-ridge {
@@ -481,25 +473,51 @@ var client = (() => {
   stroke: var(--sce-glint);
 }
 
-.sce-cny-plum {
-  opacity: .84;
+.sce-cny-firework {
+  opacity: .82;
 }
 
-.sce-cny-plum .wood {
-  fill: var(--sce-wood);
+/* Each burst blooms from its centre, hangs, fades and starts over; the three
+   are staggered so the corner is never empty. */
+.sce-cny-burst {
+  transform-origin: var(--sce-px) var(--sce-py);
+  animation: sce-cny-bloom 9s ease-out var(--sce-delay, 0s) infinite;
 }
 
-.sce-cny-plum .grain {
-  fill: var(--sce-grain);
-}
-
-.sce-cny-plum .petal {
-  fill: var(--sce-red);
-  fill-opacity: .78;
-}
-
-.sce-cny-plum .stamen {
+.sce-cny-burst.gold .ray,
+.sce-cny-burst.gold .tip {
   fill: var(--sce-gold);
+}
+
+.sce-cny-burst.red .ray,
+.sce-cny-burst.red .tip {
+  fill: var(--sce-red);
+}
+
+.sce-cny-burst .core {
+  fill: var(--sce-gold);
+}
+
+@keyframes sce-cny-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(.2);
+  }
+
+  12% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  62% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+
+  84%, 100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
 }
 
 .sce-cny-dust {
@@ -510,40 +528,8 @@ var client = (() => {
   background: var(--sce-gold);
 }
 
-.sce-cny-petal {
-  position: absolute;
-  top: 0;
-  left: var(--sce-x);
-  width: var(--sce-size);
-  height: calc(var(--sce-size) * .72);
-  border-radius: 70% 20% 70% 20%;
-  background: var(--sce-red);
-  opacity: 0;
-  animation: sce-cny-petal-fall var(--sce-dur) linear var(--sce-delay) infinite both;
-}
-
-@keyframes sce-cny-petal-fall {
-  0% {
-    transform: translate3d(0, -10px, 0) rotate(0deg);
-    opacity: 0;
-  }
-
-  8%, 88% {
-    opacity: var(--sce-o);
-  }
-
-  33% {
-    transform: translate3d(calc(var(--sce-drift) * .33 + var(--sce-sway)), calc(var(--sce-sky-h) * .33), 0) rotate(80deg);
-  }
-
-  66% {
-    transform: translate3d(calc(var(--sce-drift) * .66 - var(--sce-sway)), calc(var(--sce-sky-h) * .66), 0) rotate(160deg);
-  }
-
-  100% {
-    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0) rotate(240deg);
-    opacity: 0;
-  }
+.sce-cny-dust-soft {
+  background: radial-gradient(circle, var(--sce-gold) 0 30%, transparent 72%);
 }
 `;
 
@@ -568,108 +554,77 @@ var client = (() => {
     }
     return `${d}L1000 14`;
   }
-  var NODES = [[170, 5], [148, 14], [120, 17], [98, 27], [68, 28], [50, 37], [32, 38]];
-  function plum() {
-    const rnd = seededRandom(39706);
-    const wood = [];
-    const grain = [];
-    const petals = [];
-    const stamens = [];
-    const crystal = (x, y, angle, length, thickness) => {
+  function star2(x, y, r) {
+    const k = r * 0.32;
+    return `M${x} ${y - r}L${x + k} ${y - k}L${x + r} ${y}L${x + k} ${y + k}L${x} ${y + r}L${x - k} ${y + k}L${x - r} ${y}L${x - k} ${y - k}Z`;
+  }
+  function burst(cx, cy, R, rays, seed) {
+    const rnd = seededRandom(seed);
+    const lines = [];
+    const tips = [];
+    const wedge = (angle, from, to, thickness) => {
       const dx = Math.cos(angle);
       const dy = Math.sin(angle);
-      const spine = `M${point2(x, y)}L${point2(x + dx * length, y + dy * length)}`;
-      wood.push(`${spine}L${point2(x - dy * thickness, y + dx * thickness)}Z`);
-      grain.push(`${spine}L${point2(x + dy * thickness * 0.6, y - dx * thickness * 0.6)}Z`);
+      lines.push(`M${point2(cx + dx * from, cy + dy * from)}L${point2(cx + dx * to, cy + dy * to)}L${point2(cx + dx * from - dy * thickness, cy + dy * from + dx * thickness)}Z`);
     };
-    const bloom = (x, y, size) => {
-      const turn = rnd() * TAU;
-      for (let k = 0; k < 5; k++) {
-        const a = turn + k * TAU / 5;
-        petals.push(dot(x + Math.cos(a) * size * 0.62, y + Math.sin(a) * size * 0.62, size * 0.56));
-      }
-      stamens.push(dot(x, y, size * 0.26));
-    };
-    const twig = (x, y, angle, length, thickness, depth) => {
-      crystal(x, y, angle, length, thickness);
-      if (depth > 0 && rnd() < 0.75) {
-        const at = 0.3 + rnd() * 0.4;
-        const turn = (rnd() < 0.5 ? -1 : 1) * (0.55 + rnd() * 0.5);
-        twig(x + Math.cos(angle) * length * at, y + Math.sin(angle) * length * at, angle + turn, length * (0.42 + rnd() * 0.2), thickness * 0.62, depth - 1);
-      }
-      const tip = [x + Math.cos(angle) * length, y + Math.sin(angle) * length];
-      if (rnd() < 0.72) bloom(tip[0], tip[1], 2.6 + rnd() * 1.1);
-      else petals.push(dot(tip[0], tip[1], 1.6));
-    };
-    for (let i = 0; i < NODES.length - 1; i++) {
-      const [x0, y0] = NODES[i];
-      const [x1, y1] = NODES[i + 1];
-      const angle = Math.atan2(y1 - y0, x1 - x0);
-      crystal(x0, y0, angle, Math.hypot(x1 - x0, y1 - y0), 2.6 - i * 0.34);
-      if (i === 0) continue;
-      for (let k = 0; k < 1 + (rnd() < 0.55 ? 1 : 0); k++) {
-        let turn = (rnd() < 0.5 ? -1 : 1) * (0.6 + rnd() * 0.4);
-        const length = 8 + rnd() * 7;
-        if (y0 + Math.sin(angle + turn) * length > 46) turn = -turn;
-        twig(x0, y0, angle + turn, length, 0.85, 1);
-      }
-      if (rnd() < 0.4) bloom(x0, y0, 2.8 + rnd() * 0.8);
+    for (let i = 0; i < rays; i++) {
+      const angle = (i + (rnd() - 0.5) * 0.5) / rays * TAU;
+      const long = i % 2 === 0;
+      const from = R * (long ? 0.34 : 0.16);
+      const to = R * (long ? 0.86 + rnd() * 0.14 : 0.48 + rnd() * 0.14);
+      wedge(angle, from, to, R * (long ? 0.034 : 0.026));
+      if (long) tips.push(dot(cx + Math.cos(angle) * (to + R * 0.07), cy + Math.sin(angle) * (to + R * 0.07), R * 0.03));
     }
-    bloom(NODES.at(-1)[0], NODES.at(-1)[1], 3.2);
-    return { wood: wood.join(""), grain: grain.join(""), petals: petals.join(""), stamens: stamens.join("") };
+    return { lines: lines.join(""), tips: tips.join("") };
+  }
+  function firework(key, tone, cx, cy, R, rays, seed, delay) {
+    const { lines, tips } = burst(cx, cy, R, rays, seed);
+    return h6(
+      "g",
+      {
+        key,
+        className: `sce-cny-burst ${tone}`,
+        style: { "--sce-px": `${cx}px`, "--sce-py": `${cy}px`, "--sce-delay": `${delay}s` }
+      },
+      h6("path", { className: "ray", d: lines }),
+      h6("path", { className: "tip", d: tips }),
+      h6("path", { className: "core sce-twinkle", d: star2(cx, cy, R * 0.16) })
+    );
   }
   function ornament2() {
-    const { wood, grain, petals, stamens } = plum();
     return h6(
       "svg",
       {
-        key: "plum",
-        className: "sce-ornament sce-cny-plum",
+        key: "firework",
+        className: "sce-ornament sce-cny-firework",
         width: 176,
         height: 64,
         viewBox: "0 0 176 64",
         "aria-hidden": "true"
       },
-      h6("path", { className: "wood", d: wood }),
-      h6("path", { className: "grain", d: grain }),
-      h6("path", { className: "petal", d: petals }),
-      h6("path", { className: "stamen", d: stamens })
+      firework("gold", "gold", 126, 26, 21, 28, 28446, 0),
+      firework("red", "red", 78, 21, 14, 20, 28447, -3),
+      firework("small", "gold", 48, 34, 8.5, 14, 28448, -6)
     );
   }
-  function sky2() {
-    const rnd = seededRandom(649121);
-    const petals = Array.from({ length: 8 }, (_, key) => {
-      const duration = range(rnd, 12, 20, 2);
-      return h6("i", {
-        key: `petal${key}`,
-        className: "sce-cny-petal",
-        style: {
-          "--sce-x": `${range(rnd, 4, 96, 1)}%`,
-          "--sce-size": `${range(rnd, 3.4, 4.8, 1)}px`,
-          "--sce-sway": `${range(rnd, 5, 10, 1)}px`,
-          "--sce-dur": `${duration}s`,
-          "--sce-delay": `-${range(rnd, 0, duration, 2)}s`,
-          "--sce-drift": `${range(rnd, -18, 18, 1)}px`,
-          "--sce-o": String(range(rnd, 0.4, 0.65, 2))
-        }
-      });
-    });
-    const dust = Array.from({ length: 10 }, (_, key) => {
-      const duration = 9 + rnd() * 12;
+  function dustfall() {
+    const rnd = seededRandom(1985);
+    return Array.from({ length: 12 }, (_, key) => {
+      const soft = key % 6 === 5;
+      const duration = soft ? 7 + rnd() * 4 : 9 + rnd() * 12;
       return h6("i", {
         key: `dust${key}`,
-        className: "sce-fall sce-cny-dust",
+        className: soft ? "sce-fall sce-cny-dust sce-cny-dust-soft" : "sce-fall sce-cny-dust",
         style: {
           "--sce-x": `${round(rnd() * 100, 1)}%`,
-          "--sce-size": `${round(0.9 + rnd() ** 1.8 * 1.6, 1)}px`,
+          "--sce-size": `${round(soft ? 5 + rnd() * 3 : 0.9 + rnd() ** 1.8 * 1.6, 1)}px`,
           "--sce-dur": `${round(duration, 2)}s`,
           "--sce-delay": `-${round(rnd() * duration, 2)}s`,
-          "--sce-drift": `${round((rnd() - 0.5) * 22, 1)}px`,
-          "--sce-o": String(round(0.3 + rnd() * 0.4, 2))
+          "--sce-drift": `${round((rnd() - 0.5) * (soft ? 36 : 22), 1)}px`,
+          "--sce-o": String(round(soft ? 0.16 + rnd() * 0.12 : 0.3 + rnd() * 0.4, 2))
         }
       });
     });
-    return [...petals, ...dust];
   }
   var spring_festival_default = {
     id: "spring-festival",
@@ -692,7 +647,7 @@ var client = (() => {
       return { css: holiday_default + spring_default, edge, content: ornament2() };
     },
     createSky() {
-      return { css: holiday_default + spring_default, content: sky2() };
+      return { css: holiday_default + spring_default, content: dustfall() };
     }
   };
 
@@ -908,13 +863,13 @@ var client = (() => {
     );
   }
   function ComposerEffectsSky({ useMediaQuery }) {
-    const sky3 = useActiveEffect(useMediaQuery).sky();
-    if (!sky3) return null;
+    const sky2 = useActiveEffect(useMediaQuery).sky();
+    if (!sky2) return null;
     return h7(
       "div",
       { className: "sce-sky-dock", "aria-hidden": "true" },
-      h7("style", { key: "sce-sky-css" }, sky_default + sky3.css),
-      h7("div", { key: "sce-sky", className: "sce-sky" }, sky3.content)
+      h7("style", { key: "sce-sky-css" }, sky_default + sky2.css),
+      h7("div", { key: "sce-sky", className: "sce-sky" }, sky2.content)
     );
   }
 

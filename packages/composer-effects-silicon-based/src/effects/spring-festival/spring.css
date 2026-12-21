@@ -1,6 +1,6 @@
-/* Spring Festival: a plum branch in the card's corner, under a cloud ridge
-   and falling petals. Every tone derives from a host semantic token, so the
-   scene follows the theme. */
+/* Spring Festival: fireworks in the frost's own language in the card's
+   corner, under a cloud ridge and gilt dust. Every tone derives from a host
+   semantic token, so the scene follows the theme. */
 .sce-root[data-sce-effect="spring-festival"],
 .sce-sky {
   --sce-red: light-dark(
@@ -12,14 +12,6 @@
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 76%, var(--dsw-alias-label-primary))
   );
   --sce-glint: var(--sce-gold);
-  --sce-wood: light-dark(
-    color-mix(in srgb, var(--dsw-alias-label-primary) 62%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--dsw-alias-label-secondary) 64%, var(--dsw-alias-bg-base))
-  );
-  --sce-grain: light-dark(
-    color-mix(in srgb, var(--dsw-alias-label-secondary) 70%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--dsw-alias-label-primary) 60%, var(--dsw-alias-bg-base))
-  );
 }
 
 .sce-cny-ridge {
@@ -33,25 +25,51 @@
   stroke: var(--sce-glint);
 }
 
-.sce-cny-plum {
-  opacity: .84;
+.sce-cny-firework {
+  opacity: .82;
 }
 
-.sce-cny-plum .wood {
-  fill: var(--sce-wood);
+/* Each burst blooms from its centre, hangs, fades and starts over; the three
+   are staggered so the corner is never empty. */
+.sce-cny-burst {
+  transform-origin: var(--sce-px) var(--sce-py);
+  animation: sce-cny-bloom 9s ease-out var(--sce-delay, 0s) infinite;
 }
 
-.sce-cny-plum .grain {
-  fill: var(--sce-grain);
-}
-
-.sce-cny-plum .petal {
-  fill: var(--sce-red);
-  fill-opacity: .78;
-}
-
-.sce-cny-plum .stamen {
+.sce-cny-burst.gold .ray,
+.sce-cny-burst.gold .tip {
   fill: var(--sce-gold);
+}
+
+.sce-cny-burst.red .ray,
+.sce-cny-burst.red .tip {
+  fill: var(--sce-red);
+}
+
+.sce-cny-burst .core {
+  fill: var(--sce-gold);
+}
+
+@keyframes sce-cny-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(.2);
+  }
+
+  12% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  62% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+
+  84%, 100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
 }
 
 .sce-cny-dust {
@@ -62,38 +80,6 @@
   background: var(--sce-gold);
 }
 
-.sce-cny-petal {
-  position: absolute;
-  top: 0;
-  left: var(--sce-x);
-  width: var(--sce-size);
-  height: calc(var(--sce-size) * .72);
-  border-radius: 70% 20% 70% 20%;
-  background: var(--sce-red);
-  opacity: 0;
-  animation: sce-cny-petal-fall var(--sce-dur) linear var(--sce-delay) infinite both;
-}
-
-@keyframes sce-cny-petal-fall {
-  0% {
-    transform: translate3d(0, -10px, 0) rotate(0deg);
-    opacity: 0;
-  }
-
-  8%, 88% {
-    opacity: var(--sce-o);
-  }
-
-  33% {
-    transform: translate3d(calc(var(--sce-drift) * .33 + var(--sce-sway)), calc(var(--sce-sky-h) * .33), 0) rotate(80deg);
-  }
-
-  66% {
-    transform: translate3d(calc(var(--sce-drift) * .66 - var(--sce-sway)), calc(var(--sce-sky-h) * .66), 0) rotate(160deg);
-  }
-
-  100% {
-    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0) rotate(240deg);
-    opacity: 0;
-  }
+.sce-cny-dust-soft {
+  background: radial-gradient(circle, var(--sce-gold) 0 30%, transparent 72%);
 }

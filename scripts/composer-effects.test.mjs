@@ -301,8 +301,8 @@ test('节日角饰沿用冰霜画法：贴在卡片右上角，不挡内容', ()
       parts: ['ice', 'facet', 'mound', 'star', 'red', 'gold', 'red', 'gold'],
     },
     'spring-festival': {
-      ridge: 'sce-ridge sce-cny-ridge', piece: 'sce-ornament sce-cny-plum', width: 176, height: 64,
-      parts: ['wood', 'grain', 'petal', 'stamen'],
+      ridge: 'sce-ridge sce-cny-ridge', piece: 'sce-ornament sce-cny-firework', width: 176, height: 64,
+      parts: ['sce-cny-burst', 'sce-cny-burst', 'sce-cny-burst'],
     },
   }
   for (const [id, { ridge, piece, width, height, parts }] of Object.entries(pieces)) {
@@ -359,8 +359,7 @@ test('节日天空稀疏，按需创建并复用', () => {
   const spring = g.sky().children.at(-1).children[0]
   assert.equal(new Set(spring.map(node => node.props.key)).size, spring.length, '同级 key 不重复')
   const count = name => spring.filter(node => node.props.className?.includes(name)).length
-  assert.equal(count('sce-cny-petal'), 8)
-  assert.equal(count('sce-cny-dust'), 10)
-  assert.match(g.sky().children[0].children[0], /@keyframes sce-cny-petal-fall/)
+  assert.equal(count('sce-cny-dust'), 12)
+  assert.equal(count('sce-cny-dust-soft'), 2)
   assert.doesNotMatch(painted(g.sky().children[0].children[0]), literal)
 })
