@@ -11,35 +11,17 @@ import css from './christmas.css'
 
 const h = React.createElement
 
-// Five runs of the ribbon along the top edge. It comes and goes, large in
-// some places and small in others, so it does not read as one even line from
-// end to end. Each run shows its own stretch of the strip: k is how many
-// times the strip is wider than the run, p where that stretch starts.
-const RUNS = [
-  { left: '3%', width: '19%', height: '24px', k: 5.26, p: 0.037 },
-  { left: '27%', width: '13%', height: '18px', k: 7.69, p: 0.31 },
-  { left: '44%', width: '23%', height: '30px', k: 4.35, p: 0.571 },
-  { left: '70%', width: '11%', height: '20px', k: 9.09, p: 0.787 },
-  { left: '83%', width: '13%', height: '26px', k: 7.69, p: 0.954 },
-]
-
-// A thin drift of snow on the top edge, the ribbon winding along it and one
-// sprig of holly where it ends. The runs appear one after another, left to
-// right, the first time the atmosphere is shown. Nothing is drawn inside the
-// card.
+// A thin drift of snow on the top edge, one long ribbon winding along it and
+// a sprig of holly where it ends. The ribbon swells and shrinks along its
+// length, flat in places, so it does not read as one even line. It grows from
+// the left corner to the right the first time the atmosphere is shown.
+// Nothing is drawn inside the card.
 function edge() {
   return h(
     'div',
     { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
     h('div', { key: 'snow', className: 'sce-xmas-snow', style: { backgroundImage: `url("${snow}")` } }),
-    RUNS.map((run, index) => h('div', {
-      key: `ribbon${index}`, className: 'sce-xmas-ribbon',
-      style: {
-        left: run.left, width: run.width, height: run.height,
-        backgroundImage: `url("${ribbon}")`,
-        '--sce-k': run.k, '--sce-p': run.p, '--sce-delay': `${round(1 + index * 0.62, 2)}s`,
-      },
-    })),
+    h('div', { key: 'ribbon', className: 'sce-xmas-ribbon', style: { backgroundImage: `url("${ribbon}")` } }),
     h('img', { key: 'holly', className: 'sce-xmas-holly', src: holly, alt: '', draggable: false }),
   )
 }
