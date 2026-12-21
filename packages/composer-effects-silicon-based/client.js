@@ -250,8 +250,8 @@ var client = (() => {
   /* The ribbon round the card: a red line between two green ones, all muted
      so it never takes over the composer. */
   --sce-red-line: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 58%, transparent),
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 66%, transparent)
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 80%, transparent),
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 90%, transparent)
   );
   --sce-green-line: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-success-primary) 40%, transparent),
@@ -444,12 +444,13 @@ var client = (() => {
   }
 }
 
-/* Santa's sleigh swoops from right to left every 46 seconds: it comes in
-   high, dips across the middle and rises out, bobbing as it goes. */
+/* Santa's sleigh swoops in from the right every 60 seconds, lingers over the
+   middle of the composer for about five seconds, then glides out to the
+   left, bobbing all the way. */
 .sce-xmas-santa {
   position: absolute;
   inset: 0;
-  animation: sce-xmas-santa-run 46s linear 13s infinite;
+  animation: sce-xmas-santa-run 60s linear 13s infinite;
 }
 
 .sce-xmas-santa img {
@@ -467,15 +468,15 @@ var client = (() => {
     transform: translate3d(100%, -6px, 0);
   }
 
-  8% {
-    transform: translate3d(33%, 3px, 0);
+  13% {
+    transform: translate3d(-30%, 3px, 0);
   }
 
-  16% {
-    transform: translate3d(-33%, 5px, 0);
+  21% {
+    transform: translate3d(-38%, 5px, 0);
   }
 
-  24%, 100% {
+  36%, 100% {
     transform: translate3d(-100%, -4px, 0);
   }
 }
