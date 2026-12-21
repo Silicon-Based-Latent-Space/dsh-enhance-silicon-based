@@ -1,6 +1,6 @@
 {
   "name": "mermaid-silicon-based",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "[硅基]Mermaid，在对话中离线渲染、查看和导出 Mermaid 图表。",
   "license": "MIT",
   "repository": {

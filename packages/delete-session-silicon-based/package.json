@@ -1,6 +1,6 @@
 {
   "name": "delete-session-silicon-based",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "[硅基]删除会话，永久删除本地会话记录，无法撤销。",
   "license": "MIT",
   "repository": {
