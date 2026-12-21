@@ -139,6 +139,16 @@ npm test
 
 修改各插件 `src/` 下的客户端源码时，可用 `npm run dev` 自动构建。提交时请带上生成的 `client.js`。
 
+提示词优化带有一组 28 条草稿的确定性评测（模糊、已清晰、代码、约束、缺信息、长草稿和注入）：
+
+```sh
+node scripts/prompt-optimizer-eval.mjs list
+node scripts/prompt-optimizer-eval.mjs dump > eval-input.json
+node scripts/prompt-optimizer-eval.mjs score results.json
+```
+
+`results.json` 是 `[{ "id": "...", "output": "..." }]` 或 `{ "<id>": "..." }`。评测脚本不调用模型：先用 `dump` 导出草稿，让真实的优化模型改写后填入 `output`，再运行 `score`。
+
 ### 注册插件设置
 
 「DSH 硅基配置」统一渲染设置行、开关和菜单。业务插件在 `apply(ctx)` 中接入自己的状态和写入方法，详见[配置接入指南](docs/settings.md)。

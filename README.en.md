@@ -139,6 +139,16 @@ npm test
 
 Run `npm run dev` to rebuild clients as you edit each plugin’s `src/` directory. Commit the generated `client.js` with your changes.
 
+The prompt optimizer ships a deterministic 28-draft evaluation set (vague, already clear, code, constraints, missing input, long drafts and prompt injection):
+
+```sh
+node scripts/prompt-optimizer-eval.mjs list
+node scripts/prompt-optimizer-eval.mjs dump > eval-input.json
+node scripts/prompt-optimizer-eval.mjs score results.json
+```
+
+`results.json` is either `[{ "id": "...", "output": "..." }]` or `{ "<id>": "..." }`. The evaluator does not call a model: use `dump` to export the drafts, rewrite them with the real optimizer model, fill in `output`, then run `score`.
+
 ### Register plugin settings
 
 DSH Silicon-based settings renders the entire page. In `apply(ctx)`, register your preference store and setters through the optional service. See the [integration guide](docs/settings.md) for examples.
