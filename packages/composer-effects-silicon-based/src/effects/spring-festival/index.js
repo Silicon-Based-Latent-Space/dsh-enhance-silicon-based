@@ -1,9 +1,10 @@
 import React from 'react'
 import { range, round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
-// Generated with gpt-image-2.6, then cropped to the subject, downscaled to
-// 216px tall and trimmed at the alpha edge.
-import art from './art.webp'
+// A line drawing traced from an illustration generated with gpt-image-2.6:
+// white lines on a transparent ground, used as a mask so the host's colours
+// show through.
+import etch from './etch.png'
 import css from './spring.css'
 
 const h = React.createElement
@@ -86,16 +87,12 @@ function dustfall() {
   })
 }
 
-// The illustration with a warm glow behind it and three glints beside it.
+// The drawing in the card's corner, tinted by the host's colours.
 function vignette() {
-  return h(
-    'div',
-    { key: 'art', className: 'sce-art sce-cny-art', 'aria-hidden': 'true' },
-    h('img', { src: art, alt: '', draggable: false }),
-    h('i', { className: 'sce-spark sce-spark-a' }),
-    h('i', { className: 'sce-spark sce-spark-b' }),
-    h('i', { className: 'sce-spark sce-spark-c' }),
-  )
+  return h('div', {
+    key: 'etch', className: 'sce-etch', 'aria-hidden': 'true',
+    style: { '--sce-etch-mask': `url("${etch}")` },
+  })
 }
 
 // A few plum petals that sway as they fall.

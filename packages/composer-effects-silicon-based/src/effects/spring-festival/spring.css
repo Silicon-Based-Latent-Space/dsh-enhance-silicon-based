@@ -12,9 +12,9 @@
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 76%, var(--dsw-alias-label-primary))
   );
   --sce-glint: var(--sce-gold);
-  --sce-glow: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 20%, transparent),
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 30%, transparent)
+  --sce-etch: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 62%, var(--dsw-alias-label-secondary)),
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 80%, var(--dsw-alias-label-primary))
   );
 }
 
@@ -27,22 +27,6 @@
 
 .sce-cny-ridge .sce-glint {
   stroke: var(--sce-glint);
-}
-
-/* The lantern and crackers hang from one cord, so the picture sways a little. */
-.sce-cny-art {
-  transform-origin: 50% 0;
-  animation: sce-fade .9s ease-out, sce-cny-sway 5.6s ease-in-out infinite alternate;
-}
-
-@keyframes sce-cny-sway {
-  from {
-    transform: rotate(-1.2deg);
-  }
-
-  to {
-    transform: rotate(1.2deg);
-  }
 }
 
 .sce-cny-fireworks {

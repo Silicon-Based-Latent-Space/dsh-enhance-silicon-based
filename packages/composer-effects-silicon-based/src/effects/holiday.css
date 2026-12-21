@@ -1,7 +1,6 @@
 /* Shared by the holiday atmospheres: the ridge on the card's top edge, the
-   illustration's box with its glow and glints, the slow fall every sky
-   particle uses and the one-shot fades. Tones stay in each atmosphere's own
-   file. */
+   drawing's box in the corner, the slow fall every sky particle uses and the
+   one-shot fades. Tones stay in each atmosphere's own file. */
 
 /* The ridge rests on the card's top edge, 30px in from both corners. */
 .sce-ridge {
@@ -47,101 +46,30 @@
   }
 }
 
-/* The illustration sits in the card's free top-right corner, left of the send
-   button, and fades in once. */
-.sce-art {
+/* The drawing sits in the card's free top-right corner, left of the send
+   button, and fades in once. It is a mask: the lines take the host's colour
+   and thin out toward the card's interior, the way the frost does. */
+.sce-etch {
   position: absolute;
-  top: 2px;
-  right: 54px;
-  height: 52px;
-  isolation: isolate;
+  top: 0;
+  right: 52px;
+  width: var(--sce-etch-size, 76px);
+  height: var(--sce-etch-size, 76px);
+  background: var(--sce-etch);
+  mask-image:
+    var(--sce-etch-mask),
+    radial-gradient(ellipse 140% 140% at 100% 0, #000 50%, #000d 85%, transparent);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
   pointer-events: none;
-  user-select: none;
   animation: sce-fade .9s ease-out;
-}
-
-.sce-art img {
-  display: block;
-  height: 100%;
-  width: auto;
-  -webkit-user-drag: none;
-  filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent));
-}
-
-/* A warm glow behind it, breathing slowly. */
-.sce-art::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 48%;
-  width: 104px;
-  height: 104px;
-  margin: -52px 0 0 -52px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--sce-glow) 0, transparent 66%);
-  z-index: -1;
-  animation: sce-breathe 5s ease-in-out infinite alternate;
-}
-
-/* Three glints beside it. */
-.sce-spark {
-  position: absolute;
-  background: var(--sce-gold);
-  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-  animation: sce-twinkle 3.4s ease-in-out var(--sce-delay, 0s) infinite;
-}
-
-.sce-spark-a {
-  left: -9px;
-  top: 1px;
-  width: 8px;
-  height: 8px;
-  --sce-delay: 0s;
-}
-
-.sce-spark-b {
-  right: -8px;
-  top: 15px;
-  width: 6px;
-  height: 6px;
-  --sce-delay: -1.2s;
-}
-
-.sce-spark-c {
-  left: -5px;
-  bottom: 9px;
-  width: 5px;
-  height: 5px;
-  --sce-delay: -2.3s;
 }
 
 @keyframes sce-fade {
   from {
     opacity: 0;
-  }
-}
-
-@keyframes sce-breathe {
-  from {
-    opacity: .35;
-    transform: scale(.92);
-  }
-
-  to {
-    opacity: .75;
-    transform: scale(1.05);
-  }
-}
-
-@keyframes sce-twinkle {
-  0%, 100% {
-    opacity: 0;
-    transform: scale(.4) rotate(0deg);
-  }
-
-  50% {
-    opacity: 1;
-    transform: scale(1) rotate(45deg);
   }
 }
 
