@@ -49,17 +49,19 @@
 }
 
 /* The ribbon: one generated picture of a thin satin ribbon in long lazy
-   waves, stretched over the middle of the top edge. Its green back is hidden
-   below the edge line, so it runs behind the card there, and each of its ends
-   is tucked under a clump of snow. It grows from its left end to its right
-   the first time the atmosphere is shown. */
+   waves, over the middle of the top edge. The picture keeps its own
+   proportions at any card width and is centred on the edge line, so the
+   ribbon is never stretched. Its green back is hidden below the edge line, so
+   it runs behind the card there, and each of its ends is tucked under a clump
+   of snow. It grows from its left end to its right the first time the
+   atmosphere is shown. */
 .sce-xmas-ribbon {
   position: absolute;
   left: 10%;
   width: 76%;
-  top: -12px;
-  height: 24px;
-  background: left top / 100% 24px no-repeat;
+  top: -15px;
+  height: 30px;
+  background: center / 100% auto no-repeat;
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 20%, transparent));
   mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
   clip-path: inset(-40% 100% -40% 0);
