@@ -46,61 +46,95 @@
   }
 }
 
-/* The drawings sit in three corners, the way the frost places its crystals:
-   the main one top right, a smaller one bottom left and the smallest bottom
-   right. Each is a mask, so the lines and grains take the host's colour; a
-   soft wash behind it and the fade thin it out toward the card's interior.
-   The top-right one stays above the send button and clear of every line of
-   text. */
-.sce-corner {
+/* The illustration sits in the card's top-right corner, above the send button
+   and clear of every line of text, and fades in once. A warm glow breathes
+   behind it and three glints twinkle beside it. */
+.sce-art {
   position: absolute;
+  top: 4px;
+  right: 20px;
+  height: 44px;
+  isolation: isolate;
   pointer-events: none;
+  user-select: none;
   animation: sce-fade .9s ease-out;
 }
 
-.sce-corner-tr {
-  top: 0;
-  right: 6px;
-  width: 60px;
-  height: 60px;
-  --sce-etch-fade: radial-gradient(ellipse 150% 150% at 100% 0, #000 55%, #000d 88%, transparent);
+.sce-art img {
+  display: block;
+  height: 100%;
+  width: auto;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent));
 }
 
-.sce-corner-bl {
-  left: 0;
-  bottom: 0;
-  width: 36px;
-  height: 36px;
-  opacity: .9;
-  --sce-etch-fade: radial-gradient(ellipse 150% 150% at 0 100%, #000 55%, #000d 88%, transparent);
-}
-
-.sce-corner-br {
-  right: 0;
-  bottom: 0;
-  width: 28px;
-  height: 28px;
-  opacity: .72;
-  --sce-etch-fade: radial-gradient(ellipse 150% 150% at 100% 100%, #000 55%, #000d 88%, transparent);
-}
-
-.sce-corner::before {
+.sce-art::before {
   content: "";
   position: absolute;
-  inset: -35%;
+  left: 50%;
+  top: 50%;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--sce-wash) 0, transparent 68%);
+  background: radial-gradient(circle, var(--sce-glow) 0, transparent 66%);
+  z-index: -1;
+  animation: sce-breathe 5s ease-in-out infinite alternate;
 }
 
-.sce-etch {
+.sce-spark {
   position: absolute;
-  inset: 0;
-  background: var(--sce-etch);
-  mask-image: var(--sce-etch-mask), var(--sce-etch-fade);
-  mask-size: 100% 100%;
-  mask-repeat: no-repeat;
-  mask-composite: intersect;
-  -webkit-mask-composite: source-in;
+  background: var(--sce-gold);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: sce-twinkle 3.4s ease-in-out var(--sce-delay, 0s) infinite;
+}
+
+.sce-spark-a {
+  left: -10px;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  --sce-delay: 0s;
+}
+
+.sce-spark-b {
+  right: -9px;
+  top: 14px;
+  width: 6px;
+  height: 6px;
+  --sce-delay: -1.2s;
+}
+
+.sce-spark-c {
+  left: -6px;
+  bottom: 8px;
+  width: 5px;
+  height: 5px;
+  --sce-delay: -2.3s;
+}
+
+@keyframes sce-breathe {
+  from {
+    opacity: .35;
+    transform: scale(.92);
+  }
+
+  to {
+    opacity: .75;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes sce-twinkle {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(.4) rotate(0deg);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
 }
 
 @keyframes sce-fade {

@@ -1,12 +1,9 @@
 import React from 'react'
 import { particles, range, round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
-// Line drawings traced from illustrations generated with gpt-image-2.6: white
-// lines and grains on a transparent ground, used as masks so the host's
-// colours show through.
-import etch from './etch.png'
-import gift from './gift.png'
-import star from './star.png'
+// Generated with gpt-image-2.6, then trimmed to the subject, downscaled to
+// 192px tall and cleaned at the alpha edge.
+import art from './art.webp'
 import css from './christmas.css'
 
 const h = React.createElement
@@ -69,14 +66,17 @@ function edge() {
   )
 }
 
-// Three corners, the way the frost places its crystals: the tree top right, a
-// gift bottom left and a star bottom right.
+// The illustration in the card's top-right corner, with a warm glow behind it
+// and three glints beside it.
 function vignette() {
-  return [['tr', etch], ['bl', gift], ['br', star]].map(([key, mask]) => h(
+  return h(
     'div',
-    { key, className: `sce-corner sce-corner-${key}`, 'aria-hidden': 'true' },
-    h('div', { className: 'sce-etch', style: { '--sce-etch-mask': `url("${mask}")` } }),
-  ))
+    { key: 'art', className: 'sce-art', 'aria-hidden': 'true' },
+    h('img', { src: art, alt: '', draggable: false }),
+    h('i', { className: 'sce-spark sce-spark-a' }),
+    h('i', { className: 'sce-spark sce-spark-b' }),
+    h('i', { className: 'sce-spark sce-spark-c' }),
+  )
 }
 
 // Snow crystals in three depths: far ones are small, faint and soft, near

@@ -1,12 +1,9 @@
 import React from 'react'
 import { range, round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
-// Line drawings traced from illustrations generated with gpt-image-2.6: white
-// lines and grains on a transparent ground, used as masks so the host's
-// colours show through.
-import etch from './etch.png'
-import knot from './knot.png'
-import crackers from './crackers.png'
+// Generated with gpt-image-2.6, then trimmed to the subject, downscaled to
+// 192px tall and cleaned at the alpha edge.
+import art from './art.webp'
 import css from './spring.css'
 
 const h = React.createElement
@@ -73,14 +70,17 @@ function dustfall() {
   })
 }
 
-// Three corners, the way the frost places its crystals: the lantern and
-// crackers top right, a knot bottom left and a string of crackers bottom right.
+// The illustration in the card's top-right corner, with a warm glow behind it
+// and three glints beside it.
 function vignette() {
-  return [['tr', etch], ['bl', knot], ['br', crackers]].map(([key, mask]) => h(
+  return h(
     'div',
-    { key, className: `sce-corner sce-corner-${key}`, 'aria-hidden': 'true' },
-    h('div', { className: 'sce-etch', style: { '--sce-etch-mask': `url("${mask}")` } }),
-  ))
+    { key: 'art', className: 'sce-art', 'aria-hidden': 'true' },
+    h('img', { src: art, alt: '', draggable: false }),
+    h('i', { className: 'sce-spark sce-spark-a' }),
+    h('i', { className: 'sce-spark sce-spark-b' }),
+    h('i', { className: 'sce-spark sce-spark-c' }),
+  )
 }
 
 // A few plum petals that sway as they fall.
