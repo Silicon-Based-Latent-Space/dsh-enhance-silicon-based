@@ -12,8 +12,8 @@
  *   7. 存储失败仍可关闭，跨窗口同步和高度监听均可释放
  *   8. 节日氛围可临时启用，但不进入用户选项，也不按日期自动展示
  *   9. 临时预览不写入宿主偏好，宿主偏好也不会切到节日氛围
- *  10. 节日边缘场景只有一条顶边和两个小元素，卡片内不放任何内容
- *  11. 节日飘落稀疏，按需创建并复用
+ *  10. 节日氛围只有一条顶边和两个小元素：卡片内不放内容，小元素站在天空层
+ *  11. 节日灯串与飘落稀疏，按需创建并复用
  */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -24,6 +24,9 @@ import { Config } from '../packages/composer-effects-silicon-based/index.js'
 const source = readFileSync(new URL('../packages/composer-effects-silicon-based/client.js', import.meta.url), 'utf8')
 const storageKey = 'dsh.silicon-based.composer-effects.environment'
 const settle = () => new Promise(resolve => setTimeout(resolve, 0))
+
+// 自绘样式只用宿主语义 token：不允许十六进制、颜色函数或 white/black。
+const literal = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(|\b(?:white|black)\b/i
 
 const flatten = items => (Array.isArray(items) ? items : [items])
   .flat(Infinity)
@@ -294,22 +297,22 @@ test('节日氛围只有一条顶边和两个小元素：卡片内不放内容�
     christmas: { ridge: 'sce-ridge sce-xmas-ridge', figures: ['sce-figure sce-xmas-santa', 'sce-figure sce-xmas-fir'] },
     'spring-festival': { ridge: 'sce-ridge sce-cny-ridge', figures: ['sce-figure sce-cny-crackers', 'sce-figure sce-cny-lantern'] },
   }
-  const literal = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(|\b(?:white|black)\b/i
   for (const [id, { ridge, figures }] of Object.entries(scenes)) {
     const f = fixture(id)
     const [overlayStyle, edge, fx] = f.overlay().children
     assert.equal(edge.props.className, ridge, id)
+    assert.deepEqual(edge.children.map(node => node.props.className), [undefined, 'sce-glint'], `${id} 顶边带一道流光`)
+    assert.equal(edge.children[1].props.pathLength, 1000, id)
     assert.equal(fx.children[0], null, `${id} 卡片内无内容`)
     assert.doesNotMatch(overlayStyle.children[0], literal, `${id} 只用宿主语义 token`)
     const [skyStyle, sky] = f.sky().children
-    const [scene, ...fall] = sky.children[0]
-    assert.equal(scene.props.className, 'sce-edge', id)
-    assert.ok(fall.length > 0, id)
+    const scene = sky.children[0].find(node => node.props.className === 'sce-edge')
+    assert.ok(scene, id)
     const nodes = flatten(scene.children)
     assert.deepEqual(nodes.map(node => node.props.className), figures, id)
     for (const figure of nodes) {
       const shapes = flatten(figure.children).filter(node => node.type !== 'defs')
-      assert.ok(shapes.length <= 8, `${figure.props.className} 形状数 ${shapes.length}`)
+      assert.ok(shapes.length <= 24, `${figure.props.className} 形状数 ${shapes.length}`)
       for (const shape of shapes) {
         for (const key of ['fill', 'stroke', 'stopColor', 'color']) {
           if (shape.props[key] === undefined) continue
@@ -335,12 +338,14 @@ test('节日飘落稀疏，按需创建并复用', () => {
   const sky = f.sky()
   assert.equal(sky.props['aria-hidden'], 'true')
   const content = sky.children.at(-1).children[0]
-  const [scene, ...flakes] = content
-  assert.equal(scene.props.className, 'sce-edge')
-  assert.equal(flakes.length, 28)
-  assert.ok(flakes.every(node => node.type === 'i' && node.props.className === 'sce-fall sce-xmas-flake'))
-  assert.equal(flakes.filter(node => node.props.style['--sce-tint']).length, 5)
-  assert.equal(f.nodes.length, 30)
+  const of = name => content.filter(node => node.props.className?.includes(name))
+  assert.equal(of('sce-xmas-light').length, 18)
+  assert.equal(of('sce-edge').length, 1)
+  const flakes = of('sce-xmas-flake')
+  assert.equal(flakes.length, 30)
+  assert.equal(flakes.filter(node => node.props.className.includes('sce-xmas-flake-soft')).length, 3)
+  assert.equal(flakes.filter(node => node.props.style['--sce-tint']).length, 3)
+  assert.equal(f.nodes.length, 50)
   f.choose('off')
   assert.equal(f.sky(), null)
   f.choose('christmas')
@@ -349,10 +354,11 @@ test('节日飘落稀疏，按需创建并复用', () => {
   const g = fixture('spring-festival')
   const spring = g.sky().children.at(-1).children[0]
   assert.equal(new Set(spring.map(node => node.props.key)).size, spring.length, '同级 key 不重复')
-  const fall = spring.slice(1)
-  assert.equal(fall.length, 22)
-  assert.equal(fall.filter(node => node.props.className === 'sce-fall sce-cny-dust').length, 18)
-  assert.equal(fall.filter(node => node.props.className === 'sce-cny-petal').length, 4)
+  const count = name => spring.filter(node => node.props.className?.includes(name)).length
+  assert.equal(count('sce-cny-lamp'), 5)
+  assert.equal(count('sce-cny-dust'), 19)
+  assert.equal(count('sce-cny-dust-soft'), 3)
+  assert.equal(count('sce-cny-petal'), 4)
   assert.match(g.sky().children[0].children[0], /@keyframes sce-cny-petal-fall/)
-  assert.doesNotMatch(g.sky().children[0].children[0], /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(|\b(?:white|black)\b/i)
+  assert.doesNotMatch(g.sky().children[0].children[0], literal)
 })
