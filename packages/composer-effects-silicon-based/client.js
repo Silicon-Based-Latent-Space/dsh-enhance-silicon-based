@@ -297,9 +297,11 @@ var client = (() => {
   position: absolute;
   left: 10%;
   width: 76%;
-  top: -11px;
-  height: 22px;
-  background: left top / 100% 22px no-repeat;
+  top: -12px;
+  height: 24px;
+  background: left top / 100% 24px no-repeat;
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 20%, transparent));
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
   clip-path: inset(-40% 100% -40% 0);
   animation: sce-xmas-ribbon-grow 3.6s cubic-bezier(.45, 0, .2, 1) 1s both;
 }
