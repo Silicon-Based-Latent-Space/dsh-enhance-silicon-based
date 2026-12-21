@@ -1,19 +1,7 @@
-/* Shared by the holiday atmospheres: the figures' anchor, the slow fall every
-   sky particle uses, the one-shot fade of the figures and the glint that runs
-   along the ridge. Tones stay in each atmosphere's own file. */
-
-/* A zero-height strip on the sky's lower edge. The sky ends at the top of
-   whatever sits directly above the card, so the figures stand on that edge
-   and never cover the queue. */
-.sce-edge {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 0;
-  container-type: inline-size;
-  pointer-events: none;
-}
+/* Shared by the holiday atmospheres: the ridge on the card's top edge, the
+   glint that runs along it, the slow fall every sky particle uses and the
+   one-shot reveal of the corner ornaments. Tones stay in each atmosphere's
+   own file. */
 
 /* The ridge rests on the card's top edge, 30px in from both corners. */
 .sce-ridge {
@@ -49,20 +37,36 @@
   }
 }
 
-/* Figures stand on the anchor. The ridge on the card is painted after the
-   sky, so it covers their feet. */
-.sce-figure {
+/* Corner ornaments crystallise from their centre. */
+.sce-ornament {
   position: absolute;
-  bottom: 0;
   display: block;
   overflow: visible;
-  animation: sce-fade .9s ease-out;
+  transform-origin: var(--sce-ox) var(--sce-oy);
+  animation: sce-grow .9s ease-out;
 }
 
-/* A narrow card keeps the ridge and drops the figures. */
-@container (max-width: 480px) {
-  .sce-figure {
-    display: none;
+@keyframes sce-grow {
+  from {
+    opacity: 0;
+    transform: scale(.72);
+  }
+}
+
+/* Small warm accents breathe slowly, each on its own phase. */
+.sce-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sce-twinkle 4.4s ease-in-out var(--sce-delay, 0s) infinite;
+}
+
+@keyframes sce-twinkle {
+  0%, 100% {
+    opacity: .3;
+  }
+
+  50% {
+    opacity: 1;
   }
 }
 
@@ -86,12 +90,6 @@
 
   100% {
     transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0);
-    opacity: 0;
-  }
-}
-
-@keyframes sce-fade {
-  from {
     opacity: 0;
   }
 }

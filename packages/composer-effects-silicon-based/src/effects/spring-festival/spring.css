@@ -1,19 +1,14 @@
-/* Spring Festival: a red cloud ridge with a row of small lanterns, a large
-   lantern and a string of crackers. Every tone derives from a host semantic
-   token, so the scene follows the theme. */
+/* Spring Festival: paper-cut lace in the corners and a cloud ridge. Every
+   tone derives from a host semantic token, so the scene follows the theme. */
 .sce-root[data-sce-effect="spring-festival"],
 .sce-sky {
   --sce-red: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 66%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 84%, var(--dsw-alias-bg-base))
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 68%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 88%, var(--dsw-alias-bg-base))
   );
   --sce-gold: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 80%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-label-primary))
-  );
-  --sce-glow: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 46%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 58%, var(--dsw-alias-state-error-primary))
+    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 76%, var(--dsw-alias-label-primary))
   );
   --sce-glint: var(--sce-gold);
 }
@@ -21,216 +16,46 @@
 .sce-cny-ridge {
   fill: var(--sce-red);
   stroke: var(--sce-red);
-  fill-opacity: .22;
-  stroke-opacity: .6;
+  fill-opacity: .16;
+  stroke-opacity: .55;
 }
 
 .sce-cny-ridge .sce-glint {
   stroke: var(--sce-glint);
 }
 
-/* Small lanterns sit on the scallops and sway as the breeze passes. */
-.sce-cny-lamp {
-  position: absolute;
-  left: calc(30px + (100% - 60px) * var(--sce-k));
-  bottom: var(--sce-y);
-  width: 13px;
-  height: 19px;
-  margin-left: -6.5px;
-  transform-origin: 50% 0;
-  animation: sce-cny-lamp-sway 5.2s ease-in-out var(--sce-delay) infinite alternate;
+/* Corner lace sits behind the text and thins out away from the corner. */
+.sce-cny-lace .lace {
+  fill: none;
+  stroke: var(--sce-red);
+  stroke-width: .8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
-/* The lit silk body. */
-.sce-cny-lamp::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 2.4px;
-  width: 13px;
-  height: 12px;
-  border-radius: 50%;
-  corner-shape: round;
-  background: radial-gradient(circle at 50% 42%, var(--sce-glow), var(--sce-red) 74%);
-  box-shadow: 0 0 7px 2px color-mix(in srgb, var(--sce-gold) 32%, transparent);
-}
-
-/* Gilt caps and the tassel. */
-.sce-cny-lamp::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(var(--sce-gold), var(--sce-gold)) 50% 0 / 6px 2.2px no-repeat,
-    linear-gradient(var(--sce-gold), var(--sce-gold)) 50% 14px / 6px 2.2px no-repeat,
-    linear-gradient(var(--sce-gold), var(--sce-gold)) 50% 16.2px / 1.4px 2.8px no-repeat;
-}
-
-@keyframes sce-cny-lamp-sway {
-  from {
-    transform: rotate(-3deg);
-  }
-
-  to {
-    transform: rotate(3deg);
-  }
-}
-
-/* The pair sits just inside the ridge's taper, clear of the card's corner. */
-.sce-cny-lantern {
-  right: calc(30px + 9% + 40px);
-  height: 50px;
-  width: auto;
-  transform-origin: 50% 0;
-  animation: sce-fade .9s ease-out, sce-cny-sway 5.8s ease-in-out infinite alternate;
-}
-
-.sce-cny-crackers {
-  right: calc(30px + 9% + 6px);
-  height: 38px;
-  width: auto;
-  transform-origin: 50% 0;
-  animation: sce-fade .9s ease-out, sce-cny-sway 4.6s ease-in-out -1.2s infinite alternate;
-}
-
-@keyframes sce-cny-sway {
-  from {
-    transform: rotate(-1.8deg);
-  }
-
-  to {
-    transform: rotate(1.8deg);
-  }
-}
-
-.sce-cny-lantern .halo {
-  fill: url(#sce-cny-halo);
-  animation: sce-cny-halo 4.4s ease-in-out infinite alternate;
-}
-
-.sce-cny-lantern .halo-core {
-  stop-color: var(--sce-glow);
-  stop-opacity: .38;
-}
-
-.sce-cny-lantern .halo-edge {
-  stop-color: var(--sce-glow);
-  stop-opacity: 0;
-}
-
-@keyframes sce-cny-halo {
-  from {
-    opacity: .5;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-.sce-cny-lantern .glow-core {
-  stop-color: var(--sce-glow);
-}
-
-.sce-cny-lantern .glow-edge {
-  stop-color: var(--sce-red);
-}
-
-.sce-cny-crackers .tube {
-  fill: var(--sce-red);
-}
-
-.sce-cny-lantern .gilt,
-.sce-cny-crackers .band {
+.sce-cny-lace .bead {
   fill: var(--sce-gold);
 }
 
-.sce-cny-lantern .rib {
-  fill: none;
-  stroke: var(--sce-gold);
-  stroke-opacity: .5;
-  stroke-width: .5;
+.sce-cny-lace-tr {
+  top: 0;
+  right: 0;
+  opacity: .7;
+  mask-image: radial-gradient(ellipse 100% 100% at 100% 0, #000 12%, #000a 55%, transparent);
 }
 
-.sce-cny-lantern .thread,
-.sce-cny-crackers .thread {
-  fill: none;
-  stroke-width: .8;
+.sce-cny-lace-bl {
+  left: 0;
+  bottom: 0;
+  opacity: .58;
+  mask-image: radial-gradient(ellipse 100% 100% at 0 100%, #000 12%, #000a 55%, transparent);
 }
 
-.sce-cny-lantern .thread {
-  stroke: url(#sce-cny-thread);
-}
-
-.sce-cny-crackers .thread {
-  stroke: url(#sce-cny-cord);
-}
-
-.sce-cny-stop {
-  stop-color: var(--sce-gold);
-}
-
-.sce-cny-stop-fade {
-  stop-opacity: 0;
-}
-
-.sce-cny-lantern .tassel,
-.sce-cny-crackers .tassel {
-  fill: none;
-  stroke: var(--sce-gold);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-}
-
-.sce-cny-crackers .fuse {
-  fill: none;
-  stroke: var(--sce-gold);
-  stroke-width: .7;
-  stroke-linecap: round;
-}
-
-.sce-cny-crackers .spark,
-.sce-cny-crackers .spark-fly {
-  fill: var(--sce-glow);
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.sce-cny-crackers .spark {
-  animation: sce-cny-fuse 1.3s ease-in-out infinite alternate;
-}
-
-/* One burst every few seconds: each spark leaves the fuse and fades. */
-.sce-cny-crackers .spark-fly {
-  animation: sce-cny-spark 4.6s ease-out var(--sce-delay) infinite;
-}
-
-@keyframes sce-cny-fuse {
-  from {
-    opacity: .55;
-    transform: scale(.7);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1.15);
-  }
-}
-
-@keyframes sce-cny-spark {
-  0% {
-    transform: translate(0, 0) scale(.6);
-    opacity: 0;
-  }
-
-  3% {
-    opacity: 1;
-  }
-
-  16%, 100% {
-    transform: translate(var(--sce-dx), var(--sce-dy)) scale(.2);
-    opacity: 0;
-  }
+.sce-cny-lace-br {
+  right: 0;
+  bottom: 0;
+  opacity: .4;
+  mask-image: radial-gradient(ellipse 100% 100% at 100% 100%, #000 12%, #000a 55%, transparent);
 }
 
 .sce-cny-dust {
@@ -243,40 +68,4 @@
 
 .sce-cny-dust-soft {
   background: radial-gradient(circle, var(--sce-gold) 0 30%, transparent 72%);
-}
-
-.sce-cny-petal {
-  position: absolute;
-  top: 0;
-  left: var(--sce-x);
-  width: var(--sce-size);
-  height: calc(var(--sce-size) * .72);
-  border-radius: 70% 20% 70% 20%;
-  background: var(--sce-red);
-  opacity: 0;
-  animation: sce-cny-petal-fall var(--sce-dur) linear var(--sce-delay) infinite both;
-}
-
-@keyframes sce-cny-petal-fall {
-  0% {
-    transform: translate3d(0, -10px, 0) rotate(0deg);
-    opacity: 0;
-  }
-
-  8%, 88% {
-    opacity: var(--sce-o);
-  }
-
-  33% {
-    transform: translate3d(calc(var(--sce-drift) * .33 + var(--sce-sway)), calc(var(--sce-sky-h) * .33), 0) rotate(80deg);
-  }
-
-  66% {
-    transform: translate3d(calc(var(--sce-drift) * .66 - var(--sce-sway)), calc(var(--sce-sky-h) * .66), 0) rotate(160deg);
-  }
-
-  100% {
-    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0) rotate(240deg);
-    opacity: 0;
-  }
 }
