@@ -96,15 +96,15 @@
 ## 数据与边界
 
 - 插件不增加第三方服务、账号或遥测。模型选择器沿用 DSH 已有的模型目录和 `/model` 状态。回溯插件在本地运行，无需调用模型。
-- 提示词优化会把你点击时的草稿文本发送给当前模型，或在「DSH 硅基配置 → 通用 → 提示词优化」中指定的模型。结果只写回输入框，不会自动发送，也不会新建对话。优化偏好保存在浏览器 `localStorage`。暂只支持纯文本草稿，结果返回前草稿若被修改则不会覆盖。
+- 提示词优化会把你点击时的草稿文本发送给当前模型，或在「DSH 硅基配置 → 通用 → 提示词优化」中指定的模型。结果只写回输入框，不会自动发送，也不会新建对话。优化偏好由「DSH 硅基配置」统一持久化到 `~/.dsh/silicon-based/settings-silicon-based/config-prompt-optimizer-silicon-based.json`，浏览器 `localStorage` 仅作缓存。暂只支持纯文本草稿，结果返回前草稿若被修改则不会覆盖。
 - 回溯插件从启用检查点起，在当前 DSH 配置目录下的 `rewind-silicon-based` 中保存本地 SQLite 快照。快照可能包含敏感文本。仅支持当前工作区内通过 DSH 文件工具写入、编辑、移动或删除的普通 UTF-8 文件，单文件不超过 4 MiB。命令行、外部编辑、符号链接、远程文件和二进制文件不在恢复范围内。检查点过期或记录不完整时无法恢复相应区间。
 - 删除仅支持使用绝对路径的本地 JSONL 存储（含 Zstd 压缩）。插件逐个移除会话日志，并尝试清理锁文件和空目录。遇到未知文件、符号链接、其他实例的写锁或无法确认活动状态时会停止。
 - DSH 尚未提供正式删除接口。其他窗口、内存中的会话和搜索索引可能暂时保留旧内容。若删除结果未知，请先刷新列表核对。
 - 模型选择器的供应商栏宽度和图标开关、环境氛围的选择、左下角菜单的「DSH 硅基菜单 / 原版菜单」选择和 Mermaid 显示偏好保存在浏览器 `localStorage`。
-- 「DSH 硅基配置 → 通用 → 自动审查」中的「关闭[自动审查]确认弹窗」开关默认关闭，偏好保存在浏览器 `localStorage`。启用后，从访问模式菜单或 `/permission` 切换到自动审查会直接生效，不再显示实验风险确认；完全权限的确认不受影响。
+- 「DSH 硅基配置 → 通用 → 自动审查」中的「关闭[自动审查]确认弹窗」开关默认关闭，偏好由「DSH 硅基配置」统一持久化。启用后，从访问模式菜单或 `/permission` 切换到自动审查会直接生效，不再显示实验风险确认；完全权限的确认不受影响。
 - Mermaid 13 在本地 Web Worker 中生成静态 SVG，禁用交互链接与外部图片。单图上限为 50,000 个 UTF-16 代码单元、500 个节点、600 条边，超限或绘制超过 10 秒时回退至源码。图表主题以插件设置为准。
 - 模型选择器会替换 DSH 自带的模型菜单。需要使用原生菜单中的 Agent Team 设置或其他插件添加的菜单项时，请先停用模型选择器。
-- 更好的子智能体替换官方设置页，沿用 `subagent` 和 `subagent-model-selection-settings` 配置。模板存放在当前 DSH 配置目录的 JSON 存储中。停用后如官方页面未恢复，请刷新或重启 DSH。
+- 更好的子智能体替换官方设置页，沿用 `subagent` 和 `subagent-model-selection-settings` 配置。模板独立持久化到 `~/.dsh/silicon-based/config-subagents-silicon-based.json`，不依赖「DSH 硅基配置」是否启用；旧版 `storages/silicon_subagents.json` 会在首次加载时一次性迁入。停用后如官方页面未恢复，请刷新或重启 DSH。
 - 插件接管内置 Standard、Cordis 和 PTC 预设已开放的委派、模型发现和控制工具。Chat、Minimal 和第三方预设保持原样。会话内的浏览、停止、续聊和后台执行仍由 DSH 提供。PTC 工具查询依赖 DSH 0.3.0-rc.4 的内部接口，升级时需复验。
 
 ## 项目结构
@@ -129,7 +129,7 @@ dsh-enhance-silicon-based/
 
 ## 开发
 
-构建 Mermaid 需要 Node.js 20 或更高版本。客户端已内置绘图引擎，安装构建好的插件无需单独安装 Mermaid。回溯测试使用内置 `node:sqlite`，建议使用 Node.js 24。在 DSH 桌面版提供的环境中可额外运行 `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/test-rewind-*.mjs`，用临时目录验证实际宿主模块。
+构建 Mermaid 需要 Node.js 20 或更高版本。客户端已内置绘图引擎，安装构建好的插件无需单独安装 Mermaid。回溯测试使用内置 `node:sqlite`，建议使用 Node.js 24。在 DSH 桌面版提供的环境中可额外运行 `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/rewind.test.mjs scripts/subagents.test.mjs`，用临时目录验证实际宿主模块。
 
 ```sh
 npm ci

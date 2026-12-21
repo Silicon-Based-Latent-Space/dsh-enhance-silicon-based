@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, context } from 'esbuild'
 
-const packages = fileURLToPath(new URL('../packages/', import.meta.url))
+const packages = fileURLToPath(new URL('./packages/', import.meta.url))
 const mode = process.argv[2]
 if (mode && !['--check', '--watch'].includes(mode)) throw new Error(`Unexpected option ${mode}`)
 
