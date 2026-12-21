@@ -49,28 +49,47 @@ import {
   AUTO_REVIEW_PRESET, FULL_ACCESS_PRESET, advanceAutoReviewConfirmation, needsPermissionConfirmation,
 } from '../packages/settings-silicon-based/src/permission-logic.js'
 import { createPanelRegistry } from '../packages/settings-silicon-based/src/registry.js'
+import {
+  FONT_STYLE_KEY, applyFontStyleFromHost, fontStylePreferences, setFontStyle,
+} from '../packages/settings-silicon-based/src/font-style.js'
+import { fontRoute } from '../packages/settings-silicon-based/host/fonts.js'
 import { clientRequire } from './primitives-stub.mjs'
 
 // ---- 合并自 scripts/test-config.mjs ----
 {
-test('外观二级仅显示两个分类，三级菜单连续切换并标记当前偏好', () => {
+test('外观二级显示四个分类，三级菜单连续切换并标记当前偏好', () => {
   const writes = []
   let preference = 'system', active = 'zh'
+  let fontStyle = 'default'
+  let fontSize = 14
+  const fontWrites = []
+  const sizeWrites = []
   const locales = [{ id: 'zh', label: '中文' }, { id: 'ja', label: '日本語' }]
   const ctx = {
-    theme: { setTheme(id) { preference = id; writes.push(['theme', id]) } },
+    theme: {
+      setTheme(id) { preference = id; writes.push(['theme', id]) },
+      setFontSize(role, px) { fontSize = px; sizeWrites.push([role, px]) },
+    },
     locale: {
       getLocale: () => ({ active, locales }), bind: () => key => key,
       setLocale(id) { active = id; writes.push(['locale', id]) },
     },
   }
-  const read = () => appearanceGroups(ctx, preference, key => key)
+  const read = () => appearanceGroups(ctx, preference, key => key, fontStyle, value => {
+    fontStyle = value
+    fontWrites.push(value)
+  }, fontSize)
   const groups = read()
-  assert.deepEqual(groups.map(group => group.label), ['mode', 'language.title'])
+  assert.deepEqual(groups.map(group => group.label), ['mode', 'language.title', 'fontStyle', 'textSize'])
   assert.ok(groups.every(group => !group.select))
-  const [modes, languages] = groups.map(group => group.choices)
+  const [modes, languages, fontStyles, textSizes] = groups.map(group => group.choices)
   assert.deepEqual(modes.map(item => item.selected), [false, false, true])
   assert.deepEqual(languages.map(item => [item.label, item.selected]), [['中文', true], ['日本語', false]])
+  assert.deepEqual(fontStyles.map(item => [item.label, item.selected]),
+    [['fontDefault', true], ['fontSourceHanSerif', false], ['fontLxgwWenkai', false]])
+  assert.deepEqual(fontStyles.map(item => item.preview ?? null), [null, 'source-han-serif', 'lxgw-wenkai'])
+  assert.deepEqual(textSizes.map(item => [item.label, item.selected]),
+    [['textSizeSmall', false], ['textSizeDefault', true], ['textSizeLarge', false]])
   assert.deepEqual(writes, [])
   for (const [index, group] of groups.entries()) {
     for (const choice of group.choices) {
@@ -80,7 +99,116 @@ test('外观二级仅显示两个分类，三级菜单连续切换并标记当�
   }
   locales.pop()
   languages[1].select()
+  assert.deepEqual(fontWrites, ['default', 'source-han-serif', 'lxgw-wenkai'])
+  assert.deepEqual(sizeWrites, [['text', 13], ['text', 14], ['text', 16]])
   assert.deepEqual(writes, [['theme', 'light'], ['theme', 'dark'], ['theme', 'system'], ['locale', 'zh'], ['locale', 'ja']])
+})
+
+test('字体风格默认跟随系统，切换会持久化并通知订阅者', () => {
+  const store = new Map()
+  const previous = globalThis.window
+  globalThis.window = {
+    localStorage: {
+      getItem: key => store.get(key) ?? null,
+      setItem: (key, value) => { store.set(key, String(value)) },
+      removeItem: key => { store.delete(key) },
+    },
+    addEventListener() {},
+    removeEventListener() {},
+  }
+  try {
+    assert.equal(fontStylePreferences.getSnapshot(), 'default')
+    let changes = 0
+    const stop = fontStylePreferences.subscribe(() => { changes++ })
+    assert.equal(setFontStyle('source-han-serif'), true)
+    assert.equal(fontStylePreferences.getSnapshot(), 'source-han-serif')
+    assert.equal(store.get(FONT_STYLE_KEY), 'source-han-serif')
+    assert.equal(changes, 1)
+    assert.equal(setFontStyle('source-han-serif'), true)
+    assert.equal(changes, 1)
+    applyFontStyleFromHost('source-han-serif')
+    assert.equal(changes, 1)
+    assert.equal(setFontStyle('lxgw-wenkai'), true)
+    assert.equal(changes, 2)
+    assert.equal(fontStylePreferences.getSnapshot(), 'lxgw-wenkai')
+    applyFontStyleFromHost('sans')
+    assert.equal(fontStylePreferences.getSnapshot(), 'default')
+    stop()
+  } finally {
+    if (previous === undefined) delete globalThis.window
+    else globalThis.window = previous
+  }
+})
+
+test('字体下载路由按需读取状态，直连失败时通过 gh-proxy 下载并入库', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'dsh-fonts-'))
+  const previous = globalThis.fetch
+  try {
+    const route = fontRoute({ root })
+    const before = await (await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=lxgw-wenkai'))).json()
+    assert.deepEqual([before.ok, before.installed], [true, false])
+    const calls = []
+    globalThis.fetch = async url => {
+      const text = String(url)
+      calls.push(text)
+      if (text.startsWith('https://gh-proxy.com/')) return new Response(Buffer.alloc(2048), { status: 200 })
+      throw new Error('direct blocked')
+    }
+    const response = await route.fetch(new Request('http://host/api/settings-silicon-based/font', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: 'lxgw-wenkai' }),
+    }))
+    assert.equal(response.status, 200)
+    assert.deepEqual(calls, [
+      'https://github.com/lxgw/LxgwWenKai/releases/latest/download/LXGWWenKai-Medium.ttf',
+      'https://gh-proxy.com/https://github.com/lxgw/LxgwWenKai/releases/latest/download/LXGWWenKai-Medium.ttf',
+    ])
+    assert.ok(existsSync(join(root, 'LXGWWenKai-Medium.ttf')))
+    const file = await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=lxgw-wenkai&file=1'))
+    assert.equal(file.headers.get('content-type'), 'font/ttf')
+    assert.equal((await file.arrayBuffer()).byteLength, 2048)
+    const after = await (await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=lxgw-wenkai'))).json()
+    assert.equal(after.installed, true)
+    assert.equal(after.progress?.phase, 'done')
+  } finally {
+    globalThis.fetch = previous
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('字体下载进行中可从状态接口读取已下载字节和总量', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'dsh-font-progress-'))
+  const previous = globalThis.fetch
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  try {
+    globalThis.fetch = async () => new Response(new ReadableStream({
+      async start(controller) {
+        controller.enqueue(new Uint8Array(1024))
+        await gate
+        controller.enqueue(new Uint8Array(1024))
+        controller.close()
+      },
+    }), { status: 200, headers: { 'content-length': '2048' } })
+    const route = fontRoute({ root })
+    const pending = route.fetch(new Request('http://host/api/settings-silicon-based/font', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: 'lxgw-wenkai' }),
+    }))
+    let middle
+    for (let i = 0; i < 20; i++) {
+      await new Promise(resolve => setTimeout(resolve, 10))
+      middle = await (await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=lxgw-wenkai'))).json()
+      if (middle.progress?.received === 1024) break
+    }
+    assert.deepEqual(middle.progress, { phase: 'downloading', received: 1024, total: 2048 })
+    release()
+    assert.equal((await pending).status, 200)
+    const after = await (await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=lxgw-wenkai'))).json()
+    assert.equal(after.installed, true)
+    assert.equal(after.progress?.phase, 'done')
+  } finally {
+    globalThis.fetch = previous
+    rmSync(root, { recursive: true, force: true })
+  }
 })
 
 test('三级菜单靠右展开，底部上移，右侧放不下时使用单页以免遮住账户菜单', () => {
@@ -98,11 +226,12 @@ test('外观只插入设置和反馈之间，子菜单和未知操作不会触�
     const items = [{ id: 'settings', shortcut: { keys: ['⌘', ','] } }, { id: 'contact' }, { id: account }]
     const original = { items, onSelect: id => selected.push(id), onClose: () => selected.push('close') }
     const appearance = { id: 'silicon.appearance' }
-    const menu = extendMenu(original, appearance)
-    assert.deepEqual(menu.items, [items[0], appearance, items[1], items[2]])
+    const project = { id: 'silicon.project', onSelect: () => selected.push('project') }
+    const menu = extendMenu(original, appearance, [project])
+    assert.deepEqual(menu.items, [items[0], appearance, project, items[1], items[2]])
     assert.equal(items.length, 3)
-    for (const id of ['settings', appearance.id, 'silicon.theme.dark', 'silicon.locale.zh', 'silicon.locale.missing', 'other', 'contact']) menu.onSelect(id)
-    assert.deepEqual(selected, ['settings', 'contact'])
+    for (const id of ['settings', appearance.id, project.id, 'silicon.theme.dark', 'silicon.locale.zh', 'silicon.locale.missing', 'other', 'contact']) menu.onSelect(id)
+    assert.deepEqual(selected, ['settings', 'project', 'contact'])
     menu.onSelect(account)
     assert.equal(selected.at(-1), account)
     assert.equal(extendMenu(menu, appearance), undefined)

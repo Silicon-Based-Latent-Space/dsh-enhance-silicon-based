@@ -342,21 +342,21 @@ var client = (() => {
     if (event.key !== key && event.key !== null) return;
     const previous = snapshot;
     restore();
-    if (snapshot !== previous) for (const notify3 of listeners) notify3();
+    if (snapshot !== previous) for (const notify4 of listeners) notify4();
   }
   var pickerPreferences = {
     getSnapshot() {
       if (!listeners.size && !memoryOnly) restore();
       return snapshot;
     },
-    subscribe(notify3) {
+    subscribe(notify4) {
       if (!listeners.size) {
         window.addEventListener("storage", onStorage);
         if (!memoryOnly) restore();
       }
-      listeners.add(notify3);
+      listeners.add(notify4);
       return () => {
-        listeners.delete(notify3);
+        listeners.delete(notify4);
         if (!listeners.size) window.removeEventListener("storage", onStorage);
       };
     }
@@ -380,7 +380,7 @@ var client = (() => {
       } catch {
         memoryOnly = true;
       }
-      for (const notify3 of listeners) notify3();
+      for (const notify4 of listeners) notify4();
     }
     if (typeof data.railWidth === "number" && Number.isFinite(data.railWidth)) {
       try {
@@ -578,13 +578,13 @@ var client = (() => {
     const [railW, setRailW] = import_react6.default.useState(readRailWidth2);
     const resize = import_react6.default.useRef(null);
     import_react6.default.useEffect(() => {
-      const onStorage4 = (event) => {
+      const onStorage5 = (event) => {
         if (event.key !== RAIL_WIDTH_KEY2) return;
         const next = event.newValue === null ? RAIL_WIDTH_DEFAULT : Number(event.newValue);
         if (Number.isFinite(next)) setRailW(clampRailWidth(next));
       };
-      window.addEventListener("storage", onStorage4);
-      return () => window.removeEventListener("storage", onStorage4);
+      window.addEventListener("storage", onStorage5);
+      return () => window.removeEventListener("storage", onStorage5);
     }, []);
     const panelWidth = Math.max(0, Math.min(520, viewportWidth - 24));
     const railMax = Math.round(Math.max(panelWidth * 0.35, panelWidth - 160));
@@ -1378,22 +1378,22 @@ var client = (() => {
 
   // src/model-catalog.js
   function createModelCatalog(getModels) {
-    let snapshot4 = { value: null, status: "idle", error: null };
+    let snapshot5 = { value: null, status: "idle", error: null };
     let inflight = null;
-    const listeners4 = /* @__PURE__ */ new Set();
+    const listeners5 = /* @__PURE__ */ new Set();
     function publish(next) {
-      snapshot4 = next;
-      for (const notify3 of listeners4) notify3();
+      snapshot5 = next;
+      for (const notify4 of listeners5) notify4();
     }
     async function refresh() {
-      publish({ value: snapshot4.value, status: "loading", error: null });
+      publish({ value: snapshot5.value, status: "loading", error: null });
       try {
         const response = await getModels()?.catalog?.();
         if (response?.ok !== true || !Array.isArray(response.value?.groups)) throw new Error("unavailable");
         publish({ value: response.value, status: "ready", error: null });
         return response.value;
       } catch {
-        publish({ value: snapshot4.value, status: "error", error: "unavailable" });
+        publish({ value: snapshot5.value, status: "error", error: "unavailable" });
         return null;
       }
     }
@@ -1404,10 +1404,10 @@ var client = (() => {
       return inflight;
     }
     return {
-      getSnapshot: () => snapshot4,
-      subscribe(notify3) {
-        listeners4.add(notify3);
-        return () => listeners4.delete(notify3);
+      getSnapshot: () => snapshot5,
+      subscribe(notify4) {
+        listeners5.add(notify4);
+        return () => listeners5.delete(notify4);
       },
       load
     };
@@ -1425,15 +1425,15 @@ var client = (() => {
     return left !== null && sameModel2(left.current, right.current) && left.groups === right.groups && left.failures === right.failures && left.status === right.status && left.error === right.error;
   }
   function createModelDirectory(catalog, { readValue, onChange, errorText }) {
-    const listeners4 = /* @__PURE__ */ new Set();
+    const listeners5 = /* @__PURE__ */ new Set();
     let cached = null;
     let groupsSource;
     let groups = [];
     let previousProp = normalizeModel(readValue());
     let current = previousProp;
     let unsubscribeCatalog = null;
-    function notify3() {
-      for (const listener of listeners4) listener();
+    function notify4() {
+      for (const listener of listeners5) listener();
     }
     function getSnapshot2() {
       const incoming = normalizeModel(readValue());
@@ -1468,17 +1468,17 @@ var client = (() => {
         return { ok: false };
       }
       current = next;
-      notify3();
+      notify4();
       return { ok: true, value: void 0 };
     }
     return {
       getSnapshot: getSnapshot2,
       subscribe(listener) {
-        listeners4.add(listener);
-        if (!unsubscribeCatalog) unsubscribeCatalog = catalog.subscribe(notify3);
+        listeners5.add(listener);
+        if (!unsubscribeCatalog) unsubscribeCatalog = catalog.subscribe(notify4);
         return () => {
-          listeners4.delete(listener);
-          if (!listeners4.size) {
+          listeners5.delete(listener);
+          if (!listeners5.size) {
             unsubscribeCatalog?.();
             unsubscribeCatalog = null;
           }
@@ -1637,16 +1637,16 @@ var client = (() => {
   }
   function createPanelRegistry() {
     let panels = [];
-    const listeners4 = /* @__PURE__ */ new Set();
+    const listeners5 = /* @__PURE__ */ new Set();
     function publish(next) {
       panels = next;
-      for (const notify3 of listeners4) notify3();
+      for (const notify4 of listeners5) notify4();
     }
     return {
       getSnapshot: () => panels,
-      subscribe(notify3) {
-        listeners4.add(notify3);
-        return () => listeners4.delete(notify3);
+      subscribe(notify4) {
+        listeners5.add(notify4);
+        return () => listeners5.delete(notify4);
       },
       register({ id, order, title, form, switches = [], store, rows = [], ...extra }) {
         if (typeof id !== "string" || !id.trim()) throw new Error("Missing settings panel id");
@@ -1778,10 +1778,10 @@ var client = (() => {
       return [];
     }
   }
-  function rowShown(field, when, snapshot4) {
+  function rowShown(field, when, snapshot5) {
     if (typeof when !== "function") return true;
     try {
-      return Boolean(when(snapshot4));
+      return Boolean(when(snapshot5));
     } catch (error) {
       console.warn(`[settings-silicon-based] when() for "${field}" failed:`, error);
       return true;
@@ -1789,12 +1789,12 @@ var client = (() => {
   }
   function PreferenceRows({ panel: { store, rows }, ...runtime }) {
     const subscribe = import_react13.default.useCallback((listener) => store.subscribe(listener), [store]);
-    const snapshot4 = import_react13.default.useSyncExternalStore(subscribe, () => store.getSnapshot());
+    const snapshot5 = import_react13.default.useSyncExternalStore(subscribe, () => store.getSnapshot());
     const reducedMotion = runtime.useMediaQuery("(prefers-reduced-motion: reduce)");
     return rows.map((row) => {
-      if (!rowShown(row.field, row.when, snapshot4)) return null;
+      if (!rowShown(row.field, row.when, snapshot5)) return null;
       const { field, label, hint, options, onChange, control, min, max, step } = row;
-      const value = snapshot4?.[field];
+      const value = snapshot5?.[field];
       const model = control === "model";
       const number = control === "number";
       const choices = resolveChoices(field, options);
@@ -1938,6 +1938,23 @@ var client = (() => {
       autoReviewSkipLabel: "关闭[自动审查]确认弹窗",
       autoReviewSkipHint: "我已知晓风险，干掉烦人的弹窗。",
       mode: "明暗模式",
+      fontStyle: "字体风格",
+      projectLabel: "更好的 DSH - 硅基",
+      fontDefault: "默认",
+      fontSourceHanSerif: "思源宋体",
+      fontLxgwWenkai: "霞鹜文楷",
+      textSize: "文字大小",
+      textSizeSmall: "小",
+      textSizeDefault: "默认",
+      textSizeLarge: "大",
+      fontDownloadTitle: "下载字体",
+      fontDownloadSize: "{name} · 约 {size} MB",
+      fontDownloadConfirm: "下载并切换",
+      fontDownloadCancel: "取消",
+      fontDownloading: "正在下载…",
+      fontDownloadFailed: "下载失败，请重试。",
+      fontDownloadRetry: "重试",
+      close: "关闭",
       plugins: "设置分类",
       general: "通用",
       empty: "暂无通用设置。",
@@ -1974,6 +1991,23 @@ var client = (() => {
       autoReviewSkipLabel: "Turn off the Auto review confirmation dialog",
       autoReviewSkipHint: "I understand the risks. Ditch that annoying dialog.",
       mode: "Color mode",
+      fontStyle: "Font style",
+      projectLabel: "Better DSH - Silicon-based",
+      fontDefault: "Default",
+      fontSourceHanSerif: "Source Han Serif",
+      fontLxgwWenkai: "LXGW WenKai",
+      textSize: "Text size",
+      textSizeSmall: "Small",
+      textSizeDefault: "Default",
+      textSizeLarge: "Large",
+      fontDownloadTitle: "Download font",
+      fontDownloadSize: "{name} · ~{size} MB",
+      fontDownloadConfirm: "Download and switch",
+      fontDownloadCancel: "Cancel",
+      fontDownloading: "Downloading…",
+      fontDownloadFailed: "Download failed. Try again.",
+      fontDownloadRetry: "Retry",
+      close: "Close",
       plugins: "Settings categories",
       general: "General",
       empty: "No general settings yet.",
@@ -2011,6 +2045,7 @@ var client = (() => {
 
   // src/appearance.js
   var import_react14 = __toESM(__require("react"), 1);
+  var import_client3 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
 
   // src/launcher.js
   var slot = "settings.launcher";
@@ -2035,7 +2070,12 @@ var client = (() => {
       remove?.();
     };
   }
-  function appearanceGroups({ theme, locale }, preference, t) {
+  var TEXT_SIZE_PRESETS = Object.freeze({ small: 13, default: 14, large: 16 });
+  function appearanceGroups({
+    theme,
+    locale
+  }, preference, t, fontStyle = "default", selectFontStyle = () => {
+  }, fontSize = TEXT_SIZE_PRESETS.default) {
     const themeText = locale.bind("settings.theme");
     const { active, locales } = locale.getLocale();
     return [
@@ -2061,6 +2101,56 @@ var client = (() => {
             if (locale.getLocale().locales.some((option) => option.id === id)) locale.setLocale(id);
           }
         }))
+      },
+      {
+        id: "fontStyle",
+        label: t("fontStyle"),
+        choices: [
+          {
+            id: "silicon.fontStyle.default",
+            label: t("fontDefault"),
+            selected: fontStyle === "default",
+            select: () => selectFontStyle("default")
+          },
+          {
+            id: "silicon.fontStyle.source-han-serif",
+            label: t("fontSourceHanSerif"),
+            selected: fontStyle === "source-han-serif",
+            preview: "source-han-serif",
+            select: () => selectFontStyle("source-han-serif")
+          },
+          {
+            id: "silicon.fontStyle.lxgw-wenkai",
+            label: t("fontLxgwWenkai"),
+            selected: fontStyle === "lxgw-wenkai",
+            preview: "lxgw-wenkai",
+            select: () => selectFontStyle("lxgw-wenkai")
+          }
+        ]
+      },
+      {
+        id: "textSize",
+        label: t("textSize"),
+        choices: [
+          {
+            id: "silicon.textSize.small",
+            label: t("textSizeSmall"),
+            selected: fontSize === TEXT_SIZE_PRESETS.small,
+            select: () => theme.setFontSize("text", TEXT_SIZE_PRESETS.small)
+          },
+          {
+            id: "silicon.textSize.default",
+            label: t("textSizeDefault"),
+            selected: fontSize === TEXT_SIZE_PRESETS.default,
+            select: () => theme.setFontSize("text", TEXT_SIZE_PRESETS.default)
+          },
+          {
+            id: "silicon.textSize.large",
+            label: t("textSizeLarge"),
+            selected: fontSize === TEXT_SIZE_PRESETS.large,
+            select: () => theme.setFontSize("text", TEXT_SIZE_PRESETS.large)
+          }
+        ]
       }
     ];
   }
@@ -2070,13 +2160,20 @@ var client = (() => {
     if (right + width <= viewportWidth - 12) return { top, left: right };
     return null;
   }
-  function extendMenu({ items, onSelect }, appearance) {
-    if (!Array.isArray(items) || typeof onSelect !== "function" || items.some((item) => item.id === appearance.id)) return;
+  function extendMenu({ items, onSelect }, appearance, extraItems = []) {
+    if (!Array.isArray(items) || typeof onSelect !== "function" || !Array.isArray(extraItems)) return;
+    if (items.some((item) => item.id === appearance.id)) return;
+    if (extraItems.some((extra) => items.some((item) => item.id === extra.id))) return;
     const index = items.findIndex((item) => item.id === "settings");
     if (index < 0 || items[index + 1]?.id !== "contact") return;
     return {
-      items: [...items.slice(0, index + 1), appearance, ...items.slice(index + 1)],
+      items: [...items.slice(0, index + 1), appearance, ...extraItems, ...items.slice(index + 1)],
       onSelect(id) {
+        const extra = extraItems.find((item) => item.id === id);
+        if (extra) {
+          if (!extra.disabled && !extra.type) extra.onSelect?.();
+          return;
+        }
         if (items.some((item) => item.id === id && !item.disabled && !item.type)) onSelect(id);
       }
     };
@@ -2111,14 +2208,14 @@ var client = (() => {
       if (!listeners2.size && !memoryOnly2) restore2();
       return snapshot2;
     },
-    subscribe(notify3) {
+    subscribe(notify4) {
       if (!listeners2.size) {
         window.addEventListener("storage", onStorage2);
         if (!memoryOnly2) restore2();
       }
-      listeners2.add(notify3);
+      listeners2.add(notify4);
       return () => {
-        listeners2.delete(notify3);
+        listeners2.delete(notify4);
         if (!listeners2.size) window.removeEventListener("storage", onStorage2);
       };
     }
@@ -2143,17 +2240,156 @@ var client = (() => {
     commit(skipAutoReviewConfirmation);
   }
 
+  // src/font-style.js
+  var FONT_STYLE_KEY = "dsh.silicon-based.settings.fontStyle";
+  var DEFAULT_FONT_STYLE = "default";
+  var FONT_STYLE_VALUES = ["default", "source-han-serif", "lxgw-wenkai"];
+  var FONT_FAMILY_ALIASES = {
+    "source-han-serif": "SBC Source Han Serif",
+    "lxgw-wenkai": "SBC LXGW WenKai"
+  };
+  var API2 = "api/settings-silicon-based/font";
+  var listeners3 = /* @__PURE__ */ new Set();
+  var snapshot3 = DEFAULT_FONT_STYLE;
+  var memoryOnly3 = false;
+  function normalizeFontStyle(value) {
+    if (value === "source-han-serif" || value === "lxgw-wenkai") return value;
+    if (value === "serif") return "source-han-serif";
+    return "default";
+  }
+  function restore3() {
+    try {
+      const stored = globalThis.window?.localStorage.getItem(FONT_STYLE_KEY);
+      const next = normalizeFontStyle(stored);
+      if (next !== snapshot3) snapshot3 = next;
+      memoryOnly3 = false;
+    } catch {
+    }
+  }
+  function notify2() {
+    for (const listener of Array.from(listeners3)) listener();
+  }
+  function onStorage3(event) {
+    if (event.key !== null && event.key !== FONT_STYLE_KEY) return;
+    const previous = snapshot3;
+    restore3();
+    if (snapshot3 !== previous) notify2();
+  }
+  var fontStylePreferences = {
+    getSnapshot() {
+      if (!listeners3.size && !memoryOnly3) restore3();
+      return snapshot3;
+    },
+    subscribe(listener) {
+      if (!listeners3.size) {
+        globalThis.window?.addEventListener("storage", onStorage3);
+        if (!memoryOnly3) restore3();
+      }
+      listeners3.add(listener);
+      return () => {
+        listeners3.delete(listener);
+        if (!listeners3.size) globalThis.window?.removeEventListener("storage", onStorage3);
+      };
+    }
+  };
+  function setFontStyle(value) {
+    if (!FONT_STYLE_VALUES.includes(value)) return false;
+    if (value === snapshot3) return true;
+    snapshot3 = value;
+    try {
+      globalThis.window?.localStorage.setItem(FONT_STYLE_KEY, value);
+      memoryOnly3 = false;
+    } catch {
+      memoryOnly3 = true;
+    }
+    notify2();
+    syncSettingsHost();
+    return true;
+  }
+  function applyFontStyleFromHost(value) {
+    const next = normalizeFontStyle(value);
+    if (next === snapshot3) return;
+    snapshot3 = next;
+    try {
+      globalThis.window?.localStorage.setItem(FONT_STYLE_KEY, next);
+      memoryOnly3 = false;
+    } catch {
+      memoryOnly3 = true;
+    }
+    notify2();
+  }
+  async function getFontState(id) {
+    const response = await globalThis.fetch(`${API2}?id=${encodeURIComponent(id)}`, { cache: "no-store" });
+    if (!response.ok) throw new Error("font status failed");
+    return await response.json();
+  }
+  async function getFontStatus(id) {
+    if (typeof globalThis.fetch !== "function") return false;
+    return (await getFontState(id))?.installed === true;
+  }
+  async function downloadFont(id) {
+    const preferProxy = typeof globalThis.navigator !== "undefined" && /^zh/i.test(globalThis.navigator.language ?? "");
+    const response = await globalThis.fetch(API2, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id, preferProxy })
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || data?.ok !== true) {
+      throw Object.assign(new Error(data?.code ?? "download-failed"), { code: data?.code ?? "download-failed" });
+    }
+    return data;
+  }
+  async function loadFontFamily(id) {
+    const alias = FONT_FAMILY_ALIASES[id];
+    if (!alias || typeof document === "undefined" || document.fonts === void 0) return;
+    try {
+      await document.fonts.load(`500 16px "${alias}"`);
+    } catch {
+    }
+  }
+  function installFontStyle(css) {
+    if (typeof document === "undefined") return () => {
+    };
+    const style = document.createElement("style");
+    style.dataset.sbcFontStyle = "";
+    style.textContent = css;
+    document.head.appendChild(style);
+    const root = document.documentElement;
+    const apply = () => {
+      const value2 = fontStylePreferences.getSnapshot();
+      if (value2 === "default") delete root.dataset.sbcFontStyle;
+      else root.dataset.sbcFontStyle = value2;
+    };
+    apply();
+    const unsubscribe = fontStylePreferences.subscribe(apply);
+    const value = fontStylePreferences.getSnapshot();
+    if (value !== "default" && typeof globalThis.fetch === "function") {
+      void getFontStatus(value).then((installed) => {
+        if (!installed) setFontStyle("default");
+      }).catch(() => {
+      });
+    }
+    return () => {
+      unsubscribe();
+      style.remove();
+      delete root.dataset.sbcFontStyle;
+    };
+  }
+
   // src/host-preferences.js
   var settingsHostConfig = createHostConfig({
     id: "settings-silicon-based",
-    defaults: { menu: true, skipAutoReviewConfirmation: false },
+    defaults: { menu: true, skipAutoReviewConfirmation: false, fontStyle: "default" },
     collect: () => ({
       menu: menuPreferences.getSnapshot().menu,
-      skipAutoReviewConfirmation: autoReviewPreferences.getSnapshot().skipAutoReviewConfirmation
+      skipAutoReviewConfirmation: autoReviewPreferences.getSnapshot().skipAutoReviewConfirmation,
+      fontStyle: fontStylePreferences.getSnapshot()
     }),
     apply: (data) => {
       applyMenuFromHost(data?.menu);
       applyAutoReviewFromHost(data?.skipAutoReviewConfirmation);
+      applyFontStyleFromHost(data?.fontStyle);
     }
   });
   function syncSettingsHost() {
@@ -2163,69 +2399,76 @@ var client = (() => {
   // src/preferences.js
   var key3 = "dsh.silicon-based.settings.menu";
   var DEFAULT_MENU = true;
-  var listeners3 = /* @__PURE__ */ new Set();
-  var snapshot3 = { menu: DEFAULT_MENU };
-  var memoryOnly3 = false;
-  function restore3() {
+  var listeners4 = /* @__PURE__ */ new Set();
+  var snapshot4 = { menu: DEFAULT_MENU };
+  var memoryOnly4 = false;
+  function restore4() {
     try {
       const stored = window.localStorage.getItem(key3);
       const menu = stored === null ? DEFAULT_MENU : stored !== "false";
-      if (menu !== snapshot3.menu) snapshot3 = { menu };
-      memoryOnly3 = false;
+      if (menu !== snapshot4.menu) snapshot4 = { menu };
+      memoryOnly4 = false;
     } catch {
     }
   }
-  function notify2() {
-    for (const listener of Array.from(listeners3)) listener();
+  function notify3() {
+    for (const listener of Array.from(listeners4)) listener();
   }
-  function onStorage3(event) {
+  function onStorage4(event) {
     if (event.key !== null && event.key !== key3) return;
-    const previous = snapshot3;
-    restore3();
-    if (snapshot3 !== previous) notify2();
+    const previous = snapshot4;
+    restore4();
+    if (snapshot4 !== previous) notify3();
   }
   var menuPreferences = {
     getSnapshot() {
-      if (!listeners3.size && !memoryOnly3) restore3();
-      return snapshot3;
+      if (!listeners4.size && !memoryOnly4) restore4();
+      return snapshot4;
     },
-    subscribe(notify3) {
-      if (!listeners3.size) {
-        window.addEventListener("storage", onStorage3);
-        if (!memoryOnly3) restore3();
+    subscribe(notify4) {
+      if (!listeners4.size) {
+        window.addEventListener("storage", onStorage4);
+        if (!memoryOnly4) restore4();
       }
-      listeners3.add(notify3);
+      listeners4.add(notify4);
       return () => {
-        listeners3.delete(notify3);
-        if (!listeners3.size) window.removeEventListener("storage", onStorage3);
+        listeners4.delete(notify4);
+        if (!listeners4.size) window.removeEventListener("storage", onStorage4);
       };
     }
   };
   function setSiliconMenu(menu) {
-    if (menu === snapshot3.menu) return;
+    if (menu === snapshot4.menu) return;
     commit2(menu);
     syncSettingsHost();
   }
   function commit2(menu) {
-    snapshot3 = { menu };
+    snapshot4 = { menu };
     try {
       window.localStorage.setItem(key3, String(menu));
-      memoryOnly3 = false;
+      memoryOnly4 = false;
     } catch {
-      memoryOnly3 = true;
+      memoryOnly4 = true;
     }
-    notify2();
+    notify3();
   }
   function applyMenuFromHost(menu) {
-    if (typeof menu !== "boolean" || menu === snapshot3.menu) return;
+    if (typeof menu !== "boolean" || menu === snapshot4.menu) return;
     commit2(menu);
   }
 
+  // src/font-style.css
+  var font_style_default = "/* Downloaded on demand from the projects' GitHub latest releases by the Host\n   plugin and served by /api/settings-silicon-based/font. The font-family aliases\n   are referenced only by the conversation prose rules below. */\n@font-face {\n  font-family: 'SBC Source Han Serif';\n  src: url('/api/settings-silicon-based/font?id=source-han-serif&file=1') format('opentype');\n  font-weight: 500;\n  font-style: normal;\n  font-display: swap;\n}\n\n@font-face {\n  font-family: 'SBC LXGW WenKai';\n  src: url('/api/settings-silicon-based/font?id=lxgw-wenkai&file=1') format('truetype');\n  font-weight: 500;\n  font-style: normal;\n  font-display: swap;\n}\n\nhtml[data-sbc-font-style='source-han-serif'] {\n  --sbc-font-serif: 'SBC Source Han Serif', 'Source Han Serif SC', 'Source Han Serif CN',\n    'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;\n}\n\nhtml[data-sbc-font-style='lxgw-wenkai'] {\n  --sbc-font-serif: 'SBC LXGW WenKai', 'LXGW WenKai', 'LXGW WenKai Screen',\n    'Songti SC', 'SimSun', serif;\n}\n\n/* Only prose in conversation messages follows the chosen font. The selectors\n   use the chat surface's stable data attributes; code, tool rows and other\n   conversation chrome keep the host font stack. */\nhtml[data-sbc-font-style] [data-chat-flow] [data-message-bubble],\nhtml[data-sbc-font-style] [data-chat-flow]\n  :is([data-chat-group-part='response'], [data-chat-group-part='reasoning'])\n  :where(p, li, blockquote, td, dt, dd, summary, figcaption) {\n  font-family: var(--sbc-font-serif);\n  font-weight: 500;\n}\n\nhtml[data-sbc-font-style] [data-chat-flow]\n  :is([data-chat-group-part='response'], [data-chat-group-part='reasoning'])\n  :where(h1, h2, h3, h4, h5, h6, th) {\n  font-family: var(--sbc-font-serif);\n}\n";
+
+  // src/font-preview.css
+  var font_preview_default = "/* Four-glyph preview subsets (思源宋体 / 霞鹜文楷) embedded only for the font\n   style menu labels. Full fonts are downloaded on demand by the Host route.\n   Source Han Serif and LXGW WenKai are licensed under SIL OFL 1.1; see assets/. */\n@font-face {\n  font-family: 'SBC Preview Song';\n  src: url(data:font/woff2;base64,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) format('woff2');\n  font-style: normal;\n  font-weight: 500;\n  font-display: swap;\n}\n\n@font-face {\n  font-family: 'SBC Preview Kai';\n  src: url(data:font/woff2;base64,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) format('woff2');\n  font-style: normal;\n  font-weight: 500;\n  font-display: swap;\n}\n\n.sbc-font-preview-source-han-serif { font-family: 'SBC Preview Song', var(--dsw-font-family); }\n.sbc-font-preview-lxgw-wenkai { font-family: 'SBC Preview Kai', var(--dsw-font-family); }\n";
+
   // src/appearance.css
-  var appearance_default = ".sbc-appearance {\n  /* Cancel the host's heading inset so these rows align with native rows. */\n  margin: -6px -8px;\n}\n\n.sbc-appearance button {\n  display: flex;\n  align-items: center;\n  box-sizing: border-box;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: 0;\n  border-radius: var(--dsw-radius-md);\n  color: var(--dsw-alias-label-primary);\n  background: transparent;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  text-align: start;\n  cursor: pointer;\n}\n\n.sbc-appearance button span {\n  flex: 1 1 auto;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-appearance svg { flex: none; }\n.sbc-appearance svg:first-child { color: var(--dsw-alias-menu-icon); }\n.sbc-choices [aria-checked='false']::after {\n  content: '';\n  flex: 0 0 14px;\n}\n\n/* Only one back action on the stacked, narrow-screen page. */\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > :has([data-menu-back]),\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > [role='separator'] {\n  display: none;\n}\n\n.sbc-appearance button:is(:focus-visible, [aria-expanded='true']) {\n  outline: none;\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n@media (hover: hover) {\n  .sbc-appearance button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n\n.sbc-choices[popover] {\n  position: fixed;\n  inset: auto;\n  box-sizing: border-box;\n  margin: 0;\n  padding: 4px;\n  width: max-content;\n  min-width: min(163px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow: auto;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n}\n";
+  var appearance_default = ".sbc-appearance {\n  /* Cancel the host's heading inset so these rows align with native rows. */\n  margin: -6px -8px;\n}\n\n.sbc-appearance button {\n  display: flex;\n  align-items: center;\n  box-sizing: border-box;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: 0;\n  border-radius: var(--dsw-radius-md);\n  color: var(--dsw-alias-label-primary);\n  background: transparent;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  text-align: start;\n  cursor: pointer;\n}\n\n.sbc-appearance button span {\n  flex: 1 1 auto;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-appearance svg { flex: none; }\n.sbc-appearance svg:first-child { color: var(--dsw-alias-menu-icon); }\n.sbc-choices [aria-checked='false']::after {\n  content: '';\n  flex: 0 0 14px;\n}\n\n/* Only one back action on the stacked, narrow-screen page. */\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > :has([data-menu-back]),\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > [role='separator'] {\n  display: none;\n}\n\n.sbc-appearance button:is(:focus-visible, [aria-expanded='true']) {\n  outline: none;\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n@media (hover: hover) {\n  .sbc-appearance button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n\n.sbc-choices[popover] {\n  position: fixed;\n  inset: auto;\n  box-sizing: border-box;\n  margin: 0;\n  padding: 4px;\n  width: max-content;\n  min-width: min(163px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow: auto;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n}\n\n.sbc-font-download-error {\n  margin: 0;\n  font-size: 13px;\n  line-height: 20px;\n  color: var(--dsw-alias-state-error-primary);\n}\n.sbc-font-progress {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n.sbc-font-progress > [role='progressbar'] {\n  height: 4px;\n  overflow: hidden;\n  border-radius: 999px;\n  corner-shape: round;\n  background: var(--dsw-alias-bg-module-platform);\n}\n.sbc-font-progress-fill {\n  height: 100%;\n  background: var(--dsw-alias-brand-primary);\n  transition: width 120ms linear;\n}\n.sbc-font-progress-text {\n  margin: 0;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-secondary);\n}\n@media (prefers-reduced-motion: reduce) {\n  .sbc-font-progress-fill { transition: none; }\n}\n";
 
   // src/appearance.js
   var h12 = import_react14.default.createElement;
+  var PROJECT_URL = "https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based";
   var icons = {
     appearance: "M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1v12a6 6 0 0 1 0-12Z",
     light: "M11.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1m8 8 1 1M3 13l1-1m8-8 1-1",
@@ -2233,6 +2476,8 @@ var client = (() => {
     system: "M3 2h10q1.5 0 1.5 1.5v6Q14.5 11 13 11H3q-1.5 0-1.5-1.5v-6Q1.5 2 3 2ZM8 11v3m-3 0h6",
     check: "M2.5 8.2 6 11.7 13.5 4",
     language: "M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0ZM1 8h14M8 1C4 4 4 12 8 15c4-3 4-11 0-14Z",
+    font: "M3 3h10M8 3v10M5.5 13h5",
+    textSize: "M2 4h6M5 4v9M8.5 8 10.5 6 12.5 8M10.5 6v7",
     next: "m6 3 5 5-5 5",
     back: "m10 3-5 5 5 5"
   };
@@ -2262,11 +2507,54 @@ var client = (() => {
     rows[next].focus();
     return true;
   }
+  var FONT_DOWNLOAD_MB = { "source-han-serif": 66, "lxgw-wenkai": 25 };
+  function FontDownloadDialog({ download, t, onConfirm, onCancel }) {
+    const name2 = download.id === "source-han-serif" ? t("fontSourceHanSerif") : t("fontLxgwWenkai");
+    const busy = download.phase === "downloading";
+    const failed = download.phase === "error";
+    const cancel = busy ? () => {
+    } : onCancel;
+    const received = Math.max(0, Number(download.progress?.received) || 0);
+    const total = Math.max(0, Number(download.progress?.total) || 0);
+    const percent = total > 0 ? Math.min(100, Math.round(received / total * 100)) : 0;
+    const footer = failed ? [
+      h12(import_client3.Button, { key: "cancel", onClick: cancel }, t("fontDownloadCancel")),
+      h12(import_client3.Button, { key: "retry", variant: "primary", "data-modal-autofocus": "", onClick: onConfirm }, t("fontDownloadRetry"))
+    ] : busy ? void 0 : [
+      h12(import_client3.Button, { key: "cancel", onClick: cancel }, t("fontDownloadCancel")),
+      h12(import_client3.Button, { key: "confirm", variant: "primary", "data-modal-autofocus": "", onClick: onConfirm }, t("fontDownloadConfirm"))
+    ];
+    return h12(
+      import_client3.Modal,
+      {
+        open: true,
+        onClose: cancel,
+        title: t("fontDownloadTitle"),
+        closeLabel: t("close"),
+        footer,
+        description: t("fontDownloadSize", { name: name2, size: FONT_DOWNLOAD_MB[download.id] ?? "" })
+      },
+      busy && h12(
+        "div",
+        { className: "sbc-font-progress" },
+        h12("div", {
+          role: "progressbar",
+          "aria-label": t("fontDownloadTitle"),
+          "aria-valuemin": 0,
+          "aria-valuemax": 100,
+          "aria-valuenow": percent,
+          "aria-valuetext": `${percent}%`
+        }, h12("div", { className: "sbc-font-progress-fill", style: { width: `${percent}%` } })),
+        h12("p", { className: "sbc-font-progress-text" }, `${t("fontDownloading")} ${percent}%`)
+      ),
+      failed && h12("p", { role: "alert", className: "sbc-font-download-error" }, t("fontDownloadFailed"))
+    );
+  }
   function AppearanceGroups({ groups }) {
     const id = import_react14.default.useId();
     const triggers = import_react14.default.useRef([]);
     const panel = import_react14.default.useRef(null);
-    const restore4 = import_react14.default.useRef(null);
+    const restore5 = import_react14.default.useRef(null);
     const hoverTimer = import_react14.default.useRef(null);
     const [open, setOpen] = import_react14.default.useState(null);
     const group = groups[open?.index];
@@ -2286,13 +2574,13 @@ var client = (() => {
     }
     function back() {
       cancelHover();
-      restore4.current = open.index;
+      restore5.current = open.index;
       setOpen(null);
     }
     import_react14.default.useLayoutEffect(() => {
       if (!open) {
-        if (restore4.current !== null) triggers.current[restore4.current]?.focus();
-        restore4.current = null;
+        if (restore5.current !== null) triggers.current[restore5.current]?.focus();
+        restore5.current = null;
         return;
       }
       const list = panel.current;
@@ -2351,32 +2639,38 @@ var client = (() => {
     return h12(
       "div",
       { className: "sbc-appearance" },
-      h12("style", null, appearance_default),
-      !open?.page && groups.map(({ id: key4, label }, index) => h12("button", {
-        key: key4,
-        type: "button",
-        role: "menuitem",
-        ref: (node) => {
-          triggers.current[index] = node;
+      h12("style", null, appearance_default + "\n" + font_preview_default),
+      !open?.page && groups.map(({ id: key4, label }, index) => h12(
+        "button",
+        {
+          key: key4,
+          type: "button",
+          role: "menuitem",
+          ref: (node) => {
+            triggers.current[index] = node;
+          },
+          "aria-haspopup": "menu",
+          "aria-expanded": open?.index === index,
+          "aria-controls": open?.index === index ? id : void 0,
+          onPointerEnter(event) {
+            if (event.pointerType === "mouse") hover(index);
+          },
+          onKeyDown(event) {
+            cancelHover();
+            if (open && event.key === "ArrowLeft") {
+              event.preventDefault();
+              back();
+            } else if (walk(event, triggers.current)) setOpen(null);
+          },
+          onClick() {
+            cancelHover();
+            setOpen({ index, enter: true });
+          }
         },
-        "aria-haspopup": "menu",
-        "aria-expanded": open?.index === index,
-        "aria-controls": open?.index === index ? id : void 0,
-        onPointerEnter(event) {
-          if (event.pointerType === "mouse") hover(index);
-        },
-        onKeyDown(event) {
-          cancelHover();
-          if (open && event.key === "ArrowLeft") {
-            event.preventDefault();
-            back();
-          } else if (walk(event, triggers.current)) setOpen(null);
-        },
-        onClick() {
-          cancelHover();
-          setOpen({ index, enter: true });
-        }
-      }, icon(key4 === "mode" ? "appearance" : "language"), h12("span", null, label), icon("next"))),
+        icon(key4 === "mode" ? "appearance" : key4 === "fontStyle" ? "font" : key4 === "textSize" ? "textSize" : "language"),
+        h12("span", null, label),
+        icon("next")
+      )),
       group && h12(
         "div",
         {
@@ -2391,47 +2685,122 @@ var client = (() => {
           onPointerEnter: cancelHover
         },
         open.page && h12("button", { type: "button", role: "menuitem", onClick: back }, icon("back"), group.label),
-        group.choices.map((choice) => h12("button", {
-          key: choice.id,
-          type: "button",
-          role: "menuitemradio",
-          "aria-checked": choice.selected,
-          onClick: choice.select
-        }, choice.icon && icon(choice.icon), h12("span", null, choice.label), choice.selected && icon("check")))
+        group.choices.map((choice) => h12(
+          "button",
+          {
+            key: choice.id,
+            type: "button",
+            role: "menuitemradio",
+            "aria-checked": choice.selected,
+            onClick() {
+              choice.select();
+              if (group.id === "fontStyle") setOpen(null);
+            }
+          },
+          choice.icon && icon(choice.icon),
+          h12("span", { className: choice.preview ? `sbc-font-preview-${choice.preview}` : void 0 }, choice.label),
+          choice.selected && icon("check")
+        ))
       )
     );
   }
-  function appearanceMenu(ctx, t, preference, menu) {
+  function appearanceMenu(ctx, t, preference, fontStyle, selectFontStyle, fontSize, menu) {
     const appearance = {
       id: "silicon.appearance",
       label: ctx.locale.bind("settings.theme")("appearance.title"),
-      icon: icon("appearance"),
+      icon: h12(import_client3.IconSlidersTwoOutlineRegular, { size: 14 }),
       // Stock submenu entries are leaf buttons. Use its presentation container
       // to host both triggers and the next level without nesting buttons.
       submenu: [{ type: "label", id: "groups", text: h12(AppearanceGroups, {
-        groups: appearanceGroups(ctx, preference, t)
+        groups: appearanceGroups(ctx, preference, t, fontStyle, selectFontStyle, fontSize)
       }) }]
     };
-    return extendMenu(menu, appearance);
+    const project = {
+      id: "silicon.project",
+      label: t("projectLabel"),
+      icon: h12("img", {
+        src: icon_default,
+        width: 14,
+        height: 14,
+        alt: "",
+        draggable: false,
+        style: { display: "block", objectFit: "contain" }
+      }),
+      onSelect: () => window.open(PROJECT_URL, "_blank", "noopener,noreferrer")
+    };
+    return extendMenu(menu, appearance, [project]);
   }
   function installAppearance(ctx, t) {
     const { slots } = ctx;
-    if (!slots.entries || !slots.subscribe) return;
+    const stopFontStyle = installFontStyle(font_style_default);
+    if (!slots.entries || !slots.subscribe) return stopFontStyle;
     let remove;
     function sync() {
       const enabled = menuPreferences.getSnapshot().menu;
       if (enabled && !remove) {
         remove = slots.inject("settings.launcher", () => followAccountLauncher(slots, (useLauncher) => {
           return function AppearanceLauncher(props) {
-            const preference = props.useTheme((snapshot4) => snapshot4.preference);
+            const theme = props.useTheme((snapshot5) => snapshot5);
+            const preference = theme.preference;
+            const fontSize = theme.fontSizes?.text ?? 14;
+            const fontStyle = import_react14.default.useSyncExternalStore(
+              fontStylePreferences.subscribe,
+              fontStylePreferences.getSnapshot
+            );
+            const [download, setDownload] = import_react14.default.useState(null);
             const root = useLauncher(props);
+            const withDialog = (content) => download ? h12(import_react14.default.Fragment, null, content, h12(FontDownloadDialog, {
+              download,
+              t,
+              onConfirm: confirmDownload,
+              onCancel: () => setDownload(null)
+            })) : content;
+            function chooseFontStyle(value) {
+              if (value === "default") {
+                setFontStyle("default");
+                return;
+              }
+              void (async () => {
+                try {
+                  if (await getFontStatus(value)) {
+                    await loadFontFamily(value);
+                    setFontStyle(value);
+                    return;
+                  }
+                } catch {
+                }
+                setDownload({ id: value, phase: "confirm" });
+              })();
+            }
+            async function confirmDownload() {
+              if (!download) return;
+              const id = download.id;
+              setDownload((current) => current?.id === id ? { ...current, phase: "downloading", progress: { received: 0, total: 0 } } : current);
+              const timer = setInterval(() => {
+                void getFontState(id).then((state) => {
+                  if (!state?.progress) return;
+                  setDownload((current) => current?.id === id && current.phase === "downloading" ? { ...current, progress: state.progress } : current);
+                }).catch(() => {
+                });
+              }, 500);
+              try {
+                await downloadFont(id);
+                await loadFontFamily(id);
+                setFontStyle(id);
+                setDownload((current) => current?.id === id ? null : current);
+              } catch {
+                setDownload((current) => current?.id === id ? { ...current, phase: "error" } : current);
+              } finally {
+                clearInterval(timer);
+              }
+            }
             const children = root?.props?.children;
-            if (!Array.isArray(children)) return root;
+            if (!Array.isArray(children)) return withDialog(root);
             const menu = children.find((child) => child?.props?.open && Array.isArray(child.props.items));
-            if (!menu) return root;
-            const extra = appearanceMenu(ctx, t, preference, menu.props);
-            if (!extra) return root;
-            return import_react14.default.cloneElement(root, { children: children.map((child) => child === menu ? import_react14.default.cloneElement(menu, extra) : child) });
+            if (!menu) return withDialog(root);
+            const extra = appearanceMenu(ctx, t, preference, fontStyle, chooseFontStyle, fontSize, menu.props);
+            if (!extra) return withDialog(root);
+            return withDialog(import_react14.default.cloneElement(root, { children: children.map((child) => child === menu ? import_react14.default.cloneElement(menu, extra) : child) }));
           };
         }));
       } else if (!enabled && remove) {
@@ -2444,6 +2813,7 @@ var client = (() => {
     return () => {
       unsubscribe();
       remove?.();
+      stopFontStyle();
     };
   }
 
@@ -2979,21 +3349,21 @@ var client = (() => {
 
   // src/shared-store.js
   function createSharedStore(initial) {
-    let snapshot4 = initial;
-    const listeners4 = /* @__PURE__ */ new Set();
+    let snapshot5 = initial;
+    const listeners5 = /* @__PURE__ */ new Set();
     return {
       getSnapshot() {
-        return snapshot4;
+        return snapshot5;
       },
       set(next) {
-        if (Object.is(next, snapshot4)) return;
-        snapshot4 = next;
-        for (const listener of Array.from(listeners4)) listener();
+        if (Object.is(next, snapshot5)) return;
+        snapshot5 = next;
+        for (const listener of Array.from(listeners5)) listener();
       },
       subscribe(listener) {
-        listeners4.add(listener);
+        listeners5.add(listener);
         return () => {
-          listeners4.delete(listener);
+          listeners5.delete(listener);
         };
       }
     };
