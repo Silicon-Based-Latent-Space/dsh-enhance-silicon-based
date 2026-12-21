@@ -294,21 +294,16 @@ test('节日氛围的选择写入宿主偏好，也能从宿主偏好恢复', as
   assert.equal(g.settings().value, 'spring-festival')
 })
 
-test('节日装饰各归其位：圣诞是雪、程序绘制的丝带和冬青，春节是环绕的线描', () => {
+test('节日装饰各归其位：圣诞是雪、丝带和冬青，春节是环绕的线描', () => {
   const f = fixture('christmas')
   const [style, edge, fx] = f.overlay().children
   assert.equal(edge.props.className, 'sce-edge', 'christmas')
-  const [halo, snow, ribbon, snowTop, holly] = flatten(edge.children)
+  const [halo, snow, ribbon, holly] = flatten(edge.children)
   assert.equal(halo.props.className, 'sce-xmas-halo', 'christmas')
   assert.equal(snow.props.className, 'sce-xmas-snow', 'christmas')
   assert.match(snow.props.style.backgroundImage, /^url\("data:image\/webp;base64,/, 'christmas')
-  assert.equal(ribbon.type, 'svg', 'christmas')
   assert.equal(ribbon.props.className, 'sce-xmas-ribbon', 'christmas')
-  const bands = []
-  walk(ribbon, node => { if (node.type === 'path' && node.props.fill) bands.push(node) })
-  assert.equal(bands.length, 6, '丝带六段')
-  assert.ok(bands.every(node => /^M/.test(node.props.d) && !/NaN|Infinity/.test(node.props.d)), '丝带路径有效')
-  assert.equal(snowTop.props.className, 'sce-xmas-snow sce-xmas-snow-top', 'christmas')
+  assert.match(ribbon.props.style.backgroundImage, /^url\("data:image\/webp;base64,/, 'christmas')
   assert.equal(holly.type, 'img', 'christmas')
   assert.equal(holly.props.alt, '', 'christmas')
   assert.match(holly.props.src, /^data:image\/webp;base64,/, 'christmas')
