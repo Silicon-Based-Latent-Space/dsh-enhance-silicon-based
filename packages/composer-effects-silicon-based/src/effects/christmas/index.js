@@ -9,7 +9,6 @@ import edgeLight from './ref-light.webp'
 import edgeDark from './ref-dark.webp'
 import frost from './frost.webp'
 import flake from './flake.webp'
-import holly from './holly.webp'
 import santa from './santa.webp'
 import css from './christmas.css'
 
@@ -31,9 +30,9 @@ function edge() {
   )
 }
 
-// What the reference also has inside the card: frost in both bottom corners, a
-// sprig of holly at the right, snowflakes and gilt stars along the edges. All
-// of it sits behind the text.
+// What the reference also has inside the card: frost in both bottom corners,
+// and small snowflakes and gilt stars along the edges. All of it sits behind
+// the text.
 function inside() {
   const frosts = ['bl', 'br'].map(key => h('img', {
     key: `frost-${key}`, className: `sce-xmas-frost sce-xmas-frost-${key}`, src: frost, alt: '', draggable: false,
@@ -42,17 +41,11 @@ function inside() {
     key, className: `sce-xmas-inner sce-xmas-inner-${key}`, src: flake, alt: '', draggable: false,
   }))
   const stars = ['a', 'b', 'c', 'd'].map(key => h('i', { key: `star-${key}`, className: `sce-xmas-inner-star sce-xmas-inner-star-${key}` }))
-  return [
-    ...frosts,
-    ...flakes,
-    ...stars,
-    h('img', { key: 'holly', className: 'sce-xmas-holly', src: holly, alt: '', draggable: false }),
-  ]
+  return [...frosts, ...flakes, ...stars]
 }
 
-// A few soft snowflakes drifting down, larger snowflakes hanging in the air
-// above the card, and Santa's sleigh swooping from right to left every 46
-// seconds.
+// A few soft snowflakes drifting down, and Santa's sleigh swooping from right
+// to left every 46 seconds.
 function sky() {
   const rnd = seededRandom(0x5c2)
   const depths = [
@@ -75,21 +68,12 @@ function sky() {
       },
     })
   }))
-  const hanging = Array.from({ length: 6 }, (_, key) => h('img', {
-    key: `hang${key}`, className: 'sce-xmas-hang', src: flake, alt: '', draggable: false,
-    style: {
-      '--sce-x': `${round(5 + key * 17 + rnd() * 6, 1)}%`,
-      '--sce-y': `${round(6 + rnd() * 52, 1)}px`,
-      '--sce-size': `${round(9 + rnd() * 6, 1)}px`,
-      '--sce-delay': `-${round(rnd() * 6, 2)}s`,
-    },
-  }))
   const sleigh = h(
     'div',
     { key: 'santa', className: 'sce-xmas-santa', 'aria-hidden': 'true' },
     h('img', { src: santa, alt: '', draggable: false }),
   )
-  return [...flakes, ...hanging, sleigh]
+  return [...flakes, sleigh]
 }
 
 export default {

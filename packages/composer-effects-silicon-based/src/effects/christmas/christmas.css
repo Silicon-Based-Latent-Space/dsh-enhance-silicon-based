@@ -54,10 +54,10 @@
 .sce-xmas-edge-light,
 .sce-xmas-edge-dark {
   position: absolute;
-  left: 2.3%;
-  right: 5.4%;
+  left: 0;
+  right: 0;
   top: -10px;
-  height: 22px;
+  height: 41px;
   background: left top / 100% 100% no-repeat;
   mask-composite: intersect;
   -webkit-mask-composite: source-in;
@@ -89,29 +89,9 @@
   animation-name: sce-xmas-flake-fall;
 }
 
-/* Larger snowflakes hang in the air above the card and sway in place. */
-.sce-xmas-hang {
-  position: absolute;
-  left: var(--sce-x);
-  top: var(--sce-y);
-  width: var(--sce-size);
-  height: auto;
-  animation: sce-xmas-hang 5.6s ease-in-out var(--sce-delay) infinite alternate;
-}
-
-@keyframes sce-xmas-hang {
-  from {
-    transform: translateY(-2px) rotate(-10deg);
-  }
-
-  to {
-    transform: translateY(3px) rotate(10deg);
-  }
-}
-
-/* Frost in both bottom corners, snowflakes and gilt stars along the inner
-   edges, and a sprig of holly at the right. They sit behind the text and
-   appear once the ribbon has grown. */
+/* Frost in both bottom corners, small snowflakes and gilt stars along the
+   inner edges. They sit behind the text and appear once the ribbon has
+   grown. */
 .sce-xmas-frost {
   position: absolute;
   bottom: 0;
@@ -139,49 +119,49 @@
 .sce-xmas-inner-a {
   left: 60px;
   top: 13px;
-  --sce-size: 9px;
+  --sce-size: 6px;
 }
 
 .sce-xmas-inner-b {
   left: 84px;
   top: 12px;
-  --sce-size: 7px;
+  --sce-size: 5px;
 }
 
 .sce-xmas-inner-c {
   left: 5px;
   top: 46%;
-  --sce-size: 8px;
+  --sce-size: 6px;
 }
 
 .sce-xmas-inner-d {
   left: 42px;
   bottom: 6px;
-  --sce-size: 8px;
+  --sce-size: 6px;
 }
 
 .sce-xmas-inner-e {
   left: 40%;
   top: 14px;
-  --sce-size: 8px;
+  --sce-size: 6px;
 }
 
 .sce-xmas-inner-f {
   left: 56%;
   top: 15px;
-  --sce-size: 7px;
+  --sce-size: 5px;
 }
 
 .sce-xmas-inner-g {
   right: 5px;
   top: 44%;
-  --sce-size: 8px;
+  --sce-size: 6px;
 }
 
 .sce-xmas-inner-h {
   right: 4px;
   top: 74%;
-  --sce-size: 7px;
+  --sce-size: 5px;
 }
 
 .sce-xmas-inner-star {
@@ -216,22 +196,6 @@
   animation-delay: 6.3s;
 }
 
-.sce-xmas-holly {
-  position: absolute;
-  right: 26px;
-  top: 16px;
-  width: 40px;
-  height: auto;
-  transform-origin: 50% 50%;
-  animation: sce-xmas-holly-in .7s cubic-bezier(.3, 1.6, .5, 1) 4.1s both;
-}
-
-@keyframes sce-xmas-holly-in {
-  from {
-    opacity: 0;
-    transform: scale(.2) rotate(-24deg);
-  }
-}
 
 @keyframes sce-xmas-flake-fall {
   0% {
