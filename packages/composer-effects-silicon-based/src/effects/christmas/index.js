@@ -6,7 +6,6 @@ import holidayCss from '../holiday.css'
 import snow from './snow.webp'
 import ribbon from './ribbon.webp'
 import holly from './holly.webp'
-import pile from './pile.webp'
 import tuft from './tuft.webp'
 import santa from './santa.webp'
 import css from './christmas.css'
@@ -14,16 +13,18 @@ import css from './christmas.css'
 const h = React.createElement
 
 // A warm glow behind the top edge, a thin drift of snow on it, a satin ribbon
-// lying on the snow with a clump of snow over each end, three sprigs of holly
-// at the right and gilt sparks on the snow. The ribbon grows from its left end
-// to its right the first time the atmosphere is shown.
+// running in and out of the snow with a clump of snow over each end, three
+// sprigs of holly at the right and gilt sparks on the snow. The ribbon grows
+// from its left end to its right the first time the atmosphere is shown.
 function edge() {
+  const drift = { backgroundImage: `url("${snow}")` }
   return h(
     'div',
     { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
     h('div', { key: 'halo', className: 'sce-xmas-halo' }),
-    h('div', { key: 'snow', className: 'sce-xmas-snow', style: { backgroundImage: `url("${snow}")` } }),
+    h('div', { key: 'snow', className: 'sce-xmas-snow', style: drift }),
     h('div', { key: 'ribbon', className: 'sce-xmas-ribbon', style: { backgroundImage: `url("${ribbon}")` } }),
+    h('div', { key: 'snow-front', className: 'sce-xmas-snow sce-xmas-snow-front', style: drift }),
     ['a', 'b'].map(key => h('img', {
       key: `tuft-${key}`, className: `sce-xmas-tuft sce-xmas-tuft-${key}`, src: tuft, alt: '', draggable: false,
     })),
@@ -35,15 +36,6 @@ function edge() {
       style: { '--sce-x': `${round(4 + key * 8 + (key % 3) * 1.6, 1)}%`, '--sce-delay': `${-round(key * 0.37, 2)}s` },
     })),
   )
-}
-
-// Two small drifts of snow on the card's bottom edge, each with a few
-// snowflakes and gold stars. They stand between the buttons and the model
-// name, and sit behind the text.
-function inside() {
-  return ['a', 'b'].map(key => h('img', {
-    key, className: `sce-xmas-pile sce-xmas-pile-${key}`, src: pile, alt: '', draggable: false,
-  }))
 }
 
 // A few soft snowflakes drifting down, and Santa's sleigh swooping from right
@@ -82,7 +74,7 @@ export default {
   id: 'christmas',
   label: { en: 'Christmas', zh: '圣诞节' },
   createOverlay() {
-    return { css: holidayCss + css, edge: edge(), content: inside() }
+    return { css: holidayCss + css, edge: edge(), content: [] }
   },
   createSky() {
     return { css: holidayCss + css, content: sky() }
