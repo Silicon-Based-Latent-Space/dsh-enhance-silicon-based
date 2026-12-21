@@ -1,5 +1,5 @@
 import React from 'react'
-import { round, seededRandom } from '../particles.js'
+import { range, round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
 // Generated with gpt-image-2.6, then cropped to the subject, downscaled to
 // 216px tall and trimmed at the alpha edge.
@@ -86,6 +86,38 @@ function dustfall() {
   })
 }
 
+// The illustration with a warm glow behind it and three glints beside it.
+function vignette() {
+  return h(
+    'div',
+    { key: 'art', className: 'sce-art sce-cny-art', 'aria-hidden': 'true' },
+    h('img', { src: art, alt: '', draggable: false }),
+    h('i', { className: 'sce-spark sce-spark-a' }),
+    h('i', { className: 'sce-spark sce-spark-b' }),
+    h('i', { className: 'sce-spark sce-spark-c' }),
+  )
+}
+
+// A few plum petals that sway as they fall.
+function petals() {
+  const rnd = seededRandom(0x9e7a1)
+  return Array.from({ length: 8 }, (_, key) => {
+    const duration = range(rnd, 12, 20, 2)
+    return h('i', {
+      key: `petal${key}`, className: 'sce-cny-petal',
+      style: {
+        '--sce-x': `${range(rnd, 4, 96, 1)}%`,
+        '--sce-size': `${range(rnd, 3.4, 4.8, 1)}px`,
+        '--sce-sway': `${range(rnd, 5, 10, 1)}px`,
+        '--sce-dur': `${duration}s`,
+        '--sce-delay': `-${range(rnd, 0, duration, 2)}s`,
+        '--sce-drift': `${range(rnd, -18, 18, 1)}px`,
+        '--sce-o': String(range(rnd, 0.4, 0.65, 2)),
+      },
+    })
+  })
+}
+
 export default {
   id: 'spring-festival',
   label: { en: 'Spring Festival', zh: '春节' },
@@ -93,21 +125,18 @@ export default {
   createOverlay() {
     const d = ridgePath()
     const edge = h(
-      'svg',
-      {
-        key: 'ridge', className: 'sce-ridge sce-cny-ridge', viewBox: '0 0 1000 14',
-        preserveAspectRatio: 'none', 'aria-hidden': 'true',
-      },
-      h('path', { d }),
-      h('path', { className: 'sce-glint', d, pathLength: 1000 }),
+      'div',
+      { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
+      h(
+        'svg',
+        { key: 'ridge', className: 'sce-ridge sce-cny-ridge', viewBox: '0 0 1000 14', preserveAspectRatio: 'none' },
+        h('path', { d }),
+        h('path', { className: 'sce-glint', d, pathLength: 1000 }),
+      ),
     )
-    return {
-      css: holidayCss + css,
-      edge,
-      content: h('img', { className: 'sce-art sce-cny-art', src: art, alt: '', draggable: false, 'aria-hidden': 'true' }),
-    }
+    return { css: holidayCss + css, edge, content: vignette() }
   },
   createSky() {
-    return { css: holidayCss + css, content: [fireworks(), ...dustfall()] }
+    return { css: holidayCss + css, content: [fireworks(), ...dustfall(), ...petals()] }
   },
 }

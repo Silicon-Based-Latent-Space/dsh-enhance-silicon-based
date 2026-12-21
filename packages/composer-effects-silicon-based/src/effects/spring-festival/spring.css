@@ -12,11 +12,17 @@
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 76%, var(--dsw-alias-label-primary))
   );
   --sce-glint: var(--sce-gold);
+  --sce-glow: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 20%, transparent),
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 30%, transparent)
+  );
 }
 
 .sce-cny-ridge {
   fill: var(--sce-red);
   stroke: var(--sce-red);
+  fill-opacity: .16;
+  stroke-opacity: .55;
 }
 
 .sce-cny-ridge .sce-glint {
@@ -182,4 +188,40 @@
   border-radius: 50%;
   corner-shape: round;
   background: var(--sce-gold);
+}
+
+.sce-cny-petal {
+  position: absolute;
+  top: 0;
+  left: var(--sce-x);
+  width: var(--sce-size);
+  height: calc(var(--sce-size) * .72);
+  border-radius: 70% 20% 70% 20%;
+  background: var(--sce-red);
+  opacity: 0;
+  animation: sce-cny-petal-fall var(--sce-dur) linear var(--sce-delay) infinite both;
+}
+
+@keyframes sce-cny-petal-fall {
+  0% {
+    transform: translate3d(0, -10px, 0) rotate(0deg);
+    opacity: 0;
+  }
+
+  8%, 88% {
+    opacity: var(--sce-o);
+  }
+
+  33% {
+    transform: translate3d(calc(var(--sce-drift) * .33 + var(--sce-sway)), calc(var(--sce-sky-h) * .33), 0) rotate(80deg);
+  }
+
+  66% {
+    transform: translate3d(calc(var(--sce-drift) * .66 - var(--sce-sway)), calc(var(--sce-sky-h) * .66), 0) rotate(160deg);
+  }
+
+  100% {
+    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0) rotate(240deg);
+    opacity: 0;
+  }
 }

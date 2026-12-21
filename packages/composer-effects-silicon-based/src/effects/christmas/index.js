@@ -1,5 +1,5 @@
 import React from 'react'
-import { range, round, seededRandom } from '../particles.js'
+import { particles, range, round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
 // Generated with gpt-image-2.6, then cropped to the subject, downscaled to
 // 216px tall and trimmed at the alpha edge.
@@ -32,9 +32,55 @@ const CRYSTAL = (() => {
   return `${d}Z`
 })()
 
+// A low drift along the top edge that tapers into both corners.
+function ridgePath() {
+  const rnd = seededRandom(0xc0ffee)
+  let d = 'M0 14'
+  let y = 14
+  for (let x = 0; x < 1000; x += 20) {
+    const taper = Math.min(1, (x + 20) / 80, (980 - x) / 80)
+    const next = 14 - (2 + rnd() * 7) * taper
+    d += `Q${x} ${round(y, 1)} ${x + 10} ${round((y + next) / 2, 1)}`
+    y = next
+  }
+  return `${d}L1000 14`
+}
+
+// Soft lights resting in the drift: position across the ridge, size, tone
+// and delay. They glow and fade one after another, left to right.
+const LIGHTS = [[0.1, 13, 'warm', 0], [0.24, 10, 'warm', -1.3], [0.39, 15, 'red', -2.6], [0.53, 11, 'warm', -3.9], [0.67, 14, 'warm', -5.2], [0.81, 10, 'green', -6.5], [0.92, 12, 'warm', -7.8]]
+
+function edge() {
+  return h(
+    'div',
+    { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
+    LIGHTS.map(([k, size, tone, delay], i) => h('i', {
+      key: `light${i}`, className: `sce-xmas-light sce-xmas-light-${tone}`,
+      style: { '--sce-k': String(k), '--sce-size': `${size}px`, '--sce-delay': `${delay}s` },
+    })),
+    h(
+      'svg',
+      { key: 'ridge', className: 'sce-ridge sce-xmas-ridge', viewBox: '0 0 1000 14', preserveAspectRatio: 'none' },
+      h('path', { d: ridgePath() }),
+    ),
+  )
+}
+
+// The illustration with a warm glow behind it and three glints beside it.
+function vignette() {
+  return h(
+    'div',
+    { key: 'art', className: 'sce-art', 'aria-hidden': 'true' },
+    h('img', { src: art, alt: '', draggable: false }),
+    h('i', { className: 'sce-spark sce-spark-a' }),
+    h('i', { className: 'sce-spark sce-spark-b' }),
+    h('i', { className: 'sce-spark sce-spark-c' }),
+  )
+}
+
 // Snow crystals in three depths: far ones are small, faint and soft, near
-// ones are large, crisp and quicker. A few gilt stars breathe in place and
-// one shooting star crosses now and then.
+// ones are large, crisp and quicker. A few gilt stars breathe in place, a
+// little gilt dust drifts down and one shooting star crosses now and then.
 function sky() {
   const rnd = seededRandom(0x5c2)
   const depths = [
@@ -73,7 +119,18 @@ function sky() {
       '--sce-delay': `-${round(rnd() * 6, 2)}s`,
     },
   }))
-  return [...crystals, ...stars, h('i', { key: 'shooting', className: 'sce-xmas-shooting' })]
+  const dust = particles('sce-fall sce-xmas-dust', 10, 0x7c1, rnd => {
+    const duration = 10 + rnd() * 12
+    return {
+      '--sce-x': `${round(rnd() * 100, 1)}%`,
+      '--sce-size': `${round(0.9 + rnd() ** 1.8 * 1.4, 1)}px`,
+      '--sce-dur': `${round(duration, 2)}s`,
+      '--sce-delay': `-${round(rnd() * duration, 2)}s`,
+      '--sce-drift': `${round((rnd() - 0.5) * 22, 1)}px`,
+      '--sce-o': String(round(0.35 + rnd() * 0.4, 2)),
+    }
+  })
+  return [...crystals, ...stars, ...dust, h('i', { key: 'shooting', className: 'sce-xmas-shooting' })]
 }
 
 export default {
@@ -81,11 +138,7 @@ export default {
   label: { en: 'Christmas', zh: '圣诞节' },
   holiday: true,
   createOverlay() {
-    return {
-      css: holidayCss + css,
-      edge: null,
-      content: h('img', { className: 'sce-art', src: art, alt: '', draggable: false, 'aria-hidden': 'true' }),
-    }
+    return { css: holidayCss + css, edge: edge(), content: vignette() }
   },
   createSky() {
     return { css: holidayCss + css, content: sky() }
