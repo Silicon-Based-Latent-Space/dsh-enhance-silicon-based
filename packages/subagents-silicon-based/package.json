@@ -1,6 +1,6 @@
 {
   "name": "subagents-silicon-based",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "description": "[硅基]更好的子智能体，接管子智能体设置和委派工具，支持自定义模板、权限、模型与运行限制。",
   "license": "MIT",
   "repository": {
