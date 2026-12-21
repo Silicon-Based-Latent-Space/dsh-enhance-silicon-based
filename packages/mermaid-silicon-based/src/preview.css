@@ -91,9 +91,11 @@ dialog.smm-preview::backdrop {
 .smm-preview-controls button:nth-child(2) { min-width: 58px; }
 .smm-preview button[aria-disabled=true] { opacity: 0.5; cursor: wait; }
 .smm-preview button:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary))); }
-.smm-preview button:enabled:hover {
-  background: var(--smm-hover);
-  color: var(--dsw-alias-label-primary);
+@media (hover: hover) {
+  .smm-preview button:enabled:hover {
+    background: var(--smm-hover);
+    color: var(--dsw-alias-label-primary);
+  }
 }
 
 .smm-preview-stage {

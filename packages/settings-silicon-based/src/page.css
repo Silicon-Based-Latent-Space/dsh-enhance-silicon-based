@@ -39,7 +39,9 @@
   cursor: pointer;
 }
 
-.sbc-plugins button:hover { color: var(--dsw-alias-label-primary); }
+@media (hover: hover) {
+  .sbc-plugins button:hover { color: var(--dsw-alias-label-primary); }
+}
 .sbc-plugins button[aria-selected='true'] {
   color: var(--dsw-alias-label-primary);
   background: var(--dsw-alias-bg-layer-3);

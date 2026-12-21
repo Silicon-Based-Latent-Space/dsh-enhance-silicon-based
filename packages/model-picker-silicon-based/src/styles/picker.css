@@ -125,8 +125,10 @@
   white-space: nowrap;
 }
 
-.lmp-pnav:hover {
-  background: var(--dsw-alias-bg-layer-2);
+@media (hover: hover) {
+  .lmp-pnav:hover {
+    background: var(--dsw-alias-bg-layer-2);
+  }
 }
 
 .lmp-pnav[data-active] {
@@ -148,9 +150,11 @@
   cursor: default;
 }
 
-.lmp-resizer:hover {
-  background: var(--dsw-alias-bg-layer-2);
-  border-left-color: var(--dsw-alias-border-l2);
+@media (hover: hover) {
+  .lmp-resizer:hover {
+    background: var(--dsw-alias-bg-layer-2);
+    border-left-color: var(--dsw-alias-border-l2);
+  }
 }
 
 .lmp-resizer:focus-visible {
@@ -193,8 +197,10 @@
   transition: background .12s ease;
 }
 
-.lmp-row:hover {
-  background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));
+@media (hover: hover) {
+  .lmp-row:hover {
+    background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));
+  }
 }
 
 .lmp-row:active {
@@ -273,7 +279,7 @@
   overflow: auto;
   overflow-wrap: anywhere;
   border-radius: 8px;
-  background: var(--dsw-alias-interactive-bg-hover-danger,rgba(0,0,0,.06));
+  background: var(--dsw-alias-interactive-bg-hover-danger);
   color: var(--dsw-alias-state-error-primary);
   font-size: 12px;
   line-height: 18px;
