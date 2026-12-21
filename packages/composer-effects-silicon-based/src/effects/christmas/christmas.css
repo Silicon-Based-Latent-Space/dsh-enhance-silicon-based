@@ -1,8 +1,8 @@
-/* Christmas: a wine-red satin ribbon round the card, snow on its top edge
-   with a clump at each corner, snowflakes and stars along the sides, holly at
-   the right, a few snowflakes in the sky and Santa's sleigh crossing it.
-   Every tone derives from a host semantic token, so the scene follows the
-   theme. */
+/* Christmas: a thin red and green double line round the card, snow on its top
+   edge with a clump at each corner, snowflakes and stars along the sides,
+   holly at the right, a few snowflakes in the sky and Santa's sleigh
+   crossing it. Every tone derives from a host semantic token, so the scene
+   follows the theme. */
 .sce-root[data-sce-effect="christmas"],
 .sce-sky {
   --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
@@ -10,23 +10,15 @@
     color-mix(in srgb, var(--sce-blue) 36%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-label-primary) 82%, var(--dsw-alias-bg-base))
   );
-  /* The ribbon round the card: wine red, with a lighter satin line and a
-     darker edge, and a thread of gold along its inner side. */
-  --sce-wine: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 64%, var(--dsw-alias-label-primary)),
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 60%, var(--dsw-alias-bg-base))
+  /* The double line round the card: red outside, green inside, both muted so
+     it never takes over the composer. */
+  --sce-red-line: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 62%, transparent),
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 78%, transparent)
   );
-  --sce-wine-hi: light-dark(
-    color-mix(in srgb, var(--sce-wine) 62%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--sce-wine) 64%, var(--dsw-alias-label-primary))
-  );
-  --sce-wine-lo: light-dark(
-    color-mix(in srgb, var(--sce-wine) 66%, var(--dsw-alias-label-primary)),
-    color-mix(in srgb, var(--sce-wine) 52%, var(--dsw-alias-bg-base))
-  );
-  --sce-piping: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 56%, transparent),
-    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 42%, transparent)
+  --sce-green-line: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 40%, transparent),
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 34%, transparent)
   );
   --sce-gold: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
@@ -66,22 +58,18 @@
   }
 }
 
-/* A wine-red satin ribbon round the whole card: a darker outer edge, a
-   lighter satin line, then a thread of gold on the inner side. */
+/* A thin double line round the whole card: red on the outside, green on the
+   inside. */
 .sce-xmas-border {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
   bottom: 0;
-  box-sizing: border-box;
-  border: 5px solid var(--sce-wine);
   border-radius: inherit;
   box-shadow:
-    inset 0 0 0 5px var(--sce-piping),
-    inset 0 0 0 4px var(--sce-wine),
-    inset 0 0 0 3px var(--sce-wine-hi),
-    inset 0 0 0 1px var(--sce-wine-lo);
+    inset 0 0 0 2px var(--sce-green-line),
+    inset 0 0 0 1px var(--sce-red-line);
   animation: sce-fade 1.4s ease-out both;
 }
 
