@@ -25,7 +25,7 @@ function normalizeOptions(field, options) {
 function fields(rows, local) {
   if (!Array.isArray(rows)) throw new TypeError('Expected settings rows')
   const seen = new Set()
-  return Array.from(rows, ({ field, label, hint, options, onChange, control, min, max, step, ...extra }) => {
+  return Array.from(rows, ({ field, label, hint, options, onChange, control, min, max, step, when, ...extra }) => {
     rejectExtra(extra)
     if (typeof field !== 'string' || !field.trim() || seen.has(field)) throw new Error('Invalid or duplicate settings field')
     seen.add(field)
@@ -33,7 +33,12 @@ function fields(rows, local) {
     if (control !== undefined && (!local || (control !== 'model' && !numeric))) {
       throw new TypeError(`Invalid control: ${field}`)
     }
-    if (!local) return { field, label, hint }
+    if (!local) {
+      if (when !== undefined) throw new TypeError(`Unsupported settings options: when`)
+      return { field, label, hint }
+    }
+    if (when !== undefined && typeof when !== 'function') throw new TypeError(`Invalid visibility predicate: ${field}`)
+    const visible = when === undefined ? {} : { when }
     if (typeof onChange !== 'function') throw new TypeError(`Missing settings writer: ${field}`)
     if ((control === 'model' || numeric) && options !== undefined) throw new TypeError(`Invalid options: ${field}`)
     if (options !== undefined && typeof options !== 'function' && !Array.isArray(options)) {
@@ -54,14 +59,14 @@ function fields(rows, local) {
       if (min !== undefined && max !== undefined && min > max) throw new TypeError(`Invalid number range: ${field}`)
       if (step !== undefined && step <= 0) throw new TypeError(`Invalid number step: ${field}`)
       return {
-        field, label, hint, onChange, control: 'number',
+        field, label, hint, onChange, control: 'number', ...visible,
         ...(min === undefined ? {} : { min }), ...(max === undefined ? {} : { max }), ...(step === undefined ? {} : { step }),
       }
     }
     if (min !== undefined || max !== undefined || step !== undefined) {
       throw new TypeError(`Numeric bounds require the number control: ${field}`)
     }
-    return { field, label, hint, options: choices, onChange, ...(control === 'model' ? { control } : {}) }
+    return { field, label, hint, options: choices, onChange, ...(control === 'model' ? { control } : {}), ...visible }
   })
 }
 

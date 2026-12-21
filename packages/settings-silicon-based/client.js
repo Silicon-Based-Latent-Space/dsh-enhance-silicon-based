@@ -1589,7 +1589,7 @@ var client = (() => {
   function fields(rows, local) {
     if (!Array.isArray(rows)) throw new TypeError("Expected settings rows");
     const seen = /* @__PURE__ */ new Set();
-    return Array.from(rows, ({ field, label, hint, options, onChange, control, min, max, step, ...extra }) => {
+    return Array.from(rows, ({ field, label, hint, options, onChange, control, min, max, step, when, ...extra }) => {
       rejectExtra(extra);
       if (typeof field !== "string" || !field.trim() || seen.has(field)) throw new Error("Invalid or duplicate settings field");
       seen.add(field);
@@ -1597,7 +1597,12 @@ var client = (() => {
       if (control !== void 0 && (!local || control !== "model" && !numeric)) {
         throw new TypeError(`Invalid control: ${field}`);
       }
-      if (!local) return { field, label, hint };
+      if (!local) {
+        if (when !== void 0) throw new TypeError(`Unsupported settings options: when`);
+        return { field, label, hint };
+      }
+      if (when !== void 0 && typeof when !== "function") throw new TypeError(`Invalid visibility predicate: ${field}`);
+      const visible = when === void 0 ? {} : { when };
       if (typeof onChange !== "function") throw new TypeError(`Missing settings writer: ${field}`);
       if ((control === "model" || numeric) && options !== void 0) throw new TypeError(`Invalid options: ${field}`);
       if (options !== void 0 && typeof options !== "function" && !Array.isArray(options)) {
@@ -1618,6 +1623,7 @@ var client = (() => {
           hint,
           onChange,
           control: "number",
+          ...visible,
           ...min === void 0 ? {} : { min },
           ...max === void 0 ? {} : { max },
           ...step === void 0 ? {} : { step }
@@ -1626,7 +1632,7 @@ var client = (() => {
       if (min !== void 0 || max !== void 0 || step !== void 0) {
         throw new TypeError(`Numeric bounds require the number control: ${field}`);
       }
-      return { field, label, hint, options: choices, onChange, ...control === "model" ? { control } : {} };
+      return { field, label, hint, options: choices, onChange, ...control === "model" ? { control } : {}, ...visible };
     });
   }
   function createPanelRegistry() {
@@ -1772,11 +1778,22 @@ var client = (() => {
       return [];
     }
   }
+  function rowShown(field, when, snapshot4) {
+    if (typeof when !== "function") return true;
+    try {
+      return Boolean(when(snapshot4));
+    } catch (error) {
+      console.warn(`[settings-silicon-based] when() for "${field}" failed:`, error);
+      return true;
+    }
+  }
   function PreferenceRows({ panel: { store, rows }, ...runtime }) {
     const subscribe = import_react13.default.useCallback((listener) => store.subscribe(listener), [store]);
     const snapshot4 = import_react13.default.useSyncExternalStore(subscribe, () => store.getSnapshot());
     const reducedMotion = runtime.useMediaQuery("(prefers-reduced-motion: reduce)");
-    return rows.map(({ field, label, hint, options, onChange, control, min, max, step }) => {
+    return rows.map((row) => {
+      if (!rowShown(row.field, row.when, snapshot4)) return null;
+      const { field, label, hint, options, onChange, control, min, max, step } = row;
       const value = snapshot4?.[field];
       const model = control === "model";
       const number = control === "number";

@@ -428,6 +428,34 @@ test('选项函数在渲染时取值，空列表是加载态，失效值仍可�
   }), /Invalid options/)
 })
 
+test('when 返回 false 时隐藏从属行，条件变化后显示，抛错时退回显示', () => {
+  const { service, render } = fixture()
+  let enabled = false
+  let fail = false
+  service.registerGeneralSection({
+    id: 'dependent', order: 10, title: () => '依赖',
+    store: { subscribe: () => () => {}, getSnapshot: () => ({ enabled }) },
+    rows: [
+      { field: 'enabled', label: '启用', onChange() {} },
+      {
+        field: 'count', control: 'number', min: 1, max: 5, label: '数量',
+        when: snapshot => {
+          if (fail) throw new Error('when exploded')
+          return snapshot.enabled
+        },
+        onChange() {},
+      },
+    ],
+  })
+  const inputs = () => render().nodes.filter(node => node.type === 'input').length
+  assert.equal(inputs(), 0)
+  enabled = true
+  assert.equal(inputs(), 1)
+  fail = true
+  assert.equal(inputs(), 1)
+  assert.match(render().warnings.at(-1), /when exploded/)
+})
+
 test('通用固定在首位，同一插件可同时注册独立标签和分栏，按各自顺序卸载', async () => {
   const { service, render, writes } = fixture()
   assert.equal(render().active, '通用')

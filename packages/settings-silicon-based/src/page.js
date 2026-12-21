@@ -94,12 +94,25 @@ function resolveChoices(field, options) {
   }
 }
 
+// Visibility predicates are supplied by plugins; a throw must not take down the page.
+function rowShown(field, when, snapshot) {
+  if (typeof when !== 'function') return true
+  try {
+    return Boolean(when(snapshot))
+  } catch (error) {
+    console.warn(`[settings-silicon-based] when() for "${field}" failed:`, error)
+    return true
+  }
+}
+
 // Plugins supply a snapshot and field descriptors. All hooks live here.
 function PreferenceRows({ panel: { store, rows }, ...runtime }) {
   const subscribe = React.useCallback(listener => store.subscribe(listener), [store])
   const snapshot = React.useSyncExternalStore(subscribe, () => store.getSnapshot())
   const reducedMotion = runtime.useMediaQuery('(prefers-reduced-motion: reduce)')
-  return rows.map(({ field, label, hint, options, onChange, control, min, max, step }) => {
+  return rows.map(row => {
+    if (!rowShown(row.field, row.when, snapshot)) return null
+    const { field, label, hint, options, onChange, control, min, max, step } = row
     const value = snapshot?.[field]
     const model = control === 'model'
     const number = control === 'number'
