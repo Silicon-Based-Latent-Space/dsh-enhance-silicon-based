@@ -1,5 +1,5 @@
-/* Christmas: a frosty line round the card's top, snow on the edge with clumps
-   at both corners, snowflakes and gilt stars along the sides, holly at the
+/* Christmas: a thin gilt border round the card, snow on its top edge with a
+   clump at each corner, snowflakes and stars along the sides, holly at the
    right, a few snowflakes in the sky and Santa's sleigh crossing it. Every
    tone derives from a host semantic token, so the scene follows the theme. */
 .sce-root[data-sce-effect="christmas"],
@@ -9,9 +9,9 @@
     color-mix(in srgb, var(--sce-blue) 36%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-label-primary) 82%, var(--dsw-alias-bg-base))
   );
-  --sce-frost: light-dark(
-    color-mix(in srgb, var(--dsw-alias-bg-base) 86%, var(--sce-blue)),
-    color-mix(in srgb, var(--dsw-alias-label-primary) 80%, var(--dsw-alias-bg-base))
+  --sce-line: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 46%, transparent),
+    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 50%, transparent)
   );
   --sce-gold: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
@@ -29,23 +29,6 @@
   border-radius: 50%;
   background: radial-gradient(ellipse 50% 100% at 50% 100%, color-mix(in srgb, var(--dsw-alias-state-warn-primary) 16%, transparent), transparent);
   filter: blur(4px);
-}
-
-/* A frosty line along the top edge and round both top corners. */
-.sce-xmas-frostline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 28px;
-  box-sizing: border-box;
-  border: 2px solid var(--sce-frost);
-  border-bottom: 0;
-  border-radius: 28px 28px 0 0;
-  filter: blur(1.2px);
-  opacity: .8;
-  mask-image: linear-gradient(180deg, #000 55%, transparent);
-  animation: sce-fade 1.2s ease-out both;
 }
 
 /* Snow resting on the top edge; it settles in when the atmosphere is shown. */
@@ -68,26 +51,18 @@
   }
 }
 
-/* A short length of satin ribbon laid along the card's border round each top
-   corner: along the top edge, round the corner and a little way down the
-   side, fading out at both ends. One picture serves both corners; the right
-   one is its mirror image. */
-.sce-xmas-corner {
+/* A thin gilt line round the whole card: the card's own border, in a
+   festive tone. */
+.sce-xmas-border {
   position: absolute;
-  top: 0;
-  width: 120px;
-  height: 120px;
-  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 20%, transparent));
-  animation: sce-fade 1.4s ease-out 1s both;
-}
-
-.sce-xmas-corner-l {
   left: 0;
-}
-
-.sce-xmas-corner-r {
   right: 0;
-  transform: scaleX(-1);
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  border: 1.5px solid var(--sce-line);
+  border-radius: inherit;
+  animation: sce-fade 1.4s ease-out both;
 }
 
 /* Clumps of snow on the edge at both corners; the right-hand ones are mirror
@@ -271,9 +246,8 @@
 
 /* Without motion the edge is simply there, fully drawn. */
 @media (prefers-reduced-motion: reduce) {
-  .sce-xmas-frostline,
   .sce-xmas-snow,
-  .sce-xmas-corner,
+  .sce-xmas-border,
   .sce-xmas-tuft,
   .sce-xmas-flake,
   .sce-xmas-holly {
