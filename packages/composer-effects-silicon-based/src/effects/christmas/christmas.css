@@ -10,11 +10,11 @@
     color-mix(in srgb, var(--sce-blue) 36%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-label-primary) 82%, var(--dsw-alias-bg-base))
   );
-  /* The double line round the card: red outside, green inside, both muted so
-     it never takes over the composer. */
+  /* The ribbon round the card: a red line between two green ones, all muted
+     so it never takes over the composer. */
   --sce-red-line: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 62%, transparent),
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 78%, transparent)
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 58%, transparent),
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 66%, transparent)
   );
   --sce-green-line: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-success-primary) 40%, transparent),
@@ -58,8 +58,8 @@
   }
 }
 
-/* A thin double line round the whole card: red on the outside, green on the
-   inside. */
+/* A thin ribbon round the whole card: a red line with a green line on each
+   side of it. */
 .sce-xmas-border {
   position: absolute;
   left: 0;
@@ -68,8 +68,9 @@
   bottom: 0;
   border-radius: inherit;
   box-shadow:
-    inset 0 0 0 2px var(--sce-green-line),
-    inset 0 0 0 1px var(--sce-red-line);
+    inset 0 0 0 3px var(--sce-green-line),
+    inset 0 0 0 2px var(--sce-red-line),
+    inset 0 0 0 1px var(--sce-green-line);
   animation: sce-fade 1.4s ease-out both;
 }
 
