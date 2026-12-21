@@ -1,13 +1,9 @@
-/* Christmas: the generated fir in the card's corner, a snow drift with soft
-   lights on the top edge and snow crystals in the sky. Every tone derives
-   from a host semantic token, so the scene follows the theme. */
+/* Christmas: a string of line-drawn ornaments around the card, a fir drawn in
+   ink in its corner and snow crystals in the sky. Every tone derives from a
+   host semantic token, so the scene follows the theme. */
 .sce-root[data-sce-effect="christmas"],
 .sce-sky {
   --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
-  --sce-snow: light-dark(
-    color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--sce-blue) 18%, var(--dsw-alias-label-primary))
-  );
   --sce-ice: light-dark(
     color-mix(in srgb, var(--sce-blue) 50%, var(--dsw-alias-label-secondary)),
     color-mix(in srgb, var(--sce-blue) 45%, var(--dsw-alias-label-primary))
@@ -16,67 +12,10 @@
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-label-primary))
   );
-  --sce-glow: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 24%, transparent),
-    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 30%, transparent)
+  --sce-etch: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 52%, var(--dsw-alias-label-secondary)),
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 58%, var(--dsw-alias-label-primary))
   );
-  --sce-bulb-warm: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 70%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 80%, var(--dsw-alias-label-primary))
-  );
-  --sce-bulb-red: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 66%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 80%, var(--dsw-alias-label-primary))
-  );
-  --sce-bulb-green: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-success-primary) 60%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--dsw-alias-state-success-primary) 70%, var(--dsw-alias-label-primary))
-  );
-}
-
-.sce-xmas-ridge {
-  fill: var(--sce-snow);
-  stroke: var(--sce-snow);
-}
-
-/* Lights half sunk in the drift and out of focus; the drift is painted over
-   them. They glow and fade one after another, left to right. */
-.sce-xmas-light {
-  position: absolute;
-  left: calc(30px + (100% - 60px) * var(--sce-k));
-  bottom: 4px;
-  width: var(--sce-size);
-  height: var(--sce-size);
-  margin: 0 0 calc(var(--sce-size) / -2) calc(var(--sce-size) / -2);
-  border-radius: 50%;
-  corner-shape: round;
-  background: radial-gradient(circle, var(--sce-bulb) 0 26%, color-mix(in srgb, var(--sce-bulb) 42%, transparent) 56%, transparent 72%);
-  opacity: 0;
-  animation: sce-xmas-light 9s ease-in-out var(--sce-delay) infinite;
-}
-
-.sce-xmas-light-warm {
-  --sce-bulb: var(--sce-bulb-warm);
-}
-
-.sce-xmas-light-red {
-  --sce-bulb: var(--sce-bulb-red);
-}
-
-.sce-xmas-light-green {
-  --sce-bulb: var(--sce-bulb-green);
-}
-
-@keyframes sce-xmas-light {
-  0%, 100% {
-    opacity: .1;
-    transform: scale(.82);
-  }
-
-  50% {
-    opacity: .8;
-    transform: scale(1);
-  }
 }
 
 .sce-xmas-crystal {

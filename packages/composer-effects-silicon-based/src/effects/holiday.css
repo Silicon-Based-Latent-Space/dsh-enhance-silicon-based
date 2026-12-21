@@ -1,21 +1,8 @@
-/* Shared by the holiday atmospheres: the ridge on the card's top edge, the
-   drawing's box in the corner, the slow fall every sky particle uses and the
-   one-shot fades. Tones stay in each atmosphere's own file. */
+/* Shared by the holiday atmospheres: the string of line-drawn ornaments that
+   wraps the card, the main drawing's box, the slow fall every sky particle
+   uses and the one-shot fade. Tones stay in each atmosphere's own file. */
 
-/* The ridge rests on the card's top edge, 30px in from both corners. */
-.sce-ridge {
-  position: absolute;
-  bottom: 0;
-  left: 30px;
-  width: calc(100% - 60px);
-  height: 14px;
-  display: block;
-  fill-opacity: .36;
-  stroke-opacity: .7;
-  stroke-width: .8;
-}
-
-/* Whatever else sits on the card's top edge shares the ridge's coordinates. */
+/* The string's top run shares the card's top edge as its baseline. */
 .sce-edge {
   position: absolute;
   left: 0;
@@ -25,116 +12,59 @@
   pointer-events: none;
 }
 
-/* A short highlight that crosses the ridge and rests. The path carries
-   pathLength 1000, so the dash is a tenth of the ridge however wide it is. */
-.sce-glint {
-  fill: none;
-  stroke-linecap: round;
-  stroke-width: 1.3;
-  stroke-opacity: 1;
-  stroke-dasharray: 100 1200;
-  animation: sce-glint 11s linear infinite;
-}
-
-@keyframes sce-glint {
-  from {
-    stroke-dashoffset: 100;
-  }
-
-  to {
-    stroke-dashoffset: -1200;
-  }
-}
-
-/* The illustration sits in the card's top-right corner, above the send button
-   and clear of every line of text, and fades in once. A warm glow breathes
-   behind it and three glints twinkle beside it. */
-.sce-art {
+/* Every run is a mask, so the ink takes the host's colour. The tile repeats
+   and the second layer fades the two ends. */
+.sce-string {
   position: absolute;
-  top: 4px;
-  right: 20px;
-  height: 44px;
-  isolation: isolate;
+  background: var(--sce-etch);
   pointer-events: none;
-  user-select: none;
-  animation: sce-fade .9s ease-out;
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
 }
 
-.sce-art img {
-  display: block;
-  height: 100%;
-  width: auto;
-  -webkit-user-drag: none;
-  filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent));
+.sce-string-top {
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 34px;
+  mask-image: var(--sce-string-mask), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-size: 180px 34px, 100% 100%;
+  mask-repeat: repeat-x, no-repeat;
 }
 
-.sce-art::before {
-  content: "";
+.sce-string-side {
+  top: 26px;
+  bottom: 14px;
+  width: 16px;
+  mask-image: var(--sce-string-mask), linear-gradient(180deg, #000 72%, transparent);
+  mask-size: 16px 46px, 100% 100%;
+  mask-repeat: repeat-y, no-repeat;
+}
+
+.sce-string-left {
+  left: 1px;
+}
+
+.sce-string-right {
+  right: 1px;
+}
+
+/* The main drawing sits inside the frame's top-right corner, above the send
+   button and clear of every line of text. */
+.sce-etch {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 96px;
-  height: 96px;
-  margin: -48px 0 0 -48px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--sce-glow) 0, transparent 66%);
-  z-index: -1;
-  animation: sce-breathe 5s ease-in-out infinite alternate;
-}
-
-.sce-spark {
-  position: absolute;
-  background: var(--sce-gold);
-  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-  animation: sce-twinkle 3.4s ease-in-out var(--sce-delay, 0s) infinite;
-}
-
-.sce-spark-a {
-  left: -10px;
   top: 0;
-  width: 8px;
-  height: 8px;
-  --sce-delay: 0s;
-}
-
-.sce-spark-b {
-  right: -9px;
-  top: 14px;
-  width: 6px;
-  height: 6px;
-  --sce-delay: -1.2s;
-}
-
-.sce-spark-c {
-  left: -6px;
-  bottom: 8px;
-  width: 5px;
-  height: 5px;
-  --sce-delay: -2.3s;
-}
-
-@keyframes sce-breathe {
-  from {
-    opacity: .35;
-    transform: scale(.92);
-  }
-
-  to {
-    opacity: .75;
-    transform: scale(1.05);
-  }
-}
-
-@keyframes sce-twinkle {
-  0%, 100% {
-    opacity: 0;
-    transform: scale(.4) rotate(0deg);
-  }
-
-  50% {
-    opacity: 1;
-    transform: scale(1) rotate(45deg);
-  }
+  right: 22px;
+  width: 44px;
+  height: 44px;
+  background: var(--sce-etch);
+  pointer-events: none;
+  mask-image: var(--sce-etch-mask), radial-gradient(ellipse 150% 150% at 100% 0, #000 55%, #000d 88%, transparent);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+  animation: sce-fade .9s ease-out;
 }
 
 @keyframes sce-fade {

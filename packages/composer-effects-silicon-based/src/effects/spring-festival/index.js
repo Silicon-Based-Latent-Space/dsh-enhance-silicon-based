@@ -1,9 +1,11 @@
 import React from 'react'
 import { range, round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
-// Generated with gpt-image-2.6, then trimmed to the subject, downscaled to
-// 192px tall and cleaned at the alpha edge.
-import art from './art.webp'
+// Hand-drawn ink line art generated with gpt-image-2.6, turned into masks so
+// the ink takes the host's colours.
+import etch from './etch.png'
+import top from './string-top.png'
+import side from './string-side.png'
 import css from './spring.css'
 
 const h = React.createElement
@@ -70,19 +72,6 @@ function dustfall() {
   })
 }
 
-// The illustration in the card's top-right corner, with a warm glow behind it
-// and three glints beside it.
-function vignette() {
-  return h(
-    'div',
-    { key: 'art', className: 'sce-art', 'aria-hidden': 'true' },
-    h('img', { src: art, alt: '', draggable: false }),
-    h('i', { className: 'sce-spark sce-spark-a' }),
-    h('i', { className: 'sce-spark sce-spark-b' }),
-    h('i', { className: 'sce-spark sce-spark-c' }),
-  )
-}
-
 // A few plum petals that sway as they fall.
 function petals() {
   const rnd = seededRandom(0x9e7a1)
@@ -103,12 +92,28 @@ function petals() {
   })
 }
 
+// The card is wrapped in a string of line-drawn ornaments: swags along the
+// top edge, a string down each side, and the main drawing inside the top-right
+// corner. Every piece is a mask, so the ink takes the host's colour.
+function wrap() {
+  const run = (key, className, mask) => h('div', { key, className, style: { '--sce-string-mask': `url("${mask}")` } })
+  return {
+    edge: h('div', { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' }, run('top', 'sce-string sce-string-top', top)),
+    content: [
+      h('div', { key: 'etch', className: 'sce-etch', style: { '--sce-etch-mask': `url("${etch}")` }, 'aria-hidden': 'true' }),
+      run('left', 'sce-string sce-string-side sce-string-left', side),
+      run('right', 'sce-string sce-string-side sce-string-right', side),
+    ],
+  }
+}
+
 export default {
   id: 'spring-festival',
   label: { en: 'Spring Festival', zh: '春节' },
   holiday: true,
   createOverlay() {
-    return { css: holidayCss + css, edge: null, content: vignette() }
+    const { edge, content } = wrap()
+    return { css: holidayCss + css, edge, content }
   },
   createSky() {
     return { css: holidayCss + css, content: [fireworks(), ...dustfall(), ...petals()] }

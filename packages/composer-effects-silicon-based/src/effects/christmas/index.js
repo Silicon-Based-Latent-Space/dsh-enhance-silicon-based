@@ -1,9 +1,11 @@
 import React from 'react'
 import { particles, range, round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
-// Generated with gpt-image-2.6, then trimmed to the subject, downscaled to
-// 192px tall and cleaned at the alpha edge.
-import art from './art.webp'
+// Hand-drawn ink line art generated with gpt-image-2.6, turned into masks so
+// the ink takes the host's colours.
+import etch from './etch.png'
+import top from './string-top.png'
+import side from './string-side.png'
 import css from './christmas.css'
 
 const h = React.createElement
@@ -32,51 +34,19 @@ const CRYSTAL = (() => {
   return `${d}Z`
 })()
 
-// A low drift along the top edge that tapers into both corners.
-function ridgePath() {
-  const rnd = seededRandom(0xc0ffee)
-  let d = 'M0 14'
-  let y = 14
-  for (let x = 0; x < 1000; x += 20) {
-    const taper = Math.min(1, (x + 20) / 80, (980 - x) / 80)
-    const next = 14 - (2 + rnd() * 7) * taper
-    d += `Q${x} ${round(y, 1)} ${x + 10} ${round((y + next) / 2, 1)}`
-    y = next
+// The card is wrapped in a string of line-drawn ornaments: swags along the
+// top edge, a string down each side, and the main drawing inside the top-right
+// corner. Every piece is a mask, so the ink takes the host's colour.
+function wrap() {
+  const run = (key, className, mask) => h('div', { key, className, style: { '--sce-string-mask': `url("${mask}")` } })
+  return {
+    edge: h('div', { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' }, run('top', 'sce-string sce-string-top', top)),
+    content: [
+      h('div', { key: 'etch', className: 'sce-etch', style: { '--sce-etch-mask': `url("${etch}")` }, 'aria-hidden': 'true' }),
+      run('left', 'sce-string sce-string-side sce-string-left', side),
+      run('right', 'sce-string sce-string-side sce-string-right', side),
+    ],
   }
-  return `${d}L1000 14`
-}
-
-// Soft lights resting in the drift: position across the ridge, size, tone
-// and delay. They glow and fade one after another, left to right.
-const LIGHTS = [[0.1, 13, 'warm', 0], [0.24, 10, 'warm', -1.3], [0.39, 15, 'red', -2.6], [0.53, 11, 'warm', -3.9], [0.67, 14, 'warm', -5.2], [0.81, 10, 'green', -6.5], [0.92, 12, 'warm', -7.8]]
-
-function edge() {
-  return h(
-    'div',
-    { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
-    LIGHTS.map(([k, size, tone, delay], i) => h('i', {
-      key: `light${i}`, className: `sce-xmas-light sce-xmas-light-${tone}`,
-      style: { '--sce-k': String(k), '--sce-size': `${size}px`, '--sce-delay': `${delay}s` },
-    })),
-    h(
-      'svg',
-      { key: 'ridge', className: 'sce-ridge sce-xmas-ridge', viewBox: '0 0 1000 14', preserveAspectRatio: 'none' },
-      h('path', { d: ridgePath() }),
-    ),
-  )
-}
-
-// The illustration in the card's top-right corner, with a warm glow behind it
-// and three glints beside it.
-function vignette() {
-  return h(
-    'div',
-    { key: 'art', className: 'sce-art', 'aria-hidden': 'true' },
-    h('img', { src: art, alt: '', draggable: false }),
-    h('i', { className: 'sce-spark sce-spark-a' }),
-    h('i', { className: 'sce-spark sce-spark-b' }),
-    h('i', { className: 'sce-spark sce-spark-c' }),
-  )
 }
 
 // Snow crystals in three depths: far ones are small, faint and soft, near
@@ -139,7 +109,8 @@ export default {
   label: { en: 'Christmas', zh: '圣诞节' },
   holiday: true,
   createOverlay() {
-    return { css: holidayCss + css, edge: edge(), content: vignette() }
+    const { edge, content } = wrap()
+    return { css: holidayCss + css, edge, content }
   },
   createSky() {
     return { css: holidayCss + css, content: sky() }

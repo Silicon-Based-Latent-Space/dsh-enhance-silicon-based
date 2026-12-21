@@ -12,7 +12,7 @@
  *   7. 存储失败仍可关闭，跨窗口同步和高度监听均可释放
  *   8. 节日氛围可临时启用，但不进入用户选项，也不按日期自动展示
  *   9. 临时预览不写入宿主偏好，宿主偏好也不会切到节日氛围
- *  10. 节日插画贴在卡片右上角，顶边和天空各归其位
+ *  10. 节日线描环绕卡片：顶边、两侧和右上角各归其位
  *  11. 节日天空按需创建并复用
  */
 import assert from 'node:assert/strict'
@@ -294,28 +294,18 @@ test('临时预览不写入宿主偏好，宿主偏好也不会切到节日氛�
   assert.equal(g.settings().value, 'snow-frost')
 })
 
-test('节日插画贴在卡片右上角，顶边和天空各归其位', () => {
-  const scenes = { christmas: 'sce-ridge sce-xmas-ridge', 'spring-festival': false }
-  for (const [id, ridge] of Object.entries(scenes)) {
+test('节日线描环绕卡片：顶边、两侧和右上角各归其位', () => {
+  for (const id of ['christmas', 'spring-festival']) {
     const f = fixture(id)
     const [style, edge, fx] = f.overlay().children
-    if (ridge) {
-      assert.equal(edge.props.className, 'sce-edge', id)
-      const line = edge.children.find(node => node.type === 'svg')
-      assert.equal(line.props.className, ridge, id)
-      assert.match(line.children[0].props.d, /^M/, id)
-      assert.doesNotMatch(line.children[0].props.d, /NaN|Infinity/, id)
-    } else {
-      assert.equal(edge, false, `${id} 没有顶边`)
-    }
-    const art = fx.children[0]
-    assert.equal(art.type, 'div', id)
-    assert.equal(art.props.className, 'sce-art', id)
-    const [img, ...sparks] = art.children
-    assert.equal(img.type, 'img', id)
-    assert.equal(img.props.alt, '', id)
-    assert.match(img.props.src, /^data:image\/webp;base64,/, id)
-    assert.equal(sparks.length, 3, id)
+    assert.equal(edge.props.className, 'sce-edge', id)
+    const [top] = edge.children
+    assert.equal(top.props.className, 'sce-string sce-string-top', id)
+    assert.match(top.props.style['--sce-string-mask'], /^url\("data:image\/png;base64,/, id)
+    const [etch, ...sides] = flatten(fx.children[0])
+    assert.equal(etch.props.className, 'sce-etch', id)
+    assert.match(etch.props.style['--sce-etch-mask'], /^url\("data:image\/png;base64,/, id)
+    assert.deepEqual(Array.from(sides, node => node.props.className), ['sce-string sce-string-side sce-string-left', 'sce-string sce-string-side sce-string-right'], id)
     assert.doesNotMatch(painted(style.children[0]), literal, `${id} 只用宿主语义 token`)
     const skyCss = f.sky().children[0].children[0]
     assert.match(skyCss, /@keyframes sce-fall/, id)

@@ -1,6 +1,6 @@
-/* Spring Festival: small fireworks in the sky above the composer, under a
-   cloud ridge. Every tone derives from a host semantic token, so the scene
-   follows the theme. */
+/* Spring Festival: a string of line-drawn ornaments around the card, a lantern
+   drawn in ink in its corner and small fireworks in the sky. Every tone
+   derives from a host semantic token, so the scene follows the theme. */
 .sce-root[data-sce-effect="spring-festival"],
 .sce-sky {
   --sce-red: light-dark(
@@ -11,9 +11,9 @@
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 76%, var(--dsw-alias-label-primary))
   );
-  --sce-glow: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 18%, transparent),
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 30%, transparent)
+  --sce-etch: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 66%, var(--dsw-alias-label-secondary)),
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 84%, var(--dsw-alias-label-primary))
   );
 }
 
