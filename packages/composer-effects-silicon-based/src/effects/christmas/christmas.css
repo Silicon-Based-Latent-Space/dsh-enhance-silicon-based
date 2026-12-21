@@ -66,8 +66,8 @@
    right the first time the atmosphere is shown. */
 .sce-xmas-ribbon {
   position: absolute;
-  left: 30%;
-  width: 63%;
+  left: 10%;
+  width: 76%;
   top: -14px;
   height: 32px;
   overflow: visible;
@@ -78,19 +78,19 @@
 
 .sce-xmas-tuft {
   position: absolute;
-  top: -10px;
+  top: -14px;
   height: auto;
   animation: sce-fade .9s ease-out 4.2s both;
 }
 
 .sce-xmas-tuft-a {
-  left: calc(30% - 20px);
-  width: 44px;
+  left: calc(10% - 22px);
+  width: 56px;
 }
 
 .sce-xmas-tuft-b {
-  right: calc(7% - 16px);
-  width: 40px;
+  right: calc(14% - 18px);
+  width: 52px;
   transform: scaleX(-1);
 }
 
@@ -109,7 +109,7 @@
 }
 
 .sce-xmas-holly-a {
-  left: 87%;
+  left: 88.5%;
   top: -2px;
   width: 24px;
 }
@@ -182,17 +182,17 @@
 .sce-xmas-pile {
   position: absolute;
   bottom: 1px;
-  width: 48px;
+  width: 60px;
   height: auto;
   animation: sce-fade 1.2s ease-out 4.6s both;
 }
 
 .sce-xmas-pile-a {
-  left: 30%;
+  left: 30.6%;
 }
 
 .sce-xmas-pile-b {
-  left: 48%;
+  left: 53.6%;
   transform: scaleX(-1);
 }
 

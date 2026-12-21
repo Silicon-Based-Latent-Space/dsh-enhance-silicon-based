@@ -6,6 +6,7 @@ import holidayCss from '../holiday.css'
 import snow from './snow.webp'
 import holly from './holly.webp'
 import pile from './pile.webp'
+import tuft from './tuft.webp'
 import santa from './santa.webp'
 import css from './christmas.css'
 
@@ -108,7 +109,7 @@ function edge() {
     h('div', { key: 'snow', className: 'sce-xmas-snow', style: { backgroundImage: `url("${snow}")` } }),
     ribbon(),
     ['a', 'b'].map(key => h('img', {
-      key: `tuft-${key}`, className: `sce-xmas-tuft sce-xmas-tuft-${key}`, src: pile, alt: '', draggable: false,
+      key: `tuft-${key}`, className: `sce-xmas-tuft sce-xmas-tuft-${key}`, src: tuft, alt: '', draggable: false,
     })),
     ['a', 'b', 'c'].map(key => h('img', {
       key: `holly-${key}`, className: `sce-xmas-holly sce-xmas-holly-${key}`, src: holly, alt: '', draggable: false,
