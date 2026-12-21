@@ -1,5 +1,5 @@
-/* Christmas: a thin drift of snow and a ribbon along the card's top edge, one
-   sprig of holly where the ribbon ends, a few snowflakes in the sky and
+/* Christmas: the card's top edge as in the reference image (snow, a ribbon
+   winding through it, holly and stars), a few snowflakes in the sky and
    Santa's sleigh crossing it. Every tone derives from a host semantic token,
    so the scene follows the theme. */
 .sce-root[data-sce-effect="christmas"],
@@ -9,14 +9,10 @@
     color-mix(in srgb, var(--sce-blue) 36%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-label-primary) 82%, var(--dsw-alias-bg-base))
   );
-  /* The alpha of this colour is how strongly the ribbon shows. */
-  --sce-dim: light-dark(
-    color-mix(in srgb, var(--dsw-alias-label-primary) 92%, transparent),
-    color-mix(in srgb, var(--dsw-alias-label-primary) 95%, transparent)
-  );
 }
 
-/* Snow resting on the top edge; it settles in when the atmosphere is shown. */
+/* In a dark theme a drift of snow lies under the strip; it settles in when
+   the atmosphere is shown. */
 .sce-xmas-snow {
   position: absolute;
   left: 0;
@@ -25,7 +21,9 @@
   height: 14px;
   background: left top / 200% 14px repeat-x;
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent));
-  mask-image: linear-gradient(90deg, transparent, #000 1.5%, #000 98.5%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 1.5%, #000 98.5%, transparent), linear-gradient(light-dark(transparent, #000), light-dark(transparent, #000));
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
   animation: sce-xmas-snow-in 1.1s ease-out both;
 }
 
@@ -36,46 +34,36 @@
   }
 }
 
-/* The ribbon winds along the top edge, red with its green back showing at
-   each turn, swelling and shrinking along its length. Its red face passes in
-   front of the card; the green back runs behind the edge, so only the part
-   above the edge shows. It grows from the left corner to the right the first
-   time the atmosphere is shown. */
-.sce-xmas-ribbon {
+/* The strip cut from the reference image. In a light theme it is shown as it
+   is; in a dark theme only its coloured parts (ribbon, holly, stars) show.
+   Each theme's copy is hidden in the other theme by its mask. It appears
+   from the left corner to the right the first time the atmosphere is
+   shown. */
+.sce-xmas-edge-light,
+.sce-xmas-edge-dark {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: -15px;
-  height: 30px;
-  background: left top / 100% 30px no-repeat;
-  mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent), linear-gradient(var(--sce-dim), var(--sce-dim));
+  left: 2.3%;
+  right: 5.4%;
+  top: -10px;
+  height: 22px;
+  background: left top / 100% 100% no-repeat;
   mask-composite: intersect;
   -webkit-mask-composite: source-in;
   clip-path: inset(-40% 100% -40% 0);
   animation: sce-xmas-ribbon-grow 3.6s cubic-bezier(.45, 0, .2, 1) 1s both;
 }
 
+.sce-xmas-edge-light {
+  mask-image: linear-gradient(90deg, transparent, #000 1.5%, #000 98.5%, transparent), linear-gradient(light-dark(#000, transparent), light-dark(#000, transparent));
+}
+
+.sce-xmas-edge-dark {
+  mask-image: linear-gradient(90deg, transparent, #000 1.5%, #000 98.5%, transparent), linear-gradient(light-dark(transparent, #000), light-dark(transparent, #000));
+}
+
 @keyframes sce-xmas-ribbon-grow {
   to {
     clip-path: inset(-40% 0 -40% 0);
-  }
-}
-
-/* The holly pops out where the ribbon ends. */
-.sce-xmas-holly {
-  position: absolute;
-  right: 30px;
-  top: -12px;
-  width: 30px;
-  height: auto;
-  transform-origin: 50% 50%;
-  animation: sce-xmas-holly-in .7s cubic-bezier(.3, 1.6, .5, 1) 4.1s both;
-}
-
-@keyframes sce-xmas-holly-in {
-  from {
-    opacity: 0;
-    transform: scale(.2) rotate(-24deg);
   }
 }
 
@@ -162,8 +150,8 @@
 /* Without motion the edge is simply there, fully drawn. */
 @media (prefers-reduced-motion: reduce) {
   .sce-xmas-snow,
-  .sce-xmas-ribbon,
-  .sce-xmas-holly {
+  .sce-xmas-edge-light,
+  .sce-xmas-edge-dark {
     animation: none;
     clip-path: none;
   }

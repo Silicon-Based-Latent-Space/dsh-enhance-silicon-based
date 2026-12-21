@@ -2,27 +2,28 @@ import React from 'react'
 import { range, round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
 // Generated with gpt-image-2.6, then trimmed to the subject, downscaled and
-// cleaned at the alpha edge.
+// cleaned at the alpha edge; the two strips are cut from the reference image
+// the design follows.
 import snow from './snow.webp'
-import ribbon from './ribbon.webp'
-import holly from './holly.webp'
+import edgeLight from './ref-light.webp'
+import edgeDark from './ref-dark.webp'
 import santa from './santa.webp'
 import css from './christmas.css'
 
 const h = React.createElement
 
-// A thin drift of snow on the top edge, one long ribbon winding along it and
-// a sprig of holly where it ends. The ribbon swells and shrinks along its
-// length, flat in places, so it does not read as one even line. It grows from
-// the left corner to the right the first time the atmosphere is shown.
-// Nothing is drawn inside the card.
+// The card's top edge as in the reference image: snow, the ribbon winding
+// through it, holly and stars. In a light theme the strip is shown exactly as
+// it is; in a dark theme only its coloured parts are drawn, over a drift of
+// snow. It appears from the left corner to the right the first time the
+// atmosphere is shown. Nothing is drawn inside the card.
 function edge() {
   return h(
     'div',
     { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
     h('div', { key: 'snow', className: 'sce-xmas-snow', style: { backgroundImage: `url("${snow}")` } }),
-    h('div', { key: 'ribbon', className: 'sce-xmas-ribbon', style: { backgroundImage: `url("${ribbon}")` } }),
-    h('img', { key: 'holly', className: 'sce-xmas-holly', src: holly, alt: '', draggable: false }),
+    h('div', { key: 'light', className: 'sce-xmas-edge-light', style: { backgroundImage: `url("${edgeLight}")` } }),
+    h('div', { key: 'dark', className: 'sce-xmas-edge-dark', style: { backgroundImage: `url("${edgeDark}")` } }),
   )
 }
 

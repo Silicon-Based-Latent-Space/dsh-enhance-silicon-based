@@ -294,20 +294,17 @@ test('节日氛围的选择写入宿主偏好，也能从宿主偏好恢复', as
   assert.equal(g.settings().value, 'spring-festival')
 })
 
-test('节日装饰各归其位：圣诞是雪、丝带和冬青，春节是环绕的线描', () => {
+test('节日装饰各归其位：圣诞是参考图的顶边条带，春节是环绕的线描', () => {
   const f = fixture('christmas')
   const [style, edge, fx] = f.overlay().children
   assert.equal(edge.props.className, 'sce-edge', 'christmas')
-  const [snow, ...rest] = flatten(edge.children)
-  const ribbons = rest.slice(0, 1)
-  const [holly] = rest.slice(1)
+  const [snow, light, dark] = flatten(edge.children)
   assert.equal(snow.props.className, 'sce-xmas-snow', 'christmas')
   assert.match(snow.props.style.backgroundImage, /^url\("data:image\/webp;base64,/, 'christmas')
-  assert.equal(ribbons.length, 1, '丝带是一条')
-  assert.ok(ribbons.every(node => node.props.className === 'sce-xmas-ribbon' && /^url\("data:image\/webp;base64,/.test(node.props.style.backgroundImage)), 'christmas')
-  assert.equal(holly.type, 'img', 'christmas')
-  assert.equal(holly.props.alt, '', 'christmas')
-  assert.match(holly.props.src, /^data:image\/webp;base64,/, 'christmas')
+  assert.equal(light.props.className, 'sce-xmas-edge-light', 'christmas')
+  assert.match(light.props.style.backgroundImage, /^url\("data:image\/webp;base64,/, 'christmas')
+  assert.equal(dark.props.className, 'sce-xmas-edge-dark', 'christmas')
+  assert.match(dark.props.style.backgroundImage, /^url\("data:image\/webp;base64,/, 'christmas')
   assert.equal(flatten(fx.children[0]).length, 0, '卡片内部不放装饰')
   assert.doesNotMatch(painted(style.children[0]), literal, 'christmas 只用宿主语义 token')
   assert.match(f.sky().children[0].children[0], /@keyframes sce-fall/, 'christmas')
