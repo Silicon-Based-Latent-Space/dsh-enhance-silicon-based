@@ -4,12 +4,6 @@ import holidayCss from '../holiday.css'
 import css from './spring.css'
 
 const h = React.createElement
-const TAU = Math.PI * 2
-const point = (x, y) => `${round(x, 1)} ${round(y, 1)}`
-const dot = (x, y, r) => {
-  const s = round(r, 1)
-  return `M${point(x - r, y)}a${s} ${s} 0 1 0 ${round(r * 2, 1)} 0a${s} ${s} 0 1 0 ${round(-r * 2, 1)} 0Z`
-}
 
 // A row of cloud scallops along the top edge, tapering into both corners.
 const SCALLOPS = 14
@@ -27,68 +21,63 @@ function ridgePath() {
   return `${d}L1000 14`
 }
 
-// A corner of small fireworks, drawn the way the frost draws its crystals:
-// many tiny bursts of thin wedges, densest at the corner, with fine dust
-// between them. The bursts are split into three groups so they can breathe
-// out of phase. Drawn for the top-left corner; CSS flips it for the others.
-function sparkle(seed, width, height) {
-  const rnd = seededRandom(seed)
-  const groups = [[], [], []]
-  const dust = []
-  const burst = (x, y, R, group) => {
-    const turn = rnd() * TAU
-    const rays = R > 9.5 ? 12 : 10
-    for (let k = 0; k < rays; k++) {
-      const a = turn + k * TAU / rays
-      const from = R * 0.2
-      const to = R * (k % 2 ? 0.62 : 1)
-      const dx = Math.cos(a)
-      const dy = Math.sin(a)
-      group.push(`M${point(x + dx * from, y + dy * from)}L${point(x + dx * to, y + dy * to)}L${point(x + dx * from - dy * R * 0.07, y + dy * from + dx * R * 0.07)}Z`)
-    }
-    dust.push(dot(x, y, R * 0.1))
-  }
-  const start = Math.floor(rnd() * 3)
-  for (let i = 0; i < Math.round(width * height / 900); i++) {
-    const R = 5.5 + rnd() * 7.5
-    burst(R + (width - 2 * R) * rnd() ** 1.3, R + (height - 2 * R) * rnd() ** 1.3, R, groups[(i + start) % 3])
-  }
-  for (let i = 0; i < width * 1.5; i++) {
-    dust.push(dot(width * rnd() ** 2, height * rnd() ** 1.5, 0.3 + rnd() ** 3 * 0.6))
-  }
-  return { groups: groups.map(group => group.join('')), dust: dust.join('') }
-}
+// Five fireworks on a twelve-second cycle, one every 2.4s: x% across the sky,
+// height, reach, tone and delay.
+const BURSTS = [
+  [18, 34, 22, 'gold', 0],
+  [46, 26, 17, 'red', -2.4],
+  [72, 36, 24, 'gold', -4.8],
+  [34, 40, 15, 'gold', -7.2],
+  [88, 24, 16, 'red', -9.6],
+]
 
-const CORNERS = [['tr', 0x7c1a1, 156, 72], ['bl', 0x7c1a2, 68, 43], ['br', 0x7c1a3, 62, 40]]
-
-function corner([key, seed, width, height]) {
-  const { groups, dust } = sparkle(seed, width, height)
+// Each firework is a rocket streak that rises from below the card, a flash,
+// then rays that shoot out, slow down, shorten into sparks, sink and fade.
+function fireworks() {
   return h(
     'svg',
-    { key, className: `sce-ornament sce-cny-spark sce-cny-spark-${key}`, width, height, 'aria-hidden': 'true' },
-    h('path', { className: 'ray gold sce-twinkle', d: groups[0], style: { '--sce-delay': '0s' } }),
-    h('path', { className: 'ray red sce-twinkle', d: groups[1], style: { '--sce-delay': '-1.7s' } }),
-    h('path', { className: 'ray gold sce-twinkle', d: groups[2], style: { '--sce-delay': '-3.3s' } }),
-    h('path', { className: 'dust', d: dust }),
+    { key: 'fireworks', className: 'sce-cny-fireworks', 'aria-hidden': 'true' },
+    BURSTS.map(([x, y, reach, tone, delay], index) => {
+      const rnd = seededRandom(0xf1e + index)
+      const rays = Math.round(reach * 1.1)
+      return h(
+        'g',
+        {
+          key: `burst${index}`, className: `sce-cny-burst ${tone}`,
+          style: { '--sce-x': `${x}%`, '--sce-y': `${y}px`, '--sce-delay': `${delay}s` },
+        },
+        h('path', { className: 'rocket', d: 'M0 64V0' }),
+        h('circle', { className: 'flash', r: reach * 0.45 }),
+        h(
+          'g',
+          { className: 'sink' },
+          Array.from({ length: rays }, (_, k) => h('line', {
+            key: `ray${k}`, className: 'ray', x1: 0, y1: 0, x2: 0, y2: -Math.max(3, reach * 0.32),
+            style: {
+              '--sce-a': `${round((k + (rnd() - 0.5) * 0.6) / rays * 360, 1)}deg`,
+              '--sce-d': `${round(reach * (k % 2 ? 0.62 : 1) * (0.85 + rnd() * 0.15), 1)}px`,
+            },
+          })),
+        ),
+      )
+    }),
   )
 }
 
-// Gilt dust in two depths; every sixth speck is a soft, near, out-of-focus one.
+// A little gilt dust drifting down between the fireworks.
 function dustfall() {
   const rnd = seededRandom(0x7c1)
-  return Array.from({ length: 12 }, (_, key) => {
-    const soft = key % 6 === 5
-    const duration = soft ? 7 + rnd() * 4 : 9 + rnd() * 12
+  return Array.from({ length: 10 }, (_, key) => {
+    const duration = 9 + rnd() * 12
     return h('i', {
-      key: `dust${key}`,
-      className: soft ? 'sce-fall sce-cny-dust sce-cny-dust-soft' : 'sce-fall sce-cny-dust',
+      key: `dust${key}`, className: 'sce-fall sce-cny-dust',
       style: {
         '--sce-x': `${round(rnd() * 100, 1)}%`,
-        '--sce-size': `${round(soft ? 5 + rnd() * 3 : 0.9 + rnd() ** 1.8 * 1.6, 1)}px`,
+        '--sce-size': `${round(0.9 + rnd() ** 1.8 * 1.6, 1)}px`,
         '--sce-dur': `${round(duration, 2)}s`,
         '--sce-delay': `-${round(rnd() * duration, 2)}s`,
-        '--sce-drift': `${round((rnd() - 0.5) * (soft ? 36 : 22), 1)}px`,
-        '--sce-o': String(round(soft ? 0.16 + rnd() * 0.12 : 0.3 + rnd() * 0.4, 2)),
+        '--sce-drift': `${round((rnd() - 0.5) * 22, 1)}px`,
+        '--sce-o': String(round(0.3 + rnd() * 0.4, 2)),
       },
     })
   })
@@ -109,9 +98,9 @@ export default {
       h('path', { d }),
       h('path', { className: 'sce-glint', d, pathLength: 1000 }),
     )
-    return { css: holidayCss + css, edge, content: CORNERS.map(corner) }
+    return { css: holidayCss + css, edge, content: null }
   },
   createSky() {
-    return { css: holidayCss + css, content: dustfall() }
+    return { css: holidayCss + css, content: [fireworks(), ...dustfall()] }
   },
 }

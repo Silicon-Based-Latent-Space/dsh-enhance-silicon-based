@@ -1,6 +1,6 @@
-/* Spring Festival: a corner of small fireworks drawn the way the frost draws
-   its crystals, under a cloud ridge and gilt dust. Every tone derives from a
-   host semantic token, so the scene follows the theme. */
+/* Spring Festival: small fireworks in the sky above the composer, under a
+   cloud ridge. Every tone derives from a host semantic token, so the scene
+   follows the theme. */
 .sce-root[data-sce-effect="spring-festival"],
 .sce-sky {
   --sce-red: light-dark(
@@ -17,50 +17,147 @@
 .sce-cny-ridge {
   fill: var(--sce-red);
   stroke: var(--sce-red);
-  fill-opacity: .16;
-  stroke-opacity: .55;
 }
 
 .sce-cny-ridge .sce-glint {
   stroke: var(--sce-glint);
 }
 
-.sce-cny-spark .gold,
-.sce-cny-spark .dust {
-  fill: var(--sce-gold);
+.sce-cny-fireworks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.sce-cny-spark .red {
-  fill: var(--sce-red);
+/* A burst is only painted while its firework is in the air. */
+.sce-cny-burst {
+  color: var(--sce-gold);
+  transform: translate(var(--sce-x), var(--sce-y));
+  animation: sce-cny-gate 12s steps(1) var(--sce-delay) infinite;
 }
 
-/* Each corner is drawn for the top left and flipped into place; the fade
-   follows it. */
-.sce-cny-spark-tr,
-.sce-cny-spark-bl,
-.sce-cny-spark-br {
-  mask-image: radial-gradient(ellipse 100% 100% at 0 0, #000 8%, #0008 47%, transparent);
+.sce-cny-burst.red {
+  color: var(--sce-red);
 }
 
-.sce-cny-spark-tr {
-  top: 0;
-  right: 0;
-  transform: scaleX(-1);
-  opacity: .8;
+@keyframes sce-cny-gate {
+  0% {
+    visibility: hidden;
+  }
+
+  5% {
+    visibility: visible;
+  }
+
+  43% {
+    visibility: hidden;
+  }
 }
 
-.sce-cny-spark-bl {
-  left: 0;
-  bottom: 0;
-  transform: scaleY(-1);
-  opacity: .66;
+.sce-cny-burst .rocket {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: .8;
+  stroke-linecap: round;
+  stroke-dasharray: 64;
+  opacity: 0;
+  animation: sce-cny-rocket 12s linear var(--sce-delay) infinite;
 }
 
-.sce-cny-spark-br {
-  right: 0;
-  bottom: 0;
-  transform: scale(-1);
-  opacity: .4;
+@keyframes sce-cny-rocket {
+  0%, 5% {
+    stroke-dashoffset: 64;
+    opacity: 0;
+  }
+
+  6% {
+    opacity: .8;
+  }
+
+  10% {
+    stroke-dashoffset: 0;
+    opacity: .8;
+  }
+
+  12%, 100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.sce-cny-burst .flash {
+  fill: currentColor;
+  opacity: 0;
+  animation: sce-cny-flash 12s ease-out var(--sce-delay) infinite;
+}
+
+@keyframes sce-cny-flash {
+  0%, 9.5% {
+    opacity: 0;
+    transform: scale(.2);
+  }
+
+  10.5% {
+    opacity: .3;
+    transform: scale(.6);
+  }
+
+  15%, 100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.sce-cny-burst .ray {
+  stroke: currentColor;
+  stroke-width: .9;
+  stroke-linecap: round;
+  opacity: 0;
+  transform: rotate(var(--sce-a)) translateY(0) scaleY(.3);
+  animation: sce-cny-ray 12s linear var(--sce-delay) infinite;
+}
+
+@keyframes sce-cny-ray {
+  0%, 10% {
+    transform: rotate(var(--sce-a)) translateY(0) scaleY(.3);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(.1, .7, .2, 1);
+  }
+
+  11% {
+    opacity: 1;
+  }
+
+  17% {
+    transform: rotate(var(--sce-a)) translateY(calc(var(--sce-d) * -1)) scaleY(1);
+    opacity: 1;
+  }
+
+  28% {
+    opacity: .7;
+  }
+
+  42%, 100% {
+    transform: rotate(var(--sce-a)) translateY(calc(var(--sce-d) * -1.04)) scaleY(.25);
+    opacity: 0;
+  }
+}
+
+.sce-cny-burst .sink {
+  animation: sce-cny-sink 12s linear var(--sce-delay) infinite;
+}
+
+@keyframes sce-cny-sink {
+  0%, 20% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(.5, 0, .9, .6);
+  }
+
+  42%, 100% {
+    transform: translateY(16px);
+  }
 }
 
 .sce-cny-dust {
@@ -69,8 +166,4 @@
   border-radius: 50%;
   corner-shape: round;
   background: var(--sce-gold);
-}
-
-.sce-cny-dust-soft {
-  background: radial-gradient(circle, var(--sce-gold) 0 30%, transparent 72%);
 }

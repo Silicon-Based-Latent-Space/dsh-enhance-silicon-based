@@ -1,7 +1,6 @@
 /* Shared by the holiday atmospheres: the ridge on the card's top edge, the
-   glint that runs along it, the corner pieces' box, the slow fall every sky
-   particle uses and the one-shot fades. Tones stay in each atmosphere's own
-   file. */
+   glint that runs along it and the slow fall every sky particle uses. Tones
+   stay in each atmosphere's own file. */
 
 /* The ridge rests on the card's top edge, 30px in from both corners. */
 .sce-ridge {
@@ -11,8 +10,8 @@
   width: calc(100% - 60px);
   height: 14px;
   display: block;
-  fill-opacity: .36;
-  stroke-opacity: .7;
+  fill-opacity: .16;
+  stroke-opacity: .55;
   stroke-width: .8;
 }
 
@@ -34,36 +33,6 @@
 
   to {
     stroke-dashoffset: -1200;
-  }
-}
-
-/* A corner piece is drawn for the top-left corner; each atmosphere's file
-   places and flips it for the other corners. */
-.sce-ornament {
-  position: absolute;
-  display: block;
-  overflow: visible;
-  animation: sce-fade .9s ease-out;
-}
-
-@keyframes sce-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-/* Small accents breathe slowly, each on its own phase. */
-.sce-twinkle {
-  animation: sce-twinkle 5s ease-in-out var(--sce-delay, 0s) infinite;
-}
-
-@keyframes sce-twinkle {
-  0%, 100% {
-    opacity: .55;
-  }
-
-  50% {
-    opacity: 1;
   }
 }
 

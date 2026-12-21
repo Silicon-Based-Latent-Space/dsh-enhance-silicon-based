@@ -1,82 +1,109 @@
-/* Christmas: a corner of small firs and stars, drawn the way the frost draws
-   its crystals. Every tone derives from a host semantic token, so the scene
-   follows the theme. */
+/* Christmas: snow crystals drifting through a sky of gilt stars. Every tone
+   derives from a host semantic token, so the scene follows the theme. */
 .sce-root[data-sce-effect="christmas"],
 .sce-sky {
   --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
-  --sce-snow: light-dark(
-    color-mix(in srgb, var(--sce-blue) 44%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--sce-blue) 18%, var(--dsw-alias-label-primary))
-  );
-  --sce-pine: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-success-primary) 42%, var(--dsw-alias-label-secondary)),
-    color-mix(in srgb, var(--dsw-alias-state-success-primary) 50%, var(--dsw-alias-label-primary))
-  );
-  --sce-pine-light: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-success-primary) 24%, var(--dsw-alias-bg-base)),
-    color-mix(in srgb, var(--dsw-alias-state-success-primary) 26%, var(--dsw-alias-label-primary))
+  --sce-ice: light-dark(
+    color-mix(in srgb, var(--sce-blue) 50%, var(--dsw-alias-label-secondary)),
+    color-mix(in srgb, var(--sce-blue) 45%, var(--dsw-alias-label-primary))
   );
   --sce-gold: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-label-primary))
   );
-  --sce-rime: color-mix(in srgb, var(--sce-snow) 18%, transparent);
 }
 
-.sce-xmas-ridge {
-  fill: var(--sce-snow);
-  stroke: var(--sce-snow);
-}
-
-.sce-xmas-firs .needle {
-  fill: var(--sce-pine);
-}
-
-.sce-xmas-firs .facet {
-  fill: var(--sce-pine-light);
-}
-
-.sce-xmas-firs .star {
-  fill: var(--sce-gold);
-}
-
-/* Each corner is drawn for the top left and flipped into place; the rime and
-   the fade follow it. */
-.sce-xmas-firs-tr,
-.sce-xmas-firs-bl,
-.sce-xmas-firs-br {
-  background:
-    radial-gradient(ellipse 70% 90% at 0 0, color-mix(in srgb, var(--sce-snow) 32%, transparent), transparent),
-    linear-gradient(var(--sce-rime), transparent 15px),
-    linear-gradient(90deg, var(--sce-rime), transparent 12px);
-  mask-image: radial-gradient(ellipse 100% 100% at 0 0, #000 14%, #000a 55%, transparent);
-}
-
-.sce-xmas-firs-tr {
-  top: 0;
-  right: 0;
-  transform: scaleX(-1);
-  opacity: .72;
-}
-
-.sce-xmas-firs-bl {
-  left: 0;
-  bottom: 0;
-  transform: scaleY(-1);
-  opacity: .6;
-}
-
-.sce-xmas-firs-br {
-  right: 0;
-  bottom: 0;
-  transform: scale(-1);
-  opacity: .36;
-}
-
-.sce-xmas-flake {
+.sce-xmas-crystal {
   width: var(--sce-size);
   height: var(--sce-size);
-  border-radius: 50%;
-  corner-shape: round;
-  background: var(--sce-tint, var(--sce-snow));
+  overflow: visible;
+  filter: blur(var(--sce-blur, 0px));
+  animation-name: sce-xmas-crystal-fall;
+}
+
+.sce-xmas-crystal path {
+  fill: none;
+  stroke: var(--sce-ice);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes sce-xmas-crystal-fall {
+  0% {
+    transform: translate3d(0, -20px, 0) rotate(0deg);
+    opacity: 0;
+  }
+
+  8% {
+    opacity: var(--sce-o);
+  }
+
+  50% {
+    transform: translate3d(calc(var(--sce-drift) * .6), calc(var(--sce-sky-h) * .5), 0) rotate(var(--sce-turn));
+  }
+
+  88% {
+    opacity: var(--sce-o);
+  }
+
+  100% {
+    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 20px), 0) rotate(calc(var(--sce-turn) * 2));
+    opacity: 0;
+  }
+}
+
+.sce-xmas-star {
+  position: absolute;
+  left: var(--sce-x);
+  top: var(--sce-y);
+  width: var(--sce-size);
+  height: var(--sce-size);
+  background: var(--sce-gold);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity: 0;
+  animation: sce-xmas-star-twinkle var(--sce-dur) ease-in-out var(--sce-delay) infinite;
+}
+
+@keyframes sce-xmas-star-twinkle {
+  0%, 100% {
+    opacity: .22;
+    transform: scale(.75);
+  }
+
+  50% {
+    opacity: .9;
+    transform: scale(1);
+  }
+}
+
+/* One shooting star every fifteen seconds. */
+.sce-xmas-shooting {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 46px;
+  height: 1px;
+  border-radius: 100%;
+  background: linear-gradient(90deg, transparent, var(--sce-gold));
+  opacity: 0;
+  transform-origin: 100% 50%;
+  animation: sce-xmas-shooting 15s ease-in infinite;
+}
+
+@keyframes sce-xmas-shooting {
+  0%, 86% {
+    transform: translate(18%, 6px) rotate(16deg) scaleX(.2);
+    opacity: 0;
+  }
+
+  88% {
+    transform: translate(26%, 10px) rotate(16deg) scaleX(1);
+    opacity: .9;
+  }
+
+  94%, 100% {
+    transform: translate(64%, 34px) rotate(16deg) scaleX(.6);
+    opacity: 0;
+  }
 }
