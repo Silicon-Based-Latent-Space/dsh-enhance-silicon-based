@@ -17,9 +17,9 @@ const h = React.createElement
 // each of these x positions, so it shows its red face, then its green back,
 // and so on.
 const EDGE = 14
-const LINE = [[0, 14], [60, 10], [130, 8], [200, 15], [270, 11], [340, 17], [410, 12], [470, 22], [540, 13], [610, 18], [680, 10], [760, 16], [840, 9], [920, 16], [1000, 12]]
+const LINE = [[0, 13], [60, 11], [130, 9.5], [200, 14], [270, 11.5], [340, 15], [410, 12], [470, 16.5], [540, 12.5], [610, 15.5], [680, 11], [760, 14.5], [840, 10], [920, 15], [1000, 12.5]]
 const TURNS = [95, 150, 430, 520, 700, 745]
-const WIDTH = 8.5
+const WIDTH = 8
 const STEPS = 280
 const unit = v => { const n = Math.hypot(...v); return v.map(c => c / n) }
 const LIGHT = unit([-0.35, -0.65, 0.68])

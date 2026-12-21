@@ -274,14 +274,14 @@ var client = (() => {
 }
 
 /* Snow resting on the top edge, behind the ribbon; it settles in when the
-   atmosphere is shown. */
+   atmosphere is shown. The ribbon stays inside its band. */
 .sce-xmas-snow {
   position: absolute;
   left: 0;
   right: 0;
-  top: -8px;
-  height: 10px;
-  background: left top / 200% 10px repeat-x;
+  top: -10px;
+  height: 16px;
+  background: left top / 200% 16px repeat-x;
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent));
   mask-image: linear-gradient(90deg, transparent, #000 1.5%, #000 98.5%, transparent);
   animation: sce-xmas-snow-in 1.1s ease-out both;
@@ -294,17 +294,19 @@ var client = (() => {
   }
 }
 
-/* The ribbon, drawn as a 1000 x 32 picture stretched across the card: many
-   small pieces, each lit on its own. It grows from the left corner to the
-   right the first time the atmosphere is shown. */
+/* The ribbon, drawn as a 1000 x 32 picture stretched across the card, 30px in
+   from both corners and fading out at its ends. It stays inside the band of
+   snow behind it. It grows from the left corner to the right the first time
+   the atmosphere is shown. */
 .sce-xmas-ribbon {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 30px;
+  right: 30px;
   top: -14px;
   height: 32px;
   overflow: visible;
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 22%, transparent));
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
   clip-path: inset(-20% 100% -20% 0);
   animation: sce-xmas-ribbon-grow 3.6s cubic-bezier(.45, 0, .2, 1) 1s both;
 }
@@ -499,9 +501,9 @@ var client = (() => {
   // src/effects/christmas/index.js
   var h5 = import_react5.default.createElement;
   var EDGE = 14;
-  var LINE = [[0, 14], [60, 10], [130, 8], [200, 15], [270, 11], [340, 17], [410, 12], [470, 22], [540, 13], [610, 18], [680, 10], [760, 16], [840, 9], [920, 16], [1e3, 12]];
+  var LINE = [[0, 13], [60, 11], [130, 9.5], [200, 14], [270, 11.5], [340, 15], [410, 12], [470, 16.5], [540, 12.5], [610, 15.5], [680, 11], [760, 14.5], [840, 10], [920, 15], [1e3, 12.5]];
   var TURNS = [95, 150, 430, 520, 700, 745];
-  var WIDTH = 8.5;
+  var WIDTH = 8;
   var STEPS = 280;
   var unit = (v) => {
     const n = Math.hypot(...v);
