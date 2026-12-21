@@ -11,8 +11,8 @@
   );
   /* The alpha of this colour is how strongly the ribbon shows. */
   --sce-dim: light-dark(
-    color-mix(in srgb, var(--dsw-alias-label-primary) 84%, transparent),
-    color-mix(in srgb, var(--dsw-alias-label-primary) 88%, transparent)
+    color-mix(in srgb, var(--dsw-alias-label-primary) 92%, transparent),
+    color-mix(in srgb, var(--dsw-alias-label-primary) 95%, transparent)
   );
 }
 
@@ -44,10 +44,9 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: -8px;
-  height: 18px;
-  background: left top / 200px 18px repeat-x;
-  filter: saturate(.86);
+  top: -14px;
+  height: 28px;
+  background: left top / 100% 28px no-repeat;
   mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent), linear-gradient(var(--sce-dim), var(--sce-dim));
   mask-composite: intersect;
   -webkit-mask-composite: source-in;
@@ -64,9 +63,9 @@
 /* The holly pops out where the ribbon ends. */
 .sce-xmas-holly {
   position: absolute;
-  right: 36px;
-  top: -11px;
-  width: 28px;
+  right: 40px;
+  top: -12px;
+  width: 30px;
   height: auto;
   transform-origin: 50% 50%;
   animation: sce-xmas-holly-in .7s cubic-bezier(.3, 1.6, .5, 1) 4.1s both;
