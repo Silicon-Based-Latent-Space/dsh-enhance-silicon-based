@@ -68,6 +68,28 @@
   }
 }
 
+/* A short length of satin ribbon laid along the card's border round each top
+   corner: along the top edge, round the corner and a little way down the
+   side, fading out at both ends. One picture serves both corners; the right
+   one is its mirror image. */
+.sce-xmas-corner {
+  position: absolute;
+  top: 0;
+  width: 120px;
+  height: 120px;
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 20%, transparent));
+  animation: sce-fade 1.4s ease-out 1s both;
+}
+
+.sce-xmas-corner-l {
+  left: 0;
+}
+
+.sce-xmas-corner-r {
+  right: 0;
+  transform: scaleX(-1);
+}
+
 /* Clumps of snow on the edge at both corners; the right-hand ones are mirror
    images. */
 .sce-xmas-tuft {
@@ -113,8 +135,8 @@
   }
 }
 
-/* Three sprigs of holly at the right corner: one on the edge, a small one
-   above it and a large one inside. They pop out once the snow has settled. */
+/* Two sprigs of holly at the right corner: one on the edge and a large one
+   inside. They pop out once the ribbon has reached them. */
 .sce-xmas-holly {
   position: absolute;
   height: auto;
@@ -126,13 +148,6 @@
   left: 88.5%;
   top: -2px;
   width: 24px;
-}
-
-.sce-xmas-holly-b {
-  left: 93.5%;
-  top: -15px;
-  width: 11px;
-  animation-delay: 1.8s;
 }
 
 .sce-xmas-holly-c {
@@ -258,6 +273,7 @@
 @media (prefers-reduced-motion: reduce) {
   .sce-xmas-frostline,
   .sce-xmas-snow,
+  .sce-xmas-corner,
   .sce-xmas-tuft,
   .sce-xmas-flake,
   .sce-xmas-holly {

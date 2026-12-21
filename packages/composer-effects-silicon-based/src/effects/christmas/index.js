@@ -4,6 +4,7 @@ import holidayCss from '../holiday.css'
 // Generated with gpt-image-2.6, then trimmed to the subject, downscaled and
 // cleaned at the alpha edge.
 import snow from './snow.webp'
+import corner from './corner.webp'
 import flake from './flake.webp'
 import holly from './holly.webp'
 import tuft from './tuft.webp'
@@ -16,13 +17,16 @@ const h = React.createElement
 const at = text => Object.fromEntries(text.split(';').map(rule => rule.split(':').map(part => part.trim())))
 
 // The corners follow the reference picture: a frosty line round the card's
-// top, clumps of snow on the edge at both corners, snowflakes lying on the
-// edge and inside along the sides, gilt stars, three sprigs of holly at the
-// right and gilt sparks on the snow.
+// top, snow on the edge, a short length of satin ribbon laid along the border
+// round each top corner, a clump of snow where it leaves the top edge,
+// snowflakes lying on the edge and inside along the sides, gilt stars, two
+// sprigs of holly at the right and gilt sparks on the snow.
 const ON_EDGE = [['a', 'left: 28px; top: -13px; --sce-size: 16px'], ['b', 'left: 52px; top: -8px; --sce-size: 10px'], ['c', 'right: 34px; top: -11px; --sce-size: 13px'], ['d', 'right: 60px; top: -7px; --sce-size: 9px']]
-const TUFTS = [['a', 'left: 4px; width: 46px'], ['b', 'left: 50px; width: 34px'], ['c', 'right: 4px; width: 46px'], ['d', 'right: 50px; width: 34px']]
-const INSIDE = [['a', 'left: 5px; top: 34%; --sce-size: 11px'], ['b', 'left: 10px; top: 62%; --sce-size: 8px'], ['c', 'left: 24px; bottom: 5px; --sce-size: 9px'], ['d', 'left: 44px; bottom: 9px; --sce-size: 7px'], ['e', 'right: 7px; top: 40%; --sce-size: 10px'], ['f', 'right: 20px; top: 58%; --sce-size: 8px'], ['g', 'right: 6px; top: 72%; --sce-size: 9px'], ['h', 'right: 30px; bottom: 6px; --sce-size: 8px']]
-const STARS = [['a', 'left: 6px; top: 22%; --sce-size: 8px'], ['b', 'left: 13px; top: 48%; --sce-size: 6px'], ['c', 'right: 14px; top: 26%; --sce-size: 7px'], ['d', 'right: 6px; top: 55%; --sce-size: 6px']]
+const TUFTS = [['a', 'left: 58px; width: 44px'], ['c', 'right: 58px; width: 44px']]
+// Inside the card the flakes and stars stay above the bottom row, so no
+// button ever covers one, and clear of every line of text.
+const INSIDE = [['a', 'left: 5px; top: 30%; --sce-size: 11px'], ['b', 'left: 12px; top: 43%; --sce-size: 8px'], ['c', 'right: 7px; top: 30%; --sce-size: 10px'], ['d', 'right: 18px; top: 43%; --sce-size: 8px']]
+const STARS = [['a', 'left: 6px; top: 19%; --sce-size: 8px'], ['b', 'left: 15px; top: 37%; --sce-size: 6px'], ['c', 'right: 16px; top: 20%; --sce-size: 7px'], ['d', 'right: 8px; top: 38%; --sce-size: 6px']]
 
 function edge() {
   return h(
@@ -31,13 +35,16 @@ function edge() {
     h('div', { key: 'halo', className: 'sce-xmas-halo' }),
     h('div', { key: 'frost', className: 'sce-xmas-frostline' }),
     h('div', { key: 'snow', className: 'sce-xmas-snow', style: { backgroundImage: `url("${snow}")` } }),
+    ['l', 'r'].map(key => h('img', {
+      key: `corner-${key}`, className: `sce-xmas-corner sce-xmas-corner-${key}`, src: corner, alt: '', draggable: false,
+    })),
     TUFTS.map(([key, position]) => h('img', {
       key: `tuft-${key}`, className: `sce-xmas-tuft sce-xmas-tuft-${key}`, src: tuft, alt: '', draggable: false, style: at(position),
     })),
     ON_EDGE.map(([key, position]) => h('img', {
       key: `flake-${key}`, className: `sce-xmas-flake sce-xmas-flake-${key}`, src: flake, alt: '', draggable: false, style: at(position),
     })),
-    ['a', 'b', 'c'].map(key => h('img', {
+    ['a', 'c'].map(key => h('img', {
       key: `holly-${key}`, className: `sce-xmas-holly sce-xmas-holly-${key}`, src: holly, alt: '', draggable: false,
     })),
     Array.from({ length: 12 }, (_, key) => h('i', {
@@ -47,8 +54,8 @@ function edge() {
   )
 }
 
-// Snowflakes and gilt stars inside the card, along its sides and in its
-// bottom corners, clear of every line of text. They sit behind the text.
+// Snowflakes and gilt stars inside the card along its sides. They sit behind
+// the text.
 function inside() {
   return [
     ...INSIDE.map(([key, position]) => h('img', {
