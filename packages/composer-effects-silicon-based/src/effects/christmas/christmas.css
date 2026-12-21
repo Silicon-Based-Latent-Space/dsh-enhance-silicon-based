@@ -1,4 +1,4 @@
-/* Christmas: a warm glow, snow and a drawn ribbon along the card's top edge,
+/* Christmas: a warm glow, snow and a satin ribbon along the card's top edge,
    holly where the ribbon ends, drifts of snow on the bottom edge, a few
    snowflakes in the sky and Santa's sleigh crossing it. Every tone derives
    from a host semantic token, so the scene follows the theme. */
@@ -9,18 +9,6 @@
     color-mix(in srgb, var(--sce-blue) 36%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-label-primary) 82%, var(--dsw-alias-bg-base))
   );
-  /* The ribbon's two faces, and the veils that light and shade them: light
-     and dark in either theme. */
-  --sce-red: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 82%, var(--dsw-alias-label-primary)),
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 82%, var(--dsw-alias-bg-base))
-  );
-  --sce-green: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-success-primary) 66%, var(--dsw-alias-label-primary)),
-    color-mix(in srgb, var(--dsw-alias-state-success-primary) 72%, var(--dsw-alias-bg-base))
-  );
-  --sce-light: light-dark(var(--dsw-alias-bg-base), var(--dsw-alias-label-primary));
-  --sce-shade: light-dark(var(--dsw-alias-label-primary), var(--dsw-alias-bg-base));
   --sce-gold: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-label-primary))
@@ -60,19 +48,19 @@
   }
 }
 
-/* The ribbon, drawn as a 1000 x 32 picture stretched over the right part of
-   the top edge. It stays inside the band of snow behind it, and each of its
-   ends is tucked under a clump of snow. It grows from its left end to its
-   right the first time the atmosphere is shown. */
+/* The ribbon: one generated picture of a thin satin ribbon in long lazy
+   waves, stretched over the middle of the top edge. Its green back is hidden
+   below the edge line, so it runs behind the card there, and each of its ends
+   is tucked under a clump of snow. It grows from its left end to its right
+   the first time the atmosphere is shown. */
 .sce-xmas-ribbon {
   position: absolute;
   left: 10%;
   width: 76%;
-  top: -14px;
-  height: 32px;
-  overflow: visible;
-  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 22%, transparent));
-  clip-path: inset(-20% 100% -20% 0);
+  top: -11px;
+  height: 22px;
+  background: left top / 100% 22px no-repeat;
+  clip-path: inset(-40% 100% -40% 0);
   animation: sce-xmas-ribbon-grow 3.6s cubic-bezier(.45, 0, .2, 1) 1s both;
 }
 
@@ -92,10 +80,6 @@
   right: calc(14% - 18px);
   width: 52px;
   transform: scaleX(-1);
-}
-
-.sce-xmas-quad {
-  stroke: none;
 }
 
 /* Three sprigs of holly at the right end: one on the ribbon, a small one
@@ -162,7 +146,7 @@
 
 @keyframes sce-xmas-ribbon-grow {
   to {
-    clip-path: inset(-20% 0 -20% 0);
+    clip-path: inset(-40% 0 -40% 0);
   }
 }
 
