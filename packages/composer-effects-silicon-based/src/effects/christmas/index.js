@@ -18,7 +18,8 @@ const at = text => Object.fromEntries(text.split(';').map(rule => rule.split(':'
 
 // Inside the card the flakes and stars stay above the bottom row, so no
 // button ever covers one, and clear of every line of text.
-const INSIDE = [['a', 'left: 5px; top: 30%; --sce-size: 11px'], ['b', 'left: 12px; top: 43%; --sce-size: 8px'], ['c', 'right: 7px; top: 30%; --sce-size: 10px'], ['d', 'right: 18px; top: 43%; --sce-size: 8px']]
+const INSIDE = [['a', 'left: 5px; top: 30%; --sce-size: 11px'], ['b', 'left: 12px; top: 43%; --sce-size: 8px'], ['c', 'right: 7px; top: 30%; --sce-size: 10px'], ['d', 'right: 18px; top: 43%; --sce-size: 8px'],
+  ['e', 'left: 6px; bottom: 8px; --sce-size: 22px'], ['f', 'left: 32px; bottom: 4px; --sce-size: 12px'], ['g', 'right: 6px; bottom: 8px; --sce-size: 20px'], ['h', 'right: 34px; bottom: 4px; --sce-size: 12px']]
 const STARS = [['a', 'left: 6px; top: 19%; --sce-size: 8px'], ['b', 'left: 15px; top: 37%; --sce-size: 6px'], ['c', 'right: 16px; top: 20%; --sce-size: 7px'], ['d', 'right: 8px; top: 38%; --sce-size: 6px']]
 
 // A six-armed snowflake drawn as thin lines in a 24-unit box: three stems,
