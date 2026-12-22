@@ -5,6 +5,7 @@
 > 插件名：[硅基]生成式 UI  
 > 包 ID：`gen-ui-silicon-based`  
 > 当前兼容基线：DSH `0.3.0-rc.4`
+> 测试入口：原先按功能拆分的 gen-ui 测试已合并到 `scripts/gen-ui.test.mjs`，下文历史条目中的旧文件名仅作记录。
 
 “生成式 UI”合并现有 Mermaid 与新增 OpenUI 能力。本方案确定其架构、能力边界、旧插件替换和验收标准。
 

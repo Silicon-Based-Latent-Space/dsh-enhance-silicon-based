@@ -30,7 +30,7 @@ function withTelemetryDisabled(fn) {
   }
 }
 
-export function renderOpenUiArtifacts() {
+function renderOpenUiArtifacts() {
   return withTelemetryDisabled(() => ({
     spec: toLf(`${JSON.stringify(openUiLibrary.toSpec(), null, 2)}\n`),
     prompt: toLf(generateOpenUiPrompt(openUiLibrary)),

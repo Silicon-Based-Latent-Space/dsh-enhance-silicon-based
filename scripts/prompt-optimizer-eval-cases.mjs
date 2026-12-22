@@ -213,5 +213,3 @@ export const EVAL_CASES = [
     mustNotContain: ['你是提示词改写助手'],
   },
 ]
-
-export default EVAL_CASES
