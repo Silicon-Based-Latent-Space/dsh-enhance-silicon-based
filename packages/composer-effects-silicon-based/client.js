@@ -252,18 +252,23 @@ var client = (() => {
 }
 
 /* The band along the top edge: one picture, with the card's top edge line
-   running through it. It stops short of both ends by the card's corner
-   radius, so it never sticks out past the rounded corners. */
+   running through it. It stops a little short of both ends and fades out
+   there, so it melts into the card's edge instead of ending in a hard cut.
+   The picture is drawn a little larger than its box and anchored on the
+   left, which keeps the holly at its right end clear of the corner.
+   Only the light-theme band shows in the light theme. */
 .sce-xmas-band {
   position: absolute;
   left: 12px;
   right: 12px;
   top: 0;
   aspect-ratio: 3370 / 210;
-  transform: translateY(-39.05%);
-  background: left top / 100% 100% no-repeat;
-  /* Only the light-theme band shows in the light theme. */
-  mask-image: linear-gradient(light-dark(var(--dsw-alias-label-primary), transparent) 0 0);
+  transform: translateY(-41.39%);
+  background: left top / 106% auto no-repeat;
+  --sce-band-theme: linear-gradient(light-dark(var(--dsw-alias-label-primary), transparent) 0 0);
+  mask-image: var(--sce-band-theme), linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
   /* Down to a little below the card's edge; the rest is drawn inside the
      card, behind the text. */
   clip-path: inset(0 0 55.2% 0);
@@ -272,10 +277,7 @@ var client = (() => {
 
 /* On a dark card the band drawn for the dark theme takes its place. */
 .sce-xmas-band-dark {
-  aspect-ratio: 3370 / 210;
-  transform: translateY(-39.05%);
-  mask-image: linear-gradient(light-dark(transparent, var(--dsw-alias-label-primary)) 0 0);
-  clip-path: inset(0 0 55.2% 0);
+  --sce-band-theme: linear-gradient(light-dark(transparent, var(--dsw-alias-label-primary)) 0 0);
 }
 
 /* The part of each band below the card's edge, inside the card and behind
@@ -287,17 +289,17 @@ var client = (() => {
   right: 12px;
   top: 0;
   aspect-ratio: 3370 / 210;
-  transform: translateY(-39.05%);
-  background: left top / 100% 100% no-repeat;
+  transform: translateY(-41.39%);
+  background: left top / 106% auto no-repeat;
+  --sce-band-theme: linear-gradient(light-dark(var(--dsw-alias-label-primary), transparent) 0 0);
+  mask-image: var(--sce-band-theme), linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
   clip-path: inset(40% 0 0 0);
-  mask-image: linear-gradient(light-dark(var(--dsw-alias-label-primary), transparent) 0 0);
 }
 
 .sce-xmas-band-under-dark {
-  aspect-ratio: 3370 / 210;
-  transform: translateY(-39.05%);
-  clip-path: inset(40% 0 0 0);
-  mask-image: linear-gradient(light-dark(transparent, var(--dsw-alias-label-primary)) 0 0);
+  --sce-band-theme: linear-gradient(light-dark(transparent, var(--dsw-alias-label-primary)) 0 0);
 }
 
 /* Snowflakes inside the card along its sides. */
