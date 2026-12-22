@@ -1,7 +1,6 @@
 import snowFrost from './snow-frost/index.js'
 import rain from './rain/index.js'
 import christmas from './christmas/index.js'
-import springFestival from './spring-festival/index.js'
 
 // One atmosphere per directory: each imports its own CSS and exports a
 // definition from index.js. Shared plumbing (particles, holiday.css, this
@@ -14,7 +13,6 @@ const definitions = [
   snowFrost,
   rain,
   christmas,
-  springFestival,
 ]
 
 // Slots can mount independently. Build a layer only on its first render and
