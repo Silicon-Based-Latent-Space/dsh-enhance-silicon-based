@@ -294,7 +294,7 @@ test('节日氛围的选择写入宿主偏好，也能从宿主偏好恢复', as
   assert.equal(g.settings().value, 'spring-festival')
 })
 
-test('节日装饰各归其位：圣诞是雪、金边、雪堆、雪花、冬青和火花，春节是环绕的线描', () => {
+test('节日装饰各归其位：圣诞是雪、红绿丝带、雪堆、雪花、冬青和火花，春节是环绕的线描', () => {
   const f = fixture('christmas')
   const [style, edge, fx] = f.overlay().children
   assert.equal(edge.props.className, 'sce-edge', 'christmas')
@@ -309,7 +309,7 @@ test('节日装饰各归其位：圣诞是雪、金边、雪堆、雪花、冬�
   assert.ok(pictures.every(node => node.props.alt === '' && /^data:image\/webp;base64,/.test(node.props.src)), 'christmas')
   assert.equal(rest.filter(node => node.type === 'i').length, 12, '十二粒火花')
   const inner = flatten(fx.children[0])
-  assert.equal(inner.filter(node => node.type === 'div').length, 1, '卡片一圈金边')
+  assert.equal(inner.filter(node => node.type === 'div').length, 1, '卡片一圈红绿丝带')
   assert.equal(inner.filter(node => node.type === 'img').length, 4, '卡片内侧四片雪花')
   assert.equal(inner.filter(node => node.type === 'i').length, 4, '卡片内侧四颗金星')
   assert.doesNotMatch(painted(style.children[0]), literal, 'christmas 只用宿主语义 token')

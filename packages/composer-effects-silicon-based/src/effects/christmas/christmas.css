@@ -1,6 +1,6 @@
-/* Christmas: a thin red and green double line round the card, snow on its top
-   edge with a clump at each corner, snowflakes and stars along the sides,
-   holly at the right, a few snowflakes in the sky and Santa's sleigh
+/* Christmas: a thin twisted ribbon of red and green round the card, snow on
+   its top edge with a clump at each corner, snowflakes and stars along the
+   sides, holly at the right, a few snowflakes in the sky and Santa's sleigh
    crossing it. Every tone derives from a host semantic token, so the scene
    follows the theme. */
 .sce-root[data-sce-effect="christmas"],
@@ -10,15 +10,15 @@
     color-mix(in srgb, var(--sce-blue) 36%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-label-primary) 82%, var(--dsw-alias-bg-base))
   );
-  /* The ribbon round the card: a red line between two green ones, all muted
-     so it never takes over the composer. */
-  --sce-red-line: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 80%, transparent),
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 90%, transparent)
+  /* The ribbon round the card: red and green strands twisted together,
+     muted so it never takes over the composer. */
+  --sce-red: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 70%, transparent),
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 78%, transparent)
   );
-  --sce-green-line: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-success-primary) 40%, transparent),
-    color-mix(in srgb, var(--dsw-alias-state-success-primary) 34%, transparent)
+  --sce-green: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 58%, transparent),
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 50%, transparent)
   );
   --sce-gold: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
@@ -58,19 +58,24 @@
   }
 }
 
-/* A thin ribbon round the whole card: a red line with a green line on each
-   side of it. */
+/* A thin twisted ribbon round the whole card: red and green strands running
+   diagonally, as if a ribbon were laid along the border. */
 .sce-xmas-border {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
   bottom: 0;
+  padding: 3px;
   border-radius: inherit;
-  box-shadow:
-    inset 0 0 0 3px var(--sce-green-line),
-    inset 0 0 0 2px var(--sce-red-line),
-    inset 0 0 0 1px var(--sce-green-line);
+  background: repeating-linear-gradient(135deg, var(--sce-red) 0 5px, var(--sce-green) 5px 10px);
+  /* Two full-size masks, one clipped to the content box, one to the border
+     box; excluding one from the other leaves the padding ring. */
+  mask-image:
+    linear-gradient(var(--dsw-alias-label-primary) 0 0),
+    linear-gradient(var(--dsw-alias-label-primary) 0 0);
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
   animation: sce-fade 1.4s ease-out both;
 }
 
