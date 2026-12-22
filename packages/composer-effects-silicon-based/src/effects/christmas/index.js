@@ -22,21 +22,9 @@ const at = text => Object.fromEntries(text.split(';').map(rule => rule.split(':'
 // Inside the card, as in the reference picture: one gilt star on the left,
 // snowflakes down the left side and the right side, clear of the buttons and
 // of every line of text. All of them are the same white snowflake.
-// Dense along both sides and piled up in the two bottom corners, as in the
-// reference picture: 17 down the left, 16 down the right, all behind the
-// text and buttons.
-const INSIDE = [['l1', 'left: 8px; top: 18%; --sce-size: 12px'], ['l2', 'left: 30px; top: 24%; --sce-size: 8px'], ['l3', 'left: 6px; top: 32%; --sce-size: 9px'],
-  ['l4', 'left: 46px; top: 38%; --sce-size: 7px'], ['l5', 'left: 16px; top: 46%; --sce-size: 11px'], ['l6', 'left: 4px; top: 56%; --sce-size: 8px'],
-  ['l7', 'left: 34px; top: 60%; --sce-size: 13px'], ['l8', 'left: 60px; top: 66%; --sce-size: 8px'], ['l9', 'left: 6px; top: 72%; --sce-size: 12px'],
-  ['l10', 'left: 28px; top: 78%; --sce-size: 9px'], ['l11', 'left: 14px; top: 86%; --sce-size: 11px'], ['l12', 'left: 50px; top: 88%; --sce-size: 8px'],
-  ['l13', 'left: 4px; bottom: 4%; --sce-size: 18px'], ['l14', 'left: 26px; bottom: 8%; --sce-size: 13px'], ['l15', 'left: 48px; bottom: 2%; --sce-size: 11px'],
-  ['l16', 'left: 70px; bottom: 6%; --sce-size: 9px'], ['l17', 'left: 92px; bottom: 2%; --sce-size: 7px'],
-  ['r1', 'right: 8px; top: 16%; --sce-size: 12px'], ['r2', 'right: 34px; top: 24%; --sce-size: 9px'], ['r3', 'right: 6px; top: 34%; --sce-size: 10px'],
-  ['r4', 'right: 56px; top: 40%; --sce-size: 7px'], ['r5', 'right: 22px; top: 48%; --sce-size: 12px'], ['r6', 'right: 4px; top: 58%; --sce-size: 9px'],
-  ['r7', 'right: 42px; top: 62%; --sce-size: 13px'], ['r8', 'right: 70px; top: 68%; --sce-size: 8px'], ['r9', 'right: 8px; top: 74%; --sce-size: 12px'],
-  ['r10', 'right: 30px; top: 82%; --sce-size: 9px'], ['r11', 'right: 12px; top: 88%; --sce-size: 10px'],
-  ['r12', 'right: 4px; bottom: 4%; --sce-size: 18px'], ['r13', 'right: 26px; bottom: 8%; --sce-size: 13px'], ['r14', 'right: 48px; bottom: 2%; --sce-size: 11px'],
-  ['r15', 'right: 70px; bottom: 6%; --sce-size: 9px'], ['r16', 'right: 92px; bottom: 2%; --sce-size: 7px']]
+const INSIDE = [['a', 'left: 15px; top: 61%; --sce-size: 14px'], ['b', 'left: 58px; bottom: 3%; --sce-size: 13px'],
+  ['c', 'right: 72px; top: 22%; --sce-size: 12px'], ['d', 'right: 48px; top: 29%; --sce-size: 10px'], ['e', 'right: 12px; top: 48%; --sce-size: 14px'],
+  ['f', 'right: 28px; top: 59%; --sce-size: 12px'], ['g', 'right: 3px; top: 59%; --sce-size: 11px'], ['h', 'right: 3px; bottom: 6%; --sce-size: 13px']]
 const STARS = [['a', 'left: 12px; top: 35%; --sce-size: 9px']]
 
 // A frost fern of our own for the card's bottom corners: a corner rosette of

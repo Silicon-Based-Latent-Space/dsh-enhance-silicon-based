@@ -307,7 +307,7 @@ test('节日装饰各归其位：圣诞顶边是参考图抠出的整条装饰�
   const inner = flatten(fx.children[0])
   assert.equal(inner.filter(node => node.type === 'div').length, 3, '两条装饰带垂进卡片的部分在文字后面，加一圈霜线')
   assert.equal(inner.filter(node => node.type === 'svg').length, 2, '两个下角的霜')
-  assert.equal(inner.filter(node => node.type === 'img').length, 33, '卡片内侧两侧和下角密集的白雪雪花')
+  assert.equal(inner.filter(node => node.type === 'img').length, 8, '卡片内侧八片同一种白雪雪花')
   assert.equal(inner.filter(node => node.type === 'i').length, 1, '卡片内侧一颗金星')
   assert.doesNotMatch(painted(style.children[0]), literal, 'christmas 只用宿主语义 token')
   assert.match(f.sky().children[0].children[0], /@keyframes sce-fall/, 'christmas')
