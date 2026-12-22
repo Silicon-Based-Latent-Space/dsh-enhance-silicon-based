@@ -27,6 +27,10 @@ const cases = [
     slots: ['conversation.input.activity'], menus: 0,
   },
   {
+    dir: 'composer-predict-silicon-based', name: 'composer-predict-silicon-based',
+    slots: ['conversation.input.dock'], menus: 0,
+  },
+  {
     dir: 'rewind-silicon-based', name: 'rewind-silicon-based',
     slots: ['conversation.chat.user-actions', 'conversation.chat.assistant-actions', 'shell.overlay'],
     menus: 0,

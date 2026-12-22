@@ -1,0 +1,4 @@
+- insert:
+    - id: composer-predict-silicon-based
+      name: 'composer-predict-silicon-based'
+      disabled: true

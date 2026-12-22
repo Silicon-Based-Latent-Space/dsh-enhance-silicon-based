@@ -27,6 +27,11 @@ const expected = [
     forbidden: ['ModelPicker', 'ComposerEffects', 'DeleteSession'],
   },
   {
+    dir: 'composer-predict-silicon-based', name: 'composer-predict-silicon-based',
+    zh: '[硅基]输入预测', en: '[Silicon-based] Composer Predict',
+    forbidden: ['ModelPicker', 'ComposerEffects', 'DeleteSession'],
+  },
+  {
     dir: 'rewind-silicon-based', name: 'rewind-silicon-based',
     zh: '[硅基]回溯', en: '[Silicon-based] Rewind',
     forbidden: ['DeleteSession', 'ComposerEffects', 'ModelPicker', 'archiveSession('],

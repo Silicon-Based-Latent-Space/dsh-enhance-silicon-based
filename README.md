@@ -25,6 +25,7 @@
 | 🎛️ [模型选择器](./packages/model-picker-silicon-based/) | 跨供应商搜索和切换模型，自动匹配模型图标。 |
 | 🐳 [更好的子智能体](./packages/subagents-silicon-based/) | 在侧栏「子智能体」中管理运行限制、默认模型和授权清单，创建可重复委派的自定义子智能体。 |
 | ✨ [提示词优化](./packages/prompt-optimizer-silicon-based/) | 点击发送按钮左侧的魔法棒，把输入框里的提示词改写得更清晰。 |
+| 💬 [输入预测](./packages/composer-predict-silicon-based/) | 助手回复后，在空输入框预览下一条消息。按 `Tab` 填入可编辑草稿。 |
 | ❄️ [氛围](./packages/composer-effects-silicon-based/) | 为输入框添加落雪、冰霜等动效。 |
 | ⚙️ [DSH 硅基配置](./packages/settings-silicon-based/) | 在一个页面管理各插件的设置；可从设置对话框或主界面侧栏「DSH 硅基配置」打开。 |
 | 🗑️ [删除会话](./packages/delete-session-silicon-based/) | 永久删除本地会话记录，**无法撤销**。 |
@@ -63,7 +64,7 @@
 ## 兼容性
 
 - 回溯仅适配 DSH `0.3.0-rc.4`，依赖该版本内部的会话释放机制。无法确认写锁或会话状态时会阻止回溯对话。
-- 生成式 UI、提示词优化和更好的子智能体需要 DeepSeek Harness `^0.3.0-rc.4`，配置插件需要 `^0.3.0-rc.3`，其余插件支持 `^0.3.0-rc.2`。
+- 生成式 UI、提示词优化、输入预测和更好的子智能体需要 DeepSeek Harness `^0.3.0-rc.4`，配置插件需要 `^0.3.0-rc.3`，其余插件支持 `^0.3.0-rc.2`。
 - 仅面向 DSH 的 Web 界面（包括桌面应用中的 Web 界面）。
 
 ## 安装
@@ -76,6 +77,7 @@
    - `packages/model-picker-silicon-based`
    - `packages/subagents-silicon-based`
    - `packages/prompt-optimizer-silicon-based`
+   - `packages/composer-predict-silicon-based`
    - `packages/composer-effects-silicon-based`
    - `packages/settings-silicon-based`
    - `packages/gen-ui-silicon-based`
@@ -96,6 +98,7 @@
 - **模型选择器**：沿用 DSH 的模型目录和 `/model` 状态，并替换原生模型菜单。
 - **更好的子智能体**：模板独立存到 `~/.dsh/silicon-based/config-subagents-silicon-based.json`，替换官方设置页并接管 Standard、Cordis、PTC 预设的委派工具。
 - **提示词优化**：点击时把草稿发给所选模型，开启「参考当前对话」后另附本地截取的最近几轮纯文本；结果只回填输入框。
+- **输入预测**：每次预测额外调用一次模型，发送近期用户和助手的对话文本。默认跟随会话，可在「DSH 硅基配置 → 通用 → 输入预测」单独指定模型。调用失败时跳过预测，建议不会自动发送。与独立版 0.2.0 同时启用时由合集版接管，旧版请先停用。
 - **氛围**：只做本地动效，不联网。
 - **DSH 硅基配置**：各插件偏好统一存到 `~/.dsh/silicon-based/settings-silicon-based/`，`localStorage` 仅作缓存；「关闭自动审查确认弹窗」默认关闭。
 
@@ -111,6 +114,7 @@ dsh-enhance-silicon-based/
 │   ├── model-picker-silicon-based/     [硅基]模型选择器
 │   ├── subagents-silicon-based/        [硅基]更好的子智能体
 │   ├── prompt-optimizer-silicon-based/ [硅基]提示词优化
+│   ├── composer-predict-silicon-based/ [硅基]输入预测
 │   ├── settings-silicon-based/         DSH 硅基配置
 │   ├── gen-ui-silicon-based/           生成式 UI
 │   └── composer-effects-silicon-based/ [硅基]氛围
