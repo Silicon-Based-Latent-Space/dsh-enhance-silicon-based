@@ -54,7 +54,7 @@
 - 智能体需要输入（审批或提问请求）发出约半秒后仍未被应答时才提醒；任务完成指顶层会话的一轮正常结束，出错提醒使用单独的开关。
 - 可在「DSH 硅基配置」顶部的独立「通知」标签页依次配置：启用通知、智能体任务完成、智能体需要输入、任务出错、聚焦时通知，以及播放提示音（关闭 / 系统默认值 / 硅基）。通知不写入会话，也不会发给模型。
 - 默认只在 DSH 窗口未聚焦时提醒；打开「聚焦时通知」后，窗口在前台也会提醒。页面只在本机向 Host 报告聚焦状态，不联网。
-- 通知由系统命令发出：macOS 使用 `osascript`（系统可能显示为「脚本编辑器」），Windows 使用 PowerShell，Linux 使用 `notify-send`。请允许对应应用的系统通知。系统默认值使用系统通知音；硅基使用插件内置短音效（macOS 用 `afplay`，Windows 用 SoundPlayer，Linux 需要 `paplay`）。
+- 通知由系统命令发出：macOS 优先使用可选的 `terminal-notifier`（`brew install terminal-notifier`，首次还需在系统设置 → 通知中允许；点击通知会回到 DSH），未安装或没有通知权限时回退 `osascript`（系统可能显示为「脚本编辑器」，点击会打开它）。Windows 使用 PowerShell，Linux 使用 `notify-send`。请允许对应应用的系统通知。系统默认值使用系统通知音；硅基使用插件内置短音效（macOS 用 `afplay`，Windows 用 SoundPlayer，Linux 需要 `paplay`）。
 - 只观察通知，不改变审批与提问的结果；子智能体的完成不单独提醒。
 
 </details>

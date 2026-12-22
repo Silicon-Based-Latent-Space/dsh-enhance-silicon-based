@@ -27,7 +27,8 @@ import {
   localizedText, questionNotice,
 } from '../packages/notifications-silicon-based/host/content.js'
 import {
-  buildNotificationCommand, buildSiliconSoundCommand, createNotifier, normalizeSound,
+  buildNotificationCommand, buildSiliconSoundCommand, buildTerminalNotifierCommand,
+  createNotifier, findTerminalNotifier, normalizeSound,
 } from '../packages/notifications-silicon-based/host/notify.js'
 import { createFocusReporter, FOCUS_PATH } from '../packages/notifications-silicon-based/host/focus.js'
 import { installNotificationObservers } from '../packages/notifications-silicon-based/host/observe.js'
@@ -160,6 +161,15 @@ test('3. 三个平台的系统通知命令构造与文本转义', () => {
   assert.ok(existsSync(macSound.args[0]))
   assert.equal(buildSiliconSoundCommand('linux').command, 'paplay')
 
+  const notifier = buildTerminalNotifierCommand('/opt/homebrew/bin/terminal-notifier', notice)
+  assert.equal(notifier.command, '/opt/homebrew/bin/terminal-notifier')
+  assert.deepEqual(notifier.args.slice(0, 6), [
+    '-title', notice.title, '-message', notice.body, '-activate', 'com.deepseek.dsh',
+  ])
+  assert.deepEqual(notifier.args.slice(-2), ['-sound', 'default'])
+  assert.equal(buildTerminalNotifierCommand('tn', { ...notice, sound: 'off' }).args.includes('-sound'), false)
+  assert.equal(buildTerminalNotifierCommand('tn', { ...notice, sound: 'silicon' }).args.includes('-sound'), false)
+
   const linux = buildNotificationCommand('linux', notice)
   assert.equal(linux.command, 'notify-send')
   assert.deepEqual(linux.args.slice(-2), [notice.title, notice.body])
@@ -202,6 +212,7 @@ test('4. 通知器吞掉发送失败并且只警告一次', async () => {
 
   const ok = createNotifier({
     platform: 'darwin',
+    notifierPath: null,
     execFile(_command, _args, _options, callback) { callback(null) },
   })
   assert.equal(await ok({ title: 't', body: 'b', sound: 'system' }), true)
@@ -209,6 +220,7 @@ test('4. 通知器吞掉发送失败并且只警告一次', async () => {
   const soundCalls = []
   const withSound = createNotifier({
     platform: 'darwin',
+    notifierPath: null,
     execFile(command, _args, _options, callback) {
       soundCalls.push(command)
       callback(null)
@@ -217,6 +229,37 @@ test('4. 通知器吞掉发送失败并且只警告一次', async () => {
   assert.equal(await withSound({ title: 't', body: 'b', sound: 'silicon' }), true)
   assert.deepEqual(soundCalls, ['/usr/bin/afplay', '/usr/bin/osascript'])
   assert.equal(await createNotifier({ platform: 'aix' })({ title: 't', body: 'b' }), false)
+
+  const preferred = []
+  const preferNotifier = createNotifier({
+    platform: 'darwin',
+    notifierPath: '/opt/homebrew/bin/terminal-notifier',
+    execFile(command, args, _options, callback) {
+      preferred.push([command, args])
+      callback(null)
+    },
+  })
+  assert.equal(await preferNotifier({ title: 't', body: 'b', sound: 'system' }), true)
+  assert.deepEqual(preferred.map(([command]) => command), ['/opt/homebrew/bin/terminal-notifier'])
+  assert.ok(preferred[0][1].includes('-activate'))
+  assert.ok(preferred[0][1].includes('com.deepseek.dsh'))
+
+  const fallbackCalls = []
+  const fallbackWarnings = []
+  const fallback = createNotifier({
+    platform: 'darwin',
+    notifierPath: '/opt/homebrew/bin/terminal-notifier',
+    logger: { warn: (...args) => fallbackWarnings.push(args) },
+    execFile(command, _args, _options, callback) {
+      fallbackCalls.push(command)
+      if (command === '/opt/homebrew/bin/terminal-notifier') callback(Object.assign(new Error('denied'), { code: 3 }))
+      else callback(null)
+    },
+  })
+  assert.equal(await fallback({ title: 't', body: 'b', sound: 'off' }), true)
+  assert.deepEqual(fallbackCalls, ['/opt/homebrew/bin/terminal-notifier', '/usr/bin/osascript'])
+  assert.equal(fallbackWarnings.length, 0)
+  assert.equal(typeof findTerminalNotifier, 'function')
 })
 
 test('5. 审批/选择请求在等待期内才通知，且不改变 waterfall 结果', async () => {

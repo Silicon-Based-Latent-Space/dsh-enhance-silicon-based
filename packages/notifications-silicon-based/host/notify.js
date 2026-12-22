@@ -7,10 +7,12 @@
  */
 
 import { execFile } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { accessSync, constants, existsSync } from 'node:fs'
+import { delimiter, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const APP_NAME = 'DeepSeek Harness'
+const DSH_BUNDLE_ID = 'com.deepseek.dsh'
 
 /** Bundled custom chime used by the `silicon` sound option. */
 const SILICON_SOUND = fileURLToPath(new URL('../assets/silicon-based.wav', import.meta.url))
@@ -98,6 +100,43 @@ export function buildNotificationCommand(platform, notice) {
 }
 
 /**
+ * Locate an optional terminal-notifier install. Only macOS uses it, and only
+ * when present: without it the osascript backend keeps working.
+ */
+export function findTerminalNotifier(envPath = process.env.PATH ?? '') {
+  const candidates = []
+  const configured = process.env.TERMINAL_NOTIFIER
+  if (typeof configured === 'string' && configured !== '') candidates.push(configured)
+  for (const dir of String(envPath).split(delimiter)) {
+    if (dir !== '') candidates.push(join(dir, 'terminal-notifier'))
+  }
+  candidates.push('/opt/homebrew/bin/terminal-notifier', '/usr/local/bin/terminal-notifier')
+  for (const candidate of candidates) {
+    try {
+      accessSync(candidate, constants.X_OK)
+      return candidate
+    } catch {
+      // Try the next path.
+    }
+  }
+  return null
+}
+
+/**
+ * Build a terminal-notifier command. `-activate` returns to DSH when the
+ * notification is clicked, unlike osascript notifications that macOS attributes
+ * to Script Editor.
+ */
+export function buildTerminalNotifierCommand(command, notice) {
+  const title = String(notice.title ?? '')
+  const body = String(notice.body ?? '')
+  const sound = normalizeSound(notice.sound)
+  const args = ['-title', title, '-message', body, '-activate', DSH_BUNDLE_ID]
+  if (sound === 'system') args.push('-sound', 'default')
+  return { command, args }
+}
+
+/**
  * Build a best-effort command that plays the bundled Silicon-based chime.
  * The notification command stays silent for this mode, so sound failures never
  * affect whether the notification appears.
@@ -127,10 +166,27 @@ export function createNotifier(options = {}) {
   const platform = options.platform ?? process.platform
   const run = options.execFile ?? execFile
   const logger = options.logger
+  const notifierPath = platform === 'darwin'
+    ? (options.notifierPath !== undefined ? options.notifierPath : findTerminalNotifier())
+    : null
   let warned = false
   let soundWarned = false
 
-  return function notify(notice) {
+  const invoke = ({ command, args }) => new Promise((resolve) => {
+    let called = false
+    const finish = (error) => {
+      if (called) return
+      called = true
+      resolve({ ok: !error, error })
+    }
+    try {
+      run(command, args, { windowsHide: true, timeout: 10_000 }, finish)
+    } catch (error) {
+      finish(error)
+    }
+  })
+
+  return async function notify(notice) {
     let command
     try {
       command = buildNotificationCommand(platform, notice)
@@ -161,22 +217,18 @@ export function createNotifier(options = {}) {
       }
     }
 
-    return new Promise((resolve) => {
-      let called = false
-      const finish = (ok, error) => {
-        if (called) return
-        called = true
-        if (!ok && !warned) {
-          warned = true
-          logger?.warn?.(`notifications: ${command.command} could not show a notification`, error)
-        }
-        resolve(ok)
-      }
-      try {
-        run(command.command, command.args, { windowsHide: true, timeout: 10_000 }, (error) => finish(!error, error))
-      } catch (error) {
-        finish(false, error)
-      }
-    })
+    if (platform === 'darwin' && notifierPath) {
+      const first = await invoke(buildTerminalNotifierCommand(notifierPath, notice))
+      if (first.ok) return true
+      // terminal-notifier may still be waiting for its notification permission.
+      // Keep the notification visible through the osascript fallback.
+    }
+
+    const result = await invoke(command)
+    if (!result.ok && !warned) {
+      warned = true
+      logger?.warn?.(`notifications: ${command.command} could not show a notification`, result.error)
+    }
+    return result.ok
   }
 }
