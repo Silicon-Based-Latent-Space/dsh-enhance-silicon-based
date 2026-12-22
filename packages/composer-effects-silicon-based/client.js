@@ -304,7 +304,7 @@ var client = (() => {
   width: 83.3%;
   top: 0;
   aspect-ratio: 1685 / 50;
-  transform: translateY(-50%);
+  transform: translateY(-15%);
   background: left top / 100% 100% no-repeat;
   filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--dsw-alias-label-primary) 26%, transparent));
   animation: sce-fade 1.6s ease-out .8s both;
