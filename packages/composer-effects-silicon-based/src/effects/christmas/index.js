@@ -4,6 +4,7 @@ import holidayCss from '../holiday.css'
 // Generated with gpt-image-2.6, then trimmed to the subject, downscaled and
 // cleaned at the alpha edge.
 import snow from './snow.webp'
+import ribbon from './ribbon.webp'
 import flake from './flake.webp'
 import holly from './holly.webp'
 import tuft from './tuft.webp'
@@ -16,23 +17,27 @@ const h = React.createElement
 const at = text => Object.fromEntries(text.split(';').map(rule => rule.split(':').map(part => part.trim())))
 
 // The top edge follows the reference picture: a warm glow behind it, snow on
-// the edge with a clump at each corner, snowflakes lying on the edge, two
-// sprigs of holly at the right and gilt sparks on the snow. The card itself
-// gets a thin gilt border, and inside along its sides a few snowflakes and
-// stars.
+// the edge with a clump at each corner, a thin satin ribbon of red and green
+// laid along the edge between the corners with a few loops hanging below it,
+// snowflakes lying on the edge, two sprigs of holly at the right and gilt
+// sparks on the snow. Inside the card, a few snowflakes and stars run along
+// its sides.
 const ON_EDGE = [['a', 'left: 28px; top: -13px; --sce-size: 16px'], ['b', 'left: 52px; top: -8px; --sce-size: 10px'], ['c', 'right: 34px; top: -11px; --sce-size: 13px'], ['d', 'right: 60px; top: -7px; --sce-size: 9px']]
-const TUFTS = [['a', 'left: 58px; width: 44px'], ['c', 'right: 58px; width: 44px']]
+const TUFTS = [['a', 'left: 4px; width: 46px'], ['c', 'right: 4px; width: 46px']]
 // Inside the card the flakes and stars stay above the bottom row, so no
 // button ever covers one, and clear of every line of text.
 const INSIDE = [['a', 'left: 5px; top: 30%; --sce-size: 11px'], ['b', 'left: 12px; top: 43%; --sce-size: 8px'], ['c', 'right: 7px; top: 30%; --sce-size: 10px'], ['d', 'right: 18px; top: 43%; --sce-size: 8px']]
 const STARS = [['a', 'left: 6px; top: 19%; --sce-size: 8px'], ['b', 'left: 15px; top: 37%; --sce-size: 6px'], ['c', 'right: 16px; top: 20%; --sce-size: 7px'], ['d', 'right: 8px; top: 38%; --sce-size: 6px']]
 
 function edge() {
+  const drift = { backgroundImage: `url("${snow}")` }
   return h(
     'div',
     { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
     h('div', { key: 'halo', className: 'sce-xmas-halo' }),
-    h('div', { key: 'snow', className: 'sce-xmas-snow', style: { backgroundImage: `url("${snow}")` } }),
+    h('div', { key: 'snow', className: 'sce-xmas-snow', style: drift }),
+    h('div', { key: 'ribbon', className: 'sce-xmas-ribbon', style: { backgroundImage: `url("${ribbon}")` } }),
+    h('div', { key: 'snow-front', className: 'sce-xmas-snow sce-xmas-snow-front', style: drift }),
     TUFTS.map(([key, position]) => h('img', {
       key: `tuft-${key}`, className: `sce-xmas-tuft sce-xmas-tuft-${key}`, src: tuft, alt: '', draggable: false, style: at(position),
     })),
@@ -49,11 +54,10 @@ function edge() {
   )
 }
 
-// A thin gilt border round the card, and snowflakes and stars inside along
-// its sides. All of it sits behind the text.
+// Snowflakes and stars inside the card along its sides. They sit behind the
+// text.
 function inside() {
   return [
-    h('div', { key: 'border', className: 'sce-xmas-border' }),
     ...INSIDE.map(([key, position]) => h('img', {
       key: `in-${key}`, className: 'sce-xmas-flake', src: flake, alt: '', draggable: false, style: at(position),
     })),
