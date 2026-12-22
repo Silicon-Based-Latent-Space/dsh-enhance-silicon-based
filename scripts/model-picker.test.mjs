@@ -18,7 +18,7 @@
  *  13. 默认和第一档可分别选择，一次拖动只提交一次，取消不写入
  *  14. 档位颜色跟随预览文字，默认档独立，适配不同数量的档位
  *  15. 档位标签保留供应商全名，预览和保存时与滑条读值同步
- *  16. 最高档蓝紫底色与持续向左的粒子独立于单次光晕和两轮渐变
+ *  16. 最高档圆形光晕、蓝紫底色与持续向左的粒子独立于单次光晕和两轮渐变
  *  17. 到达最高档或松手吸附都能触发动效，松手和保存保持同一次动画
  *  18. 最高档附近的小幅回拖和吸附不会中断或重复触发动效
  *  19. 已在最高档时打开、重复按 End、筛选恢复或取消拖动均不重播
@@ -518,13 +518,22 @@ test('档位标签保留供应商全名，预览和保存时与滑条读值同�
   checkLabel(fullName, true)
 })
 
-test('最高档蓝紫底色与持续向左的粒子独立于单次光晕和两轮渐变', () => {
+test('最高档圆形光晕、蓝紫底色与持续向左的粒子独立于单次光晕和两轮渐变', () => {
   const f = fixture({ current: { ...route, reasoningEffort: 'max' } })
   assert.equal(f.one('effort-bar')['data-peak'], undefined)
   assert.equal(f.one('effort').style['--lmp-tone'], 'var(--lmp-violet)')
   assert.ok(f.all('effort-particle').length > 0)
   const css = f.css()
   assert.match(css, /--lmp-ramp:[^;]*--lmp-blue[^;]*--lmp-violet/)
+  // The max-level bloom must stay a circle around the 36px thumb, not inherit
+  // the pill radius of the track, and the thumb shrinks while held.
+  assert.match(css, /\.lmp-effort-thumb\s*\{[^}]*width:\s*36px;[^}]*height:\s*36px/)
+  assert.match(css, /--lmp-thumb-inset:\s*17px/)
+  assert.match(css, /\.lmp-effort-thumb\s*\{[^}]*transform-origin:\s*calc\(var\(--lmp-frac,0\) \* 100%\) 50%/)
+  assert.match(css, /\.lmp-effort-glow\s*\{[^}]*width:\s*64px;[^}]*height:\s*64px;[^}]*border-radius:\s*50%/)
+  assert.match(css, /\.lmp-effort-bar\[data-dragging\] \.lmp-effort-thumb\s*\{[^}]*scale\(\.92\)/)
+  assert.match(css, /\.lmp-effort-bar\[data-peak\] \.lmp-effort-glow\s*\{[^}]*animation:\s*lmp-bloom\b/)
+  assert.match(css, /@keyframes lmp-bloom[^@]*scale\(\.55\)[^@]*scale\(1\)/)
   assert.match(css, /\.lmp-effort-particle\s*\{[^}]*animation:\s*lmp-drift\b[^}]*\binfinite\b/)
   assert.match(css, /@keyframes lmp-drift[^@]*translateX\(\d+px\)[^@]*translateX\(-\d+px\)/)
   assert.match(css, /animation:\s*lmp-ripple\b[^;}]*\s1\s*[;}]/)

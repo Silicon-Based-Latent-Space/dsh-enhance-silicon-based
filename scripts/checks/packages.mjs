@@ -37,10 +37,10 @@ const expected = [
     forbidden: ['DeleteSession', 'ComposerEffects', 'ModelPicker', 'archiveSession('],
   },
   {
-    dir: 'mermaid-silicon-based',
-    name: 'mermaid-silicon-based',
-    zh: '[硅基]Mermaid',
-    en: '[Silicon-based] Mermaid',
+    dir: 'gen-ui-silicon-based',
+    name: 'gen-ui-silicon-based',
+    zh: '[硅基]生成式 UI',
+    en: '[Silicon-based] Generative UI',
     forbidden: ['ModelPicker', 'DeleteSession', 'ComposerEffects'],
   },
   {
@@ -110,7 +110,7 @@ for (const pkg of expected) {
     && shellPanel === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-layout')
     && shellPanel === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-sidebar')
     && !(settings || subagents) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-conversation')
-    && (pkg.dir === 'mermaid-silicon-based' || rewind) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-chat')
+    && (pkg.dir === 'gen-ui-silicon-based' || rewind) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-chat')
     && (pkg.dir === 'model-picker-silicon-based') === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-model-selection'))
 
   const brandIcon = fs.readFileSync(path.join(ROOT, 'assets', 'icon.svg'))

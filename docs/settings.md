@@ -4,7 +4,7 @@
 
 ## 声明本地偏好
 
-在客户端 `apply(ctx)` 注册语言包后接入。示例中的 `getSnapshot` 返回插件当前偏好，`subscribe` 订阅变化，`save` 写入并通知订阅者。完整实现见 [Mermaid](../packages/mermaid-silicon-based/src/settings.js)。
+在客户端 `apply(ctx)` 注册语言包后接入。示例中的 `getSnapshot` 返回插件当前偏好，`subscribe` 订阅变化，`save` 写入并通知订阅者。完整实现见 [生成式 UI](../packages/gen-ui-silicon-based/src/settings.js)。
 
 ```js
 ctx.inject(['siliconSettings'], child => {
@@ -94,7 +94,7 @@ ctx.inject(['siliconSettings'], child => {
 
 文件格式为 `{ plugin, version, revision, data }`，写入经临时文件 + fsync + 原子替换 + 目录 fsync。缺失文件读为默认值且不创建；只有真实用户改动才落盘。损坏或更高版本的文件拒绝读取，不会重置成默认。
 
-客户端通过 `src/host-config.js` 的桥接接入：`localStorage` 仍是同步缓存和跨窗口通道，Host 文件是重启后的权威来源。加载时采纳 Host 值，每次写入穿透到 Host；Host 不可达时保留本地行为。桥接只在真实 DSH 页面（注入 `__DSH_BOOT__`）启用，单元测试不受影响。
+客户端通过 `src/host-config.js` 的桥接接入：`localStorage` 仍是同步缓存和跨窗口通道，Host 文件是重启后的权威来源。加载时采纳 Host 值，每次写入穿透到 Host；Host 不可达时保留本地行为。桥接只在真实 DSH 页面（注入 `__DSH_BOOT__`）启用，单元测试不受影响。插件改名时可在桥接中传入可选的 `legacyId`：只有新 Host 文件不存在时才读取旧 id，应用旧值并把真实非默认值写入新文件；旧文件不删除，新文件存在时不会读取旧值。
 
 子智能体插件不经过本服务，自行写 `~/.dsh/silicon-based/config-subagents-silicon-based.json`，保持独立启停。DSH 运行时消费的字段（回溯、氛围开关、子智能体运行限制与模型授权）仍留在各插件的 DSH `Config`，由 DSH 保存。
 

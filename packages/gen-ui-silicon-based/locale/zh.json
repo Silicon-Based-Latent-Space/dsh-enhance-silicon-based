@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "[硅基]生成式 UI",
+    "description": "在对话中呈现结构化排版、数据图表与 Mermaid，支持源码查看、放大预览和 SVG、PNG 导出。"
+  }
+}

@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "[硅基]Mermaid",
-    "description": "回复完成后，在对话中离线渲染 mermaid 代码块。可切换源码、放大查看或下载 SVG 和 PNG。语法错误时保留源码。"
-  }
-}

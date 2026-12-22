@@ -1,12 +1,12 @@
 {
-  "name": "mermaid-silicon-based",
+  "name": "gen-ui-silicon-based",
   "version": "1.8.0",
-  "description": "[硅基]Mermaid，在对话中离线渲染、查看和导出 Mermaid 图表。",
+  "description": "[硅基]生成式 UI，以结构化排版、数据图表和 Mermaid 呈现模型回复。",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based.git",
-    "directory": "packages/mermaid-silicon-based"
+    "directory": "packages/gen-ui-silicon-based"
   },
   "homepage": "https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based#readme",
   "type": "module",
@@ -15,11 +15,13 @@
     ".": "./index.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
+    "./generated/*": "./generated/*",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "NOTICE.txt"],
-  "keywords": ["dsh", "dsh-plugin", "dsh-bundle", "deepseek-harness", "silicon-based", "mermaid"],
+  "files": ["index.js", "host/*.js", "client.js", "cordis.patch.yml", "locale/*.json", "generated/*", "icon.svg", "NOTICE.txt"],
+  "keywords": ["dsh", "dsh-plugin", "dsh-bundle", "deepseek-harness", "silicon-based", "generative-ui", "mermaid"],
   "engines": { "dsh": "^0.3.0-rc.4" },
+  "dependencies": { "@deepseek-ai/schemastery": "3.20.1" },
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": {
