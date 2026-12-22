@@ -1,5 +1,6 @@
 import React from 'react'
 import { range, round, seededRandom } from '../particles.js'
+import { createFrost } from '../snow-frost/frost.js'
 import holidayCss from '../holiday.css'
 // The top band is cut from the reference picture: snow resting on the edge, a
 // red and green satin ribbon waving along it, holly at the right, stars,
@@ -8,13 +9,24 @@ import band from './band.webp'
 // The same band drawn for a dark card, with the snow glowing in the dark and
 // warmer light.
 import bandDark from './band-dark.webp'
-// The decorations inside the card below the top edge, cut from the same
-// reference picture with its text, icons and buttons taken out.
-import insideDeco from './inside-deco.webp'
+// Generated with gpt-image-2.6, then trimmed to the subject, downscaled and
+// cleaned at the alpha edge; shown without its blue.
+import flake from './flake-white.webp'
 import santa from './santa.webp'
 import css from './christmas.css'
 
 const h = React.createElement
+
+// 'left: 28px; top: -13px' -> a style object
+const at = text => Object.fromEntries(text.split(';').map(rule => rule.split(':').map(part => part.trim())))
+
+// Inside the card, as in the reference picture: one gilt star on the left,
+// snowflakes down the left side and the right side, clear of the buttons and
+// of every line of text. All of them are the same white snowflake.
+const INSIDE = [['a', 'left: 15px; top: 61%; --sce-size: 14px'], ['b', 'left: 58px; bottom: 3%; --sce-size: 13px'],
+  ['c', 'right: 72px; top: 22%; --sce-size: 12px'], ['d', 'right: 48px; top: 29%; --sce-size: 10px'], ['e', 'right: 12px; top: 48%; --sce-size: 14px'],
+  ['f', 'right: 28px; top: 59%; --sce-size: 12px'], ['g', 'right: 3px; top: 59%; --sce-size: 11px'], ['h', 'right: 3px; bottom: 6%; --sce-size: 13px']]
+const STARS = [['a', 'left: 12px; top: 35%; --sce-size: 9px']]
 
 // The band along the card's top edge.
 function edge() {
@@ -26,14 +38,25 @@ function edge() {
   )
 }
 
-// The part of each band that hangs below the card's edge, and the card's
-// inside decorations (star, snowflakes, corner frost, rim), are drawn inside
-// the card behind the text, so they never cover what the user types.
+// The part of each band that hangs below the card's edge is drawn inside the
+// card, behind the text, so it never covers what the user types. Then
+// snowflakes and stars along the card's sides.
 function inside() {
+  const frost = createFrost().filter(node => /-(bl|br)$/.test(node.props.className))
   return [
     h('div', { key: 'band-under', className: 'sce-xmas-band-under', style: { backgroundImage: `url("${band}")` } }),
     h('div', { key: 'band-dark-under', className: 'sce-xmas-band-under sce-xmas-band-under-dark', style: { backgroundImage: `url("${band}")` } }),
-    h('div', { key: 'inside-deco', className: 'sce-xmas-inside', style: { backgroundImage: `url("${insideDeco}")` } }),
+    h('div', { key: 'rim', className: 'sce-xmas-rim' }),
+    ...frost.map(node => {
+      const corner = node.props.className.slice(-2)
+      return h(node.type, {
+        ...node.props, key: `frost-${corner}`, className: `sce-xmas-frost sce-xmas-frost-${corner}`,
+      }, node.props.children)
+    }),
+    ...INSIDE.map(([key, position]) => h('img', {
+      key: `in-${key}`, className: 'sce-xmas-flake', src: flake, alt: '', draggable: false, style: at(position),
+    })),
+    ...STARS.map(([key, position]) => h('i', { key: `star-${key}`, className: 'sce-xmas-star', style: at(position) })),
   ]
 }
 
