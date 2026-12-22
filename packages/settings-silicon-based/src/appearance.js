@@ -67,12 +67,14 @@ function FontDownloadDialog({ download, t, onConfirm, onCancel }) {
     open: true, onClose: cancel, title: t('fontDownloadTitle'), closeLabel: t('close'), footer,
     description: t('fontDownloadSize', { name, size: FONT_DOWNLOAD_MB[download.id] ?? '' }),
   },
+  // The dialog can outlive the account menu whose submenu owns these styles.
+  h('style', null, styles + '\n' + previewCss),
   busy && h('div', { className: 'sbc-font-progress' },
+    h('p', { role: 'status', className: 'sbc-font-progress-text' }, `${t('fontDownloading')} ${percent}%`),
     h('div', {
       role: 'progressbar', 'aria-label': t('fontDownloadTitle'), 'aria-valuemin': 0,
       'aria-valuemax': 100, 'aria-valuenow': percent, 'aria-valuetext': `${percent}%`,
-    }, h('div', { className: 'sbc-font-progress-fill', style: { width: `${percent}%` } })),
-    h('p', { className: 'sbc-font-progress-text' }, `${t('fontDownloading')} ${percent}%`)),
+    }, h('div', { className: 'sbc-font-progress-fill', style: { inlineSize: `${percent}%` } }))),
   failed && h('p', { role: 'alert', className: 'sbc-font-download-error' }, t('fontDownloadFailed')))
 }
 

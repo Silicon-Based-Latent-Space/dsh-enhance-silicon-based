@@ -2,7 +2,7 @@
  * settings 插件测试:外观菜单与面板注册、配置页模型选择、统一偏好持久化、自动审查确认。
  * 运行:node --test scripts/settings.test.mjs
   *
- * 用例索引（34，供快速定位）：
+ * 用例索引（35，供快速定位）：
  *   1. 外观二级仅显示两个分类，三级菜单连续切换并标记当前偏好
  *   2. 三级菜单靠右展开，底部上移，右侧放不下时使用单页以免遮住账户菜单
  *   3. 外观只插入设置和反馈之间，子菜单和未知操作不会触发退出登录
@@ -37,6 +37,7 @@
  *  32. 「关闭[自动审查]确认弹窗」开启后，composer 直接提交自动审查且完全权限仍需确认
  *  33. 菜单支持方向键、Home、End 和 Esc，打开时聚焦当前权限
  *  34. 「关闭[自动审查]确认弹窗」开启后，/permission 自动确认自动审查，完全权限仍需确认
+ *  35. 字体下载对话框自带上进度条样式，进度条沿用 DSH 的轨道与填充 token
  */
 import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -1808,5 +1809,26 @@ test('「关闭[自动审查]确认弹窗」开启后，/permission 自动确认
   off.runtime.render(offOverlay.component, { popup: offOverlay.options.inject('s1').popup })
   assert.deepEqual(off.popupCalls, [])
   assert.equal(off.popup.state.getSnapshot().acknowledged, false)
+})
+}
+
+{
+test('字体下载对话框自带上进度条样式，进度条沿用 DSH 的轨道与填充 token', () => {
+  const source = readFileSync(new URL('../packages/settings-silicon-based/src/appearance.js', import.meta.url), 'utf8')
+  assert.equal((source.match(/h\('style', null, styles \+ '\\n' \+ previewCss\)/g) ?? []).length, 2,
+    '外观菜单与字体下载对话框都应注入外观样式')
+  assert.match(source, /sbc-font-progress-fill[^\n]*inlineSize/)
+
+  const css = readFileSync(new URL('../packages/settings-silicon-based/src/appearance.css', import.meta.url), 'utf8')
+  const track = css.slice(css.indexOf(".sbc-font-progress > [role='progressbar']"), css.indexOf('.sbc-font-progress-fill'))
+  assert.match(track, /height: 4px/)
+  assert.match(track, /border-radius: 999px/)
+  assert.match(track, /corner-shape: round/)
+  assert.match(track, /background: var\(--dsw-alias-border-l3\)/)
+
+  const fill = css.slice(css.indexOf('.sbc-font-progress-fill'), css.indexOf('.sbc-font-progress-text'))
+  assert.match(fill, /background: var\(--dsw-alias-state-business-primary\)/)
+  assert.match(fill, /transition: inline-size/)
+  assert.match(fill, /corner-shape: round/)
 })
 }

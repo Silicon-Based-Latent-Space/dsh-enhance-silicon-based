@@ -81,22 +81,28 @@
   gap: 8px;
 }
 .sbc-font-progress > [role='progressbar'] {
+  position: relative;
   height: 4px;
+  width: 100%;
   overflow: hidden;
   border-radius: 999px;
   corner-shape: round;
-  background: var(--dsw-alias-bg-module-platform);
+  background: var(--dsw-alias-border-l3);
 }
 .sbc-font-progress-fill {
+  display: block;
   height: 100%;
-  background: var(--dsw-alias-brand-primary);
-  transition: width 120ms linear;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--dsw-alias-state-business-primary);
+  transition: inline-size 0.2s ease-out;
 }
 .sbc-font-progress-text {
   margin: 0;
-  font-size: 12px;
-  line-height: 18px;
   color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
 }
 @media (prefers-reduced-motion: reduce) {
   .sbc-font-progress-fill { transition: none; }
