@@ -1,6 +1,6 @@
 {
   "name": "settings-silicon-based",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "DSH 硅基配置，集中管理已接入插件的设置。",
   "license": "MIT",
   "repository": {

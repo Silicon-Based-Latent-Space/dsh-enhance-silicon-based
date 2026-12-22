@@ -1,6 +1,6 @@
 {
   "name": "composer-predict-silicon-based",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "[硅基]输入预测，在助手回复后预测下一条消息，按 Tab 填入草稿。",
   "license": "MIT",
   "repository": {
