@@ -130,7 +130,7 @@ Each `packages/<name>/` directory is a complete DSH bundle with its own `package
 
 ## Development
 
-Building Generative UI requires Node.js 20 or newer. The prebuilt client includes the rendering engine and needs no separate Mermaid installation. Use Node.js 24 for Rewind tests with built-in `node:sqlite`. In the DSH desktop environment, run `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/rewind.test.mjs scripts/subagents.test.mjs` to exercise installed host modules in temporary directories.
+Node.js 20 or newer is required:
 
 ```sh
 npm ci
@@ -138,21 +138,13 @@ npm run build
 npm test
 ```
 
-Run `npm run dev` to rebuild clients as you edit each plugin’s `src/` directory. Commit the generated `client.js` with your changes.
+Use `npm run dev` to rebuild clients as you edit each plugin’s `src/` directory, and include the generated `client.js` in the commit.
 
-The prompt optimizer ships a deterministic 28-draft evaluation set (vague, already clear, code, constraints, missing input, long drafts and prompt injection):
-
-```sh
-node scripts/prompt-optimizer-eval.mjs list
-node scripts/prompt-optimizer-eval.mjs dump > eval-input.json
-node scripts/prompt-optimizer-eval.mjs score results.json
-```
-
-`results.json` is either `[{ "id": "...", "output": "..." }]` or `{ "<id>": "..." }`. The evaluator does not call a model: use `dump` to export the drafts, rewrite them with the real optimizer model, fill in `output`, then run `score`.
+The prompt optimizer ships a 28-draft evaluation set with `list`, `dump` and `score` subcommands (`node scripts/prompt-optimizer-eval.mjs <list|dump|score>`). The script does not call a model: `dump` exports the drafts, fill `output` with the real model’s rewrites, then run `score`.
 
 ### Register plugin settings
 
-DSH Silicon-based settings renders the entire page. In `apply(ctx)`, register your preference store and setters through the optional service. See the [integration guide](docs/settings.md) for examples.
+In `apply(ctx)`, register your preference store and setters through the optional `siliconSettings` service; DSH Silicon-based settings renders the whole page. See the [integration guide](docs/settings.md).
 
 ```js
 ctx.inject(['siliconSettings'], child => {
@@ -164,7 +156,7 @@ ctx.inject(['siliconSettings'], child => {
 })
 ```
 
-Use `registerTab` for a dedicated tab and `form` with `switches` for host settings. `child.effect` removes registrations on unload. The settings plugin now rejects custom `Content` components. Update the settings plugin and its contributors together.
+Use `registerTab` for a dedicated tab and `form` with `switches` for host settings; `child.effect` removes registrations on unload.
 
 ## Acknowledgements · Open-source projects
 

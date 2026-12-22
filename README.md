@@ -130,7 +130,7 @@ dsh-enhance-silicon-based/
 
 ## 开发
 
-构建生成式 UI 需要 Node.js 20 或更高版本。客户端已内置绘图引擎，安装构建好的插件无需单独安装 Mermaid。回溯测试使用内置 `node:sqlite`，建议使用 Node.js 24。在 DSH 桌面版提供的环境中可额外运行 `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/rewind.test.mjs scripts/subagents.test.mjs`，用临时目录验证实际宿主模块。
+需要 Node.js 20 或更高版本：
 
 ```sh
 npm ci
@@ -138,21 +138,13 @@ npm run build
 npm test
 ```
 
-修改各插件 `src/` 下的客户端源码时，可用 `npm run dev` 自动构建。提交时请带上生成的 `client.js`。
+修改各插件 `src/` 下的客户端源码时可用 `npm run dev` 自动构建，提交时带上生成的 `client.js`。
 
-提示词优化带有一组 28 条草稿的确定性评测（模糊、已清晰、代码、约束、缺信息、长草稿和注入）：
-
-```sh
-node scripts/prompt-optimizer-eval.mjs list
-node scripts/prompt-optimizer-eval.mjs dump > eval-input.json
-node scripts/prompt-optimizer-eval.mjs score results.json
-```
-
-`results.json` 是 `[{ "id": "...", "output": "..." }]` 或 `{ "<id>": "..." }`。评测脚本不调用模型：先用 `dump` 导出草稿，让真实的优化模型改写后填入 `output`，再运行 `score`。
+提示词优化带一组 28 条草稿的评测，子命令为 `list`、`dump` 和 `score`（`node scripts/prompt-optimizer-eval.mjs <list|dump|score>`）。脚本不调用模型：`dump` 导出草稿，真实模型改写后填入 `output` 再 `score`。
 
 ### 注册插件设置
 
-「DSH 硅基配置」统一渲染设置行、开关和菜单。业务插件在 `apply(ctx)` 中接入自己的状态和写入方法，详见[配置接入指南](docs/settings.md)。
+业务插件在 `apply(ctx)` 中通过可选的 `siliconSettings` 服务注册状态和写入方法，设置页由「DSH 硅基配置」统一绘制，详见[配置接入指南](docs/settings.md)。
 
 ```js
 ctx.inject(['siliconSettings'], child => {
@@ -164,7 +156,7 @@ ctx.inject(['siliconSettings'], child => {
 })
 ```
 
-独立标签页使用 `registerTab`，宿主开关可用 `form` 配合 `switches`。`child.effect` 在卸载时移除注册。整个页面由配置插件绘制，旧的 `Content` 自绘入口已移除。请一并更新配置插件和接入插件。
+独立标签页用 `registerTab`，宿主开关用 `form` 配合 `switches`；`child.effect` 在卸载时移除注册。
 
 ## 鸣谢·开源项目
 
