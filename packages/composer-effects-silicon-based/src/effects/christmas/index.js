@@ -30,12 +30,14 @@ const INSIDE = [['a', 'left: 5px; top: 30%; --sce-size: 11px'], ['b', 'left: 12p
 const STARS = [['a', 'left: 6px; top: 19%; --sce-size: 8px'], ['b', 'left: 15px; top: 37%; --sce-size: 6px'], ['c', 'right: 16px; top: 20%; --sce-size: 7px'], ['d', 'right: 8px; top: 38%; --sce-size: 6px']]
 
 function edge() {
+  const drift = { backgroundImage: `url("${snow}")` }
   return h(
     'div',
     { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
     h('div', { key: 'halo', className: 'sce-xmas-halo' }),
-    h('div', { key: 'snow', className: 'sce-xmas-snow', style: { backgroundImage: `url("${snow}")` } }),
+    h('div', { key: 'snow', className: 'sce-xmas-snow', style: drift }),
     h('div', { key: 'ribbon', className: 'sce-xmas-ribbon', style: { backgroundImage: `url("${ribbon}")` } }),
+    h('div', { key: 'snow-front', className: 'sce-xmas-snow sce-xmas-snow-front', style: drift }),
     TUFTS.map(([key, position]) => h('img', {
       key: `tuft-${key}`, className: `sce-xmas-tuft sce-xmas-tuft-${key}`, src: tuft, alt: '', draggable: false, style: at(position),
     })),
