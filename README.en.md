@@ -160,9 +160,9 @@ This project uses or redistributes the following open-source projects:
 
 Font licenses: [Source Han Serif](./packages/settings-silicon-based/assets/SourceHanSerif-LICENSE.txt) and [LXGW WenKai](./packages/settings-silicon-based/assets/LXGWWenKai-LICENSE.txt). Other projects use the licenses in their repositories.
 
-## Thanks
+## Special thanks
 
-- [Y1X1n](https://github.com/Y1X1n): donated a large number of tokens for this project’s development.
+- [Y1X1n](https://github.com/Y1X1n): provided a large amount of token support for this project’s development.
 
 ## License
 
