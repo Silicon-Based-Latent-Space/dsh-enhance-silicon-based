@@ -40,7 +40,7 @@
   -webkit-mask-composite: source-in;
   /* Down to a little below the card's edge; the rest is drawn inside the
      card, behind the text. */
-  clip-path: inset(0 0 55.2% 0);
+  clip-path: inset(0 0 60.5% 0);
   animation: sce-fade 1.4s ease-out both;
 }
 
@@ -64,7 +64,7 @@
   mask-image: var(--sce-band-theme), linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
   mask-composite: intersect;
   -webkit-mask-composite: source-in;
-  clip-path: inset(40% 0 0 0);
+  clip-path: inset(39% 0 0 0);
 }
 
 .sce-xmas-band-under-dark {
