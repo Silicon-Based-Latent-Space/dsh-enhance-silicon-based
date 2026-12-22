@@ -363,27 +363,44 @@ var client = (() => {
   animation: sce-fade 1.4s ease-out both;
 }
 
-/* Frost in the two bottom corners, drawn like the frost of the snow effect. */
+/* Ice ferns in the two bottom corners, drawn for Christmas alone: slender
+   fronds with paired barbs and a scatter of ice specks. */
 .sce-xmas-frost {
   position: absolute;
-  display: block;
-  fill: var(--sce-frost);
-  background: radial-gradient(ellipse 70% 90% at 0 0, color-mix(in srgb, var(--sce-frost) 34%, transparent), transparent);
-  mask-image: radial-gradient(ellipse 100% 100% at 0 0, #000 8%, #0008 47%, transparent);
+  width: 150px;
+  height: 100px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--sce-frost);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .85;
+  animation: sce-fade 1.6s ease-out .4s both;
 }
 
 .sce-xmas-frost-bl {
   left: 0;
   bottom: 0;
-  transform: scaleY(-1);
-  opacity: .7;
 }
 
 .sce-xmas-frost-br {
   right: 0;
   bottom: 0;
-  transform: scale(-1);
-  opacity: .5;
+  transform: scaleX(-1);
+}
+
+.sce-xmas-frost .frond {
+  stroke-width: 1.5;
+}
+
+.sce-xmas-frost .barb {
+  stroke-width: .9;
+  opacity: .85;
+}
+
+.sce-xmas-frost .speck {
+  stroke-width: 2.2;
+  opacity: .8;
 }
 
 @keyframes sce-xmas-star-twinkle {
@@ -502,6 +519,49 @@ var client = (() => {
     ["h", "right: 3px; bottom: 6%; --sce-size: 13px"]
   ];
   var STARS = [["a", "left: 12px; top: 35%; --sce-size: 9px"]];
+  function frostFern(seed) {
+    const rnd = seededRandom(seed);
+    const p = (x, y) => `${round(x, 1)} ${round(y, 1)}`;
+    const ox = 3, oy = 97;
+    let fronds = "";
+    let barbs = "";
+    let specks = "";
+    for (let i = 0; i < 6; i++) {
+      const a = (-86 + i * 16.5 + rnd() * 5) * Math.PI / 180;
+      const len = 38 + rnd() * 38 + i * 4;
+      const dx = Math.cos(a), dy = Math.sin(a);
+      const bend = (rnd() - 0.5) * 10;
+      const mx = ox + dx * len * 0.55 - dy * bend, my = oy + dy * len * 0.55 + dx * bend;
+      const tx = ox + dx * len, ty = oy + dy * len;
+      fronds += `M${p(ox, oy)}Q${p(mx, my)} ${p(tx, ty)}`;
+      for (const side of [-1, 1]) {
+        for (let d = 9 + rnd() * 4; d < len - 5; d += 6 + rnd() * 3) {
+          const k = d / len;
+          const px = ox + dx * d - dy * bend * 4 * k * (1 - k);
+          const py = oy + dy * d + dx * bend * 4 * k * (1 - k);
+          const bl = (len - d) * 0.42;
+          const ba = a + side * (0.72 + rnd() * 0.18);
+          barbs += `M${p(px, py)}L${p(px + Math.cos(ba) * bl, py + Math.sin(ba) * bl)}`;
+        }
+      }
+    }
+    for (let i = 0; i < 14; i++) {
+      const a = (-88 + rnd() * 88) * Math.PI / 180;
+      const r = 12 + rnd() * rnd() * 80;
+      specks += `M${p(ox + Math.cos(a) * r, oy + Math.sin(a) * r)}h.01`;
+    }
+    return { fronds, barbs, specks };
+  }
+  function frostCorner(corner) {
+    const f = frostFern(corner === "bl" ? 15730033 : 15730034);
+    return h5(
+      "svg",
+      { key: `frost-${corner}`, className: `sce-xmas-frost sce-xmas-frost-${corner}`, viewBox: "0 0 150 100", "aria-hidden": "true" },
+      h5("path", { className: "frond", d: f.fronds }),
+      h5("path", { className: "barb", d: f.barbs }),
+      h5("path", { className: "speck", d: f.specks })
+    );
+  }
   function edge() {
     return h5(
       "div",
@@ -511,19 +571,12 @@ var client = (() => {
     );
   }
   function inside() {
-    const frost = createFrost().filter((node) => /-(bl|br)$/.test(node.props.className));
     return [
       h5("div", { key: "band-under", className: "sce-xmas-band-under", style: { backgroundImage: `url("${band_default}")` } }),
       h5("div", { key: "band-dark-under", className: "sce-xmas-band-under sce-xmas-band-under-dark", style: { backgroundImage: `url("${band_default}")` } }),
       h5("div", { key: "rim", className: "sce-xmas-rim" }),
-      ...frost.map((node) => {
-        const corner = node.props.className.slice(-2);
-        return h5(node.type, {
-          ...node.props,
-          key: `frost-${corner}`,
-          className: `sce-xmas-frost sce-xmas-frost-${corner}`
-        }, node.props.children);
-      }),
+      frostCorner("bl"),
+      frostCorner("br"),
       ...INSIDE.map(([key, position]) => h5("img", {
         key: `in-${key}`,
         className: "sce-xmas-flake",

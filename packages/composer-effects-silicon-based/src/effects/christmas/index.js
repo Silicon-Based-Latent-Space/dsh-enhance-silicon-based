@@ -1,6 +1,5 @@
 import React from 'react'
 import { range, round, seededRandom } from '../particles.js'
-import { createFrost } from '../snow-frost/frost.js'
 import holidayCss from '../holiday.css'
 // The top band is cut from the reference picture: snow resting on the edge, a
 // red and green satin ribbon waving along it, holly at the right, stars,
@@ -28,6 +27,54 @@ const INSIDE = [['a', 'left: 15px; top: 61%; --sce-size: 14px'], ['b', 'left: 58
   ['f', 'right: 28px; top: 59%; --sce-size: 12px'], ['g', 'right: 3px; top: 59%; --sce-size: 11px'], ['h', 'right: 3px; bottom: 6%; --sce-size: 13px']]
 const STARS = [['a', 'left: 12px; top: 35%; --sce-size: 9px']]
 
+// A frost fern of our own for the card's bottom corners: a corner rosette of
+// slender ice fronds, each feathered with paired barbs that shorten towards
+// the tip, and a scatter of tiny ice specks.
+function frostFern(seed) {
+  const rnd = seededRandom(seed)
+  const p = (x, y) => `${round(x, 1)} ${round(y, 1)}`
+  const ox = 3, oy = 97
+  let fronds = ''
+  let barbs = ''
+  let specks = ''
+  for (let i = 0; i < 6; i++) {
+    const a = (-86 + i * 16.5 + rnd() * 5) * Math.PI / 180
+    const len = 38 + rnd() * 38 + i * 4
+    const dx = Math.cos(a), dy = Math.sin(a)
+    const bend = (rnd() - .5) * 10
+    const mx = ox + dx * len * .55 - dy * bend, my = oy + dy * len * .55 + dx * bend
+    const tx = ox + dx * len, ty = oy + dy * len
+    fronds += `M${p(ox, oy)}Q${p(mx, my)} ${p(tx, ty)}`
+    for (const side of [-1, 1]) {
+      for (let d = 9 + rnd() * 4; d < len - 5; d += 6 + rnd() * 3) {
+        const k = d / len
+        const px = ox + dx * d - dy * bend * 4 * k * (1 - k)
+        const py = oy + dy * d + dx * bend * 4 * k * (1 - k)
+        const bl = (len - d) * .42
+        const ba = a + side * (0.72 + rnd() * .18)
+        barbs += `M${p(px, py)}L${p(px + Math.cos(ba) * bl, py + Math.sin(ba) * bl)}`
+      }
+    }
+  }
+  for (let i = 0; i < 14; i++) {
+    const a = (-88 + rnd() * 88) * Math.PI / 180
+    const r = 12 + rnd() * rnd() * 80
+    specks += `M${p(ox + Math.cos(a) * r, oy + Math.sin(a) * r)}h.01`
+  }
+  return { fronds, barbs, specks }
+}
+
+function frostCorner(corner) {
+  const f = frostFern(corner === 'bl' ? 0xf00571 : 0xf00572)
+  return h(
+    'svg',
+    { key: `frost-${corner}`, className: `sce-xmas-frost sce-xmas-frost-${corner}`, viewBox: '0 0 150 100', 'aria-hidden': 'true' },
+    h('path', { className: 'frond', d: f.fronds }),
+    h('path', { className: 'barb', d: f.barbs }),
+    h('path', { className: 'speck', d: f.specks }),
+  )
+}
+
 // The band along the card's top edge.
 function edge() {
   return h(
@@ -42,17 +89,12 @@ function edge() {
 // card, behind the text, so it never covers what the user types. Then
 // snowflakes and stars along the card's sides.
 function inside() {
-  const frost = createFrost().filter(node => /-(bl|br)$/.test(node.props.className))
   return [
     h('div', { key: 'band-under', className: 'sce-xmas-band-under', style: { backgroundImage: `url("${band}")` } }),
     h('div', { key: 'band-dark-under', className: 'sce-xmas-band-under sce-xmas-band-under-dark', style: { backgroundImage: `url("${band}")` } }),
     h('div', { key: 'rim', className: 'sce-xmas-rim' }),
-    ...frost.map(node => {
-      const corner = node.props.className.slice(-2)
-      return h(node.type, {
-        ...node.props, key: `frost-${corner}`, className: `sce-xmas-frost sce-xmas-frost-${corner}`,
-      }, node.props.children)
-    }),
+    frostCorner('bl'),
+    frostCorner('br'),
     ...INSIDE.map(([key, position]) => h('img', {
       key: `in-${key}`, className: 'sce-xmas-flake', src: flake, alt: '', draggable: false, style: at(position),
     })),
