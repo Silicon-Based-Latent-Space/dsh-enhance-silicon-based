@@ -1,0 +1,4 @@
+- insert:
+    - id: gen-ui-silicon-based
+      name: 'gen-ui-silicon-based'
+      disabled: true

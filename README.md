@@ -21,7 +21,7 @@
 | 插件 | 功能 |
 | --- | --- |
 | ⏪ [回溯](./packages/rewind-silicon-based/) | 从指定消息回溯对话，可同时恢复文件。**撤销的消息将永久删除。** |
-| 📊 [Mermaid](./packages/mermaid-silicon-based/) | 离线渲染 AI 回复中的图表，支持缩放、查看源码和导出 SVG、PNG。 |
+| 📊 [\[硅基\]生成式 UI](./packages/gen-ui-silicon-based/) | 以结构化排版、数据图表与 Mermaid 呈现模型回复，支持源码查看、放大预览和 SVG、PNG 导出。 |
 | 🎛️ [模型选择器](./packages/model-picker-silicon-based/) | 跨供应商搜索和切换模型，自动匹配模型图标。 |
 | 🐳 [更好的子智能体](./packages/subagents-silicon-based/) | 在侧栏「子智能体」中管理运行限制、默认模型和授权清单，创建可重复委派的自定义子智能体。 |
 | ✨ [提示词优化](./packages/prompt-optimizer-silicon-based/) | 点击发送按钮左侧的魔法棒，把输入框里的提示词改写得更清晰。 |
@@ -48,7 +48,7 @@
 
 ## 界面预览
 
-| Mermaid · 对话内图表 |
+| 生成式 UI · 对话内图表 |
 | :---: |
 | <img src="./assets/mermaid.png" alt="浅色主题下，对话与本地绘图线程的 Mermaid 时序图，上方可切换源码、复制、导出和放大预览" width="800" /> |
 
@@ -63,7 +63,7 @@
 ## 兼容性
 
 - 回溯仅适配 DSH `0.3.0-rc.4`，依赖该版本内部的会话释放机制。无法确认写锁或会话状态时会阻止回溯对话。
-- Mermaid、提示词优化和更好的子智能体需要 DeepSeek Harness `^0.3.0-rc.4`，配置插件需要 `^0.3.0-rc.3`，其余插件支持 `^0.3.0-rc.2`。
+- 生成式 UI、提示词优化和更好的子智能体需要 DeepSeek Harness `^0.3.0-rc.4`，配置插件需要 `^0.3.0-rc.3`，其余插件支持 `^0.3.0-rc.2`。
 - 仅面向 DSH 的 Web 界面（包括桌面应用中的 Web 界面）。
 
 ## 安装
@@ -78,11 +78,13 @@
    - `packages/prompt-optimizer-silicon-based`
    - `packages/composer-effects-silicon-based`
    - `packages/settings-silicon-based`
-   - `packages/mermaid-silicon-based`
+   - `packages/gen-ui-silicon-based`
 2. **插件安装后默认关闭**，不会立即生效。到 **Plugins** 页按需开启要用的插件即可——每个包都有独立的开关。先装好、再按需逐个开启，就不会一安装就与其他插件起冲突。
 3. 刷新界面，即可看到各包独立的名称和说明。
 
 如果从 Git 地址直接安装，每个包要指向仓库内的对应子目录，并固定到完整提交；安装仓库根目录不会得到任何插件。
+
+从旧版 Mermaid 插件升级时，请先停用 `mermaid-silicon-based`，再安装并启用「[硅基]生成式 UI」，避免两个插件同时接管 `mermaid` 代码块；新插件不会自动修改旧插件实例。新插件不读取旧插件的显示偏好和 Host 配置（旧存储键和旧配置文件保留不删除），首次加载使用默认值，需要重新选择图表显示偏好。
 
 ## 使用子智能体
 
@@ -100,9 +102,11 @@
 - 回溯插件从启用检查点起，在当前 DSH 配置目录下的 `rewind-silicon-based` 中保存本地 SQLite 快照。快照可能包含敏感文本。仅支持当前工作区内通过 DSH 文件工具写入、编辑、移动或删除的普通 UTF-8 文件，单文件不超过 4 MiB。命令行、外部编辑、符号链接、远程文件和二进制文件不在恢复范围内。检查点过期或记录不完整时无法恢复相应区间。
 - 删除仅支持使用绝对路径的本地 JSONL 存储（含 Zstd 压缩）。插件逐个移除会话日志，并尝试清理锁文件和空目录。遇到未知文件、符号链接、其他实例的写锁或无法确认活动状态时会停止。
 - DSH 尚未提供正式删除接口。其他窗口、内存中的会话和搜索索引可能暂时保留旧内容。若删除结果未知，请先刷新列表核对。
-- 模型选择器的供应商栏宽度和图标开关、环境氛围的选择、左下角菜单的「DSH 硅基菜单 / 原版菜单」选择和 Mermaid 显示偏好保存在浏览器 `localStorage`。
+- 模型选择器的供应商栏宽度和图标开关、环境氛围的选择、左下角菜单的「DSH 硅基菜单 / 原版菜单」选择和「生成式 UI」的 Mermaid 显示偏好保存在浏览器 `localStorage` 与 `~/.dsh/silicon-based/settings-silicon-based/config-gen-ui-silicon-based.json`。旧版 Mermaid 的 `dsh.silicon-based.mermaid.settings` 和 `config-mermaid-silicon-based.json` 不再读取，可手动删除。
 - 「DSH 硅基配置 → 通用 → 自动审查」中的「关闭[自动审查]确认弹窗」开关默认关闭，偏好由「DSH 硅基配置」统一持久化。启用后，从访问模式菜单或 `/permission` 切换到自动审查会直接生效，不再显示实验风险确认；完全权限的确认不受影响。
-- Mermaid 13 在本地 Web Worker 中生成静态 SVG，禁用交互链接与外部图片。单图上限为 50,000 个 UTF-16 代码单元、500 个节点、600 条边，超限或绘制超过 10 秒时回退至源码。图表主题以插件设置为准。
+- 生成式 UI 内置的 Mermaid 13 在本地 Web Worker 中生成静态 SVG，禁用交互链接与外部图片。单图上限为 50,000 个 UTF-16 代码单元、500 个节点、600 条边，超限或绘制超过 10 秒时回退至源码。图表主题以插件设置为准。
+- 「OpenUI 自动排版」开关开启后，模型可以在回复中输出 `openui` 代码块，由插件在本地渲染为结构化排版、表格和数值图表（52 个组件，AntV G2 绘图），不影响 Mermaid 代码块。图片和 YouTube 默认只显示说明卡，点击后才向第三方发起请求；OpenUI 内的按钮只能修改当前视图、填入输入草稿（不会自动发送）或由点击打开 http(s) 链接；HTML 视图在禁用脚本和网络的沙箱 iframe 中显示。无法解析或超出限制的程序回退为源码。
+- 已完成回复的操作行提供「排版这条回复」入口：点击后只把这一条回复发送给所选模型重新排版，结果通过校验后显示在回复下方，可随时收起，原消息不会被改写，也不会自动重试。默认跟随当前会话模型，可在「DSH 硅基配置 → 生成式 UI → 手动排版模型」中指定其他模型。
 - 模型选择器会替换 DSH 自带的模型菜单。需要使用原生菜单中的 Agent Team 设置或其他插件添加的菜单项时，请先停用模型选择器。
 - 更好的子智能体替换官方设置页，沿用 `subagent` 和 `subagent-model-selection-settings` 配置。模板独立持久化到 `~/.dsh/silicon-based/config-subagents-silicon-based.json`，不依赖「DSH 硅基配置」是否启用；旧版 `storages/silicon_subagents.json` 会在首次加载时一次性迁入。停用后如官方页面未恢复，请刷新或重启 DSH。
 - 插件接管内置 Standard、Cordis 和 PTC 预设已开放的委派、模型发现和控制工具。Chat、Minimal 和第三方预设保持原样。会话内的浏览、停止、续聊和后台执行仍由 DSH 提供。PTC 工具查询依赖 DSH 0.3.0-rc.4 的内部接口，升级时需复验。
@@ -120,7 +124,7 @@ dsh-enhance-silicon-based/
 │   ├── subagents-silicon-based/        [硅基]更好的子智能体
 │   ├── prompt-optimizer-silicon-based/ [硅基]提示词优化
 │   ├── settings-silicon-based/         DSH 硅基配置
-│   ├── mermaid-silicon-based/          [硅基]Mermaid
+│   ├── gen-ui-silicon-based/           生成式 UI
 │   └── composer-effects-silicon-based/ [硅基]氛围
 └── scripts/              客户端构建与各插件的测试
 ```
@@ -129,7 +133,7 @@ dsh-enhance-silicon-based/
 
 ## 开发
 
-构建 Mermaid 需要 Node.js 20 或更高版本。客户端已内置绘图引擎，安装构建好的插件无需单独安装 Mermaid。回溯测试使用内置 `node:sqlite`，建议使用 Node.js 24。在 DSH 桌面版提供的环境中可额外运行 `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/rewind.test.mjs scripts/subagents.test.mjs`，用临时目录验证实际宿主模块。
+构建生成式 UI 需要 Node.js 20 或更高版本。客户端已内置绘图引擎，安装构建好的插件无需单独安装 Mermaid。回溯测试使用内置 `node:sqlite`，建议使用 Node.js 24。在 DSH 桌面版提供的环境中可额外运行 `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/rewind.test.mjs scripts/subagents.test.mjs`，用临时目录验证实际宿主模块。
 
 ```sh
 npm ci

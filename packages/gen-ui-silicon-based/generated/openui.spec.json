@@ -1,0 +1,2285 @@
+{
+  "root": "Col",
+  "components": {
+    "Col": {
+      "signature": "Col(children: Node[], gap?: number, align?: \"start\" | \"center\" | \"end\" | \"stretch\")",
+      "description": "Vertical layout. Without gap it spaces blocks like an article."
+    },
+    "Row": {
+      "signature": "Row(children: Node[], gap?: number, align?: \"start\" | \"center\" | \"end\" | \"stretch\", justify?: \"start\" | \"center\" | \"end\" | \"between\", wrap?: boolean)",
+      "description": "Horizontal layout; items are vertically centered."
+    },
+    "Box": {
+      "signature": "Box(children?: Node[], direction?: \"row\" | \"col\", gap?: number, padding?: number, background?: Color, radius?: Radius, border?: boolean, width?: Length, height?: Length, flex?: number, align?: \"start\" | \"center\" | \"end\" | \"stretch\", justify?: \"start\" | \"center\" | \"end\" | \"between\", wrap?: boolean)",
+      "description": "Flex container, a column by default. radius also clips the content."
+    },
+    "Grid": {
+      "signature": "Grid(children: Node[], columns?: number, minChildWidth?: number, gap?: number)",
+      "description": "Equal columns, 1 to 12 (default 2). With minChildWidth (px), columns drop on narrow screens."
+    },
+    "Card": {
+      "signature": "Card(children: Node[], variant?: \"outline\" | \"soft\", gap?: number, padding?: number)",
+      "description": "Panel with a border; soft is a filled panel for summaries."
+    },
+    "Carousel": {
+      "signature": "Carousel(children: Node[], itemWidth?: number, gap?: number)",
+      "description": "Horizontal row that scrolls and snaps, each child an item itemWidth px wide (default 240): photos, cards, options, days."
+    },
+    "Popover": {
+      "signature": "Popover(trigger: string | Node[], content: string | Node[])",
+      "description": "Shows content in a small panel when the trigger is clicked: a definition, a source, details behind an Icon(\"info\", \"sm\"). The trigger is text or an Icon, never a Button: it is a button already."
+    },
+    "Divider": {
+      "signature": "Divider()",
+      "description": "A thin horizontal rule between blocks."
+    },
+    "Spacer": {
+      "signature": "Spacer()",
+      "description": "Fills the free space in a Row."
+    },
+    "Title": {
+      "signature": "Title(text: string, size?: \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"3xl\", color?: Color)",
+      "description": "Heading; md for a card title, lg for a section, 2xl for a big number."
+    },
+    "Text": {
+      "signature": "Text(text: string | Node[], size?: \"xs\" | \"sm\" | \"md\" | \"lg\", color?: Color, weight?: \"normal\" | \"medium\" | \"semibold\", italic?: boolean, lineThrough?: boolean, tabularNums?: boolean, maxLines?: number)",
+      "description": "Paragraph; supports **bold**, *italic*, `code` and [links](https://…). text may be a list mixing strings and inline components: [Icon(\"clock\", \"sm\"), \" 25 min · \", Badge(\"Easy\")]."
+    },
+    "Caption": {
+      "signature": "Caption(text: string, color?: Color)",
+      "description": "Small secondary text."
+    },
+    "Label": {
+      "signature": "Label(text: string)",
+      "description": "Field or group label."
+    },
+    "Badge": {
+      "signature": "Badge(text: string, color?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"purple\" | \"pink\", icon?: string)",
+      "description": "Pill tag; icon is an optional leading Icon name."
+    },
+    "Link": {
+      "signature": "Link(text: string, url: string)",
+      "description": "Opens an http(s) URL in a new tab."
+    },
+    "List": {
+      "signature": "List(items: (string | ListItem)[], marker?: \"bullet\" | \"number\" | \"none\", timeline?: boolean)",
+      "description": "timeline joins the markers with a line."
+    },
+    "ListItem": {
+      "signature": "ListItem(title: string, description?: string, marker?: string, children?: Node[])",
+      "description": "marker replaces the bullet or number, e.g. a time or an emoji."
+    },
+    "Markdown": {
+      "signature": "Markdown(text: string)",
+      "description": "Prose with headings, lists, quotes, code and tables."
+    },
+    "Quote": {
+      "signature": "Quote(text: string, cite?: string)",
+      "description": "A quotation or a callout with a side rule; cite names the source."
+    },
+    "Code": {
+      "signature": "Code(code: string, language?: string)",
+      "description": "Code block with a copy button."
+    },
+    "Math": {
+      "signature": "Math(tex: string, inline?: boolean)",
+      "description": "LaTeX formula, e.g. Math(\"E = mc^2\"); inline true to sit in a Text list."
+    },
+    "Button": {
+      "signature": "Button(label: string, action?: ActionExpression, variant?: \"solid\" | \"outline\" | \"soft\" | \"ghost\", color?: \"primary\" | \"danger\" | \"success\", size?: \"sm\" | \"md\" | \"lg\", icon?: string, disabled?: boolean, block?: boolean)",
+      "description": "icon is an optional Icon name. Without an action it fills the input draft with its label; nothing is sent automatically."
+    },
+    "IconButton": {
+      "signature": "IconButton(icon: string, action?: ActionExpression, label?: string, variant?: \"outline\" | \"ghost\" | \"solid\")",
+      "description": "Round icon-only button; label is read aloud. Needs an action."
+    },
+    "Pressable": {
+      "signature": "Pressable(children: Node[], action?: ActionExpression, selected?: boolean, padding?: number, background?: Color, radius?: Radius)",
+      "description": "Makes any content clickable, such as a tile or a swatch. Needs an action."
+    },
+    "Input": {
+      "signature": "Input(value: $binding<string | number>, label?: string, type?: \"text\" | \"number\", placeholder?: string, rules?: Rules)",
+      "description": "Text or number field; a number field stores numbers, and null when emptied."
+    },
+    "TextArea": {
+      "signature": "TextArea(value: $binding<string>, label?: string, placeholder?: string, rows?: number, rules?: Rules)",
+      "description": "Multi-line text field; rows is 2 to 20 (default 3)."
+    },
+    "Select": {
+      "signature": "Select(value: $binding<string>, options: (string | {value: string, label: string})[], label?: string, placeholder?: string, rules?: Rules)",
+      "description": "Dropdown, for long option lists."
+    },
+    "SegmentedControl": {
+      "signature": "SegmentedControl(value: $binding<string>, options: (string | {value: string, label: string})[], block?: boolean)",
+      "description": "2 to 4 short choices in a row."
+    },
+    "Slider": {
+      "signature": "Slider(value: $binding<number>, min: number, max: number, step?: number, label?: string, unit?: string, marks?: {value: number, label: string}[])",
+      "description": "Shows label and value; unit like \"%\" or \"$\" formats the value."
+    },
+    "Checkbox": {
+      "signature": "Checkbox(checked: $binding<boolean>, label: string, lineThrough?: boolean, rules?: Rules)",
+      "description": "lineThrough strikes the label when checked, for to-do lists. rules takes only required."
+    },
+    "RadioGroup": {
+      "signature": "RadioGroup(value: $binding<string>, options: (string | {value: string, label: string, description?: string})[], label?: string, variant?: \"list\" | \"pills\" | \"cards\", rules?: Rules)",
+      "description": "pills for short choices; cards for choices that need a description line."
+    },
+    "DatePicker": {
+      "signature": "DatePicker(value: $binding<string>, label?: string, min?: string, max?: string, rules?: Rules)",
+      "description": "Dates, min and max are \"YYYY-MM-DD\". rules takes only required."
+    },
+    "Timer": {
+      "signature": "Timer(seconds: $binding<number>, label?: string)",
+      "description": "Countdown with start, pause and reset. It counts the bound seconds down to 0, so other statements can react, e.g. $left == 0."
+    },
+    "Form": {
+      "signature": "Form(children: Node[])",
+      "description": "Groups fields; their values go with any @ToAssistant inside, once every field's rules pass."
+    },
+    "Image": {
+      "signature": "Image(src: string, alt: string, aspectRatio?: number, radius?: Radius, fit?: \"cover\" | \"contain\")",
+      "description": "Photo from an https URL the user or a tool gave; never invent a URL. Shows a local placeholder until the user clicks to load. aspectRatio is 0.2 to 5 (default 1.5)."
+    },
+    "Icon": {
+      "signature": "Icon(name: string, size?: \"sm\" | \"md\" | \"lg\" | \"xl\", color?: Color)",
+      "description": "Icon from the host set by name, one of: \"check\", \"circle-check\", \"list-checks\", \"info\", \"clock\", \"alarm-clock\", \"alert\", \"warning\", \"x\", \"close\", \"star\", \"sparkles\", \"globe\", \"link\", \"help\", \"heart\", \"like\", \"play\", \"pause\", \"stop\", \"download\", \"upload\", \"code\", \"trash\", \"edit\", \"search\", \"copy\", \"refresh\", \"external-link\", \"send\", \"paper-plane\", \"mail\", \"paperclip\", \"mic\", \"user\", \"users\", \"map-pin\", \"pin\", \"settings\", \"sliders\", \"sun\", \"moon\", \"monitor\", \"chevron-down\", \"chevron-left\", \"chevron-right\", \"chevron-up\", \"ellipsis\", \"plus\", \"eye\", \"eye-off\", \"list\", \"database\", \"folder\", \"terminal\", \"api\", \"puzzle\", \"target\", \"layers\", \"save\", \"camera\", \"share\", \"shield\", \"expand\", \"quote\", \"wifi\", \"keyboard\". Any other name renders nothing."
+    },
+    "Table": {
+      "signature": "Table(columns: string[], rows: any[][])",
+      "description": "Each row lists its cells in column order; a cell may be a component. Number columns align right."
+    },
+    "Chart": {
+      "signature": "Chart(type: \"bar\" | \"line\" | \"area\" | \"pie\" | \"donut\" | \"scatter\", data: Record<string, string | number>[], x?: string, series?: string[], format?: \"number\" | \"percent\", stacked?: boolean, height?: number)",
+      "description": "Rows of data; x is the category key (a number key for scatter), series the value keys (default: every number key). format applies to pie and donut only: \"percent\" shows each slice as a share of the total, \"number\" its value. stacked stacks bar and area series. height sets the plot height in px; pie and donut ignore it and size themselves."
+    },
+    "YouTube": {
+      "signature": "YouTube(video: string, title?: string)",
+      "description": "YouTube video by id or https URL. Only a video you know exists. Shows a local info card until the user clicks to load."
+    },
+    "Flashcard": {
+      "signature": "Flashcard(front: string | Node[], back: string | Node[], hint?: string)",
+      "description": "Card that flips between front and back when tapped. Put several in a Carousel or Grid."
+    },
+    "Celebration": {
+      "signature": "Celebration(when: boolean)",
+      "description": "Bursts confetti when its condition turns true, e.g. Celebration($score == 5) at the end of a quiz."
+    },
+    "Svg": {
+      "signature": "Svg(children: (Circle | Ellipse | Rect | Line | Path | Polyline | Polygon | SvgText | G)[], viewBox: string, label?: string, width?: Length, height?: Length)",
+      "description": "A drawing for decorative shapes, illustrations and simple diagrams (never flowcharts, sequence, state, class, ER or gantt charts—use Mermaid for those). Scales to its width; label says in a few words what it shows, for screen readers: always give one."
+    },
+    "Circle": {
+      "signature": "Circle(cx: number, cy: number, r: number, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number)",
+      "description": "fill defaults to the text color; with only a stroke it stays unfilled."
+    },
+    "Ellipse": {
+      "signature": "Ellipse(cx: number, cy: number, rx: number, ry: number, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number)",
+      "description": "fill defaults to the text color; with only a stroke it stays unfilled."
+    },
+    "Rect": {
+      "signature": "Rect(x: number, y: number, width: number, height: number, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number, rx?: number)",
+      "description": "rx rounds the corners; fill defaults to the text color, and with only a stroke it stays unfilled."
+    },
+    "Line": {
+      "signature": "Line(x1: number, y1: number, x2: number, y2: number, stroke?: Color, strokeWidth?: number, opacity?: number)",
+      "description": "Stroked in the text color, 2 wide, unless stroke and strokeWidth are set."
+    },
+    "Path": {
+      "signature": "Path(d: string, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number)",
+      "description": "d is SVG path data only (M, L, C, A, Z...), else nothing draws; unfilled unless fill is set."
+    },
+    "Polyline": {
+      "signature": "Polyline(points: string, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number)",
+      "description": "points like \"0,0 10,5 20,0\"."
+    },
+    "Polygon": {
+      "signature": "Polygon(points: string, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number)",
+      "description": "Closed shape; points like \"0,0 10,5 20,0\". fill defaults to the text color; with only a stroke it stays unfilled."
+    },
+    "SvgText": {
+      "signature": "SvgText(text: string, x: number, y: number, size?: number, fill?: Color, anchor?: \"start\" | \"middle\" | \"end\", weight?: \"normal\" | \"medium\" | \"semibold\")",
+      "description": "A text label at x, y; anchor sets which end sits on x."
+    },
+    "G": {
+      "signature": "G(children: (Circle | Ellipse | Rect | Line | Path | Polyline | Polygon | SvgText)[], transform?: string, opacity?: number)",
+      "description": "Group; transform like \"rotate(30 50 50)\" or \"translate(10 0)\"; one with the wrong number of arguments is dropped."
+    },
+    "HtmlView": {
+      "signature": "HtmlView(html: string, height?: number, title?: string)",
+      "description": "Static sandboxed HTML/CSS view; scripts, forms, navigation and network are blocked. The view is 200px tall unless height (80 to 1200) is set, so pass a height close to the content height."
+    }
+  },
+  "componentGroups": [
+    {
+      "name": "Layout",
+      "components": [
+        "Col",
+        "Row",
+        "Box",
+        "Grid",
+        "Card",
+        "Carousel",
+        "Popover",
+        "Divider",
+        "Spacer"
+      ],
+      "notes": [
+        "- gap and padding count 4px steps, so 4 means 16px and 8 means 32px; leave Card padding out to keep its default. Length is a positive px number or a simple percentage like \"50%\". Radius is \"sm\", \"md\", \"lg\", \"xl\", \"full\" or a non-negative px number up to 64.",
+        "- Color is one of \"ink\", \"muted\", \"faint\", \"surface\", \"info\", \"success\", \"warning\", \"danger\", \"purple\", \"pink\", \"chart1\" to \"chart6\". As a background, status colors are soft tints."
+      ]
+    },
+    {
+      "name": "Text",
+      "components": [
+        "Title",
+        "Text",
+        "Caption",
+        "Label",
+        "Badge",
+        "Link",
+        "List",
+        "ListItem",
+        "Markdown",
+        "Quote",
+        "Code",
+        "Math"
+      ]
+    },
+    {
+      "name": "Inputs",
+      "components": [
+        "Button",
+        "IconButton",
+        "Pressable",
+        "Input",
+        "TextArea",
+        "Select",
+        "SegmentedControl",
+        "Slider",
+        "Checkbox",
+        "RadioGroup",
+        "DatePicker",
+        "Timer",
+        "Form"
+      ],
+      "notes": [
+        "- An input's first argument is its value, usually a $variable that other statements read.",
+        "- Every input either changes something shown on the page, or sits in a Form whose Button uses @ToAssistant to fill the input draft with a short first-person message; nothing is sent automatically. No dead inputs.",
+        "- In a Form, a field's last argument rules is checked before a draft is filled, and an error shows under the field. Rules is {required?, min?, max?, minLength?, maxLength?, email?, url?, numeric?, pattern?}: Input($email, \"Email\", \"text\", null, {required: true, email: true})."
+      ]
+    },
+    {
+      "name": "Media and data",
+      "components": [
+        "Image",
+        "Icon",
+        "Table",
+        "Chart",
+        "YouTube"
+      ]
+    },
+    {
+      "name": "Play",
+      "components": [
+        "Flashcard",
+        "Celebration"
+      ]
+    },
+    {
+      "name": "Drawing",
+      "components": [
+        "Svg",
+        "G",
+        "Circle",
+        "Ellipse",
+        "Rect",
+        "Line",
+        "Path",
+        "Polyline",
+        "Polygon",
+        "SvgText",
+        "HtmlView"
+      ]
+    }
+  ],
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Col": {
+        "$ref": "#/$defs/Col"
+      },
+      "Row": {
+        "$ref": "#/$defs/Row"
+      },
+      "Box": {
+        "$ref": "#/$defs/Box"
+      },
+      "Grid": {
+        "$ref": "#/$defs/Grid"
+      },
+      "Card": {
+        "$ref": "#/$defs/Card"
+      },
+      "Carousel": {
+        "$ref": "#/$defs/Carousel"
+      },
+      "Popover": {
+        "$ref": "#/$defs/Popover"
+      },
+      "Divider": {
+        "$ref": "#/$defs/Divider"
+      },
+      "Spacer": {
+        "$ref": "#/$defs/Spacer"
+      },
+      "Title": {
+        "$ref": "#/$defs/Title"
+      },
+      "Text": {
+        "$ref": "#/$defs/Text"
+      },
+      "Caption": {
+        "$ref": "#/$defs/Caption"
+      },
+      "Label": {
+        "$ref": "#/$defs/Label"
+      },
+      "Badge": {
+        "$ref": "#/$defs/Badge"
+      },
+      "Link": {
+        "$ref": "#/$defs/Link"
+      },
+      "List": {
+        "$ref": "#/$defs/List"
+      },
+      "ListItem": {
+        "$ref": "#/$defs/ListItem"
+      },
+      "Markdown": {
+        "$ref": "#/$defs/Markdown"
+      },
+      "Quote": {
+        "$ref": "#/$defs/Quote"
+      },
+      "Code": {
+        "$ref": "#/$defs/Code"
+      },
+      "Math": {
+        "$ref": "#/$defs/Math"
+      },
+      "Button": {
+        "$ref": "#/$defs/Button"
+      },
+      "IconButton": {
+        "$ref": "#/$defs/IconButton"
+      },
+      "Pressable": {
+        "$ref": "#/$defs/Pressable"
+      },
+      "Input": {
+        "$ref": "#/$defs/Input"
+      },
+      "TextArea": {
+        "$ref": "#/$defs/TextArea"
+      },
+      "Select": {
+        "$ref": "#/$defs/Select"
+      },
+      "SegmentedControl": {
+        "$ref": "#/$defs/SegmentedControl"
+      },
+      "Slider": {
+        "$ref": "#/$defs/Slider"
+      },
+      "Checkbox": {
+        "$ref": "#/$defs/Checkbox"
+      },
+      "RadioGroup": {
+        "$ref": "#/$defs/RadioGroup"
+      },
+      "DatePicker": {
+        "$ref": "#/$defs/DatePicker"
+      },
+      "Timer": {
+        "$ref": "#/$defs/Timer"
+      },
+      "Form": {
+        "$ref": "#/$defs/Form"
+      },
+      "Image": {
+        "$ref": "#/$defs/Image"
+      },
+      "Icon": {
+        "$ref": "#/$defs/Icon"
+      },
+      "Table": {
+        "$ref": "#/$defs/Table"
+      },
+      "Chart": {
+        "$ref": "#/$defs/Chart"
+      },
+      "YouTube": {
+        "$ref": "#/$defs/YouTube"
+      },
+      "Flashcard": {
+        "$ref": "#/$defs/Flashcard"
+      },
+      "Celebration": {
+        "$ref": "#/$defs/Celebration"
+      },
+      "Svg": {
+        "$ref": "#/$defs/Svg"
+      },
+      "Circle": {
+        "$ref": "#/$defs/Circle"
+      },
+      "Ellipse": {
+        "$ref": "#/$defs/Ellipse"
+      },
+      "Rect": {
+        "$ref": "#/$defs/Rect"
+      },
+      "Line": {
+        "$ref": "#/$defs/Line"
+      },
+      "Path": {
+        "$ref": "#/$defs/Path"
+      },
+      "Polyline": {
+        "$ref": "#/$defs/Polyline"
+      },
+      "Polygon": {
+        "$ref": "#/$defs/Polygon"
+      },
+      "SvgText": {
+        "$ref": "#/$defs/SvgText"
+      },
+      "G": {
+        "$ref": "#/$defs/G"
+      },
+      "HtmlView": {
+        "$ref": "#/$defs/HtmlView"
+      }
+    },
+    "required": [
+      "Col",
+      "Row",
+      "Box",
+      "Grid",
+      "Card",
+      "Carousel",
+      "Popover",
+      "Divider",
+      "Spacer",
+      "Title",
+      "Text",
+      "Caption",
+      "Label",
+      "Badge",
+      "Link",
+      "List",
+      "ListItem",
+      "Markdown",
+      "Quote",
+      "Code",
+      "Math",
+      "Button",
+      "IconButton",
+      "Pressable",
+      "Input",
+      "TextArea",
+      "Select",
+      "SegmentedControl",
+      "Slider",
+      "Checkbox",
+      "RadioGroup",
+      "DatePicker",
+      "Timer",
+      "Form",
+      "Image",
+      "Icon",
+      "Table",
+      "Chart",
+      "YouTube",
+      "Flashcard",
+      "Celebration",
+      "Svg",
+      "Circle",
+      "Ellipse",
+      "Rect",
+      "Line",
+      "Path",
+      "Polyline",
+      "Polygon",
+      "SvgText",
+      "G",
+      "HtmlView"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Col": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Node"
+            }
+          },
+          "gap": {
+            "type": "number"
+          },
+          "align": {
+            "type": "string",
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "stretch"
+            ]
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Vertical layout. Without gap it spaces blocks like an article."
+      },
+      "Node": {},
+      "Row": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Node"
+            }
+          },
+          "gap": {
+            "type": "number"
+          },
+          "align": {
+            "type": "string",
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "stretch"
+            ]
+          },
+          "justify": {
+            "type": "string",
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "between"
+            ]
+          },
+          "wrap": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Horizontal layout; items are vertically centered."
+      },
+      "Box": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Node"
+            }
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "row",
+              "col"
+            ]
+          },
+          "gap": {
+            "type": "number"
+          },
+          "padding": {
+            "type": "number"
+          },
+          "background": {
+            "$ref": "#/$defs/Color"
+          },
+          "radius": {
+            "$ref": "#/$defs/Radius"
+          },
+          "border": {
+            "type": "boolean"
+          },
+          "width": {
+            "$ref": "#/$defs/Length"
+          },
+          "height": {
+            "$ref": "#/$defs/Length"
+          },
+          "flex": {
+            "type": "number"
+          },
+          "align": {
+            "type": "string",
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "stretch"
+            ]
+          },
+          "justify": {
+            "type": "string",
+            "enum": [
+              "start",
+              "center",
+              "end",
+              "between"
+            ]
+          },
+          "wrap": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Flex container, a column by default. radius also clips the content."
+      },
+      "Color": {
+        "type": "string",
+        "enum": [
+          "ink",
+          "muted",
+          "faint",
+          "surface",
+          "info",
+          "success",
+          "warning",
+          "danger",
+          "purple",
+          "pink",
+          "chart1",
+          "chart2",
+          "chart3",
+          "chart4",
+          "chart5",
+          "chart6"
+        ]
+      },
+      "Radius": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg",
+              "xl",
+              "full"
+            ]
+          },
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 64
+          }
+        ]
+      },
+      "Length": {
+        "anyOf": [
+          {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "^(?:100(?:\\.0+)?|[0-9]{1,2}(?:\\.[0-9]+)?)%$"
+          }
+        ]
+      },
+      "Grid": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Node"
+            }
+          },
+          "columns": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "minChildWidth": {
+            "type": "number"
+          },
+          "gap": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Equal columns, 1 to 12 (default 2). With minChildWidth (px), columns drop on narrow screens."
+      },
+      "Card": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Node"
+            }
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "outline",
+              "soft"
+            ]
+          },
+          "gap": {
+            "type": "number"
+          },
+          "padding": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Panel with a border; soft is a filled panel for summaries."
+      },
+      "Carousel": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Node"
+            }
+          },
+          "itemWidth": {
+            "type": "number"
+          },
+          "gap": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Horizontal row that scrolls and snaps, each child an item itemWidth px wide (default 240): photos, cards, options, days."
+      },
+      "Popover": {
+        "type": "object",
+        "properties": {
+          "trigger": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Node"
+                }
+              }
+            ]
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Node"
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "trigger",
+          "content"
+        ],
+        "additionalProperties": false,
+        "description": "Shows content in a small panel when the trigger is clicked: a definition, a source, details behind an Icon(\"info\", \"sm\"). The trigger is text or an Icon, never a Button: it is a button already."
+      },
+      "Divider": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "description": "A thin horizontal rule between blocks."
+      },
+      "Spacer": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "description": "Fills the free space in a Row."
+      },
+      "Title": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg",
+              "xl",
+              "2xl",
+              "3xl"
+            ]
+          },
+          "color": {
+            "$ref": "#/$defs/Color"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "Heading; md for a card title, lg for a section, 2xl for a big number."
+      },
+      "Text": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Node"
+                }
+              }
+            ]
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "color": {
+            "$ref": "#/$defs/Color"
+          },
+          "weight": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "medium",
+              "semibold"
+            ]
+          },
+          "italic": {
+            "type": "boolean"
+          },
+          "lineThrough": {
+            "type": "boolean"
+          },
+          "tabularNums": {
+            "type": "boolean"
+          },
+          "maxLines": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "Paragraph; supports **bold**, *italic*, `code` and [links](https://…). text may be a list mixing strings and inline components: [Icon(\"clock\", \"sm\"), \" 25 min · \", Badge(\"Easy\")]."
+      },
+      "Caption": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "color": {
+            "$ref": "#/$defs/Color"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "Small secondary text."
+      },
+      "Label": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "Field or group label."
+      },
+      "Badge": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "info",
+              "success",
+              "warning",
+              "danger",
+              "purple",
+              "pink"
+            ]
+          },
+          "icon": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "Pill tag; icon is an optional leading Icon name."
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "pattern": "^https?:\\/\\/[^\\s]+$"
+          }
+        },
+        "required": [
+          "text",
+          "url"
+        ],
+        "additionalProperties": false,
+        "description": "Opens an http(s) URL in a new tab."
+      },
+      "List": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/ListItem"
+                }
+              ]
+            }
+          },
+          "marker": {
+            "type": "string",
+            "enum": [
+              "bullet",
+              "number",
+              "none"
+            ]
+          },
+          "timeline": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "timeline joins the markers with a line."
+      },
+      "ListItem": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "marker": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Node"
+            }
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false,
+        "description": "marker replaces the bullet or number, e.g. a time or an emoji."
+      },
+      "Markdown": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 32768
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "Prose with headings, lists, quotes, code and tables."
+      },
+      "Quote": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "cite": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "A quotation or a callout with a side rule; cite names the source."
+      },
+      "Code": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 32768
+          },
+          "language": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false,
+        "description": "Code block with a copy button."
+      },
+      "Math": {
+        "type": "object",
+        "properties": {
+          "tex": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "inline": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tex"
+        ],
+        "additionalProperties": false,
+        "description": "LaTeX formula, e.g. Math(\"E = mc^2\"); inline true to sit in a Text list."
+      },
+      "Button": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "solid",
+              "outline",
+              "soft",
+              "ghost"
+            ]
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "danger",
+              "success"
+            ]
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "icon": {
+            "type": "string"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "block": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "description": "icon is an optional Icon name. Without an action it fills the input draft with its label; nothing is sent automatically."
+      },
+      "ActionExpression": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "open_url"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "continue_conversation"
+              },
+              "context": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "params": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "IconButton": {
+        "type": "object",
+        "properties": {
+          "icon": {
+            "type": "string"
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          },
+          "label": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "outline",
+              "ghost",
+              "solid"
+            ]
+          }
+        },
+        "required": [
+          "icon"
+        ],
+        "additionalProperties": false,
+        "description": "Round icon-only button; label is read aloud. Needs an action."
+      },
+      "Pressable": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Node"
+            }
+          },
+          "action": {
+            "$ref": "#/$defs/ActionExpression"
+          },
+          "selected": {
+            "type": "boolean"
+          },
+          "padding": {
+            "type": "number"
+          },
+          "background": {
+            "$ref": "#/$defs/Color"
+          },
+          "radius": {
+            "$ref": "#/$defs/Radius"
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Makes any content clickable, such as a tile or a swatch. Needs an action."
+      },
+      "Input": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "number"
+            ]
+          },
+          "placeholder": {
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/$defs/Rules"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "Text or number field; a number field stores numbers, and null when emptied."
+      },
+      "Rules": {
+        "type": "object",
+        "properties": {
+          "required": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": "boolean"
+          },
+          "numeric": {
+            "type": "boolean"
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "minLength": {
+            "type": "number"
+          },
+          "maxLength": {
+            "type": "number"
+          },
+          "pattern": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "additionalProperties": false
+      },
+      "TextArea": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "placeholder": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 20
+          },
+          "rules": {
+            "$ref": "#/$defs/Rules"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "Multi-line text field; rows is 2 to 20 (default 3)."
+      },
+      "Select": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "label": {
+            "type": "string"
+          },
+          "placeholder": {
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/$defs/Rules"
+          }
+        },
+        "required": [
+          "value",
+          "options"
+        ],
+        "additionalProperties": false,
+        "description": "Dropdown, for long option lists."
+      },
+      "SegmentedControl": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "block": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "value",
+          "options"
+        ],
+        "additionalProperties": false,
+        "description": "2 to 4 short choices in a row."
+      },
+      "Slider": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "step": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "value",
+          "min",
+          "max"
+        ],
+        "additionalProperties": false,
+        "description": "Shows label and value; unit like \"%\" or \"$\" formats the value."
+      },
+      "Checkbox": {
+        "type": "object",
+        "properties": {
+          "checked": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "lineThrough": {
+            "type": "boolean"
+          },
+          "rules": {
+            "$ref": "#/$defs/Rules"
+          }
+        },
+        "required": [
+          "checked",
+          "label"
+        ],
+        "additionalProperties": false,
+        "description": "lineThrough strikes the label when checked, for to-do lists. rules takes only required."
+      },
+      "RadioGroup": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "label"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "label": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "list",
+              "pills",
+              "cards"
+            ]
+          },
+          "rules": {
+            "$ref": "#/$defs/Rules"
+          }
+        },
+        "required": [
+          "value",
+          "options"
+        ],
+        "additionalProperties": false,
+        "description": "pills for short choices; cards for choices that need a description line."
+      },
+      "DatePicker": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "min": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "max": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "rules": {
+            "$ref": "#/$defs/Rules"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "Dates, min and max are \"YYYY-MM-DD\". rules takes only required."
+      },
+      "Timer": {
+        "type": "object",
+        "properties": {
+          "seconds": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 86400
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "seconds"
+        ],
+        "additionalProperties": false,
+        "description": "Countdown with start, pause and reset. It counts the bound seconds down to 0, so other statements can react, e.g. $left == 0."
+      },
+      "Form": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Node"
+            }
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Groups fields; their values go with any @ToAssistant inside, once every field's rules pass."
+      },
+      "Image": {
+        "type": "object",
+        "properties": {
+          "src": {
+            "type": "string",
+            "maxLength": 2048,
+            "pattern": "^https:\\/\\/[^\\s]+$"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "aspectRatio": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 5
+          },
+          "radius": {
+            "$ref": "#/$defs/Radius"
+          },
+          "fit": {
+            "type": "string",
+            "enum": [
+              "cover",
+              "contain"
+            ]
+          }
+        },
+        "required": [
+          "src",
+          "alt"
+        ],
+        "additionalProperties": false,
+        "description": "Photo from an https URL the user or a tool gave; never invent a URL. Shows a local placeholder until the user clicks to load. aspectRatio is 0.2 to 5 (default 1.5)."
+      },
+      "Icon": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg",
+              "xl"
+            ]
+          },
+          "color": {
+            "$ref": "#/$defs/Color"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "description": "Icon from the host set by name, one of: \"check\", \"circle-check\", \"list-checks\", \"info\", \"clock\", \"alarm-clock\", \"alert\", \"warning\", \"x\", \"close\", \"star\", \"sparkles\", \"globe\", \"link\", \"help\", \"heart\", \"like\", \"play\", \"pause\", \"stop\", \"download\", \"upload\", \"code\", \"trash\", \"edit\", \"search\", \"copy\", \"refresh\", \"external-link\", \"send\", \"paper-plane\", \"mail\", \"paperclip\", \"mic\", \"user\", \"users\", \"map-pin\", \"pin\", \"settings\", \"sliders\", \"sun\", \"moon\", \"monitor\", \"chevron-down\", \"chevron-left\", \"chevron-right\", \"chevron-up\", \"ellipsis\", \"plus\", \"eye\", \"eye-off\", \"list\", \"database\", \"folder\", \"terminal\", \"api\", \"puzzle\", \"target\", \"layers\", \"save\", \"camera\", \"share\", \"shield\", \"expand\", \"quote\", \"wifi\", \"keyboard\". Any other name renders nothing."
+      },
+      "Table": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          "rows": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "maxItems": 12,
+              "type": "array",
+              "items": {}
+            }
+          }
+        },
+        "required": [
+          "columns",
+          "rows"
+        ],
+        "additionalProperties": false,
+        "description": "Each row lists its cells in column order; a cell may be a component. Number columns align right."
+      },
+      "Chart": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "bar",
+              "line",
+              "area",
+              "pie",
+              "donut",
+              "scatter"
+            ]
+          },
+          "data": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              }
+            }
+          },
+          "x": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "series": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "number",
+              "percent"
+            ]
+          },
+          "stacked": {
+            "type": "boolean"
+          },
+          "height": {
+            "type": "number",
+            "minimum": 120,
+            "maximum": 1200
+          }
+        },
+        "required": [
+          "type",
+          "data"
+        ],
+        "additionalProperties": false,
+        "description": "Rows of data; x is the category key (a number key for scatter), series the value keys (default: every number key). format applies to pie and donut only: \"percent\" shows each slice as a share of the total, \"number\" its value. stacked stacks bar and area series. height sets the plot height in px; pie and donut ignore it and size themselves."
+      },
+      "YouTube": {
+        "type": "object",
+        "properties": {
+          "video": {
+            "type": "string",
+            "maxLength": 2048,
+            "pattern": "^(?:[A-Za-z0-9_-]{11}|https:\\/\\/(?:www\\.|m\\.)?(?:youtube\\.com\\/(?:watch\\?v=|shorts\\/)|youtu\\.be\\/)[A-Za-z0-9_-]{11}(?:[&?][^\\s]*)?)$"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "video"
+        ],
+        "additionalProperties": false,
+        "description": "YouTube video by id or https URL. Only a video you know exists. Shows a local info card until the user clicks to load."
+      },
+      "Flashcard": {
+        "type": "object",
+        "properties": {
+          "front": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Node"
+                }
+              }
+            ]
+          },
+          "back": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Node"
+                }
+              }
+            ]
+          },
+          "hint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "front",
+          "back"
+        ],
+        "additionalProperties": false,
+        "description": "Card that flips between front and back when tapped. Put several in a Carousel or Grid."
+      },
+      "Celebration": {
+        "type": "object",
+        "properties": {
+          "when": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "when"
+        ],
+        "additionalProperties": false,
+        "description": "Bursts confetti when its condition turns true, e.g. Celebration($score == 5) at the end of a quiz."
+      },
+      "Svg": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Circle"
+                },
+                {
+                  "$ref": "#/$defs/Ellipse"
+                },
+                {
+                  "$ref": "#/$defs/Rect"
+                },
+                {
+                  "$ref": "#/$defs/Line"
+                },
+                {
+                  "$ref": "#/$defs/Path"
+                },
+                {
+                  "$ref": "#/$defs/Polyline"
+                },
+                {
+                  "$ref": "#/$defs/Polygon"
+                },
+                {
+                  "$ref": "#/$defs/SvgText"
+                },
+                {
+                  "$ref": "#/$defs/G"
+                }
+              ]
+            }
+          },
+          "viewBox": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "label": {
+            "type": "string"
+          },
+          "width": {
+            "$ref": "#/$defs/Length"
+          },
+          "height": {
+            "$ref": "#/$defs/Length"
+          }
+        },
+        "required": [
+          "children",
+          "viewBox"
+        ],
+        "additionalProperties": false,
+        "description": "A drawing for decorative shapes, illustrations and simple diagrams (never flowcharts, sequence, state, class, ER or gantt charts—use Mermaid for those). Scales to its width; label says in a few words what it shows, for screen readers: always give one."
+      },
+      "Circle": {
+        "type": "object",
+        "properties": {
+          "cx": {
+            "type": "number"
+          },
+          "cy": {
+            "type": "number"
+          },
+          "r": {
+            "type": "number"
+          },
+          "fill": {
+            "$ref": "#/$defs/Color"
+          },
+          "stroke": {
+            "$ref": "#/$defs/Color"
+          },
+          "strokeWidth": {
+            "type": "number"
+          },
+          "opacity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "cx",
+          "cy",
+          "r"
+        ],
+        "additionalProperties": false,
+        "description": "fill defaults to the text color; with only a stroke it stays unfilled."
+      },
+      "Ellipse": {
+        "type": "object",
+        "properties": {
+          "cx": {
+            "type": "number"
+          },
+          "cy": {
+            "type": "number"
+          },
+          "rx": {
+            "type": "number"
+          },
+          "ry": {
+            "type": "number"
+          },
+          "fill": {
+            "$ref": "#/$defs/Color"
+          },
+          "stroke": {
+            "$ref": "#/$defs/Color"
+          },
+          "strokeWidth": {
+            "type": "number"
+          },
+          "opacity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "cx",
+          "cy",
+          "rx",
+          "ry"
+        ],
+        "additionalProperties": false,
+        "description": "fill defaults to the text color; with only a stroke it stays unfilled."
+      },
+      "Rect": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          },
+          "fill": {
+            "$ref": "#/$defs/Color"
+          },
+          "stroke": {
+            "$ref": "#/$defs/Color"
+          },
+          "strokeWidth": {
+            "type": "number"
+          },
+          "opacity": {
+            "type": "number"
+          },
+          "rx": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
+        "additionalProperties": false,
+        "description": "rx rounds the corners; fill defaults to the text color, and with only a stroke it stays unfilled."
+      },
+      "Line": {
+        "type": "object",
+        "properties": {
+          "x1": {
+            "type": "number"
+          },
+          "y1": {
+            "type": "number"
+          },
+          "x2": {
+            "type": "number"
+          },
+          "y2": {
+            "type": "number"
+          },
+          "stroke": {
+            "$ref": "#/$defs/Color"
+          },
+          "strokeWidth": {
+            "type": "number"
+          },
+          "opacity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x1",
+          "y1",
+          "x2",
+          "y2"
+        ],
+        "additionalProperties": false,
+        "description": "Stroked in the text color, 2 wide, unless stroke and strokeWidth are set."
+      },
+      "Path": {
+        "type": "object",
+        "properties": {
+          "d": {
+            "type": "string",
+            "maxLength": 20000,
+            "pattern": "^[MmLlHhVvCcSsQqTtAaZz\\d\\s,.eE+-]*$"
+          },
+          "fill": {
+            "$ref": "#/$defs/Color"
+          },
+          "stroke": {
+            "$ref": "#/$defs/Color"
+          },
+          "strokeWidth": {
+            "type": "number"
+          },
+          "opacity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "d"
+        ],
+        "additionalProperties": false,
+        "description": "d is SVG path data only (M, L, C, A, Z...), else nothing draws; unfilled unless fill is set."
+      },
+      "Polyline": {
+        "type": "object",
+        "properties": {
+          "points": {
+            "type": "string",
+            "maxLength": 20000,
+            "pattern": "^[\\d\\s,.eE+-]*$"
+          },
+          "fill": {
+            "$ref": "#/$defs/Color"
+          },
+          "stroke": {
+            "$ref": "#/$defs/Color"
+          },
+          "strokeWidth": {
+            "type": "number"
+          },
+          "opacity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "points"
+        ],
+        "additionalProperties": false,
+        "description": "points like \"0,0 10,5 20,0\"."
+      },
+      "Polygon": {
+        "type": "object",
+        "properties": {
+          "points": {
+            "type": "string",
+            "maxLength": 20000,
+            "pattern": "^[\\d\\s,.eE+-]*$"
+          },
+          "fill": {
+            "$ref": "#/$defs/Color"
+          },
+          "stroke": {
+            "$ref": "#/$defs/Color"
+          },
+          "strokeWidth": {
+            "type": "number"
+          },
+          "opacity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "points"
+        ],
+        "additionalProperties": false,
+        "description": "Closed shape; points like \"0,0 10,5 20,0\". fill defaults to the text color; with only a stroke it stays unfilled."
+      },
+      "SvgText": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "size": {
+            "type": "number"
+          },
+          "fill": {
+            "$ref": "#/$defs/Color"
+          },
+          "anchor": {
+            "type": "string",
+            "enum": [
+              "start",
+              "middle",
+              "end"
+            ]
+          },
+          "weight": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "medium",
+              "semibold"
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "x",
+          "y"
+        ],
+        "additionalProperties": false,
+        "description": "A text label at x, y; anchor sets which end sits on x."
+      },
+      "G": {
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Circle"
+                },
+                {
+                  "$ref": "#/$defs/Ellipse"
+                },
+                {
+                  "$ref": "#/$defs/Rect"
+                },
+                {
+                  "$ref": "#/$defs/Line"
+                },
+                {
+                  "$ref": "#/$defs/Path"
+                },
+                {
+                  "$ref": "#/$defs/Polyline"
+                },
+                {
+                  "$ref": "#/$defs/Polygon"
+                },
+                {
+                  "$ref": "#/$defs/SvgText"
+                }
+              ]
+            }
+          },
+          "transform": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "opacity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Group; transform like \"rotate(30 50 50)\" or \"translate(10 0)\"; one with the wrong number of arguments is dropped."
+      },
+      "HtmlView": {
+        "type": "object",
+        "properties": {
+          "html": {
+            "type": "string",
+            "maxLength": 65536
+          },
+          "height": {
+            "type": "number",
+            "minimum": 80,
+            "maximum": 1200
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "html"
+        ],
+        "additionalProperties": false,
+        "description": "Static sandboxed HTML/CSS view; scripts, forms, navigation and network are blocked. The view is 200px tall unless height (80 to 1200) is set, so pass a height close to the content height."
+      }
+    }
+  }
+}

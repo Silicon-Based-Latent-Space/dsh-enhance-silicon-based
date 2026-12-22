@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "[Silicon-based] Mermaid",
-    "description": "Render mermaid code blocks offline when a reply finishes. View the source, zoom in, or download SVG and PNG files. Syntax errors leave the source visible."
-  }
-}

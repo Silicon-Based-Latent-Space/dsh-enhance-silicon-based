@@ -1,18 +1,24 @@
 /** Bundle each plugin separately. DSH supplies require only when it runs the factory. */
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readFileSync, readdirSync, watch as watchFs } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, context } from 'esbuild'
+import { checkOpenUiArtifacts, writeOpenUiArtifacts } from './scripts/gen-ui-build.mjs'
 
 const packages = fileURLToPath(new URL('./packages/', import.meta.url))
-const mode = process.argv[2]
-if (mode && !['--check', '--watch'].includes(mode)) throw new Error(`Unexpected option ${mode}`)
+const genUiName = 'gen-ui-silicon-based'
+const genUiGenerator = fileURLToPath(new URL('./scripts/gen-ui-build.mjs', import.meta.url))
+const isMain = Boolean(process.argv[1]) && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+const mode = isMain ? (process.argv[2] ?? '') : ''
+if (isMain && mode && !['--check', '--watch'].includes(mode)) throw new Error(`Unexpected option ${mode}`)
 
-// Shared module base answered by the DSH shell at runtime: React (ui-react) and
-// the official control library (ui-primitives). Keeping them external leaves a
-// bare require() in the factory that the host module table resolves, so plugins
-// reuse the official controls and their styles instead of redrawing them.
-const sharedExternals = ['react', '@deepseek-ai/dsh-client-ui-primitives/client']
+// Shared module base answered by the DSH shell at runtime: React (ui-react),
+// the official control library (ui-primitives) and the automatic JSX runtime.
+// Keeping them external leaves bare require() calls in the factory that the
+// host module table resolves, so plugins reuse the official controls and
+// their styles instead of redrawing them.
+const sharedExternals = ['react', 'react/jsx-runtime', '@deepseek-ai/dsh-client-ui-primitives/client']
 
 // Git may check text assets out with CRLF on Windows (core.autocrlf). Normalize
 // embedded CSS/SVG to LF so every platform builds a byte-identical client.js.
@@ -43,9 +49,8 @@ const inlineWorker = {
   },
 }
 
-async function bundle(dir) {
-  const { name } = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
-  const options = {
+export function createBundleOptions(dir, name) {
+  return {
     absWorkingDir: dir,
     entryPoints: ['src/main.js'],
     outfile: 'client.js',
@@ -63,12 +68,24 @@ window.__ModuleLoader__.load({
     footer: { js: `    return client.default
   },
 })` },
+    // OpenUI's React entry auto-mounts DevTools and publishes its library when
+    // NODE_ENV is not production. Define + minify let esbuild remove that path
+    // from this plugin only; other plugins keep their existing bundle shape.
+    ...(name === genUiName ? {
+      define: { 'process.env.NODE_ENV': '"production"' },
+      minify: true,
+    } : {}),
   }
+}
+
+async function bundle(dir) {
+  const { name } = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
+  const options = createBundleOptions(dir, name)
 
   if (mode === '--watch') {
     const watcher = await context({ ...options, logLevel: 'info' })
     await watcher.watch()
-    return
+    return { name, watcher }
   }
 
   // Tests should flag stale checked-in bundles without ever rewriting a working tree.
@@ -84,6 +101,81 @@ window.__ModuleLoader__.load({
   console.log(`${mode === '--check' ? 'Checked' : 'Built'} ${name}/client.js`)
 }
 
-await Promise.all(readdirSync(packages, { withFileTypes: true })
+function writeGenUiArtifacts() {
+  const result = writeOpenUiArtifacts()
+  console.log(result.written.length > 0
+    ? `Generated ${result.written.map((file) => `${genUiName}/${file}`).join(', ')}`
+    : 'Checked gen-ui-silicon-based generated artifacts (up to date)')
+}
+
+function checkGenUiArtifacts() {
+  const result = checkOpenUiArtifacts()
+  if (!result.ok) {
+    console.error(`gen-ui-silicon-based generated artifacts are missing or out of date: ${result.stale.join(', ')}. Run npm run build.`)
+    process.exitCode = 1
+    return
+  }
+  console.log('Checked gen-ui-silicon-based generated artifacts')
+}
+
+function watchGenUiSources(genUiWatcher) {
+  const sourceDir = join(packages, genUiName, 'src', 'openui')
+  let timer = null
+  let busy = false
+  let dirty = false
+
+  const regenerate = async () => {
+    if (busy) {
+      dirty = true
+      return
+    }
+    busy = true
+    do {
+      dirty = false
+      // A child process reloads the changed ESM module graph instead of reusing
+      // this long-lived process's cached library when regenerating in watch mode.
+      const result = spawnSync(process.execPath, [genUiGenerator, '--write'], { stdio: 'inherit' })
+      if (result.status !== 0) {
+        console.error('gen-ui-silicon-based generation failed; waiting for the next source change.')
+        continue
+      }
+      try {
+        await genUiWatcher.rebuild()
+        console.log('Rebuilt gen-ui-silicon-based/client.js')
+      } catch (error) {
+        console.error(`gen-ui-silicon-based client rebuild failed: ${error.message}`)
+      }
+    } while (dirty)
+    busy = false
+  }
+
+  const schedule = () => {
+    if (timer) clearTimeout(timer)
+    timer = setTimeout(() => {
+      timer = null
+      void regenerate()
+    }, 80)
+  }
+
+  const watcher = watchFs(sourceDir, { recursive: true }, (_event, filename) => {
+    if (filename && !filename.endsWith('.js')) return
+    schedule()
+  })
+  watcher.on('error', (error) => console.error(`gen-ui-silicon-based watch error: ${error.message}`))
+}
+
+const dirs = readdirSync(packages, { withFileTypes: true })
   .filter(entry => entry.isDirectory())
-  .map(entry => bundle(join(packages, entry.name))))
+  .map(entry => join(packages, entry.name))
+
+if (isMain) {
+  if (mode === '--watch') {
+    writeGenUiArtifacts()
+    const built = await Promise.all(dirs.map(bundle))
+    watchGenUiSources(built.find(entry => entry.name === genUiName).watcher)
+  } else {
+    if (mode === '--check') checkGenUiArtifacts()
+    else writeGenUiArtifacts()
+    await Promise.all(dirs.map(bundle))
+  }
+}

@@ -2,14 +2,14 @@
  * settings 插件测试:外观菜单与面板注册、配置页模型选择、统一偏好持久化、自动审查确认。
  * 运行:node --test scripts/settings.test.mjs
   *
- * 用例索引（31，供快速定位）：
+ * 用例索引（34，供快速定位）：
  *   1. 外观二级仅显示两个分类，三级菜单连续切换并标记当前偏好
  *   2. 三级菜单靠右展开，底部上移，右侧放不下时使用单页以免遮住账户菜单
  *   3. 外观只插入设置和反馈之间，子菜单和未知操作不会触发退出登录
  *   4. 账户入口延迟挂载、撤销和重载时只保留一个外观入口，卸载后恢复原菜单
  *   5. 配置项按插件排序，重复注册被拒绝，旧清理函数不移除新面板
  *   6. 仓库插件通过配置页声明设置，不再自绘 Content 或覆盖共享样式
- *   7. 氛围与 Mermaid 共用一套设置行、菜单和开关，切换选项相互独立
+ *   7. 氛围与生成式 UI 共用一套设置行、菜单和开关，切换选项相互独立
  *   8. 左下角菜单开关默认使用 DSH 硅基菜单，可切回原版菜单
  *   9. 分栏和独立标签均拒绝自绘入口，标题、说明与菜单只能显示纯文本
  *  10. 选项函数在渲染时取值，空列表是加载态，失效值仍可改选，非法返回被拒绝
@@ -26,14 +26,17 @@
  *  21. 损坏拒绝、旧版本 migrate、更高版本拒绝
  *  22. 路由按 id 懒注册读写，冲突 409，非法 id 与 data 400
  *  23. 桥接：默认不种子，旧值种子，Host 优先，写穿透；离线保留本地
- *  24. needsPermissionConfirmation preserves Full access and only skips opted-in Auto review
- *  25. advanceAutoReviewConfirmation acknowledges and confirms only the Auto review slash gate
- *  26. 自动审查偏好默认关闭，设置行可写入并反映到共享偏好
- *  27. 「关闭[自动审查]确认弹窗」关闭时，composer 选择自动审查仍显示风险确认
- *  28. 风险确认的启用按钮必须在勾选后才可用，取消按钮始终可用
- *  29. 「关闭[自动审查]确认弹窗」开启后，composer 直接提交自动审查且完全权限仍需确认
- *  30. 菜单支持方向键、Home、End 和 Esc，打开时聚焦当前权限
- *  31. 「关闭[自动审查]确认弹窗」开启后，/permission 自动确认自动审查，完全权限仍需确认
+ *  24. 桥接迁移：新文件优先，旧文件只读迁移并写入新文件，默认不种子
+ *  25. 桥接迁移：离线保留本地，冲突刷新新文件，revision 从新 id 递增
+ *  26. 桥接迁移落到真实配置文件：写入新文件，不删除旧文件
+ *  27. needsPermissionConfirmation preserves Full access and only skips opted-in Auto review
+ *  28. advanceAutoReviewConfirmation acknowledges and confirms only the Auto review slash gate
+ *  29. 自动审查偏好默认关闭，设置行可写入并反映到共享偏好
+ *  30. 「关闭[自动审查]确认弹窗」关闭时，composer 选择自动审查仍显示风险确认
+ *  31. 风险确认的启用按钮必须在勾选后才可用，取消按钮始终可用
+ *  32. 「关闭[自动审查]确认弹窗」开启后，composer 直接提交自动审查且完全权限仍需确认
+ *  33. 菜单支持方向键、Home、End 和 Esc，打开时聚焦当前权限
+ *  34. 「关闭[自动审查]确认弹窗」开启后，/permission 自动确认自动审查，完全权限仍需确认
  */
 import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -308,8 +311,27 @@ function fixture() {
   }
   const react = {
     createElement: (type, props, ...children) => ({ type, props, children }),
-    useRef: current => ({ current }), useLayoutEffect() {},
-    useCallback: fn => fn, useId: () => 'test', useSyncExternalStore: (_, read) => read(),
+    Fragment: Symbol('Fragment'),
+    Component: class {
+      constructor(props) { this.props = props; this.state = {} }
+      setState() {}
+    },
+    createContext: value => ({
+      Provider: ({ children }) => children,
+      Consumer: ({ children }) => (typeof children === 'function' ? children(value) : children),
+      _value: value,
+    }),
+    useContext: context => context?._value ?? null,
+    useCallback: fn => fn,
+    useEffect() {},
+    useInsertionEffect() {},
+    useLayoutEffect() {},
+    useMemo: fn => fn(),
+    memo: component => component,
+    forwardRef: render => render,
+    useRef: current => ({ current }),
+    useId: () => 'test',
+    useSyncExternalStore: (_, read) => read(),
     useState(initial) {
       const index = cursor++
       if (!(index in cells)) cells[index] = typeof initial === 'function' ? initial() : initial
@@ -345,7 +367,10 @@ function fixture() {
     return () => cleanup.reverse().forEach(dispose => dispose())
   }
   mount('settings')
-  const page = slots.get('settings.section')({ t: locale.bind('settings-silicon-based'), useMediaQuery: () => false })
+  const page = slots.get('settings.section')({
+    t: locale.bind('settings-silicon-based'), useMediaQuery: () => false, useMobile: () => false,
+    useDocumentPortal: () => 'portal', useDocumentViewport: () => ({ width: 1024, height: 768 }),
+  })
   function render() {
     cursor = 0
     const nodes = []
@@ -397,15 +422,15 @@ test('仓库插件通过配置页声明设置，不再自绘 Content 或覆盖�
   }
 })
 
-test('氛围与 Mermaid 共用一套设置行、菜单和开关，切换选项相互独立', () => {
+test('氛围与生成式 UI 共用一套设置行、菜单和开关，切换选项相互独立', () => {
   const { mount, render, writes } = fixture()
   mount('composer-effects')
-  const remove = mount('mermaid')
+  const remove = mount('gen-ui')
   const { nodes, headings, switches, dropdowns } = render()
-  assert.deepEqual(headings, ['氛围', 'Mermaid', '菜单'])
+  assert.deepEqual(headings, ['氛围', '生成式 UI', '菜单'])
   assert.equal(nodes.filter(node => node.type === 'style').length, 1)
   assert.equal(nodes.filter(node => node.type === 'select').length, 0)
-  assert.equal(nodes.filter(node => node.props?.className === 'sbc-row').length, 8)
+  assert.equal(nodes.filter(node => node.props?.className === 'sbc-row').length, 10)
   assert.deepEqual(dropdowns.map(node => node.props.className), Array(3).fill('sbc-select'))
   assert.deepEqual(dropdowns.map(node => node.children[0]), ['落雪与冰霜', '图表', '跟随 DSH'])
   dropdowns[2].props.onClick()
@@ -414,10 +439,14 @@ test('氛围与 Mermaid 共用一套设置行、菜单和开关，切换选项�
   assert.deepEqual(open.choices.map(n => n.children[0]), ['跟随 DSH', '浅色', '深色'])
   assert.deepEqual(open.choices.map(n => n.props['data-selected']), [true, false, false])
   open.choices[2].props.onClick()
-  switches[1].props.onClick()
-  assert.deepEqual(render().switches.map(n => n.props['aria-checked']), [true, false, true, true, true])
+  switches[2].props.onClick()
+  assert.deepEqual(render().switches.map(n => n.props['aria-checked']), [true, false, false, true, true, true])
   assert.deepEqual(render().dropdowns.map(n => n.children[0]), ['落雪与冰霜', '图表', '深色'])
+  assert.equal(render().nodes.filter(n => n.props?.['data-control'] === 'model').length, 1)
+  // Local preferences never touch the Host form; only the OpenUI switch does.
   assert.deepEqual(writes, [])
+  render().switches[1].props.onClick()
+  assert.deepEqual(writes, [['enabled', true]])
   remove()
   assert.deepEqual(render().headings, ['氛围', '菜单'])
 })
@@ -1202,6 +1231,7 @@ test('桥接：默认不种子，旧值种子，Host 优先，写穿透；离线
   local = { v: 'changed' }; offline.sync(); await flush()
   assert.deepEqual(local, { v: 'changed' })
 })
+
 }
 
 // ---- 合并自 scripts/test-auto-review.mjs ----

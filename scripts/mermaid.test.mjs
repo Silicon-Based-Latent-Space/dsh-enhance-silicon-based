@@ -1,8 +1,8 @@
 /**
- * mermaid 插件测试:真实浏览器 bundle 的离线渲染、预览/内嵌交互与导出、独立设置行。
+ * gen-ui 插件测试:真实浏览器 bundle 的离线渲染、预览/内嵌交互与导出、独立设置行。
  * 运行:node --test scripts/mermaid.test.mjs
   *
- * 用例索引（31，供快速定位）：
+ * 用例索引（35，供快速定位）：
  *   1. 离线渲染多种图表和中文，顺序切换主题且每张图有独立 ID
  *   2. 两种主题的画布、细描边和分组配色生效，同时保留手写样式
  *   3. 图表中文兼容仅补齐出错的标签，保留原生名称、标题和关系
@@ -34,6 +34,10 @@
  *  29. 常规页五项设置支持双语，更新可持久化并同步给图表，卸载清理注册
  *  30. 多图共用单个 storage 监听器，其他窗口更改或清空后刷新快照
  *  31. 存储拒绝读写时保留内存偏好，恢复后下一次更新保存完整状态
+ *  32. 本地偏好迁移：仅新 key 缺失时读取旧 key，逐项归一化，写入只更新新 key
+ *  33. 本地偏好迁移：新旧 storage 事件遵守新 key 优先，快照身份保持稳定
+ *  34. Host 偏好迁移：新文件优先，旧文件只在新文件缺失时只读迁移并写入新文件
+ *  35. Host 偏好迁移：离线保留本地偏好，旧文件、旧 key 均不删除
  */
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
@@ -42,8 +46,8 @@ import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 import { Worker } from 'node:worker_threads'
 import { buildSync } from 'esbuild'
-import { createDiagramStore, estimateSize } from '../packages/mermaid-silicon-based/src/diagram-store.js'
-import { download, pngSize } from '../packages/mermaid-silicon-based/src/export.js'
+import { createDiagramStore, estimateSize } from '../packages/gen-ui-silicon-based/src/diagram-store.js'
+import { download, pngSize } from '../packages/gen-ui-silicon-based/src/export.js'
 import { createPanelRegistry } from '../packages/settings-silicon-based/src/registry.js'
 
 // ---- 合并自 scripts/test-mermaid.mjs ----
@@ -51,7 +55,7 @@ import { createPanelRegistry } from '../packages/settings-silicon-based/src/regi
 // Exercise the real browser-targeted Mermaid bundle on a worker thread, with
 // just the message transport adapted to Node. No browser, network or font files.
 const bundle = buildSync({
-  entryPoints: [fileURLToPath(new URL('../packages/mermaid-silicon-based/src/diagram.worker.js', import.meta.url))],
+  entryPoints: [fileURLToPath(new URL('../packages/gen-ui-silicon-based/src/diagram.worker.js', import.meta.url))],
   bundle: true, minify: true, write: false, platform: 'browser',
 }).outputFiles[0].text
 
@@ -208,7 +212,7 @@ test('语法错误与超限只影响当前图表，图中指令无法解除资�
 
 test('队列串行绘制，取消、卸载和超时时清理线程，下一次可重新绘制', async () => {
   const source = buildSync({
-    entryPoints: [fileURLToPath(new URL('../packages/mermaid-silicon-based/src/renderer.js', import.meta.url))],
+    entryPoints: [fileURLToPath(new URL('../packages/gen-ui-silicon-based/src/renderer.js', import.meta.url))],
     bundle: true, external: ['./diagram.worker.js'], write: false, format: 'iife', globalName: 'renderer',
   }).outputFiles[0].text
   const posts = [], timers = new Map()
@@ -253,7 +257,7 @@ test('队列串行绘制，取消、卸载和超时时清理线程，下一次�
 {
 // Load only the preview module in memory, with the same CSS loader as the client.
 const { outputFiles } = buildSync({
-  entryPoints: [fileURLToPath(new URL('../packages/mermaid-silicon-based/src/preview.js', import.meta.url))],
+  entryPoints: [fileURLToPath(new URL('../packages/gen-ui-silicon-based/src/preview.js', import.meta.url))],
   bundle: true, write: false, format: 'iife', globalName: 'preview', external: ['react'], loader: { '.css': 'text' },
 })
 const { moveView } = vm.runInNewContext(outputFiles[0].text + '\npreview', { require: () => ({}) })
@@ -384,7 +388,7 @@ test('适应窗口后无需先放大即可双向平移，重新适应时复位',
 })
 
 const inlineSource = buildSync({
-  entryPoints: [fileURLToPath(new URL('../packages/mermaid-silicon-based/src/inline.js', import.meta.url))],
+  entryPoints: [fileURLToPath(new URL('../packages/gen-ui-silicon-based/src/inline.js', import.meta.url))],
   bundle: true, write: false, format: 'iife', globalName: 'inline', external: ['react'],
 }).outputFiles[0].text
 
@@ -696,37 +700,54 @@ test('SVG 复用原图，PNG 以 data URL 传递中文和 foreignObject，失败
 // ---- 合并自 scripts/test-mermaid-settings.mjs ----
 {
 const source = buildSync({
-  entryPoints: [fileURLToPath(new URL('../packages/mermaid-silicon-based/src/settings.js', import.meta.url))],
+  entryPoints: [fileURLToPath(new URL('../packages/gen-ui-silicon-based/src/settings.js', import.meta.url))],
   bundle: true, write: false, format: 'iife', globalName: 'settings',
   external: ['react'], loader: { '.css': 'text' },
 }).outputFiles[0].text
-const name = 'mermaid-silicon-based'
-const key = 'dsh.silicon-based.mermaid.settings'
-const defaults = { view: 'diagram', theme: 'auto', fit: true, toolbar: true, preview: true }
+const name = 'gen-ui-silicon-based'
+const key = 'dsh.silicon-based.gen-ui.settings'
+const defaults = { view: 'diagram', theme: 'auto', fit: true, toolbar: true, preview: true, model: null }
 
-function fixture(raw) {
+function fixture(raw, { boot = false, fetch } = {}) {
   const handlers = new Set()
+  let current = raw
+  const writes = []
+  const reads = []
   const storage = {
-    raw,
-    getItem(id) { assert.equal(id, key); return this.raw ?? null },
-    setItem(id, value) { assert.equal(id, key); this.raw = value },
+    get raw() { return current },
+    set raw(value) { current = value },
+    getItem(id) {
+      assert.equal(id, key)
+      reads.push(id)
+      return current ?? null
+    },
+    setItem(id, value) {
+      assert.equal(id, key)
+      writes.push(value)
+      current = value
+    },
+    removeItem() { assert.fail('preferences are never deleted') },
   }
   const window = {
     localStorage: storage,
     addEventListener(type, fn) { assert.equal(type, 'storage'); handlers.add(fn) },
     removeEventListener(type, fn) { assert.equal(type, 'storage'); handlers.delete(fn) },
   }
+  if (boot) window.__DSH_BOOT__ = true
   let subscribe
   const react = {
     createElement: (type, props, ...children) => ({ type, props, children }),
     useSyncExternalStore(connect, read) { subscribe = connect; return read() },
   }
-  const api = vm.runInNewContext(`${source}\nsettings`, { window, require: () => react })
+  const sandbox = { window, require: () => react }
+  if (fetch) sandbox.fetch = fetch
+  const api = vm.runInNewContext(`${source}\nsettings`, sandbox)
   const sections = createPanelRegistry()
   let language = 'zh'
   function mount() {
     let remove
     api.registerSettings({
+      configForms: { get(id) { assert.equal(id, name); return {} } },
       locale: { bind(id) { assert.equal(id, name); return k => api.settingsLocales[language][k] } },
       inject([service], apply) {
         assert.equal(service, 'siliconSettings')
@@ -744,11 +765,38 @@ function fixture(raw) {
     return rows.map(row => ({ label: row.label(), value: store.getSnapshot()[row.field], onChange: row.onChange }))
   }
   return {
-    ...api, controls, mount, sections, handlers, storage,
+    ...api, controls, mount, sections, handlers, storage, writes, reads,
     subscribe: fn => subscribe(fn),
     change(id, value) {
-      storage.raw = value
+      if (id === null) current = undefined
+      else if (id === key) current = value
       for (const handler of handlers) handler({ key: id, storageArea: storage })
+    },
+  }
+}
+
+const flush = () => new Promise(resolve => setTimeout(resolve, 5))
+
+function hostFiles(initial = {}) {
+  const files = new Map(Object.entries(initial))
+  const revisions = new Map([...files.keys()].map(id => [id, 1]))
+  const requests = []
+  return {
+    files, revisions, requests,
+    fetch: async (url, init) => {
+      if (!init) {
+        const id = new URL(url, 'http://localhost').searchParams.get('id')
+        requests.push(['GET', id])
+        const data = files.get(id)
+        return { ok: true, json: async () => ({ ok: true, id, data: data ?? {}, revision: revisions.get(id) ?? 0, absent: data === undefined }) }
+      }
+      const body = JSON.parse(init.body)
+      requests.push(['POST', body.id])
+      const revision = revisions.get(body.id) ?? 0
+      if (body.revision !== revision) return { ok: false, json: async () => ({ ok: false, code: 'conflict' }) }
+      files.set(body.id, body.data)
+      revisions.set(body.id, revision + 1)
+      return { ok: true, json: async () => ({ ok: true, revision: revision + 1 }) }
     },
   }
 }
@@ -761,32 +809,57 @@ test('Mermaid 独立运行时提供稳定默认值，对损坏和部分无效的
   }
   const { useSettings } = fixture(JSON.stringify({
     view: 'other', theme: 'dark', fit: 0, toolbar: 'false', preview: false, unknown: 'ignore',
+    model: 'provider-a/model-b',
   }))
   assert.deepEqual({ ...useSettings() }, { ...defaults, theme: 'dark', preview: false })
+  const routed = fixture(JSON.stringify({ model: { provider: 'provider-a', model: 'model-b' } }))
+  assert.deepEqual(JSON.parse(JSON.stringify(routed.useSettings())), { ...defaults, model: { provider: 'provider-a', model: 'model-b' } })
+  for (const model of [{ provider: 'provider-a' }, { model: 'model-b' }, { provider: '', model: 'x' }, [], 7]) {
+    const broken = fixture(JSON.stringify({ model }))
+    assert.deepEqual({ ...broken.useSettings() }, defaults)
+  }
 })
 
-test('常规页五项设置支持双语，更新可持久化并同步给图表，卸载清理注册', () => {
+test('常规页六项设置支持双语，更新可持久化并同步给图表，卸载清理注册', () => {
   const f = fixture()
   const remove = f.mount()
   const [section] = f.sections.getSnapshot()
   assert.equal(section.id, name)
-  assert.equal(section.title(), 'Mermaid')
+  assert.equal(section.title(), '生成式 UI')
+  assert.deepEqual(section.switches.map(switchRow => switchRow.field), ['enabled'])
+  assert.equal(section.switches[0].label(), 'OpenUI 自动排版')
+  f.controls('en')
+  assert.equal(section.switches[0].label(), 'OpenUI automatic layout')
+  f.controls('zh')
   assert.deepEqual(Object.keys(f.settingsLocales.zh).sort(), Object.keys(f.settingsLocales.en).sort())
   for (const locale of ['zh', 'en']) {
     assert.deepEqual(f.controls(locale).map(row => row.label),
       Object.keys(defaults).map(field => f.settingsLocales[locale][`settings.${field}`]))
   }
+  f.controls('zh')
+  const modelRow = section.rows.find(row => row.field === 'model')
+  assert.equal(modelRow.control, 'model')
+  assert.equal(modelRow.options, undefined)
+  assert.equal(modelRow.hint(), f.settingsLocales.zh['settings.modelHint'])
+  assert.equal(section.rows.find(row => row.field === 'theme').hint, undefined)
   const changes = []
   const stop = section.store.subscribe(() => changes.push(f.useSettings()))
-  const [view, theme, fit, toolbar, preview] = f.controls()
+  const [view, theme, fit, toolbar, preview, model] = f.controls()
   view.onChange('source')
   theme.onChange('light')
   for (const toggle of [fit, toolbar, preview]) toggle.onChange(!toggle.value)
-  assert.equal(changes.length, 5)
-  const expected = { view: 'source', theme: 'light', fit: false, toolbar: false, preview: false }
+  model.onChange({ provider: 'provider-a', model: 'model-b' })
+  assert.equal(changes.length, 6)
+  model.onChange('invalid')
+  assert.equal(changes.length, 6)
+  const expected = {
+    view: 'source', theme: 'light', fit: false, toolbar: false, preview: false, model: { provider: 'provider-a', model: 'model-b' },
+  }
   assert.deepEqual(JSON.parse(f.storage.raw), expected)
-  assert.deepEqual({ ...fixture(f.storage.raw).useSettings() }, expected)
-  assert.deepEqual(f.controls().map(row => row.value), Object.values(expected))
+  assert.deepEqual(JSON.parse(JSON.stringify(fixture(f.storage.raw).useSettings())), expected)
+  assert.deepEqual(JSON.parse(JSON.stringify(f.controls().map(row => row.value))), Object.values(expected))
+  model.onChange(null)
+  assert.deepEqual(JSON.parse(f.storage.raw), { ...expected, model: null })
   stop()
   remove()
   assert.deepEqual(f.sections.getSnapshot(), [])
@@ -825,5 +898,29 @@ test('存储拒绝读写时保留内存偏好，恢复后下一次更新保存�
   assert.equal(f.useSettings().fit, false)
   f.controls()[4].onChange(false)
   assert.deepEqual(JSON.parse(f.storage.raw), { ...defaults, fit: false, preview: false })
+})
+
+test('Host 偏好：启动时读取 Host 文件并覆盖本地缓存，默认不种子，更改写穿透', async () => {
+  const host = hostFiles({
+    [name]: { view: 'source', theme: 'light', fit: false, toolbar: false, preview: false },
+  })
+  const f = fixture(JSON.stringify({ view: 'diagram', theme: 'dark' }), { boot: true, fetch: host.fetch })
+  await flush()
+  assert.deepEqual({ ...f.useSettings() }, { ...defaults, view: 'source', theme: 'light', fit: false, toolbar: false, preview: false })
+  assert.deepEqual(host.requests, [['GET', name]])
+  assert.deepEqual(JSON.parse(f.storage.raw), { ...defaults, view: 'source', theme: 'light', fit: false, toolbar: false, preview: false })
+  f.mount()
+  f.controls()[2].onChange(true)
+  await flush()
+  assert.deepEqual(host.requests, [['GET', name], ['POST', name]])
+  assert.deepEqual(host.files.get(name), { ...defaults, view: 'source', theme: 'light', toolbar: false, preview: false })
+
+  const empty = hostFiles()
+  const g = fixture(undefined, { boot: true, fetch: empty.fetch })
+  await flush()
+  assert.deepEqual({ ...g.useSettings() }, defaults)
+  assert.deepEqual(empty.requests, [['GET', name]])
+  assert.equal(empty.files.has(name), false)
+  assert.equal(g.storage.raw, undefined)
 })
 }

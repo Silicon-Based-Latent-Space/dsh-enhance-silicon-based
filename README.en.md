@@ -21,7 +21,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 | Plugin | What it does |
 | --- | --- |
 | ⏪ [Rewind](./packages/rewind-silicon-based/) | Rewind to a message and optionally restore files. **Discarded messages are permanently deleted.** |
-| 📊 [Mermaid](./packages/mermaid-silicon-based/) | Render diagrams offline in AI replies, zoom in, view source, or export SVG and PNG. |
+| 📊 [\[Silicon-based\] Generative UI](./packages/gen-ui-silicon-based/) | Present replies with structured layouts, data charts, and Mermaid diagrams, with source viewing, zoom previews, and SVG and PNG export. |
 | 🎛️ [Model picker](./packages/model-picker-silicon-based/) | Find and switch models across providers with automatically matched icons. |
 | 🐳 [Better subagents](./packages/subagents-silicon-based/) | Manage delegation limits, the default model and the allowed models in **Subagents**. Create reusable subagent templates. |
 | ✨ [Prompt optimizer](./packages/prompt-optimizer-silicon-based/) | Click the wand beside Send to rewrite the prompt in your composer more clearly. |
@@ -48,7 +48,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 
 ## Preview
 
-| Mermaid · Inline diagram |
+| Generative UI · Inline diagram |
 | :---: |
 | <img src="./assets/mermaid.png" alt="A light-theme Mermaid sequence diagram showing how the chat and local renderer interact, with source, copy, export and preview controls" width="800" /> |
 
@@ -63,7 +63,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 ## Compatibility
 
 - Rewind requires exactly DSH `0.3.0-rc.4` and relies on its internal session lifecycle. It blocks conversation deletion if the writer or session state cannot be verified.
-- Mermaid, Prompt optimizer and Better subagents require DeepSeek Harness `^0.3.0-rc.4`. DSH Silicon-based settings requires `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
+- Generative UI, Prompt optimizer and Better subagents require DeepSeek Harness `^0.3.0-rc.4`. DSH Silicon-based settings requires `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
 - For DSH's Web interface, including the Web interface inside the desktop app.
 
 ## Installation
@@ -78,11 +78,13 @@ Each plugin is a standalone package; install the ones you need. The repository r
    - `packages/prompt-optimizer-silicon-based`
    - `packages/composer-effects-silicon-based`
    - `packages/settings-silicon-based`
-   - `packages/mermaid-silicon-based`
+   - `packages/gen-ui-silicon-based`
 2. **Plugins are disabled after installation** and do nothing until you opt in. Enable only what you need on the **Plugins** page; each package has its own switch. Install everything first and turn plugins on one at a time, so a new install never conflicts with your existing plugins.
 3. Refresh the interface to see each package's name and description.
 
 When installing directly from Git, point each package at its own subdirectory in this repository and pin a full commit. Installing the repository root gives you no plugin.
+
+When upgrading from the former Mermaid plugin, disable `mermaid-silicon-based` first, then install and enable **[Silicon-based] Generative UI**, so both plugins do not claim `mermaid` code blocks at the same time; the new plugin does not modify the old plugin instance automatically. The plugin does not read the old plugin's display preferences or Host config (old storage keys and config files are kept), so diagram display preferences start from defaults and must be chosen again.
 
 ## Using subagents
 
@@ -100,9 +102,11 @@ When installing directly from Git, point each package at its own subdirectory in
 - Rewind stores local SQLite snapshots under `rewind-silicon-based` in the active DSH profile directory. Snapshots may contain sensitive text. Recording starts when checkpoints are enabled and covers regular UTF-8 files up to 4 MiB in the current workspace written, edited, moved or deleted by DSH file tools. Shell changes, external edits, symbolic links, remote files and binary files are excluded. Expired or incomplete checkpoints prevent file recovery across that range.
 - Deletion supports local JSONL storage with an absolute root path, including Zstd compression. It removes individual logs and attempts to clean up the lock file and empty directory. Unknown files, symbolic links, another instance’s write lock, or an inconclusive activity check stop deletion.
 - DSH has no official deletion API. Other windows, in-memory sessions and search indexes may temporarily retain old content. If the outcome is unknown, refresh the list to check it first.
-- The model picker's provider-rail width and icon preference, atmosphere selection, the bottom-left menu choice (DSH Silicon-based menu or the original one) and Mermaid display preferences are stored in browser `localStorage`.
+- The model picker's provider-rail width and icon preference, atmosphere selection, the bottom-left menu choice (DSH Silicon-based menu or the original one) and Generative UI's Mermaid display preferences are stored in browser `localStorage` and `~/.dsh/silicon-based/settings-silicon-based/config-gen-ui-silicon-based.json`. The legacy Mermaid `dsh.silicon-based.mermaid.settings` and `config-mermaid-silicon-based.json` are no longer read and can be deleted.
 - The **Turn off the Auto review confirmation dialog** switch in **DSH Silicon-based settings → General → Auto review** is off by default and persisted by DSH Silicon-based settings. With it on, switching to Auto review from the access mode menu or `/permission` takes effect directly without the experimental-risk dialog; Full access confirmations are unchanged.
-- Mermaid 13 generates static SVGs in a local Web Worker with interactive links and external images disabled. Each diagram is limited to 50,000 UTF-16 code units, 500 nodes and 600 edges. Exceeding a limit or a 10-second timeout restores the source. The plugin controls the diagram theme.
+- Generative UI includes Mermaid 13, which generates static SVGs in a local Web Worker with interactive links and external images disabled. Each diagram is limited to 50,000 UTF-16 code units, 500 nodes and 600 edges. Exceeding a limit or a 10-second timeout restores the source. The plugin controls the diagram theme.
+- With "OpenUI automatic layout" enabled, the model may include `openui` code blocks in replies, which the plugin renders locally as structured layouts, tables and data charts (52 components, charts drawn with AntV G2) without affecting Mermaid blocks. Images and YouTube videos show an information card until you click to load them; buttons inside OpenUI can only change the current view, fill the input draft (nothing is sent automatically) or open an http(s) link on click; HTML views render in a sandboxed iframe with scripts and network access disabled. Programs that cannot be parsed or exceed the limits fall back to the source.
+- A completed reply offers "Lay out this reply" in its action row: only that reply is sent to the chosen model, and the result is shown below the reply after it passes validation. You can hide it at any time; the original message is never rewritten and requests are never retried automatically. The layout follows the session model unless you pick another one under "DSH Silicon-based Settings → Generative UI → Manual layout model".
 - The model picker replaces DSH’s built-in model menu. Disable it to access Agent Team settings or menu items added by other plugins.
 - Better subagents replaces the built-in settings page and writes to `subagent` and `subagent-model-selection-settings`. Templates persist independently to `~/.dsh/silicon-based/config-subagents-silicon-based.json`, without depending on DSH Silicon-based settings being enabled; the legacy `storages/silicon_subagents.json` is migrated once on first load. If the built-in page does not return after disabling the plugin, refresh or restart DSH.
 - The plugin replaces delegation, model discovery and control tools exposed by the built-in Standard, Cordis and PTC presets. Chat, Minimal and third-party presets keep their own tools. DSH still runs child sessions and provides the in-session controls for browsing, stopping and continuing them. PTC lookup uses an internal interface verified on DSH 0.3.0-rc.4 and needs retesting on upgrade.
@@ -120,7 +124,7 @@ dsh-enhance-silicon-based/
 │   ├── subagents-silicon-based/        [Silicon-based] Better subagents
 │   ├── prompt-optimizer-silicon-based/ [Silicon-based] Prompt optimizer
 │   ├── settings-silicon-based/         DSH Silicon-based settings
-│   ├── mermaid-silicon-based/          [Silicon-based] Mermaid
+│   ├── gen-ui-silicon-based/           Generative UI
 │   └── composer-effects-silicon-based/ [Silicon-based] Atmosphere
 └── scripts/              client build and plugin tests
 ```
@@ -129,7 +133,7 @@ Each `packages/<name>/` directory is a complete DSH bundle with its own `package
 
 ## Development
 
-Building Mermaid requires Node.js 20 or newer. The prebuilt client includes the rendering engine and needs no separate Mermaid installation. Use Node.js 24 for Rewind tests with built-in `node:sqlite`. In the DSH desktop environment, run `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/rewind.test.mjs scripts/subagents.test.mjs` to exercise installed host modules in temporary directories.
+Building Generative UI requires Node.js 20 or newer. The prebuilt client includes the rendering engine and needs no separate Mermaid installation. Use Node.js 24 for Rewind tests with built-in `node:sqlite`. In the DSH desktop environment, run `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/rewind.test.mjs scripts/subagents.test.mjs` to exercise installed host modules in temporary directories.
 
 ```sh
 npm ci

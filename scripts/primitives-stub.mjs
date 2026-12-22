@@ -98,19 +98,31 @@ const known = {
   Menu: menu,
   MenuItemButton: marker('MenuItemButton'),
   Modal: marker('Modal'),
-  Tooltip: marker('Tooltip'),
+  Tooltip: ({ children }) => children,
   Toast: marker('Toast'),
   Tag: marker('Tag'),
   Pill: marker('Pill'),
+  // Markdown doubles for the manual layout panel: the provider passes its
+  // children through and MarkdownText renders its text so content is assertable.
+  useMarkdownDelegate: () => ({}),
+  MarkdownDelegateProvider: ({ children }) => children,
+  MarkdownText: ({ text }) => text ?? null,
+  FenceCodeBlock: marker('FenceCodeBlock'),
+  FenceMathBlock: marker('FenceMathBlock'),
 }
 
 export const primitivesStub = new Proxy(known, {
   get: (target, key) => (key in target ? target[key] : marker(String(key))),
 })
 
-// Resolve a factory require() id to the React double or the primitives double.
+// Resolve a factory require() id to the React double, its automatic JSX runtime
+// or the primitives double.
 export function clientRequire(react, id) {
   if (id === 'react') return react
+  if (id === 'react/jsx-runtime') {
+    const jsx = (type, props) => react.createElement(type, props)
+    return { jsx, jsxs: jsx, Fragment: react.Fragment ?? Symbol('Fragment') }
+  }
   if (id === PRIMITIVES_ID) return primitivesStub
   throw new Error(`Unexpected runtime dependency ${id}`)
 }

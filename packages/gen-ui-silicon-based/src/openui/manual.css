@@ -1,0 +1,107 @@
+.sbm-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: calc(28px + var(--dsh-content-font-delta, 0px));
+  height: calc(28px + var(--dsh-content-font-delta, 0px));
+  padding: 6px;
+  border: none;
+  border-radius: var(--dsw-radius-sm);
+  background: none;
+  color: var(--dsw-alias-label-tertiary);
+  cursor: pointer;
+}
+
+.sbm-action svg {
+  flex: none;
+  width: calc(16px + var(--dsh-content-font-delta, 0px));
+  height: calc(16px + var(--dsh-content-font-delta, 0px));
+}
+
+.sbm-action[aria-pressed='true'] {
+  color: var(--dsw-alias-state-business-primary);
+}
+
+.sbm-action[aria-busy='true'] svg {
+  animation: sbm-pulse 1.2s ease-in-out infinite;
+}
+
+/* DSH's assistant-actions slot renders before the built-in branch button.
+   Place this action right after the branch button, keeping the trailing
+   usage/time block after it. */
+.sbm-action[data-layout-action] {
+  order: 1;
+}
+
+[data-clock='end']:has([data-layout-action]) > span:last-child {
+  order: 2;
+}
+
+@media (hover: hover) {
+  .sbm-action:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-secondary);
+  }
+}
+
+.sbm-action:focus-visible {
+  /* The theme owns the ring color and width; only keep a small offset. */
+  outline-offset: 1px;
+}
+
+.sbm-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  margin: 4px 0 8px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-lg, 12px);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  overflow: clip;
+}
+
+.sbm-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 14px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-secondary);
+  user-select: none;
+}
+
+.sbm-panel-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sbm-panel > :last-child {
+  padding: 12px clamp(12px, 2%, 18px) 14px;
+  overflow-wrap: anywhere;
+}
+
+.sbm-panel > :last-child > * {
+  min-width: 0;
+}
+
+.sbm-fence {
+  margin: 16px 0;
+}
+
+@keyframes sbm-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sbm-action[aria-busy='true'] svg {
+    animation: none;
+  }
+}
