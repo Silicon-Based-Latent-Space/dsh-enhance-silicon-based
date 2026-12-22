@@ -263,13 +263,41 @@ var client = (() => {
   background: left top / 100% 100% no-repeat;
   /* Only the light-theme band shows in the light theme. */
   mask-image: linear-gradient(light-dark(var(--dsw-alias-label-primary), transparent) 0 0);
+  /* Down to a little below the card's edge; the rest is drawn inside the
+     card, behind the text. */
+  clip-path: inset(0 0 55.2% 0);
   animation: sce-fade 1.4s ease-out both;
 }
 
 /* On a dark card the band drawn for the dark theme takes its place. */
 .sce-xmas-band-dark {
-  aspect-ratio: 1685 / 145;
-  transform: translateY(-34.7%);
+  aspect-ratio: 1685 / 96;
+  transform: translateY(-38.1%);
+  filter: brightness(.82) saturate(.92);
+  mask-image: linear-gradient(light-dark(transparent, var(--dsw-alias-label-primary)) 0 0);
+  clip-path: inset(0 0 55.6% 0);
+}
+
+/* The part of each band below the card's edge, inside the card and behind
+   the text, so the hanging loops, stars and flakes never cover what the user
+   types. */
+.sce-xmas-band-under {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  aspect-ratio: 3370 / 210;
+  transform: translateY(-39.05%);
+  background: left top / 100% 100% no-repeat;
+  clip-path: inset(40% 0 0 0);
+  mask-image: linear-gradient(light-dark(var(--dsw-alias-label-primary), transparent) 0 0);
+}
+
+.sce-xmas-band-under-dark {
+  aspect-ratio: 1685 / 96;
+  transform: translateY(-38.1%);
+  filter: brightness(.82) saturate(.92);
+  clip-path: inset(39% 0 0 0);
   mask-image: linear-gradient(light-dark(transparent, var(--dsw-alias-label-primary)) 0 0);
 }
 
@@ -408,6 +436,8 @@ var client = (() => {
   }
   function inside() {
     return [
+      h5("div", { key: "band-under", className: "sce-xmas-band-under", style: { backgroundImage: `url("${band_default}")` } }),
+      h5("div", { key: "band-dark-under", className: "sce-xmas-band-under sce-xmas-band-under-dark", style: { backgroundImage: `url("${band_dark_default}")` } }),
       ...INSIDE.map(([key, position]) => h5("img", {
         key: `in-${key}`,
         className: "sce-xmas-flake",

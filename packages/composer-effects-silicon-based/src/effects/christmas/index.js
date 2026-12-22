@@ -34,10 +34,13 @@ function edge() {
   )
 }
 
-// Snowflakes and stars inside the card along its sides. They sit behind the
-// text.
+// The part of each band that hangs below the card's edge is drawn inside the
+// card, behind the text, so it never covers what the user types. Then
+// snowflakes and stars along the card's sides.
 function inside() {
   return [
+    h('div', { key: 'band-under', className: 'sce-xmas-band-under', style: { backgroundImage: `url("${band}")` } }),
+    h('div', { key: 'band-dark-under', className: 'sce-xmas-band-under sce-xmas-band-under-dark', style: { backgroundImage: `url("${bandDark}")` } }),
     ...INSIDE.map(([key, position]) => h('img', {
       key: `in-${key}`, className: 'sce-xmas-flake', src: flake, alt: '', draggable: false, style: at(position),
     })),
