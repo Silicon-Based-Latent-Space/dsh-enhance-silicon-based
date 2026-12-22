@@ -1,7 +1,8 @@
-/* Christmas: snow on the card's top edge with a clump at each corner,
-   snowflakes and stars along the sides, holly at the right, a few snowflakes
-   in the sky and Santa's sleigh crossing it. Every tone derives from a host
-   semantic token, so the scene follows the theme. */
+/* Christmas: a thin satin ribbon of red and green along the card's top edge,
+   with two loops hanging below it, snow on the edge with a clump at each
+   corner, snowflakes and stars along the sides, holly at the right, a few
+   snowflakes in the sky and Santa's sleigh crossing it. Every tone derives
+   from a host semantic token, so the scene follows the theme. */
 .sce-root[data-sce-effect="christmas"],
 .sce-sky {
   --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
@@ -27,7 +28,9 @@
   filter: blur(4px);
 }
 
-/* Snow resting on the top edge; it settles in when the atmosphere is shown. */
+/* Snow resting on the top edge; it settles in when the atmosphere is shown.
+   Part of it is drawn again over the ribbon where one piece of the ribbon
+   joins the next, so the ribbon runs in and out of the snow. */
 .sce-xmas-snow {
   position: absolute;
   left: 0;
@@ -40,11 +43,36 @@
   animation: sce-xmas-snow-in 1.1s ease-out both;
 }
 
+.sce-xmas-snow-front {
+  filter: none;
+  clip-path: inset(28% 0 0 0);
+  mask-image: linear-gradient(90deg, #000 0 14.5%, transparent 17%, #000 23.7% 26.5%, transparent 27.9%, #000 33.7% 36.5%, transparent 37.9%, #000 46.4% 49.2%, transparent 50.6%, #000 56% 58.8%, transparent 60.2%, #000 67.1% 69.9%, transparent 71.3%, #000 76.4% 79.2%, transparent 80.6%, #000 87.9% 90.7%, transparent 92.1%, #000 96% 100%);
+  animation: none;
+}
+
 @keyframes sce-xmas-snow-in {
   from {
     opacity: 0;
     transform: translateY(-8px);
   }
+}
+
+/* The ribbon: one picture of a thin satin ribbon, red with a green back,
+   laid along the top edge between the corners. It is assembled from short
+   pieces generated separately, each a red wave, a red run with a twist or a
+   green hanging loop. The picture is drawn to the card's width, so the
+   ribbon keeps its proportions at any size; the card's edge runs through the
+   middle of the picture, so the ribbon stays on the edge at any width. */
+.sce-xmas-ribbon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  aspect-ratio: 1780 / 112;
+  transform: translateY(-50%);
+  background: left top / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--dsw-alias-label-primary) 26%, transparent));
+  animation: sce-fade 1.6s ease-out .8s both;
 }
 
 /* Clumps of snow on the edge at both corners; the right-hand ones are mirror
