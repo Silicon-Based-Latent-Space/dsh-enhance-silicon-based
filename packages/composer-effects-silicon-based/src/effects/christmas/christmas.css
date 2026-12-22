@@ -27,7 +27,16 @@
   aspect-ratio: 3370 / 210;
   transform: translateY(-39.05%);
   background: left top / 100% 100% no-repeat;
+  /* Only the light-theme band shows in the light theme. */
+  mask-image: linear-gradient(light-dark(var(--dsw-alias-label-primary), transparent) 0 0);
   animation: sce-fade 1.4s ease-out both;
+}
+
+/* On a dark card the band drawn for the dark theme takes its place. */
+.sce-xmas-band-dark {
+  aspect-ratio: 1685 / 145;
+  transform: translateY(-34.7%);
+  mask-image: linear-gradient(light-dark(transparent, var(--dsw-alias-label-primary)) 0 0);
 }
 
 /* Snowflakes inside the card along its sides. */

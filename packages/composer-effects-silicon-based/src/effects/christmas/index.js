@@ -5,6 +5,9 @@ import holidayCss from '../holiday.css'
 // red and green satin ribbon waving along it, holly at the right, stars,
 // frost and the warm glow, all in one picture.
 import band from './band.webp'
+// The same band drawn for a dark card, with the snow glowing in the dark and
+// warmer light.
+import bandDark from './band-dark.webp'
 // Generated with gpt-image-2.6, then trimmed to the subject, downscaled and
 // cleaned at the alpha edge.
 import flake from './flake.webp'
@@ -27,6 +30,7 @@ function edge() {
     'div',
     { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
     h('div', { key: 'band', className: 'sce-xmas-band', style: { backgroundImage: `url("${band}")` } }),
+    h('div', { key: 'band-dark', className: 'sce-xmas-band sce-xmas-band-dark', style: { backgroundImage: `url("${bandDark}")` } }),
   )
 }
 
