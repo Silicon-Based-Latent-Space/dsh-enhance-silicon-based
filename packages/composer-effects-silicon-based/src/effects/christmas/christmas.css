@@ -14,6 +14,15 @@
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-label-primary))
   );
+  /* The frosty line round the card. */
+  --sce-frost-line: light-dark(
+    color-mix(in srgb, var(--dsw-alias-bg-base) 92%, transparent),
+    color-mix(in srgb, var(--dsw-alias-label-primary) 62%, transparent)
+  );
+  --sce-frost-glow: light-dark(
+    color-mix(in srgb, var(--dsw-alias-bg-base) 70%, transparent),
+    color-mix(in srgb, var(--dsw-alias-label-primary) 20%, transparent)
+  );
 }
 
 /* A warm glow rising from behind the top edge. */
@@ -81,7 +90,7 @@
    images. */
 .sce-xmas-tuft {
   position: absolute;
-  top: -19px;
+  top: -15px;
   height: auto;
   animation: sce-fade .9s ease-out 1.2s both;
 }
@@ -89,6 +98,35 @@
 .sce-xmas-tuft-c,
 .sce-xmas-tuft-d {
   transform: scaleX(-1);
+}
+
+/* Small clumps of snow along the top edge, sitting on the ribbon. */
+.sce-xmas-clump {
+  position: absolute;
+  top: -7px;
+  height: auto;
+  animation: sce-fade .9s ease-out 1.2s both;
+}
+
+.sce-xmas-clump-b,
+.sce-xmas-clump-d,
+.sce-xmas-clump-f,
+.sce-xmas-clump-h {
+  transform: scaleX(-1);
+}
+
+/* A frosty line round the whole card, inside its edge. */
+.sce-xmas-frost {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1.5px var(--sce-frost-line),
+    inset 0 0 14px 2px var(--sce-frost-glow);
+  animation: sce-fade 1.4s ease-out both;
 }
 
 /* Snowflakes: lying on the edge near the corners, and inside the card along
@@ -106,7 +144,7 @@
   width: var(--sce-size);
   height: var(--sce-size);
   background: var(--sce-gold);
-  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
   animation: sce-xmas-star-twinkle 4.4s ease-in-out 2.2s infinite both;
 }
 
@@ -260,8 +298,9 @@
 /* Without motion the edge is simply there, fully drawn. */
 @media (prefers-reduced-motion: reduce) {
   .sce-xmas-snow,
-  .sce-xmas-border,
   .sce-xmas-tuft,
+  .sce-xmas-clump,
+  .sce-xmas-frost,
   .sce-xmas-flake,
   .sce-xmas-holly {
     animation: none;

@@ -17,17 +17,18 @@ const h = React.createElement
 const at = text => Object.fromEntries(text.split(';').map(rule => rule.split(':').map(part => part.trim())))
 
 // The top edge follows the reference picture: a warm glow behind it, snow on
-// the edge with a clump at each corner, a thin satin ribbon of red and green
-// laid along the edge between the corners with two loops hanging below it,
-// snowflakes lying on the edge, two sprigs of holly at the right and gilt
-// sparks on the snow. Inside the card, a few snowflakes and stars run along
-// its sides.
+// the edge with a clump at each corner and small clumps along it, a slender
+// twisted ribbon of red and green lying on the edge with snow over it in two
+// places, snowflakes lying on the edge, two sprigs of holly at the right and
+// gilt sparks on the snow. Inside the card, a frosty line runs round the
+// edge, with snowflakes and stars along its sides and under the top edge.
 const ON_EDGE = [['a', 'left: 28px; top: -13px; --sce-size: 16px'], ['b', 'left: 52px; top: -8px; --sce-size: 10px'], ['c', 'right: 34px; top: -11px; --sce-size: 13px'], ['d', 'right: 60px; top: -7px; --sce-size: 9px']]
-const TUFTS = [['a', 'left: 4px; width: 46px'], ['c', 'right: 4px; width: 46px']]
+const TUFTS = [['a', 'left: 4px; width: 38px'], ['c', 'right: 4px; width: 38px']]
+const CLUMPS = [['a', 'left: 9.2%; width: 22px'], ['b', 'left: 22.4%; width: 18px'], ['c', 'left: 33%; width: 24px'], ['d', 'left: 45%; width: 20px'], ['e', 'left: 56%; width: 22px'], ['f', 'left: 67.8%; width: 18px'], ['g', 'left: 80%; width: 24px'], ['h', 'left: 91.6%; width: 20px']]
 // Inside the card the flakes and stars stay above the bottom row, so no
 // button ever covers one, and clear of every line of text.
-const INSIDE = [['a', 'left: 5px; top: 30%; --sce-size: 11px'], ['b', 'left: 12px; top: 43%; --sce-size: 8px'], ['c', 'right: 7px; top: 30%; --sce-size: 10px'], ['d', 'right: 18px; top: 43%; --sce-size: 8px']]
-const STARS = [['a', 'left: 6px; top: 19%; --sce-size: 8px'], ['b', 'left: 15px; top: 37%; --sce-size: 6px'], ['c', 'right: 16px; top: 20%; --sce-size: 7px'], ['d', 'right: 8px; top: 38%; --sce-size: 6px']]
+const INSIDE = [['a', 'left: 5px; top: 30%; --sce-size: 11px'], ['b', 'left: 12px; top: 43%; --sce-size: 8px'], ['c', 'right: 7px; top: 30%; --sce-size: 10px'], ['d', 'right: 18px; top: 43%; --sce-size: 8px'], ['e', 'left: 48%; top: 15px; --sce-size: 12px'], ['f', 'left: 58%; top: 12px; --sce-size: 9px']]
+const STARS = [['a', 'left: 5px; top: 19%; --sce-size: 10px'], ['b', 'left: 15px; top: 37%; --sce-size: 7px'], ['c', 'right: 16px; top: 20%; --sce-size: 9px'], ['d', 'right: 8px; top: 38%; --sce-size: 7px'], ['e', 'left: 52%; top: 18px; --sce-size: 11px'], ['f', 'left: 68%; top: 19px; --sce-size: 9px']]
 
 function edge() {
   const drift = { backgroundImage: `url("${snow}")` }
@@ -38,6 +39,9 @@ function edge() {
     h('div', { key: 'snow', className: 'sce-xmas-snow', style: drift }),
     h('div', { key: 'ribbon', className: 'sce-xmas-ribbon', style: { backgroundImage: `url("${ribbon}")` } }),
     h('div', { key: 'snow-front', className: 'sce-xmas-snow sce-xmas-snow-front', style: drift }),
+    CLUMPS.map(([key, position]) => h('img', {
+      key: `clump-${key}`, className: `sce-xmas-clump sce-xmas-clump-${key}`, src: tuft, alt: '', draggable: false, style: at(position),
+    })),
     TUFTS.map(([key, position]) => h('img', {
       key: `tuft-${key}`, className: `sce-xmas-tuft sce-xmas-tuft-${key}`, src: tuft, alt: '', draggable: false, style: at(position),
     })),
@@ -58,6 +62,7 @@ function edge() {
 // text.
 function inside() {
   return [
+    h('div', { key: 'frost', className: 'sce-xmas-frost' }),
     ...INSIDE.map(([key, position]) => h('img', {
       key: `in-${key}`, className: 'sce-xmas-flake', src: flake, alt: '', draggable: false, style: at(position),
     })),
