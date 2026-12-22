@@ -51,9 +51,9 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 <details>
 <summary>System notification behavior and limits</summary>
 
-- Agent-needs-input (approval or question requests) notifies only if the request is still unanswered after about half a second. Task completion means one top-level session turn ended normally; failures have a separate switch.
+- Agent-needs-input (approval or question requests) notifies only if the request is still unanswered after about half a second. Task completion means one top-level session turn ended normally; a goal that continues on its own notifies only when the whole goal ends. Failures have a separate switch, which also covers reaching the output token limit, a blocked message and a goal that was stopped.
 - The dedicated **Notifications** tab at the top of **DSH Silicon-based settings** has, in order: enable notifications, agent task completion, agent needs input, task failure, notify when focused, and notification sound (Off / System default / Silicon-based). Notifications are never written to the session log or sent to the model.
-- By default notifications are suppressed while the DSH window is focused; **Notify when focused** enables them then too. The page reports its focus state only to the local Host, with no network traffic.
+- By default notifications are suppressed while any DSH window is focused; **Notify when focused** enables them then too. The page reports its focus state only to the local Host, with no network traffic.
 - Notifications come from system commands: on macOS the plugin prefers the optional `terminal-notifier` (`brew install terminal-notifier`, then allow it under System Settings → Notifications the first time; clicking a notification returns to DSH) and falls back to `osascript` when it is missing or not allowed (the system may show Script Editor as the sender, and clicking opens it). Windows uses PowerShell and Linux uses `notify-send`. Allow notifications for that application in your OS. System default uses the OS notification sound; Silicon-based plays a short bundled chime (`afplay` on macOS, SoundPlayer on Windows, `paplay` on Linux).
 - The plugin only observes; it never changes an approval or question result. Subagent completions are not announced separately.
 

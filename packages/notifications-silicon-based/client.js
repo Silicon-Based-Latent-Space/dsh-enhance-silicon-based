@@ -32,6 +32,7 @@ var client = (() => {
   var HEARTBEAT_MS = 2e4;
   function installFocusReporter() {
     if (typeof document === "undefined" || typeof globalThis.fetch !== "function") return;
+    const client = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
     let timer;
     let disposed = false;
     function focused() {
@@ -49,7 +50,7 @@ var client = (() => {
           credentials: "same-origin",
           cache: "no-store",
           keepalive: true,
-          body: JSON.stringify({ focused: value })
+          body: JSON.stringify({ client, focused: value })
         }).catch(() => {
         });
       } catch {
@@ -94,7 +95,8 @@ var client = (() => {
       sound: "Notification sound",
       soundOff: "Off",
       soundSystem: "System default",
-      soundSilicon: "Silicon-based"
+      soundSilicon: "Silicon-based",
+      failed: "Couldn’t save changes. Try again."
     },
     zh: {
       title: "通知",
@@ -106,7 +108,8 @@ var client = (() => {
       sound: "播放提示音",
       soundOff: "关闭",
       soundSystem: "系统默认值",
-      soundSilicon: "硅基"
+      soundSilicon: "硅基",
+      failed: "未能保存，请重试。"
     }
   };
 
@@ -118,6 +121,7 @@ var client = (() => {
     { id: "system", key: "soundSystem" },
     { id: "silicon", key: "soundSilicon" }
   ];
+  var whenEnabled = (snapshot) => snapshot?.enabled === true;
   function registerSettings(ctx) {
     const form = ctx.configForms.get(name);
     ctx.inject(["siliconSettings"], (child) => {
@@ -127,35 +131,71 @@ var client = (() => {
         order: 0,
         title: () => t("title"),
         form,
-        switches: switches.map((field) => ({ field, label: () => t(field) })),
-        store: soundStore(form),
-        rows: [{
-          field: "sound",
-          label: () => t("sound"),
-          options: soundOptions.map(({ id, key }) => ({ id, label: () => t(key) })),
-          onChange: async (value) => {
-            try {
-              await form.set("sound", value);
-            } catch {
-            }
-          }
-        }]
+        switches: switches.map((field) => ({
+          field,
+          label: () => t(field),
+          ...field === "enabled" ? {} : { when: whenEnabled }
+        })),
+        ...soundPreference(form, t)
       }));
     });
   }
-  function soundStore(form) {
+  function soundPreference(form, t) {
+    const listeners = /* @__PURE__ */ new Set();
     let previousForm;
     let snapshot;
+    let failed = false;
+    function setFailed(next) {
+      if (failed === next) return;
+      failed = next;
+      previousForm = void 0;
+      for (const notify of listeners) notify();
+    }
     return {
-      getSnapshot() {
-        const current = form.getSnapshot();
-        if (current !== previousForm) {
-          previousForm = current;
-          snapshot = current.status === "ready" ? { sound: current.value?.sound } : void 0;
+      store: {
+        getSnapshot() {
+          const current = form.getSnapshot();
+          if (current !== previousForm) {
+            previousForm = current;
+            snapshot = current.status !== "ready" ? void 0 : {
+              enabled: current.value?.enabled === true,
+              // Without a value the settings page disables the menu.
+              ...current.writable ? { sound: current.value?.sound } : {}
+            };
+          }
+          return snapshot;
+        },
+        subscribe(notify) {
+          listeners.add(notify);
+          const unsubscribe = form.subscribe(notify);
+          return () => {
+            listeners.delete(notify);
+            unsubscribe();
+          };
         }
-        return snapshot;
       },
-      subscribe: (notify) => form.subscribe(notify)
+      rows: [{
+        field: "sound",
+        label: () => t("sound"),
+        hint() {
+          const current = form.getSnapshot();
+          if (current.status === "ready" && !current.writable) {
+            const option = soundOptions.find(({ id }) => id === current.value?.sound);
+            return option ? t(option.key) : "";
+          }
+          return failed ? t("failed") : "";
+        },
+        when: whenEnabled,
+        options: soundOptions.map(({ id, key }) => ({ id, label: () => t(key) })),
+        async onChange(value) {
+          let saved = false;
+          try {
+            saved = await form.set("sound", value);
+          } catch {
+          }
+          setFailed(!saved);
+        }
+      }]
     };
   }
 

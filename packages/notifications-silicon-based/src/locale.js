@@ -10,6 +10,7 @@ export const dictionaries = {
     soundOff: 'Off',
     soundSystem: 'System default',
     soundSilicon: 'Silicon-based',
+    failed: 'Couldn’t save changes. Try again.',
   },
   zh: {
     title: '通知',
@@ -22,5 +23,6 @@ export const dictionaries = {
     soundOff: '关闭',
     soundSystem: '系统默认值',
     soundSilicon: '硅基',
+    failed: '未能保存，请重试。',
   },
 }

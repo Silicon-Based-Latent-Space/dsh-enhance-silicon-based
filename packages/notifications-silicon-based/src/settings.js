@@ -6,6 +6,8 @@ const soundOptions = [
   { id: 'silicon', key: 'soundSilicon' },
 ]
 
+const whenEnabled = snapshot => snapshot?.enabled === true
+
 /**
  * Expose the Host Config form as one switch panel plus a sound dropdown.
  * The switches use the settings plugin's form-backed renderer; the dropdown
@@ -20,39 +22,70 @@ export function registerSettings(ctx) {
       order: 0,
       title: () => t('title'),
       form,
-      switches: switches.map(field => ({ field, label: () => t(field) })),
-      store: soundStore(form),
-      rows: [{
-        field: 'sound',
-        label: () => t('sound'),
-        options: soundOptions.map(({ id, key }) => ({ id, label: () => t(key) })),
-        onChange: async (value) => {
-          try {
-            await form.set('sound', value)
-          } catch {
-            // The form keeps its last accepted value; a failed write is visible
-            // through the unchanged selection rather than a duplicated toast.
-          }
-        },
-      }],
+      switches: switches.map(field => ({
+        field, label: () => t(field), ...(field === 'enabled' ? {} : { when: whenEnabled }),
+      })),
+      ...soundPreference(form, t),
     }))
   })
 }
 
-function soundStore(form) {
+/** The sound menu reads and writes the Host form, and reports a refused write. */
+function soundPreference(form, t) {
+  const listeners = new Set()
   let previousForm
   let snapshot
+  let failed = false
+
+  function setFailed(next) {
+    if (failed === next) return
+    failed = next
+    previousForm = undefined
+    for (const notify of listeners) notify()
+  }
+
   return {
-    getSnapshot() {
-      const current = form.getSnapshot()
-      if (current !== previousForm) {
-        previousForm = current
-        snapshot = current.status === 'ready'
-          ? { sound: current.value?.sound }
-          : undefined
-      }
-      return snapshot
+    store: {
+      getSnapshot() {
+        const current = form.getSnapshot()
+        if (current !== previousForm) {
+          previousForm = current
+          snapshot = current.status !== 'ready' ? undefined : {
+            enabled: current.value?.enabled === true,
+            // Without a value the settings page disables the menu.
+            ...(current.writable ? { sound: current.value?.sound } : {}),
+          }
+        }
+        return snapshot
+      },
+      subscribe(notify) {
+        listeners.add(notify)
+        const unsubscribe = form.subscribe(notify)
+        return () => { listeners.delete(notify); unsubscribe() }
+      },
     },
-    subscribe: notify => form.subscribe(notify),
+    rows: [{
+      field: 'sound',
+      label: () => t('sound'),
+      hint() {
+        const current = form.getSnapshot()
+        if (current.status === 'ready' && !current.writable) {
+          const option = soundOptions.find(({ id }) => id === current.value?.sound)
+          return option ? t(option.key) : ''
+        }
+        return failed ? t('failed') : ''
+      },
+      when: whenEnabled,
+      options: soundOptions.map(({ id, key }) => ({ id, label: () => t(key) })),
+      async onChange(value) {
+        let saved = false
+        try {
+          saved = await form.set('sound', value)
+        } catch {
+          // A transport error and a refused write show the same message.
+        }
+        setFailed(!saved)
+      },
+    }],
   }
 }

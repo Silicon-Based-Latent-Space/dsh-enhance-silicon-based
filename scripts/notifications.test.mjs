@@ -2,7 +2,7 @@
  * notifications 插件测试: 设置、通知文案、跨平台命令构造、事件观察与生命周期。
  * 运行: node --test scripts/notifications.test.mjs
  *
- * 用例索引（12，供快速定位）：
+ * 用例索引（15，供快速定位）：
  *   1. 默认开关与实时 Host Config 读取
  *   2. 授权、选择、完成与出错文案只含本地展示文本
  *   3. 三个平台的系统通知命令构造与文本转义
@@ -12,11 +12,15 @@
  *   7. 子智能体、取消、关闭的开关与卸载都不会产生通知
  *   8. 真实 Cordis waterfall 中 prepend 观察者先于会认领请求的应答者运行
  *   9. 客户端在顶部注册通知标签页、五个开关和声音下拉框
- *  10. Host apply 把四个观察器与聚焦路由挂到当前插件生命周期
+ *  10. Host apply 把观察器与聚焦路由挂到当前插件生命周期
  *  11. 聚焦报告在本进程内生效并随时间失效，路由只接受规范请求
  *  12. 客户端聚焦上报在未聚焦时继续心跳，并始终使用 keepalive
+ *  13. 自动续跑的目标只在真正停下时通知，中途每一轮不算完成
+ *  14. 输出达到上限或用户消息被拦截时提示任务已停止
+ *  15. Windows PowerShell 把任意通知文本当作数据载入，不执行其中的命令
  */
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
 import { existsSync, readFileSync } from 'node:fs'
@@ -24,7 +28,7 @@ import { test } from 'node:test'
 import vm from 'node:vm'
 import {
   approvalNotice, cleanText, completionNotice, contentText, errorNotice,
-  localizedText, questionNotice,
+  localizedText, questionNotice, stoppedNotice,
 } from '../packages/notifications-silicon-based/host/content.js'
 import {
   buildNotificationCommand, buildSiliconSoundCommand, buildTerminalNotifierCommand,
@@ -96,6 +100,10 @@ function session(origin) {
   }
 }
 
+const decodeScript = command => Buffer.from(command.args.at(-1), 'base64').toString('utf16le')
+const embeddedTexts = script => [...script.matchAll(/FromBase64String\('([A-Za-z0-9+/=]*)'\)/g)]
+  .map(([, data]) => Buffer.from(data, 'base64').toString('utf8'))
+
 test('1. 默认开关与实时 Host Config 读取', () => {
   assert.deepEqual(readSettings(undefined), allOn)
   assert.deepEqual(readSettings(Config({})), allOn)
@@ -114,6 +122,8 @@ test('1. 默认开关与实时 Host Config 读取', () => {
 test('2. 授权、选择、完成与出错文案只含本地展示文本', () => {
   assert.equal(cleanText('  a\n b  '), 'a b')
   assert.equal(cleanText('123456', 4), '123…')
+  assert.equal(cleanText('ab😀cd', 4), 'ab😀…', '截断按字符计，不拆开 emoji')
+  assert.equal(cleanText('\u001b[31mfail\u001b[0m\u0007 x\ud83d'), 'fail x')
   assert.equal(localizedText({ en: 'English', zh: '中文' }), '中文')
   assert.equal(localizedText({ en: 'English' }), 'English')
   assert.equal(localizedText(undefined), '')
@@ -125,6 +135,11 @@ test('2. 授权、选择、完成与出错文案只含本地展示文本', () =>
   assert.match(approval.body, /bash/)
   assert.match(approval.body, /需要写入文件/)
   assert.doesNotMatch(approval.body, /English|write/)
+
+  assert.ok(approvalNotice({ toolName: 'bash', reason: '长'.repeat(5000) }).body.length < 300)
+  assert.deepEqual(stoppedNotice({ sessionTitle: '迁移', message: '已停下' }), {
+    title: '任务已停止', body: '「迁移」\n已停下',
+  })
 
   const question = questionNotice({
     questions: [
@@ -157,7 +172,7 @@ test('3. 三个平台的系统通知命令构造与文本转义', () => {
 
   const macSound = buildSiliconSoundCommand('darwin')
   assert.equal(macSound.command, '/usr/bin/afplay')
-  assert.ok(macSound.args[0].endsWith('/assets/silicon-based.wav'))
+  assert.ok(macSound.args[0].endsWith(join('assets', 'silicon-based.wav')))
   assert.ok(existsSync(macSound.args[0]))
   assert.equal(buildSiliconSoundCommand('linux').command, 'paplay')
 
@@ -174,19 +189,29 @@ test('3. 三个平台的系统通知命令构造与文本转义', () => {
   assert.equal(linux.command, 'notify-send')
   assert.deepEqual(linux.args.slice(-2), [notice.title, notice.body])
   assert.ok(linux.args.includes('--app-name'))
+  assert.deepEqual(buildNotificationCommand('linux', { title: 'A & B', body: '<html> && <a>', sound: 'off' }).args.slice(-2),
+    ['A & B', '&lt;html&gt; &amp;&amp; &lt;a&gt;'])
 
   const win = buildNotificationCommand('win32', { title: 'A&B <x>', body: "it's fine", sound: 'off' })
   assert.equal(win.command, 'powershell.exe')
   assert.ok(win.args.includes('-EncodedCommand'))
-  const script = Buffer.from(win.args.at(-1), 'base64').toString('utf16le')
+  const script = decodeScript(win)
+  const [toast] = embeddedTexts(script)
   assert.match(script, /ToastNotificationManager/)
   assert.doesNotMatch(script, /\$toast\.(?:Tag|Group)/)
-  assert.match(script, /A&amp;B &lt;x&gt;/)
-  assert.match(script, /it&apos;s fine/)
-  assert.match(script, /<audio silent="true"\/>/)
-  assert.doesNotMatch(Buffer.from(buildNotificationCommand('win32', notice).args.at(-1), 'base64').toString('utf16le'), /<audio silent="true"\/>/)
-  assert.match(Buffer.from(buildNotificationCommand('win32', { ...notice, sound: 'silicon' }).args.at(-1), 'base64').toString('utf16le'), /<audio silent="true"\/>/)
-  assert.match(Buffer.from(buildSiliconSoundCommand('win32').args.at(-1), 'base64').toString('utf16le'), /System\.Media\.SoundPlayer/)
+  assert.match(toast, /A&amp;B &lt;x&gt;/)
+  assert.match(toast, /it&apos;s fine/)
+  assert.match(toast, /<audio silent="true"\/>/)
+  assert.doesNotMatch(embeddedTexts(decodeScript(buildNotificationCommand('win32', notice)))[0], /<audio silent="true"\/>/)
+  assert.match(embeddedTexts(decodeScript(buildNotificationCommand('win32', { ...notice, sound: 'silicon' })))[0], /<audio silent="true"\/>/)
+  const winSound = decodeScript(buildSiliconSoundCommand('win32'))
+  assert.match(winSound, /System\.Media\.SoundPlayer/)
+  assert.deepEqual(embeddedTexts(winSound), macSound.args)
+  // PowerShell ends a single-quoted string at typographic quotes too, so text never reaches the script itself.
+  for (const quote of ["'", '\u2018', '\u2019', '\u201a', '\u201b']) {
+    const hostile = decodeScript(buildNotificationCommand('win32', { ...notice, body: `x${quote}); Write-Output INJECTED; (${quote}` }))
+    assert.doesNotMatch(hostile, /INJECTED|[\u2018-\u201b]/)
+  }
 
   assert.equal(buildNotificationCommand('aix', notice), null)
 })
@@ -337,6 +362,7 @@ test('6. 完成通知依据顶层会话的 turn/end 结果与最后一条助手�
 
   settings.errors = false
   bus.emit('agent/status', { agent, status: 'running' })
+  bus.emit('session/event', s, { type: 'turn/end', data: { reason: { kind: 'error', error: { message: 'boom' } } } })
   bus.emit('agent/status', { agent, status: 'idle' })
   await Promise.resolve()
   assert.equal(notices.length, 2)
@@ -453,11 +479,12 @@ test('9. 客户端在顶部注册通知标签页、五个开关和声音下拉�
   let language = 'zh'
   let section
   const setCalls = []
-  const formSnapshot = { status: 'ready', value: { sound: 'system' } }
+  let formSnapshot = { status: 'ready', writable: true, value: { enabled: true, sound: 'system' } }
+  let accept = true
   const form = {
     getSnapshot: () => formSnapshot,
     subscribe: () => () => {},
-    set: async (field, value) => { setCalls.push([field, value]); return true },
+    set: async (field, value) => { setCalls.push([field, value]); return accept },
   }
   const ctx = {
     effect(fn) { return fn() },
@@ -511,6 +538,35 @@ test('9. 客户端在顶部注册通知标签页、五个开关和声音下拉�
   await section.rows[0].onChange('silicon')
   assert.deepEqual(setCalls, [['sound', 'silicon']])
   assert.equal(section.switches[0].hint, undefined)
+  // Dependent settings follow the main switch.
+  assert.equal(section.switches[0].when, undefined)
+  for (const dependent of [...Array.from(section.switches).slice(1), section.rows[0]]) {
+    assert.equal(dependent.when({ enabled: true }), true)
+    assert.equal(dependent.when({ enabled: false }), false)
+  }
+  assert.equal(section.rows[0].when(undefined), false)
+
+  // A refused write says so instead of silently keeping the old choice.
+  let notified = 0
+  const unsubscribe = section.store.subscribe(() => { notified += 1 })
+  const before = section.store.getSnapshot()
+  assert.equal(section.rows[0].hint(), '')
+  accept = false
+  await section.rows[0].onChange('off')
+  assert.equal(section.rows[0].hint(), '未能保存，请重试。')
+  assert.equal(notified, 1)
+  assert.notEqual(section.store.getSnapshot(), before, '新快照让配置页重新渲染')
+  accept = true
+  await section.rows[0].onChange('off')
+  assert.equal(section.rows[0].hint(), '')
+  unsubscribe()
+
+  // A read-only form disables the menu and still shows the current choice.
+  formSnapshot = { status: 'ready', writable: false, value: { enabled: true, sound: 'silicon' } }
+  assert.equal(section.store.getSnapshot().sound, undefined)
+  assert.equal(section.rows[0].hint(), '硅基')
+  formSnapshot = { status: 'loading', writable: false }
+  assert.equal(section.store.getSnapshot(), undefined)
   language = 'en'
   assert.equal(section.title(), 'Notifications')
   assert.equal(section.switches[0].label(), 'Enable notifications')
@@ -518,7 +574,7 @@ test('9. 客户端在顶部注册通知标签页、五个开关和声音下拉�
     ['Off', 'System default', 'Silicon-based'])
 })
 
-test('10. Host apply 把四个观察器与聚焦路由挂到当前插件生命周期', () => {
+test('10. Host apply 把观察器与聚焦路由挂到当前插件生命周期', () => {
   const listeners = []
   let effects = 0
   const routes = []
@@ -541,6 +597,8 @@ test('10. Host apply 把四个观察器与聚焦路由挂到当前插件生命�
     ['approval/request', true],
     ['user-questions/request', true],
     ['session/event', false],
+    ['agent/inbox/claimed', false],
+    ['goal/changed', false],
     ['agent/status', false],
   ])
 })
@@ -570,7 +628,20 @@ test('11. 聚焦报告在本进程内生效并随时间失效，路由只接受�
   assert.equal((await focus.route.fetch(post(JSON.stringify({ focused: true }), 'text/plain'))).status, 400)
   assert.equal((await focus.route.fetch(post(JSON.stringify({ focused: 'yes' })))).status, 400)
   assert.equal((await focus.route.fetch(post('not json'))).status, 400)
+  assert.equal((await focus.route.fetch(post(JSON.stringify({ focused: true, client: 1 })))).status, 400)
+  assert.equal((await focus.route.fetch(post(JSON.stringify({ focused: true, client: 'x'.repeat(65) })))).status, 400)
   assert.equal(focus.isFocused(), true)
+
+  // A background window's heartbeat must not hide the focused window.
+  const windows = createFocusReporter({ now: () => now, freshMs: 100 })
+  windows.update(true, 'front')
+  windows.update(false, 'back')
+  assert.equal(windows.isFocused(), true)
+  windows.update(true, 'back')
+  windows.update(false, 'front')
+  assert.equal(windows.isFocused(), true)
+  windows.update(false, 'back')
+  assert.equal(windows.isFocused(), false)
 })
 
 test('12. 客户端聚焦上报在未聚焦时继续心跳，并始终使用 keepalive', async () => {
@@ -613,7 +684,10 @@ test('12. 客户端聚焦上报在未聚焦时继续心跳，并始终使用 kee
     assert.equal(calls.length, 1)
     assert.equal(calls[0].url, 'api/notifications-silicon-based/focus')
     assert.equal(calls[0].options.keepalive, true)
-    assert.deepEqual(JSON.parse(calls[0].options.body), { focused: false })
+    const { client, ...first } = JSON.parse(calls[0].options.body)
+    assert.match(client, /^[a-z0-9]+-[a-z0-9]*$/)
+    assert.ok(client.length <= 64)
+    assert.deepEqual(first, { focused: false })
     assert.equal(timers.size, 1)
 
     // Even while unfocused, the next heartbeat must run and stay scheduled.
@@ -621,7 +695,7 @@ test('12. 客户端聚焦上报在未聚焦时继续心跳，并始终使用 kee
     firstHeartbeat()
     await Promise.resolve()
     assert.equal(calls.length, 2)
-    assert.deepEqual(JSON.parse(calls[1].options.body), { focused: false })
+    assert.deepEqual(JSON.parse(calls[1].options.body), { client, focused: false })
     assert.equal(calls[1].options.keepalive, true)
     assert.equal(timers.size, 1)
 
@@ -630,14 +704,14 @@ test('12. 客户端聚焦上报在未聚焦时继续心跳，并始终使用 kee
     focusedHeartbeat()
     await Promise.resolve()
     assert.equal(calls.length, 3)
-    assert.deepEqual(JSON.parse(calls[2].options.body), { focused: true })
+    assert.deepEqual(JSON.parse(calls[2].options.body), { client, focused: true })
     assert.equal(timers.size, 1)
 
     dispose()
     dispose = undefined
     await Promise.resolve()
     assert.equal(calls.length, 4)
-    assert.deepEqual(JSON.parse(calls[3].options.body), { focused: false })
+    assert.deepEqual(JSON.parse(calls[3].options.body), { client, focused: false })
     assert.equal(calls[3].options.keepalive, true)
     assert.equal(timers.size, 0)
   } finally {
@@ -649,4 +723,96 @@ test('12. 客户端聚焦上报在未聚焦时继续心跳，并始终使用 kee
     globalThis.setTimeout = original.setTimeout
     globalThis.clearTimeout = original.clearTimeout
   }
+})
+
+/** One whole driver run: running, one turn with the given ending, then idle. */
+function runTurn(bus, agent, reason, { source = 'user' } = {}) {
+  bus.emit('agent/status', { agent, status: 'running' })
+  bus.emit('session/event', agent.session, { type: 'turn/start', data: { turn: 1 } })
+  bus.emit('agent/inbox/claimed', { agent, message: { source: { kind: source } }, turn: 1 })
+  bus.emit('session/event', agent.session, { type: 'turn/end', data: { turn: 1, reason } })
+  bus.emit('agent/status', { agent, status: 'idle' })
+}
+
+test('13. 自动续跑的目标只在真正停下时通知，中途每一轮不算完成', async () => {
+  let goal = { phase: 'active', activation: 'armed' }
+  const goals = { get: () => goal }
+  const { bus, notices } = fixture({ services: { goals } })
+  const agent = { session: session() }
+  const completed = { kind: 'completed' }
+  runTurn(bus, agent, completed)
+  runTurn(bus, agent, completed, { source: 'goal' })
+  assert.equal(notices.length, 0)
+
+  // The model finishes the goal inside its last round.
+  goal = { phase: 'complete', activation: 'disarmed' }
+  runTurn(bus, agent, completed, { source: 'goal' })
+  assert.deepEqual(notices.map(item => item.title), ['任务完成'])
+
+  // DSH blocks an exhausted goal only after the agent has gone idle.
+  notices.length = 0
+  goal = { phase: 'active', activation: 'armed' }
+  runTurn(bus, agent, completed, { source: 'goal' })
+  const change = { operation: 'block', goal: { blockedReason: { code: 'round-limit', message: 'limit of 3 rounds' } } }
+  bus.emit('goal/changed', { agent, change })
+  assert.deepEqual(notices.map(item => item.title), ['任务已停止'])
+  assert.match(notices[0].body, /limit of 3 rounds/)
+
+  // A goal blocked during its round is reported once, not also as a completion.
+  notices.length = 0
+  bus.emit('agent/status', { agent, status: 'running' })
+  goal = { phase: 'blocked', activation: 'disarmed' }
+  bus.emit('goal/changed', { agent, change })
+  bus.emit('session/event', agent.session, { type: 'turn/end', data: { reason: completed } })
+  bus.emit('agent/status', { agent, status: 'idle' })
+  assert.equal(notices.length, 1)
+
+  // Pausing is the user's own action, and a later ordinary turn notifies again.
+  notices.length = 0
+  bus.emit('goal/changed', { agent, change: { operation: 'pause' } })
+  assert.equal(notices.length, 0)
+  runTurn(bus, agent, completed)
+  assert.deepEqual(notices.map(item => item.title), ['任务完成'])
+
+  // An unreadable goal service never hides a completion.
+  const broken = fixture({ services: { goals: { get() { throw new Error('not live') } } } })
+  runTurn(broken.bus, { session: session() }, completed)
+  assert.equal(broken.notices.length, 1)
+
+  const sub = fixture()
+  sub.bus.emit('goal/changed', { agent: { session: session('subagent') }, change })
+  assert.equal(sub.notices.length, 0)
+})
+
+test('14. 输出达到上限或用户消息被拦截时提示任务已停止', () => {
+  const { bus, notices, settings } = fixture()
+  const agent = { session: session() }
+  runTurn(bus, agent, { kind: 'max-tokens' })
+  assert.equal(notices.length, 1)
+  assert.equal(notices[0].title, '任务已停止')
+  assert.match(notices[0].body, /token 上限/)
+  runTurn(bus, agent, { kind: 'blocked' })
+  assert.equal(notices.length, 2)
+  assert.match(notices[1].body, /拦截/)
+
+  // DSH drops and reschedules stale goal rounds itself.
+  runTurn(bus, agent, { kind: 'blocked' }, { source: 'goal' })
+  assert.equal(notices.length, 2)
+  settings.errors = false
+  runTurn(bus, agent, { kind: 'max-tokens' })
+  assert.equal(notices.length, 2)
+})
+
+test('15. Windows PowerShell 把任意通知文本当作数据载入，不执行其中的命令', { skip: process.platform !== 'win32' }, () => {
+  const text = `it's \u2018a\u2019); Write-Output INJECTED; (\u2019 $(1+1) \`n 😀 <b>&`
+  const { args } = buildNotificationCommand('win32', { title: '标题', body: text, sound: 'off' })
+  // Keep only the lines that load the document: a test must not raise a toast or touch the registry.
+  const lines = decodeScript({ args }).split('\n').filter(line => line.startsWith('[Windows.Data.') || line.startsWith('$xml'))
+  assert.equal(lines.length, 3)
+  const script = ['$ErrorActionPreference = "Stop"', ...lines,
+    '[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($xml.InnerText))'].join('\n')
+  const output = execFileSync('powershell.exe', [
+    '-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64'),
+  ], { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+  assert.equal(Buffer.from(output.trim(), 'base64').toString('utf8'), `标题${text}`)
 })
