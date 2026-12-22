@@ -37,11 +37,10 @@
 
 /* On a dark card the band drawn for the dark theme takes its place. */
 .sce-xmas-band-dark {
-  aspect-ratio: 1685 / 96;
-  transform: translateY(-38.1%);
-  filter: brightness(.82) saturate(.92);
+  aspect-ratio: 3370 / 210;
+  transform: translateY(-39.05%);
   mask-image: linear-gradient(light-dark(transparent, var(--dsw-alias-label-primary)) 0 0);
-  clip-path: inset(0 0 55.6% 0);
+  clip-path: inset(0 0 55.2% 0);
 }
 
 /* The part of each band below the card's edge, inside the card and behind
@@ -60,10 +59,9 @@
 }
 
 .sce-xmas-band-under-dark {
-  aspect-ratio: 1685 / 96;
-  transform: translateY(-38.1%);
-  filter: brightness(.82) saturate(.92);
-  clip-path: inset(39% 0 0 0);
+  aspect-ratio: 3370 / 210;
+  transform: translateY(-39.05%);
+  clip-path: inset(40% 0 0 0);
   mask-image: linear-gradient(light-dark(transparent, var(--dsw-alias-label-primary)) 0 0);
 }
 
