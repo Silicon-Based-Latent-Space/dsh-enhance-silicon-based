@@ -60,11 +60,11 @@
    the ribbon lies in the snow rather than on it. */
 .sce-xmas-ribbon {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 13.6%;
+  width: 83.3%;
   top: 0;
-  aspect-ratio: 3370 / 210;
-  transform: translateY(-39.05%);
+  aspect-ratio: 1685 / 50;
+  transform: translateY(-50%);
   background: left top / 100% 100% no-repeat;
   filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--dsw-alias-label-primary) 26%, transparent));
   animation: sce-fade 1.6s ease-out .8s both;
