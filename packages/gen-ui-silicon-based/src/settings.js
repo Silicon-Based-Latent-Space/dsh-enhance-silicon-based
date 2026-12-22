@@ -152,7 +152,7 @@ export function registerSettings(ctx, name) {
   const form = ctx.configForms.get(name)
   ctx.inject(['siliconSettings'], child => {
     const t = ctx.locale.bind(name)
-    child.effect(() => child.siliconSettings.registerGeneralSection({
+    child.effect(() => child.siliconSettings.registerTab({
       id: name, order: 20, title: () => t('settings.title'), form,
       switches: [{ field: 'enabled', label: () => t('settings.enabled') }],
       store: preferences,

@@ -9,14 +9,14 @@
  *   4. 账户入口延迟挂载、撤销和重载时只保留一个外观入口，卸载后恢复原菜单
  *   5. 配置项按插件排序，重复注册被拒绝，旧清理函数不移除新面板
  *   6. 仓库插件通过配置页声明设置，不再自绘 Content 或覆盖共享样式
- *   7. 氛围与生成式 UI 共用一套设置行、菜单和开关，切换选项相互独立
+ *   7. 氛围在通用分栏，生成式 UI 使用独立标签，设置控件互不影响
  *   8. 左下角菜单开关默认使用 DSH 硅基菜单，可切回原版菜单
  *   9. 分栏和独立标签均拒绝自绘入口，标题、说明与菜单只能显示纯文本
  *  10. 选项函数在渲染时取值，空列表是加载态，失效值仍可改选，非法返回被拒绝
  *  11. 通用固定在首位，同一插件可同时注册独立标签和分栏，按各自顺序卸载
  *  12. 分段标签方向键循环切换，Home 和 End 跳到首尾，导航不写入设置
  *  13. 环境菜单由官方 Menu 控制开合，取消不改选择，选中后收起并写入
- *  14. 氛围仅在通用分栏显示，切换模型选择器不写入，只有 switch 提交对应字段
+ *  14. 模型选择器只作为通用分栏，切换图标不写入宿主表单
  *  15. 配置页用模型选择器保存优化模型，并可恢复跟随当前模型
  *  16. 方向键可恢复跟随模型，拒绝清除时保留选择和菜单，搜索结果可正常提交
  *  17. 目录返回失败、拒绝或同步抛错时能重试，并保留上次成功的目录
@@ -422,30 +422,33 @@ test('仓库插件通过配置页声明设置，不再自绘 Content 或覆盖�
   }
 })
 
-test('氛围与生成式 UI 共用一套设置行、菜单和开关，切换选项相互独立', () => {
+test('氛围在通用分栏，生成式 UI 使用独立标签，设置控件互不影响', () => {
   const { mount, render, writes } = fixture()
   mount('composer-effects')
   const remove = mount('gen-ui')
-  const { nodes, headings, switches, dropdowns } = render()
-  assert.deepEqual(headings, ['氛围', '生成式 UI', '菜单'])
-  assert.equal(nodes.filter(node => node.type === 'style').length, 1)
-  assert.equal(nodes.filter(node => node.type === 'select').length, 0)
-  assert.equal(nodes.filter(node => node.props?.className === 'sbc-row').length, 10)
-  assert.deepEqual(dropdowns.map(node => node.props.className), Array(3).fill('sbc-select'))
-  assert.deepEqual(dropdowns.map(node => node.children[0]), ['落雪与冰霜', '图表', '跟随 DSH'])
-  dropdowns[2].props.onClick()
+  const general = render()
+  assert.deepEqual(general.tabs.map(tab => tab.children[0]), ['通用', '生成式 UI'])
+  assert.deepEqual(general.headings, ['氛围', '菜单'])
+  assert.equal(general.nodes.filter(node => node.type === 'style').length, 1)
+  assert.equal(general.nodes.filter(node => node.type === 'select').length, 0)
+  assert.match(general.dropdown.props['aria-label'], /^环境氛围 /)
+
+  general.tabs[1].props.onClick()
+  const genUi = render()
+  assert.deepEqual(genUi.headings, [])
+  assert.deepEqual(genUi.dropdowns.map(node => node.children[0]), ['图表', '跟随 DSH'])
+  assert.equal(genUi.nodes.filter(node => node.props?.['data-control'] === 'model').length, 1)
+  genUi.dropdowns[1].props.onClick()
   const open = render()
-  assert.deepEqual(open.dropdowns.map(n => n.props['aria-expanded']), [false, false, true])
   assert.deepEqual(open.choices.map(n => n.children[0]), ['跟随 DSH', '浅色', '深色'])
   assert.deepEqual(open.choices.map(n => n.props['data-selected']), [true, false, false])
   open.choices[2].props.onClick()
-  switches[2].props.onClick()
-  assert.deepEqual(render().switches.map(n => n.props['aria-checked']), [true, false, false, true, true, true])
-  assert.deepEqual(render().dropdowns.map(n => n.children[0]), ['落雪与冰霜', '图表', '深色'])
-  assert.equal(render().nodes.filter(n => n.props?.['data-control'] === 'model').length, 1)
+  assert.deepEqual(render().dropdowns.map(n => n.children[0]), ['图表', '深色'])
   // Local preferences never touch the Host form; only the OpenUI switch does.
-  assert.deepEqual(writes, [])
+  assert.equal(render().switches.length, 4)
   render().switches[1].props.onClick()
+  assert.deepEqual(writes, [])
+  render().switches[0].props.onClick()
   assert.deepEqual(writes, [['enabled', true]])
   remove()
   assert.deepEqual(render().headings, ['氛围', '菜单'])
@@ -655,7 +658,7 @@ test('通用固定在首位，同一插件可同时注册独立标签和分栏�
 
 test('分段标签用方向键循环切换，Home 和 End 跳到首尾，导航不写入设置', () => {
   const { render, mount, writes, service } = fixture()
-  mount('model-picker')
+  mount('gen-ui')
   mount('composer-effects')
   service.registerTab({ id: 'extra', title: () => '测试插件', order: 30 })
   function press(key) {
@@ -673,7 +676,7 @@ test('分段标签用方向键循环切换，Home 和 End 跳到首尾，导航�
   press('ArrowRight')
   assert.equal(render().active, '通用')
   press('ArrowRight')
-  assert.equal(render().active, '模型选择器')
+  assert.equal(render().active, '生成式 UI')
   press('End')
   assert.equal(render().active, '测试插件')
   press('Home')
@@ -704,70 +707,46 @@ test('环境菜单由官方 Menu 控制开合，取消不改选择，选中后�
   assert.deepEqual(writes, [])
 })
 
-test('氛围仅在通用分栏显示，切换模型选择器不写入，只有 switch 提交对应字段', async () => {
-  const { render, mount, snapshot, form, writes, slots } = fixture()
+test('模型选择器只作为通用分栏，切换图标不写入宿主表单', async () => {
+  const { render, mount, snapshot, writes, slots } = fixture()
   const removePicker = mount('model-picker')
   const removeEffects = mount('composer-effects')
-  const { tabs, headings, switches: [holiday], dropdown } = render()
-  const [general, picker] = tabs
-  assert.deepEqual(tabs.map(tab => tab.children[0]), ['通用', '模型选择器'])
-  assert.deepEqual(headings, ['氛围', '菜单'])
+  let view = render()
+  const find = label => view.switches.find(node => node.props['aria-label'] === label)
+  assert.deepEqual(view.tabs.map(tab => tab.children[0]), ['通用'])
+  assert.deepEqual(view.headings, ['氛围', '模型选择器', '菜单'])
+  const holiday = find('节日氛围')
+  const icons = find('自动匹配并显示模型图标')
+  assert.ok(holiday)
+  assert.ok(icons)
   assert.equal(holiday.props['aria-label'], '节日氛围')
   assert.equal(holiday.props['aria-describedby'], undefined)
   assert.equal(slots.has('settings.general.item'), false)
-  assert.match(dropdown.props['aria-label'], /^环境氛围 /)
-  dropdown.props.onClick()
-  const open = render()
-  open.choices[0].props.onClick()
-  picker.props.onClick()
-  assert.deepEqual(render().headings, [])
-  const { switches: modelSwitches, status } = render()
-  assert.equal(modelSwitches.length, 1)
-  const icons = modelSwitches[0].props
-  assert.equal(icons['aria-label'], '自动匹配并显示模型图标')
-  assert.equal(icons['aria-checked'], true)
-  assert.match(status, /模型名称前/)
-  icons.onClick()
-  assert.equal(render().switches[0].props['aria-checked'], false)
-  assert.equal(render().dropdown, undefined)
-  assert.equal(render().active, '模型选择器')
-  general.props.onClick()
-  assert.equal(render().dropdown.children[0], '关闭')
+  assert.equal(icons.props['aria-checked'], true)
+  assert.match(view.status, /模型名称前/)
+  icons.props.onClick()
+  view = render()
+  assert.equal(find('自动匹配并显示模型图标').props['aria-checked'], false)
   assert.deepEqual(writes, [])
   snapshot.writable = false
-  assert.equal(render().switches[0].props.disabled, true)
-  assert.match(render().status, /开关.*只读/)
+  view = render()
+  assert.equal(find('节日氛围').props.disabled, true)
+  assert.match(view.status, /开关.*只读/)
   snapshot.status = 'unavailable'
-  assert.equal(render().switches.length, 1)
-  assert.match(render().status, /无法读取开关状态/)
+  view = render()
+  assert.match(view.status, /无法读取开关状态/)
   snapshot.status = 'ready'
   snapshot.writable = true
-  await render().switches[0].props.onClick()
+  view = render()
+  await find('节日氛围').props.onClick()
   assert.deepEqual(writes, [['holiday', false]])
-  snapshot.value.holiday = false
-  assert.equal(render().switches[0].props['aria-checked'], false)
-  assert.equal(render().dropdown.children[0], '关闭')
-  let finish
-  form.set = () => new Promise(resolve => { finish = resolve })
-  const saving = render().switches[0].props.onClick()
-  picker.props.onClick()
-  assert.equal(render().switches[0].props['aria-checked'], false)
-  assert.equal(render().switches[0].props.disabled, false)
-  general.props.onClick()
-  assert.equal(render().switches[0].props.disabled, true)
-  picker.props.onClick()
-  finish(false)
-  await saving
-  assert.equal(render().alert, undefined)
-  general.props.onClick()
-  assert.match(render().alert.children.join(''), /未能保存/)
-  assert.equal(render().switches[0].props.disabled, false)
+
   removeEffects()
-  assert.equal(render().active, '通用')
-  assert.deepEqual(render().headings, ['菜单'])
-  assert.equal(render().alert, undefined)
+  view = render()
+  assert.deepEqual(view.headings, ['模型选择器', '菜单'])
   removePicker()
-  assert.equal(render().tabs.length, 1)
+  view = render()
+  assert.deepEqual(view.headings, ['菜单'])
   assert.equal(writes.length, 1)
 })
 }

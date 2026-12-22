@@ -113,7 +113,13 @@ function fixture(overrides = {}, { localStorage, withSettings = false, pickerPro
     inject([service], run) {
       if (!withSettings) return
       assert.equal(service, 'siliconSettings')
-      run({ effect: fn => fn(), siliconSettings: { registerTab(tab) { settingsTab = tab } } })
+      run({
+        effect: fn => fn(),
+        siliconSettings: {
+          registerGeneralSection(section) { settingsTab = section },
+          registerTab() { assert.fail('模型选择器应注册到通用设置，而不是独立标签页') },
+        },
+      })
     },
     slots: { inject: (_, fn) => fn(), register(options, component) { registration = options; seat = component } },
     sessions: { subagentAddress: id => id === 'main' ? undefined : { mode: id } },

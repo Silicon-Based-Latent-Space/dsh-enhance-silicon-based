@@ -4,7 +4,7 @@
 
 ## 声明本地偏好
 
-在客户端 `apply(ctx)` 注册语言包后接入。示例中的 `getSnapshot` 返回插件当前偏好，`subscribe` 订阅变化，`save` 写入并通知订阅者。完整实现见 [生成式 UI](../packages/gen-ui-silicon-based/src/settings.js)。
+在客户端 `apply(ctx)` 注册语言包后接入。示例中的 `getSnapshot` 返回插件当前偏好，`subscribe` 订阅变化，`save` 写入并通知订阅者。完整实现见 [模型选择器的图标开关](../packages/model-picker-silicon-based/src/main.js)。
 
 ```js
 ctx.inject(['siliconSettings'], child => {
@@ -32,7 +32,7 @@ ctx.inject(['siliconSettings'], child => {
 - `when(snapshot)` 可选，只在 `rows` 中使用：返回 `false` 时该行不渲染，适合随开关隐藏从属设置；回调接收 `store` 快照，抛错时按显示处理并记录警告。
 - 设置行文案要克制：`label` 能说明用途时不加 `hint`；`hint` 只写用户从 `label` 或控件状态看不出的约束或影响（范围、读取范围、隐私边界等），不复述默认值、显而易见的后果或实现细节。
 - 面板、行和选项均不接受自定义 UI。注册 `Content`、渲染函数、样式、类名等额外字段会报错。文本函数返回的 React 节点不会渲染。需要新控件时扩展配置插件。
-- 独立标签使用 `registerTab`，可参考[模型选择器的图标开关](../packages/model-picker-silicon-based/src/main.js)。两种位置都按 `order` 升序排列，`id` 在各自列表内唯一。`child.effect` 在插件卸载时移除注册。
+- 独立标签使用 `registerTab`，可参考[生成式 UI 的设置页](../packages/gen-ui-silicon-based/src/settings.js)。两种位置都按 `order` 升序排列，`id` 在各自列表内唯一。`child.effect` 在插件卸载时移除注册。
 
 ## 模型选择行
 

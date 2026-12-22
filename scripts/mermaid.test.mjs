@@ -31,7 +31,7 @@
  *  26. PNG 默认双倍分辨率并限制最大边长和面积
  *  27. SVG 复用原图，PNG 以 data URL 传递中文和 foreignObject，失败释放画布
  *  28. Mermaid 独立运行时提供稳定默认值，对损坏和部分无效的偏好逐项回退
- *  29. 常规页五项设置支持双语，更新可持久化并同步给图表，卸载清理注册
+ *  29. 独立标签页六项设置支持双语，更新可持久化并同步给图表，卸载清理注册
  *  30. 多图共用单个 storage 监听器，其他窗口更改或清空后刷新快照
  *  31. 存储拒绝读写时保留内存偏好，恢复后下一次更新保存完整状态
  *  32. 本地偏好迁移：仅新 key 缺失时读取旧 key，逐项归一化，写入只更新新 key
@@ -752,7 +752,10 @@ function fixture(raw, { boot = false, fetch } = {}) {
       inject([service], apply) {
         assert.equal(service, 'siliconSettings')
         apply({
-          siliconSettings: { registerGeneralSection: sections.register },
+          siliconSettings: {
+            registerTab: sections.register,
+            registerGeneralSection() { assert.fail('生成式 UI 应注册独立标签页') },
+          },
           effect(run) { remove = run() },
         })
       },
@@ -820,7 +823,7 @@ test('Mermaid 独立运行时提供稳定默认值，对损坏和部分无效的
   }
 })
 
-test('常规页六项设置支持双语，更新可持久化并同步给图表，卸载清理注册', () => {
+test('独立标签页六项设置支持双语，更新可持久化并同步给图表，卸载清理注册', () => {
   const f = fixture()
   const remove = f.mount()
   const [section] = f.sections.getSnapshot()

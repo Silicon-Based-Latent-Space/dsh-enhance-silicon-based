@@ -1399,7 +1399,7 @@ var client = (() => {
       );
       pctx.inject(["siliconSettings"], (child) => {
         const t = pctx.locale.bind(MODEL_NS);
-        child.effect(() => child.siliconSettings.registerTab({
+        child.effect(() => child.siliconSettings.registerGeneralSection({
           id: MODEL_NS,
           order: 20,
           title: () => t("settingsTitle"),
