@@ -29,9 +29,8 @@
 }
 
 /* Snow resting on the top edge; it settles in when the atmosphere is shown.
-   Part of it is drawn again in front of the ribbon, a little lower than the
-   first layer, so the ribbon lies in the snow: its lower half is under the
-   snow along the edge, and only the crests above and the loops below show. */
+   The ribbon is drawn before it, so the snow lies over the ribbon where the
+   two meet along the edge. */
 .sce-xmas-snow {
   position: absolute;
   left: 0;
@@ -42,12 +41,6 @@
   filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent));
   mask-image: linear-gradient(90deg, transparent, #000 1.5%, #000 98.5%, transparent);
   animation: sce-xmas-snow-in 1.1s ease-out both;
-}
-
-.sce-xmas-snow-front {
-  top: -4px;
-  clip-path: inset(0 0 42% 0);
-  animation: none;
 }
 
 @keyframes sce-xmas-snow-in {
@@ -62,7 +55,9 @@
    pieces generated separately, each a red wave, a red run with a twist or a
    green hanging loop. The picture is drawn to the card's width, so the
    ribbon keeps its proportions at any size; the card's edge runs through the
-   middle of the picture, so the ribbon stays on the edge at any width. */
+   middle of the picture, so the ribbon stays on the edge at any width. Its
+   centre sits at the surface of the snow, and the snow is drawn over it, so
+   the ribbon lies in the snow rather than on it. */
 .sce-xmas-ribbon {
   position: absolute;
   left: 0;
