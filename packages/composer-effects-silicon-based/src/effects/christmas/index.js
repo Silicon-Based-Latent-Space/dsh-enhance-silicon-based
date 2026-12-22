@@ -1,13 +1,13 @@
 import React from 'react'
 import { range, round, seededRandom } from '../particles.js'
 import holidayCss from '../holiday.css'
+// The top band is cut from the reference picture: snow resting on the edge, a
+// red and green satin ribbon waving along it, holly at the right, stars,
+// frost and the warm glow, all in one picture.
+import band from './band.webp'
 // Generated with gpt-image-2.6, then trimmed to the subject, downscaled and
 // cleaned at the alpha edge.
-import snow from './snow.webp'
-import ribbon from './ribbon.webp'
 import flake from './flake.webp'
-import holly from './holly.webp'
-import tuft from './tuft.webp'
 import santa from './santa.webp'
 import css from './christmas.css'
 
@@ -16,45 +16,17 @@ const h = React.createElement
 // 'left: 28px; top: -13px' -> a style object
 const at = text => Object.fromEntries(text.split(';').map(rule => rule.split(':').map(part => part.trim())))
 
-// The top edge follows the reference picture: a warm glow behind it, snow on
-// the edge with a clump at each corner and small clumps along it, a slender
-// twisted ribbon of red and green lying on the edge with snow over it in two
-// places, snowflakes lying on the edge, two sprigs of holly at the right and
-// gilt sparks on the snow. Inside the card, a frosty line runs round the
-// edge, with snowflakes and stars along its sides and under the top edge.
-const ON_EDGE = [['a', 'left: 28px; top: -13px; --sce-size: 16px'], ['b', 'left: 52px; top: -8px; --sce-size: 10px'], ['c', 'right: 34px; top: -11px; --sce-size: 13px'], ['d', 'right: 60px; top: -7px; --sce-size: 9px']]
-const TUFTS = [['a', 'left: 4px; width: 38px'], ['c', 'right: 4px; width: 38px']]
-const CLUMPS = [['a', 'left: 9.2%; width: 22px'], ['b', 'left: 22.4%; width: 18px'], ['c', 'left: 33%; width: 24px'], ['d', 'left: 45%; width: 20px'], ['e', 'left: 56%; width: 22px'], ['f', 'left: 67.8%; width: 18px'], ['g', 'left: 80%; width: 24px'], ['h', 'left: 91.6%; width: 20px']]
 // Inside the card the flakes and stars stay above the bottom row, so no
 // button ever covers one, and clear of every line of text.
-const INSIDE = [['a', 'left: 5px; top: 30%; --sce-size: 11px'], ['b', 'left: 12px; top: 43%; --sce-size: 8px'], ['c', 'right: 7px; top: 30%; --sce-size: 10px'], ['d', 'right: 18px; top: 43%; --sce-size: 8px'], ['e', 'left: 48%; top: 15px; --sce-size: 12px'], ['f', 'left: 58%; top: 12px; --sce-size: 9px']]
-const STARS = [['a', 'left: 5px; top: 19%; --sce-size: 10px'], ['b', 'left: 15px; top: 37%; --sce-size: 7px'], ['c', 'right: 16px; top: 20%; --sce-size: 9px'], ['d', 'right: 8px; top: 38%; --sce-size: 7px'], ['e', 'left: 52%; top: 18px; --sce-size: 11px'], ['f', 'left: 68%; top: 19px; --sce-size: 9px']]
+const INSIDE = [['a', 'left: 5px; top: 30%; --sce-size: 11px'], ['b', 'left: 12px; top: 43%; --sce-size: 8px'], ['c', 'right: 7px; top: 30%; --sce-size: 10px'], ['d', 'right: 18px; top: 43%; --sce-size: 8px']]
+const STARS = [['a', 'left: 6px; top: 19%; --sce-size: 8px'], ['b', 'left: 15px; top: 37%; --sce-size: 6px'], ['c', 'right: 16px; top: 20%; --sce-size: 7px'], ['d', 'right: 8px; top: 38%; --sce-size: 6px']]
 
+// The band along the card's top edge.
 function edge() {
-  const drift = { backgroundImage: `url("${snow}")` }
   return h(
     'div',
     { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
-    h('div', { key: 'halo', className: 'sce-xmas-halo' }),
-    h('div', { key: 'snow', className: 'sce-xmas-snow', style: drift }),
-    h('div', { key: 'ribbon', className: 'sce-xmas-ribbon', style: { backgroundImage: `url("${ribbon}")` } }),
-    h('div', { key: 'snow-front', className: 'sce-xmas-snow sce-xmas-snow-front', style: drift }),
-    CLUMPS.map(([key, position]) => h('img', {
-      key: `clump-${key}`, className: `sce-xmas-clump sce-xmas-clump-${key}`, src: tuft, alt: '', draggable: false, style: at(position),
-    })),
-    TUFTS.map(([key, position]) => h('img', {
-      key: `tuft-${key}`, className: `sce-xmas-tuft sce-xmas-tuft-${key}`, src: tuft, alt: '', draggable: false, style: at(position),
-    })),
-    ON_EDGE.map(([key, position]) => h('img', {
-      key: `flake-${key}`, className: `sce-xmas-flake sce-xmas-flake-${key}`, src: flake, alt: '', draggable: false, style: at(position),
-    })),
-    ['a', 'c'].map(key => h('img', {
-      key: `holly-${key}`, className: `sce-xmas-holly sce-xmas-holly-${key}`, src: holly, alt: '', draggable: false,
-    })),
-    Array.from({ length: 12 }, (_, key) => h('i', {
-      key: `spark${key}`, className: 'sce-xmas-spark',
-      style: { '--sce-x': `${round(4 + key * 8 + (key % 3) * 1.6, 1)}%`, '--sce-delay': `${-round(key * 0.37, 2)}s` },
-    })),
+    h('div', { key: 'band', className: 'sce-xmas-band', style: { backgroundImage: `url("${band}")` } }),
   )
 }
 
@@ -62,7 +34,6 @@ function edge() {
 // text.
 function inside() {
   return [
-    h('div', { key: 'frost', className: 'sce-xmas-frost' }),
     ...INSIDE.map(([key, position]) => h('img', {
       key: `in-${key}`, className: 'sce-xmas-flake', src: flake, alt: '', draggable: false, style: at(position),
     })),
@@ -71,7 +42,7 @@ function inside() {
 }
 
 // A few soft snowflakes drifting down, and Santa's sleigh swooping from right
-// to left every 46 seconds.
+// to left every 60 seconds.
 function sky() {
   const rnd = seededRandom(0x5c2)
   const depths = [
