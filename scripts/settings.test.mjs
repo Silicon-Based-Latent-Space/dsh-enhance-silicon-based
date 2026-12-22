@@ -2,7 +2,7 @@
  * settings 插件测试:外观菜单与面板注册、配置页模型选择、统一偏好持久化、自动审查确认。
  * 运行:node --test scripts/settings.test.mjs
   *
- * 用例索引（35，供快速定位）：
+ * 用例索引（37，供快速定位）：
  *   1. 外观二级仅显示两个分类，三级菜单连续切换并标记当前偏好
  *   2. 三级菜单靠右展开，底部上移，右侧放不下时使用单页以免遮住账户菜单
  *   3. 外观只插入设置和反馈之间，子菜单和未知操作不会触发退出登录
@@ -38,6 +38,8 @@
  *  33. 菜单支持方向键、Home、End 和 Esc，打开时聚焦当前权限
  *  34. 「关闭[自动审查]确认弹窗」开启后，/permission 自动确认自动审查，完全权限仍需确认
  *  35. 字体下载对话框自带上进度条样式，进度条沿用 DSH 的轨道与填充 token
+ *  36. 开关保存中禁用，保存失败只在所属面板提示，切换标签不影响其他面板
+ *  37. 宿主开关的 when 接收表单值，从属开关随总开关隐藏
  */
 import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -616,6 +618,57 @@ test('when 返回 false 时隐藏从属行，条件变化后显示，抛错时�
   fail = true
   assert.equal(inputs(), 1)
   assert.match(render().warnings.at(-1), /when exploded/)
+})
+
+test('宿主开关的 when 接收表单值，从属开关随总开关隐藏', () => {
+  const { service, render } = fixture()
+  const value = { enabled: false, detail: true }
+  service.registerGeneralSection({
+    id: 'dependent-switch', order: 10, title: () => '依赖',
+    form: { subscribe: () => () => {}, getSnapshot: () => ({ status: 'ready', writable: true, value }) },
+    switches: [
+      { field: 'enabled', label: '启用' },
+      { field: 'detail', label: '细节', when: current => current.enabled },
+    ],
+  })
+  const labels = () => render().switches.map(node => node.props['aria-label']).slice(0, -1)
+  assert.deepEqual(labels(), ['启用'])
+  value.enabled = true
+  assert.deepEqual(labels(), ['启用', '细节'])
+})
+
+test('开关保存中禁用，保存失败只在所属面板提示，切换标签不影响其他面板', async () => {
+  const { render, mount, snapshot, form, writes } = fixture()
+  const removeEffects = mount('composer-effects')
+  mount('gen-ui')
+  const [general, genUi] = render().tabs
+  snapshot.value.holiday = false
+  let finish
+  form.set = () => new Promise(resolve => { finish = resolve })
+  const saving = render().switches[0].props.onClick()
+  assert.equal(render().switches[0].props.disabled, true)
+  finish(false)
+  await saving
+  assert.match(render().alert.children.join(''), /未能保存/)
+  assert.equal(render().switches[0].props.disabled, false)
+  assert.equal(render().switches[0].props['aria-checked'], false)
+  genUi.props.onClick()
+  assert.equal(render().alert, undefined)
+  general.props.onClick()
+  assert.match(render().alert.children.join(''), /未能保存/)
+
+  // A successful retry clears the message.
+  form.set = async (...args) => { writes.push(args); return true }
+  await render().switches[0].props.onClick()
+  assert.equal(render().alert, undefined)
+  assert.deepEqual(writes, [['holiday', true]])
+
+  // A rejected write uses the same message, and it leaves with its panel.
+  form.set = async () => { throw new Error('offline') }
+  await render().switches[0].props.onClick()
+  assert.match(render().alert.children.join(''), /未能保存/)
+  removeEffects()
+  assert.equal(render().alert, undefined)
 })
 
 test('通用固定在首位，同一插件可同时注册独立标签和分栏，按各自顺序卸载', async () => {
@@ -1818,6 +1871,8 @@ test('字体下载对话框自带上进度条样式，进度条沿用 DSH 的轨
   assert.equal((source.match(/h\('style', null, styles \+ '\\n' \+ previewCss\)/g) ?? []).length, 2,
     '外观菜单与字体下载对话框都应注入外观样式')
   assert.match(source, /sbc-font-progress-fill[^\n]*inlineSize/)
+  // A live region that contains the percentage would be announced on every poll.
+  assert.match(source, /h\('span', \{ role: 'status' \}, t\('fontDownloading'\)\), ` \$\{percent\}%`\)/)
 
   const css = readFileSync(new URL('../packages/settings-silicon-based/src/appearance.css', import.meta.url), 'utf8')
   const track = css.slice(css.indexOf(".sbc-font-progress > [role='progressbar']"), css.indexOf('.sbc-font-progress-fill'))

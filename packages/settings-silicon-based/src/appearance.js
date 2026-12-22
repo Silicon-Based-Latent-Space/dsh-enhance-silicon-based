@@ -70,7 +70,8 @@ function FontDownloadDialog({ download, t, onConfirm, onCancel }) {
   // The dialog can outlive the account menu whose submenu owns these styles.
   h('style', null, styles + '\n' + previewCss),
   busy && h('div', { className: 'sbc-font-progress' },
-    h('p', { role: 'status', className: 'sbc-font-progress-text' }, `${t('fontDownloading')} ${percent}%`),
+    // Only the fixed label is a live region; the progress bar already carries the percentage.
+    h('p', { className: 'sbc-font-progress-text' }, h('span', { role: 'status' }, t('fontDownloading')), ` ${percent}%`),
     h('div', {
       role: 'progressbar', 'aria-label': t('fontDownloadTitle'), 'aria-valuemin': 0,
       'aria-valuemax': 100, 'aria-valuenow': percent, 'aria-valuetext': `${percent}%`,

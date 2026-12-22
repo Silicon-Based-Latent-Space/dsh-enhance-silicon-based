@@ -194,7 +194,7 @@ function SwitchPanel({ panel, t, pending, failed, toggle }) {
   const { status, writable, value } = React.useSyncExternalStore(subscribe, () => form.getSnapshot())
   return h(React.Fragment, null,
     status !== 'ready' ? h('p', { role: 'status' }, t(status)) :
-      switches.map(({ field, label, hint }) => h(SettingRow, {
+      switches.filter(({ field, when }) => rowShown(field, when, value)).map(({ field, label, hint }) => h(SettingRow, {
         key: field, label: text(label, field), hint: text(hint), value: value[field] === true,
         error: failed === field && t('failed'),
         disabled: !writable || Boolean(pending), onChange: next => toggle(panel, field, next),

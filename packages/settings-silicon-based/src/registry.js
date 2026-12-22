@@ -33,12 +33,9 @@ function fields(rows, local) {
     if (control !== undefined && (!local || (control !== 'model' && !numeric))) {
       throw new TypeError(`Invalid control: ${field}`)
     }
-    if (!local) {
-      if (when !== undefined) throw new TypeError(`Unsupported settings options: when`)
-      return { field, label, hint }
-    }
     if (when !== undefined && typeof when !== 'function') throw new TypeError(`Invalid visibility predicate: ${field}`)
     const visible = when === undefined ? {} : { when }
+    if (!local) return { field, label, hint, ...visible }
     if (typeof onChange !== 'function') throw new TypeError(`Missing settings writer: ${field}`)
     if ((control === 'model' || numeric) && options !== undefined) throw new TypeError(`Invalid options: ${field}`)
     if (options !== undefined && typeof options !== 'function' && !Array.isArray(options)) {

@@ -499,9 +499,12 @@ test('配置模块注册一个模型选择行，拒绝任意界面内容或未�
   assert.throws(() => panels.register({ id: 'bad-when', store, rows: [{
     field: 'turns', when: true, onChange() {},
   }] }), /Invalid visibility predicate/)
-  assert.throws(() => panels.register({ id: 'switch-when', form: {}, switches: [{
-    field: 'turns', when: () => true,
-  }] }), /Unsupported settings options: when/)
+  assert.throws(() => panels.register({ id: 'bad-switch-when', form: {}, switches: [{
+    field: 'turns', when: true,
+  }] }), /Invalid visibility predicate/)
+  const when = () => true
+  panels.register({ id: 'switch-when', form: {}, switches: [{ field: 'turns', when }] })
+  assert.equal(panels.getSnapshot().find(panel => panel.id === 'switch-when').switches[0].when, when)
 })
 
 test('配置模型选择器读取共享目录、保存偏好和恢复跟随当前模型', async () => {

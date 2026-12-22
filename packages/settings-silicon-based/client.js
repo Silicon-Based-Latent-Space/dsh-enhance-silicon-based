@@ -1597,12 +1597,9 @@ var client = (() => {
       if (control !== void 0 && (!local || control !== "model" && !numeric)) {
         throw new TypeError(`Invalid control: ${field}`);
       }
-      if (!local) {
-        if (when !== void 0) throw new TypeError(`Unsupported settings options: when`);
-        return { field, label, hint };
-      }
       if (when !== void 0 && typeof when !== "function") throw new TypeError(`Invalid visibility predicate: ${field}`);
       const visible = when === void 0 ? {} : { when };
+      if (!local) return { field, label, hint, ...visible };
       if (typeof onChange !== "function") throw new TypeError(`Missing settings writer: ${field}`);
       if ((control === "model" || numeric) && options !== void 0) throw new TypeError(`Invalid options: ${field}`);
       if (options !== void 0 && typeof options !== "function" && !Array.isArray(options)) {
@@ -1914,7 +1911,7 @@ var client = (() => {
     return h11(
       import_react13.default.Fragment,
       null,
-      status !== "ready" ? h11("p", { role: "status" }, t(status)) : switches.map(({ field, label, hint }) => h11(SettingRow, {
+      status !== "ready" ? h11("p", { role: "status" }, t(status)) : switches.filter(({ field, when }) => rowShown(field, when, value)).map(({ field, label, hint }) => h11(SettingRow, {
         key: field,
         label: text(label, field),
         hint: text(hint),
@@ -2542,7 +2539,8 @@ var client = (() => {
       busy && h12(
         "div",
         { className: "sbc-font-progress" },
-        h12("p", { role: "status", className: "sbc-font-progress-text" }, `${t("fontDownloading")} ${percent}%`),
+        // Only the fixed label is a live region; the progress bar already carries the percentage.
+        h12("p", { className: "sbc-font-progress-text" }, h12("span", { role: "status" }, t("fontDownloading")), ` ${percent}%`),
         h12("div", {
           role: "progressbar",
           "aria-label": t("fontDownloadTitle"),
