@@ -63,7 +63,7 @@
   left: 0;
   right: 0;
   top: 0;
-  aspect-ratio: 1780 / 112;
+  aspect-ratio: 1780 / 144;
   transform: translateY(-50%);
   background: left top / 100% 100% no-repeat;
   filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--dsw-alias-label-primary) 26%, transparent));
