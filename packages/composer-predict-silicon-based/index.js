@@ -26,6 +26,8 @@ export const TOKEN_HEADER = 'x-composer-predict-token';
 
 export const LIMITS = Object.freeze({
   messages: 18,
+  messagesMin: 2,
+  messagesMax: 50,
   transcriptChars: 12000,
   messageChars: 4000,
   suggestionChars: 400,
@@ -109,9 +111,12 @@ export function transcriptRows(events) {
  * The most recent user message is reserved first so a long assistant turn
  * can never push the actual goal out of the context window.
  */
-export function buildTranscript(events) {
+export function buildTranscript(events, messageLimit = LIMITS.messages) {
   const rows = transcriptRows(events);
   if (rows.length === 0) return '';
+  const maxMessages = Number.isInteger(messageLimit) && messageLimit >= 1
+    ? Math.min(messageLimit, LIMITS.messagesMax)
+    : LIMITS.messages;
 
   const picked = new Map();
   let used = 2; // outer brackets
@@ -127,10 +132,18 @@ export function buildTranscript(events) {
   for (let i = rows.length - 1; i >= 0; i -= 1) {
     if (rows[i].role === 'user') { pick(i); break; }
   }
-  for (let i = rows.length - 1; i >= 0 && picked.size < LIMITS.messages; i -= 1) pick(i);
+  for (let i = rows.length - 1; i >= 0 && picked.size < maxMessages; i -= 1) pick(i);
 
   const ordered = [...picked.keys()].sort((a, b) => a - b).map((index) => picked.get(index));
   return `[${ordered.join(',')}]`;
+}
+
+/** Validate one client-requested transcript size, or undefined when out of range. */
+export function normalizeMessageLimit(value) {
+  if (value === undefined || value === null) return LIMITS.messages;
+  return Number.isInteger(value) && value >= LIMITS.messagesMin && value <= LIMITS.messagesMax
+    ? value
+    : undefined;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -234,14 +247,14 @@ function predictionControls(controls, { reasoning }) {
   return effort === undefined ? controls : { ...controls, reasoningEffort: effort.id };
 }
 
-async function predict(ctx, sessionId, signal, predictionModel) {
+async function predict(ctx, sessionId, signal, predictionModel, messageLimit = LIMITS.messages) {
   signal.throwIfAborted();
 
   const agent = ctx.agents.get(sessionId);
   if (agent === undefined || agent === null) throw httpError(409, 'Session is not live in this Host');
   const session = agent.session ?? {};
   const events = session.snapshotEvents?.() ?? session.ownEvents?.() ?? session.events ?? [];
-  const transcript = buildTranscript(events);
+  const transcript = buildTranscript(events, messageLimit);
   if (transcript === '') {
     return {
       suggestion: null,
@@ -299,6 +312,7 @@ async function predict(ctx, sessionId, signal, predictionModel) {
   const verdict = finalizeSuggestion(raw);
   const debug = {
     route: { provider: route.provider, model: route.model },
+    messages: messageLimit,
     transcriptChars: transcript.length,
     finishKind: finish?.kind ?? null,
     textDeltas: collector.deltaCount,
@@ -419,7 +433,11 @@ async function handlePredict(ctx, token, req, res, allowed) {
     if (body.model != null && !predictionModel) {
       throw httpError(400, 'A prediction model requires both provider and model');
     }
-    const result = await withAbort(predict(ctx, sessionId, controller.signal, predictionModel), controller.signal);
+    const messageLimit = normalizeMessageLimit(body.messages);
+    if (messageLimit === undefined) {
+      throw httpError(400, `messages must be an integer between ${LIMITS.messagesMin} and ${LIMITS.messagesMax}`);
+    }
+    const result = await withAbort(predict(ctx, sessionId, controller.signal, predictionModel, messageLimit), controller.signal);
     sendJson(res, 200, result);
   } catch (error) {
     if (error?.[ABORTED] === true) {

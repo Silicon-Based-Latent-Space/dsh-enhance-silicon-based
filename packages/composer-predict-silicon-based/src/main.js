@@ -16,6 +16,7 @@
  * its turn is superseded.
  */
 import React from 'react';
+import { createHostConfig } from '../../settings-silicon-based/src/host-config.js';
 const h = React.createElement;
 
 const NS = 'composer-predict-silicon-based';
@@ -24,6 +25,7 @@ const TOKEN_GLOBAL = '__DSH_SILICON_COMPOSER_PREDICT_TOKEN__';
 const TOKEN_HEADER = 'x-composer-predict-token';
 const PREF_KEY = 'dsh.composer-predict.enabled';
 const MODEL_KEY = 'dsh.silicon-based.composer-predict.model';
+const CONTEXT_KEY = 'dsh.silicon-based.composer-predict.contextMessages';
 const DEBUG_KEY = 'dsh.composer-predict.debug';
 const STYLE_ID = 'composer-predict-silicon-based-style';
 const HIDE_ATTR = 'data-composer-predict-hidden';
@@ -31,22 +33,29 @@ const HIDE_ATTR = 'data-composer-predict-hidden';
 const SETTLE_MS = 350;
 const CLIENT_TIMEOUT_MS = 35000;
 const MAX_CACHED_SESSIONS = 100;
+const DEFAULT_CONTEXT_MESSAGES = 18;
+const MIN_CONTEXT_MESSAGES = 2;
+const MAX_CONTEXT_MESSAGES = 50;
 
 const zh = {
   'prediction.pressTabToAccept': '按 Tab 接受',
   'settings.section': '输入预测',
-  'settings.title': '显示输入预测',
-  'settings.description': '每次预测会额外调用一次模型。按 Tab 填入草稿。',
+  'settings.title': '开启输入预测',
+  'settings.description': '开启后每次预测会额外调用一次模型。按 Tab 填入草稿。',
   'settings.model': '输入预测使用的模型',
   'settings.modelHint': '默认跟随当前会话。指定模型后，近期对话文本会发送给该模型，仅用于预测。',
+  'settings.context': '上下文条数',
+  'settings.contextHint': '只取最近的用户和助手纯文本消息；数值越大，每次预测消耗的 token 越多。',
 };
 const en = {
   'prediction.pressTabToAccept': 'Press Tab to accept',
   'settings.section': 'Composer Predict',
-  'settings.title': 'Show predictions',
-  'settings.description': 'Each prediction uses one extra model call. Press Tab to insert the draft.',
+  'settings.title': 'Enable input predictions',
+  'settings.description': 'When enabled, each prediction uses one extra model call. Press Tab to insert the draft.',
   'settings.model': 'Model for input predictions',
   'settings.modelHint': 'Defaults to the session model. Selecting another model sends recent conversation text to it for predictions.',
+  'settings.context': 'Context messages',
+  'settings.contextHint': 'Only recent plain user and assistant messages are included; a larger value costs more tokens per prediction.',
 };
 
 function readFlag(key) {
@@ -117,45 +126,96 @@ function readModel() {
   try { return normalizeModel(JSON.parse(readFlag(MODEL_KEY))) ?? null; } catch { return null; }
 }
 
+function normalizeContextMessages(value) {
+  return Number.isInteger(value) && value >= MIN_CONTEXT_MESSAGES && value <= MAX_CONTEXT_MESSAGES
+    ? value
+    : undefined;
+}
+
+function readContextMessages() {
+  const raw = readFlag(CONTEXT_KEY);
+  if (raw === null) return DEFAULT_CONTEXT_MESSAGES;
+  return normalizeContextMessages(Number(raw)) ?? DEFAULT_CONTEXT_MESSAGES;
+}
+
 function createPreferences(discardPredictions) {
-  const atom = createAtom({ enabled: readFlag(PREF_KEY) !== '0', model: readModel() });
-  const update = ({ enabled, model }) => {
-    const previous = atom.get();
-    const changed = previous.model?.provider !== model?.provider || previous.model?.model !== model?.model;
-    if (!changed && enabled === previous.enabled) return;
-    if (changed || !enabled) discardPredictions();
-    atom.set({ enabled, model });
+  const atom = createAtom({
+    enabled: readFlag(PREF_KEY) !== '0',
+    model: readModel(),
+    messages: readContextMessages(),
+  });
+  let host = null;
+
+  const writeCache = (next) => {
+    try {
+      window.localStorage.setItem(PREF_KEY, next.enabled ? '1' : '0');
+      if (next.model === null) window.localStorage.removeItem(MODEL_KEY);
+      else window.localStorage.setItem(MODEL_KEY, JSON.stringify(next.model));
+      if (next.messages === DEFAULT_CONTEXT_MESSAGES) window.localStorage.removeItem(CONTEXT_KEY);
+      else window.localStorage.setItem(CONTEXT_KEY, String(next.messages));
+    } catch {
+      // Memory only when storage is unavailable.
+    }
   };
+
+  const commit = (next, push) => {
+    const previous = atom.get();
+    const modelChanged = previous.model?.provider !== next.model?.provider || previous.model?.model !== next.model?.model;
+    const changed = modelChanged || previous.messages !== next.messages;
+    if (!changed && next.enabled === previous.enabled) return false;
+    writeCache(next);
+    atom.set(next);
+    if (changed || !next.enabled) discardPredictions();
+    if (push) host?.sync();
+    return true;
+  };
+
   const onStorage = (event) => {
-    if (event.key !== PREF_KEY && event.key !== MODEL_KEY && event.key !== null) return;
+    if (event.key !== PREF_KEY && event.key !== MODEL_KEY && event.key !== CONTEXT_KEY && event.key !== null) return;
     try {
       if (event.storageArea !== window.localStorage) return;
     } catch {
       return;
     }
-    update({
-      enabled: event.key === MODEL_KEY ? atom.get().enabled : readFlag(PREF_KEY) !== '0',
-      model: event.key === PREF_KEY ? atom.get().model : readModel(),
-    });
+    const current = atom.get();
+    commit({
+      enabled: event.key === MODEL_KEY || event.key === CONTEXT_KEY ? current.enabled : readFlag(PREF_KEY) !== '0',
+      model: event.key === PREF_KEY || event.key === CONTEXT_KEY ? current.model : readModel(),
+      messages: event.key === PREF_KEY || event.key === MODEL_KEY ? current.messages : readContextMessages(),
+    }, false);
   };
   window.addEventListener?.('storage', onStorage);
+
+  host = createHostConfig({
+    id: 'composer-predict-silicon-based',
+    defaults: { enabled: true, model: null, messages: DEFAULT_CONTEXT_MESSAGES },
+    collect: () => atom.get(),
+    apply: (data) => {
+      commit({
+        enabled: data?.enabled !== false,
+        model: normalizeModel(data?.model) ?? null,
+        messages: normalizeContextMessages(data?.messages) ?? DEFAULT_CONTEXT_MESSAGES,
+      }, false);
+    },
+  });
+
   return {
     get: () => atom.get().enabled,
     getSnapshot: atom.get,
     subscribe: atom.subscribe,
     set(value) {
-      const on = value === true;
-      try { window.localStorage.setItem(PREF_KEY, on ? '1' : '0'); } catch { /* memory only */ }
-      update({ ...atom.get(), enabled: on });
+      commit({ ...atom.get(), enabled: value === true }, true);
     },
     setModel(value) {
       const model = normalizeModel(value);
       if (model === undefined) return false;
-      try {
-        if (model === null) window.localStorage.removeItem(MODEL_KEY);
-        else window.localStorage.setItem(MODEL_KEY, JSON.stringify(model));
-      } catch { /* memory only */ }
-      update({ ...atom.get(), model });
+      commit({ ...atom.get(), model }, true);
+      return true;
+    },
+    setMessages(value) {
+      const messages = normalizeContextMessages(value);
+      if (messages === undefined) return false;
+      commit({ ...atom.get(), messages }, true);
       return true;
     },
     dispose: () => window.removeEventListener?.('storage', onStorage),
@@ -506,8 +566,8 @@ function PredictionDock(props) {
       Promise.resolve()
         .then(() => {
           if (controller.signal.aborted) return null;
-          const model = preferences.getSnapshot().model;
-          return predict({ sessionId, generationTrigger: 'catch_up', model: model ?? undefined }, controller.signal);
+          const { model, messages } = preferences.getSnapshot();
+          return predict({ sessionId, generationTrigger: 'catch_up', model: model ?? undefined, messages }, controller.signal);
         })
         .then((value) => {
           if (controller.signal.aborted || !prediction.isCurrent(sessionId, controller)) return;
@@ -685,6 +745,11 @@ function apply(ctx) {
       }, {
         field: 'model', control: 'model', label: () => t('settings.model'),
         hint: () => t('settings.modelHint'), onChange: preferences.setModel,
+      }, {
+        field: 'messages', control: 'number', min: MIN_CONTEXT_MESSAGES, max: MAX_CONTEXT_MESSAGES, step: 1,
+        when: snapshot => snapshot.enabled === true,
+        label: () => t('settings.context'), hint: () => t('settings.contextHint'),
+        onChange: preferences.setMessages,
       }],
     }));
   });

@@ -43,6 +43,84 @@ var client = (() => {
     default: () => main_default
   });
   var import_react = __toESM(__require("react"), 1);
+
+  // ../settings-silicon-based/src/host-config.js
+  var API = "api/settings-silicon-based/config";
+  function createHostConfig({ id, collect, apply: apply2, defaults = {}, fetchImpl, force = false }) {
+    const enabled = force || Boolean(globalThis.window?.__DSH_BOOT__);
+    const doFetch = fetchImpl ?? ((...args) => globalThis.fetch(...args));
+    let revision = 0;
+    let initialized = false;
+    let writing = false;
+    let queued = false;
+    async function request(method, body) {
+      const res = await doFetch(
+        method === "GET" ? `${API}?id=${encodeURIComponent(id)}` : API,
+        method === "GET" ? void 0 : {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body)
+        }
+      );
+      const data = await res.json();
+      if (!res.ok || data?.ok !== true) throw Object.assign(new Error("config request failed"), { code: data?.code });
+      return data;
+    }
+    const isDefault = (data) => JSON.stringify(data) === JSON.stringify(defaults);
+    async function push() {
+      if (!enabled) return;
+      if (writing) {
+        queued = true;
+        return;
+      }
+      writing = true;
+      try {
+        const data = await request("POST", { id, data: collect(), revision });
+        revision = data.revision ?? revision;
+      } catch (error) {
+        if (error?.code === "conflict") {
+          try {
+            const fresh = await request("GET");
+            revision = fresh.revision ?? revision;
+            if (fresh.data) apply2(fresh.data);
+          } catch {
+          }
+        }
+      } finally {
+        writing = false;
+        if (queued) {
+          queued = false;
+          void push();
+        }
+      }
+    }
+    async function init() {
+      if (!enabled || initialized) return;
+      initialized = true;
+      try {
+        const data = await request("GET");
+        revision = data.revision ?? 0;
+        if (data.absent) {
+          if (!isDefault(collect())) await push();
+        } else if (data.data) {
+          apply2(data.data);
+        }
+      } catch {
+      }
+    }
+    void init();
+    return {
+      sync() {
+        void push();
+      },
+      reload() {
+        initialized = false;
+        return init();
+      }
+    };
+  }
+
+  // src/main.js
   var h = import_react.default.createElement;
   var NS = "composer-predict-silicon-based";
   var ROUTE = "/composer-predict-silicon-based/predict";
@@ -50,27 +128,35 @@ var client = (() => {
   var TOKEN_HEADER = "x-composer-predict-token";
   var PREF_KEY = "dsh.composer-predict.enabled";
   var MODEL_KEY = "dsh.silicon-based.composer-predict.model";
+  var CONTEXT_KEY = "dsh.silicon-based.composer-predict.contextMessages";
   var DEBUG_KEY = "dsh.composer-predict.debug";
   var STYLE_ID = "composer-predict-silicon-based-style";
   var HIDE_ATTR = "data-composer-predict-hidden";
   var SETTLE_MS = 350;
   var CLIENT_TIMEOUT_MS = 35e3;
   var MAX_CACHED_SESSIONS = 100;
+  var DEFAULT_CONTEXT_MESSAGES = 18;
+  var MIN_CONTEXT_MESSAGES = 2;
+  var MAX_CONTEXT_MESSAGES = 50;
   var zh = {
     "prediction.pressTabToAccept": "按 Tab 接受",
     "settings.section": "输入预测",
-    "settings.title": "显示输入预测",
-    "settings.description": "每次预测会额外调用一次模型。按 Tab 填入草稿。",
+    "settings.title": "开启输入预测",
+    "settings.description": "开启后每次预测会额外调用一次模型。按 Tab 填入草稿。",
     "settings.model": "输入预测使用的模型",
-    "settings.modelHint": "默认跟随当前会话。指定模型后，近期对话文本会发送给该模型，仅用于预测。"
+    "settings.modelHint": "默认跟随当前会话。指定模型后，近期对话文本会发送给该模型，仅用于预测。",
+    "settings.context": "上下文条数",
+    "settings.contextHint": "只取最近的用户和助手纯文本消息；数值越大，每次预测消耗的 token 越多。"
   };
   var en = {
     "prediction.pressTabToAccept": "Press Tab to accept",
     "settings.section": "Composer Predict",
-    "settings.title": "Show predictions",
-    "settings.description": "Each prediction uses one extra model call. Press Tab to insert the draft.",
+    "settings.title": "Enable input predictions",
+    "settings.description": "When enabled, each prediction uses one extra model call. Press Tab to insert the draft.",
     "settings.model": "Model for input predictions",
-    "settings.modelHint": "Defaults to the session model. Selecting another model sends recent conversation text to it for predictions."
+    "settings.modelHint": "Defaults to the session model. Selecting another model sends recent conversation text to it for predictions.",
+    "settings.context": "Context messages",
+    "settings.contextHint": "Only recent plain user and assistant messages are included; a larger value costs more tokens per prediction."
   };
   function readFlag(key) {
     try {
@@ -135,49 +221,86 @@ var client = (() => {
       return null;
     }
   }
+  function normalizeContextMessages(value) {
+    return Number.isInteger(value) && value >= MIN_CONTEXT_MESSAGES && value <= MAX_CONTEXT_MESSAGES ? value : void 0;
+  }
+  function readContextMessages() {
+    const raw = readFlag(CONTEXT_KEY);
+    if (raw === null) return DEFAULT_CONTEXT_MESSAGES;
+    return normalizeContextMessages(Number(raw)) ?? DEFAULT_CONTEXT_MESSAGES;
+  }
   function createPreferences(discardPredictions) {
-    const atom = createAtom({ enabled: readFlag(PREF_KEY) !== "0", model: readModel() });
-    const update = ({ enabled, model }) => {
+    const atom = createAtom({
+      enabled: readFlag(PREF_KEY) !== "0",
+      model: readModel(),
+      messages: readContextMessages()
+    });
+    let host = null;
+    const writeCache = (next) => {
+      try {
+        window.localStorage.setItem(PREF_KEY, next.enabled ? "1" : "0");
+        if (next.model === null) window.localStorage.removeItem(MODEL_KEY);
+        else window.localStorage.setItem(MODEL_KEY, JSON.stringify(next.model));
+        if (next.messages === DEFAULT_CONTEXT_MESSAGES) window.localStorage.removeItem(CONTEXT_KEY);
+        else window.localStorage.setItem(CONTEXT_KEY, String(next.messages));
+      } catch {
+      }
+    };
+    const commit = (next, push) => {
       const previous = atom.get();
-      const changed = previous.model?.provider !== model?.provider || previous.model?.model !== model?.model;
-      if (!changed && enabled === previous.enabled) return;
-      if (changed || !enabled) discardPredictions();
-      atom.set({ enabled, model });
+      const modelChanged = previous.model?.provider !== next.model?.provider || previous.model?.model !== next.model?.model;
+      const changed = modelChanged || previous.messages !== next.messages;
+      if (!changed && next.enabled === previous.enabled) return false;
+      writeCache(next);
+      atom.set(next);
+      if (changed || !next.enabled) discardPredictions();
+      if (push) host?.sync();
+      return true;
     };
     const onStorage = (event) => {
-      if (event.key !== PREF_KEY && event.key !== MODEL_KEY && event.key !== null) return;
+      if (event.key !== PREF_KEY && event.key !== MODEL_KEY && event.key !== CONTEXT_KEY && event.key !== null) return;
       try {
         if (event.storageArea !== window.localStorage) return;
       } catch {
         return;
       }
-      update({
-        enabled: event.key === MODEL_KEY ? atom.get().enabled : readFlag(PREF_KEY) !== "0",
-        model: event.key === PREF_KEY ? atom.get().model : readModel()
-      });
+      const current = atom.get();
+      commit({
+        enabled: event.key === MODEL_KEY || event.key === CONTEXT_KEY ? current.enabled : readFlag(PREF_KEY) !== "0",
+        model: event.key === PREF_KEY || event.key === CONTEXT_KEY ? current.model : readModel(),
+        messages: event.key === PREF_KEY || event.key === MODEL_KEY ? current.messages : readContextMessages()
+      }, false);
     };
     window.addEventListener?.("storage", onStorage);
+    host = createHostConfig({
+      id: "composer-predict-silicon-based",
+      defaults: { enabled: true, model: null, messages: DEFAULT_CONTEXT_MESSAGES },
+      collect: () => atom.get(),
+      apply: (data) => {
+        commit({
+          enabled: data?.enabled !== false,
+          model: normalizeModel(data?.model) ?? null,
+          messages: normalizeContextMessages(data?.messages) ?? DEFAULT_CONTEXT_MESSAGES
+        }, false);
+      }
+    });
     return {
       get: () => atom.get().enabled,
       getSnapshot: atom.get,
       subscribe: atom.subscribe,
       set(value) {
-        const on = value === true;
-        try {
-          window.localStorage.setItem(PREF_KEY, on ? "1" : "0");
-        } catch {
-        }
-        update({ ...atom.get(), enabled: on });
+        commit({ ...atom.get(), enabled: value === true }, true);
       },
       setModel(value) {
         const model = normalizeModel(value);
         if (model === void 0) return false;
-        try {
-          if (model === null) window.localStorage.removeItem(MODEL_KEY);
-          else window.localStorage.setItem(MODEL_KEY, JSON.stringify(model));
-        } catch {
-        }
-        update({ ...atom.get(), model });
+        commit({ ...atom.get(), model }, true);
+        return true;
+      },
+      setMessages(value) {
+        const messages = normalizeContextMessages(value);
+        if (messages === void 0) return false;
+        commit({ ...atom.get(), messages }, true);
         return true;
       },
       dispose: () => window.removeEventListener?.("storage", onStorage)
@@ -477,8 +600,8 @@ var client = (() => {
         controller.signal.addEventListener("abort", () => clearTimeout(deadline), { once: true });
         Promise.resolve().then(() => {
           if (controller.signal.aborted) return null;
-          const model = preferences.getSnapshot().model;
-          return predict({ sessionId, generationTrigger: "catch_up", model: model ?? void 0 }, controller.signal);
+          const { model, messages } = preferences.getSnapshot();
+          return predict({ sessionId, generationTrigger: "catch_up", model: model ?? void 0, messages }, controller.signal);
         }).then((value) => {
           if (controller.signal.aborted || !prediction.isCurrent(sessionId, controller)) return;
           const suggestion = value !== null && value !== void 0 && typeof value.suggestion === "string" ? value.suggestion.trim() : "";
@@ -648,6 +771,16 @@ var client = (() => {
           label: () => t("settings.model"),
           hint: () => t("settings.modelHint"),
           onChange: preferences.setModel
+        }, {
+          field: "messages",
+          control: "number",
+          min: MIN_CONTEXT_MESSAGES,
+          max: MAX_CONTEXT_MESSAGES,
+          step: 1,
+          when: (snapshot) => snapshot.enabled === true,
+          label: () => t("settings.context"),
+          hint: () => t("settings.contextHint"),
+          onChange: preferences.setMessages
         }]
       }));
     });
