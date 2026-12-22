@@ -8,9 +8,6 @@ import band from './band.webp'
 // The same band drawn for a dark card, with the snow glowing in the dark and
 // warmer light.
 import bandDark from './band-dark.webp'
-// Generated with gpt-image-2.6, then trimmed to the subject, downscaled and
-// cleaned at the alpha edge.
-import flake from './flake.webp'
 import santa from './santa.webp'
 import css from './christmas.css'
 
@@ -23,6 +20,27 @@ const at = text => Object.fromEntries(text.split(';').map(rule => rule.split(':'
 // button ever covers one, and clear of every line of text.
 const INSIDE = [['a', 'left: 5px; top: 30%; --sce-size: 11px'], ['b', 'left: 12px; top: 43%; --sce-size: 8px'], ['c', 'right: 7px; top: 30%; --sce-size: 10px'], ['d', 'right: 18px; top: 43%; --sce-size: 8px']]
 const STARS = [['a', 'left: 6px; top: 19%; --sce-size: 8px'], ['b', 'left: 15px; top: 37%; --sce-size: 6px'], ['c', 'right: 16px; top: 20%; --sce-size: 7px'], ['d', 'right: 8px; top: 38%; --sce-size: 6px']]
+
+// A six-armed snowflake drawn as thin lines in a 24-unit box: three stems,
+// each with a small branch on both arms.
+const FLAKE = (() => {
+  let d = ''
+  for (let i = 0; i < 3; i++) {
+    const a = i * Math.PI / 3
+    const dx = Math.cos(a) * 11
+    const dy = Math.sin(a) * 11
+    d += `M${round(-dx, 1)} ${round(-dy, 1)}L${round(dx, 1)} ${round(dy, 1)}`
+    for (const s of [-1, 1]) {
+      const bx = s * dx * .55
+      const by = s * dy * .55
+      for (const t of [-1, 1]) {
+        const b = a + (s > 0 ? 0 : Math.PI) + t * .9
+        d += `M${round(bx, 1)} ${round(by, 1)}L${round(bx + Math.cos(b) * 11 * .32, 1)} ${round(by + Math.sin(b) * 11 * .32, 1)}`
+      }
+    }
+  }
+  return d
+})()
 
 // The band along the card's top edge.
 function edge() {
@@ -41,9 +59,9 @@ function inside() {
   return [
     h('div', { key: 'band-under', className: 'sce-xmas-band-under', style: { backgroundImage: `url("${band}")` } }),
     h('div', { key: 'band-dark-under', className: 'sce-xmas-band-under sce-xmas-band-under-dark', style: { backgroundImage: `url("${bandDark}")` } }),
-    ...INSIDE.map(([key, position]) => h('img', {
-      key: `in-${key}`, className: 'sce-xmas-flake', src: flake, alt: '', draggable: false, style: at(position),
-    })),
+    ...INSIDE.map(([key, position]) => h('svg', {
+      key: `in-${key}`, className: 'sce-xmas-flake', viewBox: '-12 -12 24 24', style: at(position),
+    }, h('path', { d: FLAKE }))),
     ...STARS.map(([key, position]) => h('i', { key: `star-${key}`, className: 'sce-xmas-star', style: at(position) })),
   ]
 }

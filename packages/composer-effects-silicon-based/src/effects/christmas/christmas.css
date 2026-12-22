@@ -15,6 +15,10 @@
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-label-primary))
   );
+  --sce-flake-line: light-dark(
+    color-mix(in srgb, var(--sce-blue) 26%, var(--dsw-alias-label-secondary)),
+    color-mix(in srgb, var(--dsw-alias-label-primary) 74%, var(--dsw-alias-bg-base))
+  );
 }
 
 /* The band along the top edge: one picture, with the card's top edge line
@@ -67,12 +71,17 @@
   --sce-band-theme: linear-gradient(light-dark(transparent, var(--dsw-alias-label-primary)) 0 0);
 }
 
-/* Snowflakes inside the card along its sides; the colour of snow. */
+/* Snowflakes inside the card along its sides: thin line snowflakes like the
+   ones in the reference picture, no blue. */
 .sce-xmas-flake {
   position: absolute;
   width: var(--sce-size);
-  height: auto;
-  filter: grayscale(1) brightness(1.08);
+  height: var(--sce-size);
+  overflow: visible;
+  fill: none;
+  stroke: var(--sce-flake-line);
+  stroke-width: 1.5;
+  stroke-linecap: round;
   animation: sce-fade 1.2s ease-out 1.8s both;
 }
 
