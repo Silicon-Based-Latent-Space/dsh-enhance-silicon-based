@@ -1,8 +1,7 @@
-/* Christmas: a thin satin ribbon of red and green along the card's top edge,
-   looping below it here and there, snow on the edge with a clump at each
-   corner, snowflakes and stars along the sides, holly at the right, a few
-   snowflakes in the sky and Santa's sleigh crossing it. Every tone derives
-   from a host semantic token, so the scene follows the theme. */
+/* Christmas: snow on the card's top edge with a clump at each corner,
+   snowflakes and stars along the sides, holly at the right, a few snowflakes
+   in the sky and Santa's sleigh crossing it. Every tone derives from a host
+   semantic token, so the scene follows the theme. */
 .sce-root[data-sce-effect="christmas"],
 .sce-sky {
   --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
@@ -28,9 +27,7 @@
   filter: blur(4px);
 }
 
-/* Snow resting on the top edge; it settles in when the atmosphere is shown.
-   Part of it is drawn again over the ribbon in places, so the ribbon runs in
-   and out of the snow instead of lying on top of it. */
+/* Snow resting on the top edge; it settles in when the atmosphere is shown. */
 .sce-xmas-snow {
   position: absolute;
   left: 0;
@@ -43,33 +40,11 @@
   animation: sce-xmas-snow-in 1.1s ease-out both;
 }
 
-.sce-xmas-snow-front {
-  filter: none;
-  clip-path: inset(28% 0 0 0);
-  mask-image: linear-gradient(90deg, #000 0 13%, transparent 19% 36%, #000 42% 50%, transparent 56% 84%, #000 90% 100%);
-  animation: none;
-}
-
 @keyframes sce-xmas-snow-in {
   from {
     opacity: 0;
     transform: translateY(-8px);
   }
-}
-
-/* The ribbon: one picture of a thin satin ribbon, red with a green back,
-   laid along the top edge between the corners, with a few loops hanging
-   below the edge. The picture is drawn to the card's width, so the ribbon
-   keeps its proportions at any size. */
-.sce-xmas-ribbon {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -28px;
-  height: 56px;
-  background: left top / 100% auto no-repeat;
-  filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--dsw-alias-label-primary) 26%, transparent));
-  animation: sce-fade 1.6s ease-out .8s both;
 }
 
 /* Clumps of snow on the edge at both corners; the right-hand ones are mirror
