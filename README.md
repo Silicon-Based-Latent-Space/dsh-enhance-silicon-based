@@ -86,15 +86,6 @@
 
 从旧版 Mermaid 插件升级时，请先停用 `mermaid-silicon-based`，再安装并启用「[硅基]生成式 UI」，避免两个插件同时接管 `mermaid` 代码块；新插件不会自动修改旧插件实例。新插件不读取旧插件的显示偏好和 Host 配置（旧存储键和旧配置文件保留不删除），首次加载使用默认值，需要重新选择图表显示偏好。
 
-## 使用子智能体
-
-1. 在侧栏打开「子智能体」→「自定义子智能体」，点击「新建」。在弹框里填写名称、说明和系统提示词，按需选择头像、模型与权限后保存。
-2. 「默认子智能体」始终置顶，可以编辑名称、头像、提示词、模型和权限，不能删除或修改说明。原有的默认模型在这里设置，改名后仍可通过固定 ID `default` 选用它。
-3. 主会话可用 `list_subagent_templates` 查看模板 ID、名称和说明。调用 `subagent` 或 `subagent_fork` 时，传入模板 ID 或唯一名称。没有合适的专用模板时，传 `template: "default"` 或省略 `template`。指定不存在的模板会报错。修改或删除模板不会改写已有会话的提示词。
-4. 新建会话依次尝试显式指定的模型、专用模板模型、默认子智能体的模型和父模型。继承对话时使用专用模板模型或父模型。关闭「模型授权」时，主会话只能显式指定父模型。开启后，显式选择和专用模板指定的模型都须在授权清单内。默认模型独立生效。
-5. 模板可以继承或收紧父会话权限，超出父权限的委派会被拒绝。子会话保留 DSH 的非交互审批策略。
-6. `send_message` 可继续已结束的子会话。`wait_agent` 等待下一步的收件箱输入，收到消息或超时就返回。`@` 引用只提供上下文。
-
 ## 数据与边界
 
 插件不增加第三方服务、账号或遥测。各插件各一条：
@@ -162,13 +153,16 @@ ctx.inject(['siliconSettings'], child => {
 
 本项目使用或分发以下开源项目：
 
-- [React](https://github.com/facebook/react)：插件界面
 - [Mermaid](https://github.com/mermaid-js/mermaid)（含 [@mermaid-js/diagram-sankey](https://github.com/mermaid-js/mermaid/tree/develop/packages/diagram-sankey)）：对话图表渲染
 - [DOMPurify](https://github.com/cure53/DOMPurify)：渲染内容清理
 - [思源宋体 Source Han Serif](https://github.com/adobe-fonts/source-han-serif)：按需下载的字体风格（SIL OFL 1.1）
 - [霞鹜文楷 LXGW WenKai](https://github.com/lxgw/LxgwWenKai)：按需下载的字体风格（SIL OFL 1.1）
 
 字体许可证见 [Source Han Serif](./packages/settings-silicon-based/assets/SourceHanSerif-LICENSE.txt) 与 [LXGW WenKai](./packages/settings-silicon-based/assets/LXGWWenKai-LICENSE.txt)；其他项目适用各自仓库中的许可证。
+
+## 鸣谢
+
+- [Y1X1n](https://github.com/Y1X1n)：捐赠大量 Token 用于本项目开发。
 
 ## 许可证
 
