@@ -9,7 +9,7 @@
 
 **简体中文** · [English](./README.en.md)
 
-![版本](https://img.shields.io/badge/version-1.8.0-4c6ef5?style=flat-square)
+![版本](https://img.shields.io/badge/version-1.9.0-4c6ef5?style=flat-square)
 ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.4-5f3dc4?style=flat-square)
 
 </div>
@@ -164,9 +164,9 @@ ctx.inject(['siliconSettings'], child => {
 
 字体许可证见 [Source Han Serif](./packages/settings-silicon-based/assets/SourceHanSerif-LICENSE.txt) 与 [LXGW WenKai](./packages/settings-silicon-based/assets/LXGWWenKai-LICENSE.txt)；其他项目适用各自仓库中的许可证。
 
-## 鸣谢
+## 特别鸣谢
 
-- [Y1X1n](https://github.com/Y1X1n)：捐赠大量 Token 用于本项目开发。
+- [Y1X1n](https://github.com/Y1X1n)：提供大量 Token 支持本项目开发。
 
 ## 许可证
 

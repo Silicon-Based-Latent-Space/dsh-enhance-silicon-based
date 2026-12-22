@@ -9,7 +9,7 @@
 
 **English** · [简体中文](./README.md)
 
-![Version](https://img.shields.io/badge/version-1.8.0-4c6ef5?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.9.0-4c6ef5?style=flat-square)
 ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.4-5f3dc4?style=flat-square)
 
 </div>
@@ -164,9 +164,9 @@ This project uses or redistributes the following open-source projects:
 
 Font licenses: [Source Han Serif](./packages/settings-silicon-based/assets/SourceHanSerif-LICENSE.txt) and [LXGW WenKai](./packages/settings-silicon-based/assets/LXGWWenKai-LICENSE.txt). Other projects use the licenses in their repositories.
 
-## Thanks
+## Special thanks
 
-- [Y1X1n](https://github.com/Y1X1n): donated a large number of tokens for this project’s development.
+- [Y1X1n](https://github.com/Y1X1n): provided a large amount of token support for this project’s development.
 
 ## License
 
