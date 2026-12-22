@@ -256,8 +256,8 @@ var client = (() => {
    radius, so it never sticks out past the rounded corners. */
 .sce-xmas-band {
   position: absolute;
-  left: 28px;
-  right: 28px;
+  left: 12px;
+  right: 12px;
   top: 0;
   aspect-ratio: 3370 / 210;
   transform: translateY(-39.05%);
@@ -283,8 +283,8 @@ var client = (() => {
    types. */
 .sce-xmas-band-under {
   position: absolute;
-  left: 28px;
-  right: 28px;
+  left: 12px;
+  right: 12px;
   top: 0;
   aspect-ratio: 3370 / 210;
   transform: translateY(-39.05%);
@@ -376,7 +376,7 @@ var client = (() => {
 .sce-xmas-santa img {
   position: absolute;
   right: 0;
-  top: 6px;
+  bottom: 8px;
   width: 76px;
   height: auto;
   transform-origin: 50% 60%;
