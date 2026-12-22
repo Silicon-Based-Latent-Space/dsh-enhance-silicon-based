@@ -10,20 +10,16 @@
     color-mix(in srgb, var(--sce-blue) 36%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-label-primary) 82%, var(--dsw-alias-bg-base))
   );
-  /* The ribbon round the card: a deep red face and a deep green back that
-     show in turn as the ribbon twists, in equal stretches, dark enough never
-     to take over the composer. */
+  /* The ribbon round the card: a wine-red face and a pine-green back that
+     show in turn as the ribbon twists, in equal stretches. Both are deep and
+     quiet, so the line reads as a fine edge rather than a garland. */
   --sce-red: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 62%, var(--dsw-alias-label-primary)),
-    color-mix(in srgb, var(--dsw-alias-state-error-primary) 66%, var(--dsw-alias-bg-base))
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 50%, var(--dsw-alias-label-primary)),
+    color-mix(in srgb, var(--dsw-alias-state-error-primary) 54%, var(--dsw-alias-bg-base))
   );
   --sce-green: light-dark(
-    color-mix(in srgb, var(--dsw-alias-state-success-primary) 52%, var(--dsw-alias-label-primary)),
-    color-mix(in srgb, var(--dsw-alias-state-success-primary) 46%, var(--dsw-alias-bg-base))
-  );
-  --sce-sheen: light-dark(
-    color-mix(in srgb, var(--dsw-alias-bg-base) 30%, transparent),
-    color-mix(in srgb, var(--dsw-alias-label-primary) 16%, transparent)
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 42%, var(--dsw-alias-label-primary)),
+    color-mix(in srgb, var(--dsw-alias-state-success-primary) 38%, var(--dsw-alias-bg-base))
   );
   --sce-gold: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
@@ -63,19 +59,19 @@
   }
 }
 
-/* A thin twisted ribbon round the whole card: the red face and the green
-   back show in turn, in equal stretches, each melting softly into the next.
+/* A fine twisted ribbon round the whole card: the red face and the green
+   back show in turn, in equal stretches, each melting slowly into the next.
    It runs on the slant, so the twist reads the same on every side and round
-   the corners. A pale line down the middle gives it its sheen. */
+   the corners. */
 .sce-xmas-border {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
   bottom: 0;
-  padding: 3px;
+  padding: 2px;
   border-radius: inherit;
-  background: repeating-linear-gradient(120deg, var(--sce-red) 0 13px, var(--sce-green) 21px 34px, var(--sce-red) 42px);
+  background: repeating-linear-gradient(120deg, var(--sce-red) 0 10px, var(--sce-green) 24px 34px, var(--sce-red) 48px);
   /* Two full-size masks, one clipped to the content box, one to the border
      box; excluding one from the other leaves the padding ring. */
   mask-image:
@@ -84,14 +80,6 @@
   mask-clip: content-box, border-box;
   mask-composite: exclude;
   animation: sce-fade 1.4s ease-out both;
-}
-
-.sce-xmas-border::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border: 1px solid var(--sce-sheen);
-  border-radius: inherit;
 }
 
 /* Clumps of snow on the edge at both corners; the right-hand ones are mirror
