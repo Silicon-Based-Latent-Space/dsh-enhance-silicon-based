@@ -1,5 +1,6 @@
 import React from 'react'
 import { range, round, seededRandom } from '../particles.js'
+import { createFrost } from '../snow-frost/frost.js'
 import holidayCss from '../holiday.css'
 // The top band is cut from the reference picture: snow resting on the edge, a
 // red and green satin ribbon waving along it, holly at the right, stars,
@@ -8,6 +9,9 @@ import band from './band.webp'
 // The same band drawn for a dark card, with the snow glowing in the dark and
 // warmer light.
 import bandDark from './band-dark.webp'
+// Generated with gpt-image-2.6, then trimmed to the subject, downscaled and
+// cleaned at the alpha edge; shown without its blue.
+import flake from './flake.webp'
 import santa from './santa.webp'
 import css from './christmas.css'
 
@@ -16,32 +20,13 @@ const h = React.createElement
 // 'left: 28px; top: -13px' -> a style object
 const at = text => Object.fromEntries(text.split(';').map(rule => rule.split(':').map(part => part.trim())))
 
-// Inside the card the flakes and stars stay above the bottom row, so no
-// button ever covers one, and clear of every line of text.
-const INSIDE = [['a', 'left: 5px; top: 30%; --sce-size: 11px'], ['b', 'left: 12px; top: 43%; --sce-size: 8px'], ['c', 'right: 7px; top: 30%; --sce-size: 10px'], ['d', 'right: 18px; top: 43%; --sce-size: 8px'],
-  ['e', 'left: 6px; bottom: 8px; --sce-size: 22px'], ['f', 'left: 32px; bottom: 4px; --sce-size: 12px'], ['g', 'right: 6px; bottom: 8px; --sce-size: 20px'], ['h', 'right: 34px; bottom: 4px; --sce-size: 12px']]
-const STARS = [['a', 'left: 6px; top: 19%; --sce-size: 8px'], ['b', 'left: 15px; top: 37%; --sce-size: 6px'], ['c', 'right: 16px; top: 20%; --sce-size: 7px'], ['d', 'right: 8px; top: 38%; --sce-size: 6px']]
-
-// A six-armed snowflake drawn as thin lines in a 24-unit box: three stems,
-// each with a small branch on both arms.
-const FLAKE = (() => {
-  let d = ''
-  for (let i = 0; i < 3; i++) {
-    const a = i * Math.PI / 3
-    const dx = Math.cos(a) * 11
-    const dy = Math.sin(a) * 11
-    d += `M${round(-dx, 1)} ${round(-dy, 1)}L${round(dx, 1)} ${round(dy, 1)}`
-    for (const s of [-1, 1]) {
-      const bx = s * dx * .55
-      const by = s * dy * .55
-      for (const t of [-1, 1]) {
-        const b = a + (s > 0 ? 0 : Math.PI) + t * .9
-        d += `M${round(bx, 1)} ${round(by, 1)}L${round(bx + Math.cos(b) * 11 * .32, 1)} ${round(by + Math.sin(b) * 11 * .32, 1)}`
-      }
-    }
-  }
-  return d
-})()
+// Inside the card, as in the reference picture: one gilt star on the left,
+// snowflakes down the left side and the right side, clear of the buttons and
+// of every line of text. All of them are the same white snowflake.
+const INSIDE = [['a', 'left: 15px; top: 61%; --sce-size: 14px'], ['b', 'left: 58px; bottom: 3%; --sce-size: 13px'],
+  ['c', 'right: 72px; top: 22%; --sce-size: 12px'], ['d', 'right: 48px; top: 29%; --sce-size: 10px'], ['e', 'right: 12px; top: 48%; --sce-size: 14px'],
+  ['f', 'right: 28px; top: 59%; --sce-size: 12px'], ['g', 'right: 3px; top: 59%; --sce-size: 11px'], ['h', 'right: 3px; bottom: 6%; --sce-size: 13px']]
+const STARS = [['a', 'left: 12px; top: 35%; --sce-size: 9px']]
 
 // The band along the card's top edge.
 function edge() {
@@ -57,12 +42,20 @@ function edge() {
 // card, behind the text, so it never covers what the user types. Then
 // snowflakes and stars along the card's sides.
 function inside() {
+  const frost = createFrost().filter(node => /-(bl|br)$/.test(node.props.className))
   return [
     h('div', { key: 'band-under', className: 'sce-xmas-band-under', style: { backgroundImage: `url("${band}")` } }),
     h('div', { key: 'band-dark-under', className: 'sce-xmas-band-under sce-xmas-band-under-dark', style: { backgroundImage: `url("${bandDark}")` } }),
-    ...INSIDE.map(([key, position]) => h('svg', {
-      key: `in-${key}`, className: 'sce-xmas-flake', viewBox: '-12 -12 24 24', style: at(position),
-    }, h('path', { d: FLAKE }))),
+    h('div', { key: 'rim', className: 'sce-xmas-rim' }),
+    ...frost.map(node => {
+      const corner = node.props.className.slice(-2)
+      return h(node.type, {
+        ...node.props, key: `frost-${corner}`, className: `sce-xmas-frost sce-xmas-frost-${corner}`,
+      }, node.props.children)
+    }),
+    ...INSIDE.map(([key, position]) => h('img', {
+      key: `in-${key}`, className: 'sce-xmas-flake', src: flake, alt: '', draggable: false, style: at(position),
+    })),
     ...STARS.map(([key, position]) => h('i', { key: `star-${key}`, className: 'sce-xmas-star', style: at(position) })),
   ]
 }
