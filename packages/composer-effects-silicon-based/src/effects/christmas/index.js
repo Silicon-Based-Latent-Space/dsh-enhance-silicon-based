@@ -11,7 +11,7 @@ import band from './band.webp'
 import bandDark from './band-dark.webp'
 // Generated with gpt-image-2.6, then trimmed to the subject, downscaled and
 // cleaned at the alpha edge; shown without its blue.
-import flake from './flake.webp'
+import flake from './flake-white.webp'
 import santa from './santa.webp'
 import css from './christmas.css'
 
