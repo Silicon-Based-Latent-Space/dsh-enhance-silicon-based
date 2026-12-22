@@ -269,8 +269,9 @@ var client = (() => {
 }
 
 /* Snow resting on the top edge; it settles in when the atmosphere is shown.
-   Part of it is drawn again over the ribbon where one piece of the ribbon
-   joins the next, so the ribbon runs in and out of the snow. */
+   Part of it is drawn again in front of the ribbon, a little lower than the
+   first layer, so the ribbon lies in the snow: its lower half is under the
+   snow along the edge, and only the crests above and the loops below show. */
 .sce-xmas-snow {
   position: absolute;
   left: 0;
@@ -284,9 +285,8 @@ var client = (() => {
 }
 
 .sce-xmas-snow-front {
-  filter: none;
-  clip-path: inset(28% 0 0 0);
-  mask-image: linear-gradient(90deg, #000 0 14.5%, transparent 17%, #000 23.7% 26.5%, transparent 27.9%, #000 33.7% 36.5%, transparent 37.9%, #000 46.4% 49.2%, transparent 50.6%, #000 56% 58.8%, transparent 60.2%, #000 67.1% 69.9%, transparent 71.3%, #000 76.4% 79.2%, transparent 80.6%, #000 87.9% 90.7%, transparent 92.1%, #000 96% 100%);
+  top: -4px;
+  clip-path: inset(0 0 42% 0);
   animation: none;
 }
 
