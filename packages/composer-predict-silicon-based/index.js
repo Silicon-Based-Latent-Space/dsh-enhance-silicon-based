@@ -95,7 +95,10 @@ export function transcriptRows(events) {
   for (const event of Array.isArray(events) ? events : []) {
     if (event === null || typeof event !== 'object') continue;
     if (event.type === 'user/message') {
-      if ((event.data?.source ?? event.data?.message?.source)?.kind === 'runtime-context') continue;
+      // `user/message` also carries injected context (AGENTS.md, goals, notices).
+      // Only direct human prompts say what the user is likely to write next.
+      const source = event.data?.source ?? event.data?.message?.source;
+      if (source !== undefined && source?.kind !== 'user') continue;
       const text = plainText(event.data?.content ?? event.data?.message?.content);
       if (text !== '') rows.push(compactRow('user', text));
     } else if (event.type === 'assistant/message') {

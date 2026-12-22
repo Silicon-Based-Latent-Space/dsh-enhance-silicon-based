@@ -478,7 +478,7 @@ var client = (() => {
         "white-space:pre-wrap",
         "word-break:break-word",
         "overflow-wrap:anywhere",
-        "color:var(--dsw-alias-label-tertiary, #8a8f98)",
+        "color:var(--dsw-alias-label-tertiary)",
         "opacity:.8",
         "pointer-events:none",
         "user-select:none"
@@ -489,7 +489,7 @@ var client = (() => {
         hintBox = document.createElement("span");
         hintBox.setAttribute("data-composer-predict", "ghost-hint");
         hintBox.textContent = `  ${hint}`;
-        hintBox.style.cssText = "font-size:11px;letter-spacing:0;white-space:nowrap;margin-inline-start:8px;border:1px solid var(--dsw-alias-border-l2,#c4c7cc);border-radius:4px;padding:1px 4px;";
+        hintBox.style.cssText = "font-size:11px;letter-spacing:0;white-space:nowrap;margin-inline-start:8px;border:0.5px solid var(--dsw-alias-border-l2);border-radius:4px;padding:1px 4px;";
         textBox.appendChild(hintBox);
       }
       host.appendChild(textBox);
@@ -718,7 +718,7 @@ var client = (() => {
           font: "11px/14px monospace",
           color: "var(--dsw-alias-state-warn-primary)",
           background: "var(--dsw-alias-bg-overlay)",
-          border: "1px solid var(--dsw-alias-border-l2)",
+          border: "0.5px solid var(--dsw-alias-border-l2)",
           borderRadius: "6px",
           padding: "4px 6px",
           maxWidth: "80vw"
@@ -769,6 +769,7 @@ var client = (() => {
           field: "model",
           control: "model",
           label: () => t("settings.model"),
+          when: (snapshot) => snapshot.enabled === true,
           hint: () => t("settings.modelHint"),
           onChange: preferences.setModel
         }, {

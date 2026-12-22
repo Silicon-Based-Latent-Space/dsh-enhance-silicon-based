@@ -1443,6 +1443,9 @@ test('the context message count persists, bounds requests, and invalidates cache
   assert.equal(row.max, 50);
   assert.equal(row.when({ enabled: false }), false);
   assert.equal(row.when({ enabled: true }), true);
+  const modelRow = env.settings.rows.find(item => item.field === 'model');
+  assert.equal(modelRow.when({ enabled: false }), false);
+  assert.equal(modelRow.when({ enabled: true }), true);
   assert.equal(env.settings.store.getSnapshot().messages, 18);
 
   for (const invalid of [0, 1, 51, 3.5, '6', null]) {
@@ -1861,6 +1864,18 @@ test('runtime context never enters the model prompt or displaces the latest user
   const contextOnly = createHost({ events: events.slice(1, 3) });
   assert.equal((await contextOnly.request()).body.reason, 'empty-thread');
   assert.deepEqual(contextOnly.calls, []);
+});
+
+test('only direct human prompts count as user messages', () => {
+  const event = (content, source) => ({ type: 'user/message', data: { content, source } });
+  const events = [
+    event('用户真正的目标', { kind: 'user' }),
+    assistant('好的'),
+    ...['goal', 'skill', 'agent-instructions', 'webhook'].map((kind) => event(`injected ${kind}`, { kind })),
+  ];
+  assert.deepEqual(JSON.parse(buildTranscript(events, 2)), [
+    { role: 'user', text: '用户真正的目标' }, { role: 'assistant', text: '好的' },
+  ]);
 });
 
 test('a prediction override selects its own adapter without changing the session model', async () => {
