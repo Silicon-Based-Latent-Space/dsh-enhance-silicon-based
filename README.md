@@ -97,19 +97,16 @@
 
 ## 数据与边界
 
-- 插件不增加第三方服务、账号或遥测。模型选择器沿用 DSH 已有的模型目录和 `/model` 状态。回溯插件在本地运行，无需调用模型。
-- 提示词优化会把你点击时的草稿文本发送给当前模型，或在「DSH 硅基配置 → 通用 → 提示词优化」中指定的模型。默认不发送对话上下文；开启「参考当前对话」后，还会发送按设置（1–20 轮、最多 200–20,000 字符）在本地截取的最近几轮用户/助手纯文本，不含工具输出、附件和思考内容。结果只写回输入框，不会自动发送，也不会新建对话。优化偏好由「DSH 硅基配置」统一持久化到 `~/.dsh/silicon-based/settings-silicon-based/config-prompt-optimizer-silicon-based.json`，浏览器 `localStorage` 仅作缓存。暂只支持纯文本草稿，结果返回前草稿若被修改则不会覆盖。
-- 回溯插件从启用检查点起，在当前 DSH 配置目录下的 `rewind-silicon-based` 中保存本地 SQLite 快照。快照可能包含敏感文本。仅支持当前工作区内通过 DSH 文件工具写入、编辑、移动或删除的普通 UTF-8 文件，单文件不超过 4 MiB。命令行、外部编辑、符号链接、远程文件和二进制文件不在恢复范围内。检查点过期或记录不完整时无法恢复相应区间。
-- 删除仅支持使用绝对路径的本地 JSONL 存储（含 Zstd 压缩）。插件逐个移除会话日志，并尝试清理锁文件和空目录。遇到未知文件、符号链接、其他实例的写锁或无法确认活动状态时会停止。
-- DSH 尚未提供正式删除接口。其他窗口、内存中的会话和搜索索引可能暂时保留旧内容。若删除结果未知，请先刷新列表核对。
-- 模型选择器的供应商栏宽度和图标开关、环境氛围的选择、左下角菜单的「DSH 硅基菜单 / 原版菜单」选择和「生成式 UI」的 Mermaid 显示偏好保存在浏览器 `localStorage` 与 `~/.dsh/silicon-based/settings-silicon-based/config-gen-ui-silicon-based.json`。旧版 Mermaid 的 `dsh.silicon-based.mermaid.settings` 和 `config-mermaid-silicon-based.json` 不再读取，可手动删除。
-- 「DSH 硅基配置 → 通用 → 自动审查」中的「关闭[自动审查]确认弹窗」开关默认关闭，偏好由「DSH 硅基配置」统一持久化。启用后，从访问模式菜单或 `/permission` 切换到自动审查会直接生效，不再显示实验风险确认；完全权限的确认不受影响。
-- 生成式 UI 内置的 Mermaid 13 在本地 Web Worker 中生成静态 SVG，禁用交互链接与外部图片。单图上限为 50,000 个 UTF-16 代码单元、500 个节点、600 条边，超限或绘制超过 10 秒时回退至源码。图表主题以插件设置为准。
-- 「OpenUI 自动排版」开关开启后，模型可以在回复中输出 `openui` 代码块，由插件在本地渲染为结构化排版、表格和数值图表（52 个组件，AntV G2 绘图），不影响 Mermaid 代码块。图片和 YouTube 默认只显示说明卡，点击后才向第三方发起请求；OpenUI 内的按钮只能修改当前视图、填入输入草稿（不会自动发送）或由点击打开 http(s) 链接；HTML 视图在禁用脚本和网络的沙箱 iframe 中显示。无法解析或超出限制的程序回退为源码。
-- 已完成回复的操作行提供「排版这条回复」入口：点击后只把这一条回复发送给所选模型重新排版，结果通过校验后显示在回复下方，可随时收起，原消息不会被改写，也不会自动重试。默认跟随当前会话模型，可在「DSH 硅基配置 → 生成式 UI → 手动排版模型」中指定其他模型。
-- 模型选择器会替换 DSH 自带的模型菜单。需要使用原生菜单中的 Agent Team 设置或其他插件添加的菜单项时，请先停用模型选择器。
-- 更好的子智能体替换官方设置页，沿用 `subagent` 和 `subagent-model-selection-settings` 配置。模板独立持久化到 `~/.dsh/silicon-based/config-subagents-silicon-based.json`，不依赖「DSH 硅基配置」是否启用；旧版 `storages/silicon_subagents.json` 会在首次加载时一次性迁入。停用后如官方页面未恢复，请刷新或重启 DSH。
-- 插件接管内置 Standard、Cordis 和 PTC 预设已开放的委派、模型发现和控制工具。Chat、Minimal 和第三方预设保持原样。会话内的浏览、停止、续聊和后台执行仍由 DSH 提供。PTC 工具查询依赖 DSH 0.3.0-rc.4 的内部接口，升级时需复验。
+插件不增加第三方服务、账号或遥测。各插件各一条：
+
+- **回溯**：快照只存在本地的 `rewind-silicon-based`（可能含敏感文本），覆盖当前工作区内由 DSH 文件工具改动的普通 UTF-8 文件，单文件上限 4 MiB。
+- **生成式 UI**：Mermaid 与 OpenUI 均在本地渲染，超限或无法解析时回退源码；图片、YouTube 和链接在点击前不发起请求，手动排版只发送该条回复。
+- **删除会话**：只删除本地 JSONL 日志；DSH 尚无正式删除接口，其他窗口、内存会话和搜索索引可能暂时保留旧内容。
+- **模型选择器**：沿用 DSH 的模型目录和 `/model` 状态，并替换原生模型菜单。
+- **更好的子智能体**：模板独立存到 `~/.dsh/silicon-based/config-subagents-silicon-based.json`，替换官方设置页并接管 Standard、Cordis、PTC 预设的委派工具。
+- **提示词优化**：点击时把草稿发给所选模型，开启「参考当前对话」后另附本地截取的最近几轮纯文本；结果只回填输入框。
+- **氛围**：只做本地动效，不联网。
+- **DSH 硅基配置**：各插件偏好统一存到 `~/.dsh/silicon-based/settings-silicon-based/`，`localStorage` 仅作缓存；「关闭自动审查确认弹窗」默认关闭。
 
 ## 项目结构
 
@@ -173,12 +170,9 @@ ctx.inject(['siliconSettings'], child => {
 
 本项目使用或分发以下开源项目：
 
-- DeepSeek Harness（DSH 官方）：插件宿主与共享 UI/API
 - [React](https://github.com/facebook/react)：插件界面
 - [Mermaid](https://github.com/mermaid-js/mermaid)（含 [@mermaid-js/diagram-sankey](https://github.com/mermaid-js/mermaid/tree/develop/packages/diagram-sankey)）：对话图表渲染
 - [DOMPurify](https://github.com/cure53/DOMPurify)：渲染内容清理
-- [esbuild](https://github.com/evanw/esbuild)：客户端构建
-- Schemastery（DSH 官方 vendor）：插件配置 schema
 - [思源宋体 Source Han Serif](https://github.com/adobe-fonts/source-han-serif)：按需下载的字体风格（SIL OFL 1.1）
 - [霞鹜文楷 LXGW WenKai](https://github.com/lxgw/LxgwWenKai)：按需下载的字体风格（SIL OFL 1.1）
 

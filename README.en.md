@@ -97,19 +97,16 @@ When upgrading from the former Mermaid plugin, disable `mermaid-silicon-based` f
 
 ## Data and boundaries
 
-- The plugins add no third-party service, account or telemetry. The model picker uses DSH's existing model directory and `/model` state. Rewind runs locally without calling a model.
-- Prompt optimizer sends the draft text at the moment you click to the current model, or the model specified in **DSH Silicon-based settings → General → Prompt optimizer**. No conversation context is sent by default; when **Use conversation context** is enabled, it also sends the locally selected last few turns of plain user/assistant text (1–20 turns, 200–20,000 characters; no tool output, attachments or thinking). It only writes the result back to the composer: it does not send the message or start a conversation. The preference is persisted by DSH Silicon-based settings to `~/.dsh/silicon-based/settings-silicon-based/config-prompt-optimizer-silicon-based.json`; browser `localStorage` is only a cache. Only plain-text drafts are supported, and an edited draft is not overwritten when a result returns.
-- Rewind stores local SQLite snapshots under `rewind-silicon-based` in the active DSH profile directory. Snapshots may contain sensitive text. Recording starts when checkpoints are enabled and covers regular UTF-8 files up to 4 MiB in the current workspace written, edited, moved or deleted by DSH file tools. Shell changes, external edits, symbolic links, remote files and binary files are excluded. Expired or incomplete checkpoints prevent file recovery across that range.
-- Deletion supports local JSONL storage with an absolute root path, including Zstd compression. It removes individual logs and attempts to clean up the lock file and empty directory. Unknown files, symbolic links, another instance’s write lock, or an inconclusive activity check stop deletion.
-- DSH has no official deletion API. Other windows, in-memory sessions and search indexes may temporarily retain old content. If the outcome is unknown, refresh the list to check it first.
-- The model picker's provider-rail width and icon preference, atmosphere selection, the bottom-left menu choice (DSH Silicon-based menu or the original one) and Generative UI's Mermaid display preferences are stored in browser `localStorage` and `~/.dsh/silicon-based/settings-silicon-based/config-gen-ui-silicon-based.json`. The legacy Mermaid `dsh.silicon-based.mermaid.settings` and `config-mermaid-silicon-based.json` are no longer read and can be deleted.
-- The **Turn off the Auto review confirmation dialog** switch in **DSH Silicon-based settings → General → Auto review** is off by default and persisted by DSH Silicon-based settings. With it on, switching to Auto review from the access mode menu or `/permission` takes effect directly without the experimental-risk dialog; Full access confirmations are unchanged.
-- Generative UI includes Mermaid 13, which generates static SVGs in a local Web Worker with interactive links and external images disabled. Each diagram is limited to 50,000 UTF-16 code units, 500 nodes and 600 edges. Exceeding a limit or a 10-second timeout restores the source. The plugin controls the diagram theme.
-- With "OpenUI automatic layout" enabled, the model may include `openui` code blocks in replies, which the plugin renders locally as structured layouts, tables and data charts (52 components, charts drawn with AntV G2) without affecting Mermaid blocks. Images and YouTube videos show an information card until you click to load them; buttons inside OpenUI can only change the current view, fill the input draft (nothing is sent automatically) or open an http(s) link on click; HTML views render in a sandboxed iframe with scripts and network access disabled. Programs that cannot be parsed or exceed the limits fall back to the source.
-- A completed reply offers "Lay out this reply" in its action row: only that reply is sent to the chosen model, and the result is shown below the reply after it passes validation. You can hide it at any time; the original message is never rewritten and requests are never retried automatically. The layout follows the session model unless you pick another one under "DSH Silicon-based Settings → Generative UI → Manual layout model".
-- The model picker replaces DSH’s built-in model menu. Disable it to access Agent Team settings or menu items added by other plugins.
-- Better subagents replaces the built-in settings page and writes to `subagent` and `subagent-model-selection-settings`. Templates persist independently to `~/.dsh/silicon-based/config-subagents-silicon-based.json`, without depending on DSH Silicon-based settings being enabled; the legacy `storages/silicon_subagents.json` is migrated once on first load. If the built-in page does not return after disabling the plugin, refresh or restart DSH.
-- The plugin replaces delegation, model discovery and control tools exposed by the built-in Standard, Cordis and PTC presets. Chat, Minimal and third-party presets keep their own tools. DSH still runs child sessions and provides the in-session controls for browsing, stopping and continuing them. PTC lookup uses an internal interface verified on DSH 0.3.0-rc.4 and needs retesting on upgrade.
+The plugins add no third-party service, account or telemetry. One line per plugin:
+
+- **Rewind**: snapshots stay local under `rewind-silicon-based` and may contain sensitive text, covering regular UTF-8 files up to 4 MiB that DSH file tools changed in the current workspace.
+- **Generative UI**: Mermaid and OpenUI render locally and fall back to the source when a limit is exceeded or parsing fails; images, YouTube and links make no request before you click, and manual layout sends only that reply.
+- **Delete session**: removes local JSONL logs only; DSH has no official deletion API, so other windows, in-memory sessions and search indexes may briefly retain old content.
+- **Model picker**: reuses DSH’s model directory and `/model` state, and replaces the built-in model menu.
+- **Better subagents**: templates persist to `~/.dsh/silicon-based/config-subagents-silicon-based.json`; the plugin replaces the built-in settings page and takes over delegation tools of the Standard, Cordis and PTC presets.
+- **Prompt optimizer**: sends the draft to the chosen model on click, plus the last few turns of plain text when **Use conversation context** is on; the result only fills the composer.
+- **Atmosphere**: local animation only, no network.
+- **DSH Silicon-based settings**: plugin preferences live under `~/.dsh/silicon-based/settings-silicon-based/` with `localStorage` as a cache; **Turn off the Auto review confirmation dialog** is off by default.
 
 ## Project structure
 
@@ -173,12 +170,9 @@ Use `registerTab` for a dedicated tab and `form` with `switches` for host settin
 
 This project uses or redistributes the following open-source projects:
 
-- DeepSeek Harness (DSH official): plugin host and shared UI/API
 - [React](https://github.com/facebook/react): plugin UI
 - [Mermaid](https://github.com/mermaid-js/mermaid) (including [@mermaid-js/diagram-sankey](https://github.com/mermaid-js/mermaid/tree/develop/packages/diagram-sankey)): conversation diagram rendering
 - [DOMPurify](https://github.com/cure53/DOMPurify): rendered-content sanitization
-- [esbuild](https://github.com/evanw/esbuild): client builds
-- Schemastery (DSH official vendor): plugin config schema
 - [Source Han Serif](https://github.com/adobe-fonts/source-han-serif): on-demand font style (SIL OFL 1.1)
 - [LXGW WenKai](https://github.com/lxgw/LxgwWenKai): on-demand font style (SIL OFL 1.1)
 
