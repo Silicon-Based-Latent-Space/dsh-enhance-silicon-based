@@ -34,8 +34,8 @@ function edge() {
     'div',
     { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
     h('div', { key: 'halo', className: 'sce-xmas-halo' }),
-    h('div', { key: 'ribbon', className: 'sce-xmas-ribbon', style: { backgroundImage: `url("${ribbon}")` } }),
     h('div', { key: 'snow', className: 'sce-xmas-snow', style: { backgroundImage: `url("${snow}")` } }),
+    h('div', { key: 'ribbon', className: 'sce-xmas-ribbon', style: { backgroundImage: `url("${ribbon}")` } }),
     TUFTS.map(([key, position]) => h('img', {
       key: `tuft-${key}`, className: `sce-xmas-tuft sce-xmas-tuft-${key}`, src: tuft, alt: '', draggable: false, style: at(position),
     })),

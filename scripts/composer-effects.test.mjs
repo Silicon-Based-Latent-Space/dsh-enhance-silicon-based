@@ -298,7 +298,7 @@ test('节日装饰各归其位：圣诞是雪、丝带、雪堆、雪花、冬�
   const f = fixture('christmas')
   const [style, edge, fx] = f.overlay().children
   assert.equal(edge.props.className, 'sce-edge', 'christmas')
-  const [halo, ribbon, snow, ...rest] = flatten(edge.children)
+  const [halo, snow, ribbon, ...rest] = flatten(edge.children)
   assert.equal(halo.props.className, 'sce-xmas-halo', 'christmas')
   assert.equal(snow.props.className, 'sce-xmas-snow', 'christmas')
   assert.match(snow.props.style.backgroundImage, /^url\("data:image\/webp;base64,/, 'christmas')
