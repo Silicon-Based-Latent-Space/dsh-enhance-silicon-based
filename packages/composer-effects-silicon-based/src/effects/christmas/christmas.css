@@ -43,7 +43,7 @@
   left: 0;
   right: 0;
   top: 0;
-  aspect-ratio: 3370 / 210;
+  aspect-ratio: 1730 / 105;
   transform: translateY(-39.05%);
   background: left top / 100% auto no-repeat;
   --sce-band-theme: linear-gradient(light-dark(var(--dsw-alias-label-primary), transparent) 0 0);
@@ -67,7 +67,7 @@
   left: 0;
   right: 0;
   top: 0;
-  aspect-ratio: 3370 / 210;
+  aspect-ratio: 1730 / 105;
   transform: translateY(-39.05%);
   background: left top / 100% auto no-repeat;
   --sce-band-theme: linear-gradient(light-dark(var(--dsw-alias-label-primary), transparent) 0 0);
@@ -84,8 +84,8 @@
    frost and the faint rim. Sits right below the band, behind the text. */
 .sce-xmas-inside {
   position: absolute;
-  left: 12px;
-  right: 12px;
+  left: 0;
+  width: 97.4%;
   top: 0;
   aspect-ratio: 1685 / 195;
   transform: translateY(32.8%);

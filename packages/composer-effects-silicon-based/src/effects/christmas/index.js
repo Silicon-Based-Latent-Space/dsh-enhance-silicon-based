@@ -22,7 +22,7 @@ function edge() {
     'div',
     { key: 'edge', className: 'sce-edge', 'aria-hidden': 'true' },
     h('div', { key: 'band', className: 'sce-xmas-band', style: { backgroundImage: `url("${band}")` } }),
-    h('div', { key: 'band-dark', className: 'sce-xmas-band sce-xmas-band-dark', style: { backgroundImage: `url("${bandDark}")` } }),
+    h('div', { key: 'band-dark', className: 'sce-xmas-band sce-xmas-band-dark', style: { backgroundImage: `url("${band}")` } }),
   )
 }
 
@@ -32,7 +32,7 @@ function edge() {
 function inside() {
   return [
     h('div', { key: 'band-under', className: 'sce-xmas-band-under', style: { backgroundImage: `url("${band}")` } }),
-    h('div', { key: 'band-dark-under', className: 'sce-xmas-band-under sce-xmas-band-under-dark', style: { backgroundImage: `url("${bandDark}")` } }),
+    h('div', { key: 'band-dark-under', className: 'sce-xmas-band-under sce-xmas-band-under-dark', style: { backgroundImage: `url("${band}")` } }),
     h('div', { key: 'inside-deco', className: 'sce-xmas-inside', style: { backgroundImage: `url("${insideDeco}")` } }),
   ]
 }
