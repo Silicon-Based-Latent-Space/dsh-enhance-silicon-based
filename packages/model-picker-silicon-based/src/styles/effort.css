@@ -95,7 +95,10 @@
 }
 
 .lmp-effort-bar {
-  --lmp-inset:17px;
+  --lmp-inset:18px;
+  /* The knob gets 1px of overshoot at each end so its round edge always
+     covers the rounded cap of the bar instead of exposing a hairline of track. */
+  --lmp-thumb-inset:17px;
   --lmp-slide:120ms;
   position: relative;
   height: 28px;
@@ -114,16 +117,12 @@
   --lmp-slide:0ms;
 }
 
-.lmp-effort-fill,
-.lmp-effort-glow {
+.lmp-effort-fill {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: inherit;
   width: var(--lmp-fill-width,0);
   pointer-events: none;
-}
-
-.lmp-effort-fill {
   overflow: hidden;
   background-color: var(--lmp-tone);
   transition: width var(--lmp-slide) ease, background-color var(--lmp-fade);
@@ -138,11 +137,29 @@
   transition: opacity var(--lmp-fade);
 }
 
+/* The max-level bloom is a round halo pinned to the thumb. A pill-shaped
+   glow along the track reads as a rounded rectangle around the round knob,
+   so this glow keeps a true circle however wide the track is. */
 .lmp-effort-glow {
-  background: var(--lmp-gradient);
-  filter: blur(7px);
+  position: absolute;
+  top: 50%;
+  left: calc(var(--lmp-thumb-inset) + (100% - 2 * var(--lmp-thumb-inset)) * var(--lmp-frac,0));
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  corner-shape: round;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(
+      circle,
+      color-mix(in oklab, var(--lmp-indigo) 55%, transparent) 0%,
+      color-mix(in oklab, var(--lmp-indigo) 26%, transparent) 46%,
+      transparent 74%);
+  filter: blur(2px);
   opacity: 0;
-  transition: width var(--lmp-slide) ease, opacity var(--lmp-fade);
+  pointer-events: none;
+  z-index: 2;
+  transition: left var(--lmp-slide) ease, opacity var(--lmp-fade);
 }
 
 .lmp-effort-bar[data-max] .lmp-effort-fill::before {
@@ -150,7 +167,13 @@
 }
 
 .lmp-effort-bar[data-max] .lmp-effort-glow {
-  opacity: .28;
+  opacity: .55;
+}
+
+/* One-shot bloom when the slider first reaches the top level: the circular
+   halo scales up from the knob instead of sweeping a track-shaped pill. */
+.lmp-effort-bar[data-peak] .lmp-effort-glow {
+  animation: lmp-bloom 640ms cubic-bezier(.16, 1, .3, 1) 80ms 1;
 }
 
 .lmp-effort-dots {
@@ -186,17 +209,25 @@
 .lmp-effort-thumb {
   position: absolute;
   top: 50%;
-  left: calc(var(--lmp-inset) + (100% - 2 * var(--lmp-inset)) * var(--lmp-frac,0));
-  width: 34px;
-  height: 34px;
+  left: calc(var(--lmp-thumb-inset) + (100% - 2 * var(--lmp-thumb-inset)) * var(--lmp-frac,0));
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   corner-shape: round;
   transform: translate(-50%, -50%);
+  /* Shrink toward the track end, so a pressed knob still covers the rounded
+     cap of the bar instead of letting a sliver of the track peek out. */
+  transform-origin: calc(var(--lmp-frac,0) * 100%) 50%;
   background: var(--lmp-light);
   box-shadow: inset 0 0 0 2px var(--lmp-tone), 0 1px 5px var(--dsw-alias-border-l2);
   pointer-events: none;
   z-index: 3;
-  transition: left var(--lmp-slide) ease, box-shadow var(--lmp-fade);
+  transition: left var(--lmp-slide) ease, box-shadow var(--lmp-fade), transform 120ms ease;
+}
+
+/* Shrink slightly while the pointer holds the slider, then return on release. */
+.lmp-effort-bar[data-dragging] .lmp-effort-thumb {
+  transform: translate(-50%, -50%) scale(.92);
 }
 
 .lmp-effort-particles {
@@ -242,6 +273,20 @@
   opacity: 0;
   box-shadow: 0 0 0 1.5px var(--lmp-violet), 0 0 7px 3px var(--lmp-indigo);
   animation: lmp-ripple 640ms ease-out 80ms 1;
+}
+
+@keyframes lmp-bloom {
+  from {
+    transform: translate(-50%, -50%) scale(.55);
+    opacity: 0;
+  }
+  35% {
+    opacity: .7;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: .55;
+  }
 }
 
 /* The outer thirds match. Move at a steady speed and fade once across both passes. */
@@ -325,8 +370,8 @@
 .lmp-effort-input::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border: 0;
   border-radius: 50%;
   corner-shape: round;
@@ -341,8 +386,8 @@
 }
 
 .lmp-effort-input::-moz-range-thumb {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border: 0;
   border-radius: 50%;
   corner-shape: round;

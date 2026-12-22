@@ -81,8 +81,8 @@ export function EffortSlider({
         'aria-valuetext': effortLabel,
         onChange: (event) => previewEffort(Number(event.target.value)),
         // Pointer capture keeps the gesture on the track: the browser
-        // maps every move to a fractional value (the 34px thumb gives the
-        // same 17px inset the fill and dots use), so the knob tracks the
+        // maps every move to a fractional value (the 36px thumb gives the
+        // same 18px inset the fill and dots use), so the knob tracks the
         // cursor exactly and a release outside the bar still settles.
         onPointerDown: (event) => {
           if (disabled || event.button !== 0) return
