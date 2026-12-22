@@ -72,6 +72,13 @@ const expected = [
     en: '[Silicon-based] Atmosphere',
     forbidden: ['ModelPicker', 'DeleteSession', 'MODEL_NS', 'delete-session-silicon-based', 'model-picker-silicon-based'],
   },
+  {
+    dir: 'notifications-silicon-based',
+    name: 'notifications-silicon-based',
+    zh: '[硅基]系统通知',
+    en: '[Silicon-based] System notifications',
+    forbidden: ['ModelPicker', 'DeleteSession', 'ComposerEffects'],
+  },
 ]
 
 const rootManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
@@ -103,13 +110,16 @@ for (const pkg of expected) {
   const settings = pkg.dir === 'settings-silicon-based'
   const rewind = pkg.dir === 'rewind-silicon-based'
   const subagents = pkg.dir === 'subagents-silicon-based'
+  const notifications = pkg.dir === 'notifications-silicon-based'
+  const settingsForm = settings || rewind || subagents || notifications
+  const conversationless = settings || subagents || notifications
   const shellPanel = settings || subagents
   check('每个包只带自己需要的 client 依赖',
     manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-locale')
-    && (settings || rewind || subagents) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-settings')
+    && settingsForm === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-settings')
     && shellPanel === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-layout')
     && shellPanel === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-sidebar')
-    && !(settings || subagents) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-conversation')
+    && !conversationless === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-conversation')
     && (pkg.dir === 'gen-ui-silicon-based' || rewind) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-chat')
     && (pkg.dir === 'model-picker-silicon-based') === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-model-selection'))
 

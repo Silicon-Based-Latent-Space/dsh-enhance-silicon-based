@@ -29,6 +29,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 | ❄️ [Atmosphere](./packages/composer-effects-silicon-based/) | Add animated snow, frost and other effects to the composer. |
 | ⚙️ [DSH Silicon-based settings](./packages/settings-silicon-based/) | Manage settings for supported plugins in one place; open it from Settings or the **DSH Silicon-based settings** entry in the main sidebar. |
 | 🗑️ [Delete session](./packages/delete-session-silicon-based/) | Permanently delete local session logs. **This cannot be undone.** |
+| 🔔 [System notifications](./packages/notifications-silicon-based/) | Notify when an agent needs input, completes a task or fails, with configurable switches and sound. |
 
 <details>
 <summary>Rewind behavior and file recovery</summary>
@@ -44,6 +45,17 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 
 - In chat, hold `⌘` (`Ctrl` on Windows and Linux) and scroll to zoom. Drag to pan. With the diagram focused, use `+` / `-` to zoom, `0` to reset, `←` / `→` to pan horizontally and `Shift + ↑` / `Shift + ↓` to pan vertically.
 - Click a diagram to open the preview. Press `W` to fit the width, `0` to fit the window, `1` for actual size or `Esc` to close.
+
+</details>
+
+<details>
+<summary>System notification behavior and limits</summary>
+
+- Agent-needs-input (approval or question requests) notifies only if the request is still unanswered after about half a second. Task completion means one top-level session turn ended normally; failures have a separate switch.
+- The dedicated **Notifications** tab at the top of **DSH Silicon-based settings** has, in order: enable notifications, agent task completion, agent needs input, task failure, notify when focused, and notification sound (Off / System default / Silicon-based). Notifications are never written to the session log or sent to the model.
+- By default notifications are suppressed while the DSH window is focused; **Notify when focused** enables them then too. The page reports its focus state only to the local Host, with no network traffic.
+- Notifications come from system commands: `osascript` on macOS (the system may show Script Editor as the sender), PowerShell on Windows and `notify-send` on Linux. Allow notifications for that application in your OS. System default uses the OS notification sound; Silicon-based plays a short bundled chime (`afplay` on macOS, SoundPlayer on Windows, `paplay` on Linux).
+- The plugin only observes; it never changes an approval or question result. Subagent completions are not announced separately.
 
 </details>
 
@@ -64,7 +76,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 ## Compatibility
 
 - Rewind requires exactly DSH `0.3.0-rc.4` and relies on its internal session lifecycle. It blocks conversation deletion if the writer or session state cannot be verified.
-- Generative UI, Prompt optimizer, Composer Predict and Better subagents require DeepSeek Harness `^0.3.0-rc.4`. DSH Silicon-based settings requires `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
+- Generative UI, Prompt optimizer, Composer Predict, Better subagents and System notifications require DeepSeek Harness `^0.3.0-rc.4`. DSH Silicon-based settings requires `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
 - For DSH's Web interface, including the Web interface inside the desktop app.
 
 ## Installation
@@ -81,6 +93,7 @@ Each plugin is a standalone package; install the ones you need. The repository r
    - `packages/composer-effects-silicon-based`
    - `packages/settings-silicon-based`
    - `packages/gen-ui-silicon-based`
+   - `packages/notifications-silicon-based`
 2. **Plugins are disabled after installation** and do nothing until you opt in. Enable only what you need on the **Plugins** page; each package has its own switch. Install everything first and turn plugins on one at a time, so a new install never conflicts with your existing plugins.
 3. Refresh the interface to see each package's name and description.
 
@@ -101,6 +114,7 @@ The plugins add no third-party service, account or telemetry. One line per plugi
 - **Composer Predict**: each prediction sends recent user and assistant text in one extra model call. It follows the session model unless you choose another under **DSH Silicon-based settings → General → Composer Predict**. Failed predictions are skipped and suggestions are never sent automatically. The collection takes over when standalone 0.2.0 is also enabled. Disable older standalone versions first.
 - **Atmosphere**: local animation only, no network.
 - **DSH Silicon-based settings**: plugin preferences live under `~/.dsh/silicon-based/settings-silicon-based/` with `localStorage` as a cache; **Turn off the Auto review confirmation dialog** is off by default.
+- **System notifications**: reads DSH events and the window focus state locally, then raises notifications through system commands; the body only carries the session title, tool or question summary, never the agent's reply text, and is not written to the log, sent to the model, or sent over the network.
 
 ## Project structure
 
@@ -117,7 +131,8 @@ dsh-enhance-silicon-based/
 │   ├── composer-predict-silicon-based/ [Silicon-based] Composer Predict
 │   ├── settings-silicon-based/         DSH Silicon-based settings
 │   ├── gen-ui-silicon-based/           Generative UI
-│   └── composer-effects-silicon-based/ [Silicon-based] Atmosphere
+│   ├── composer-effects-silicon-based/ [Silicon-based] Atmosphere
+│   └── notifications-silicon-based/    [Silicon-based] System notifications
 └── scripts/              client build and plugin tests
 ```
 

@@ -1,0 +1,4 @@
+- insert:
+    - id: notifications-silicon-based
+      name: 'notifications-silicon-based'
+      disabled: true

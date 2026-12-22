@@ -29,6 +29,7 @@
 | ❄️ [氛围](./packages/composer-effects-silicon-based/) | 为输入框添加落雪、冰霜等动效。 |
 | ⚙️ [DSH 硅基配置](./packages/settings-silicon-based/) | 在一个页面管理各插件的设置；可从设置对话框或主界面侧栏「DSH 硅基配置」打开。 |
 | 🗑️ [删除会话](./packages/delete-session-silicon-based/) | 永久删除本地会话记录，**无法撤销**。 |
+| 🔔 [系统通知](./packages/notifications-silicon-based/) | 智能体需要输入、任务完成或出错时发送系统通知，可配置开关与提示音。 |
 
 <details>
 <summary>回溯范围与文件恢复</summary>
@@ -44,6 +45,17 @@
 
 - 在对话中按住 `⌘`（Windows 和 Linux 用 `Ctrl`）并滚动鼠标滚轮即可缩放，拖动图表即可平移。聚焦图表后，按 `+` / `-` 缩放、`0` 复位，按 `←` / `→` 左右平移、`Shift + ↑` / `Shift + ↓` 上下平移。
 - 单击图表放大预览。按 `W` 适应宽度、`0` 适应窗口、`1` 恢复原始大小、`Esc` 退出。
+
+</details>
+
+<details>
+<summary>系统通知的行为与限制</summary>
+
+- 智能体需要输入（审批或提问请求）发出约半秒后仍未被应答时才提醒；任务完成指顶层会话的一轮正常结束，出错提醒使用单独的开关。
+- 可在「DSH 硅基配置」顶部的独立「通知」标签页依次配置：启用通知、智能体任务完成、智能体需要输入、任务出错、聚焦时通知，以及播放提示音（关闭 / 系统默认值 / 硅基）。通知不写入会话，也不会发给模型。
+- 默认只在 DSH 窗口未聚焦时提醒；打开「聚焦时通知」后，窗口在前台也会提醒。页面只在本机向 Host 报告聚焦状态，不联网。
+- 通知由系统命令发出：macOS 使用 `osascript`（系统可能显示为「脚本编辑器」），Windows 使用 PowerShell，Linux 使用 `notify-send`。请允许对应应用的系统通知。系统默认值使用系统通知音；硅基使用插件内置短音效（macOS 用 `afplay`，Windows 用 SoundPlayer，Linux 需要 `paplay`）。
+- 只观察通知，不改变审批与提问的结果；子智能体的完成不单独提醒。
 
 </details>
 
@@ -64,7 +76,7 @@
 ## 兼容性
 
 - 回溯仅适配 DSH `0.3.0-rc.4`，依赖该版本内部的会话释放机制。无法确认写锁或会话状态时会阻止回溯对话。
-- 生成式 UI、提示词优化、输入预测和更好的子智能体需要 DeepSeek Harness `^0.3.0-rc.4`，配置插件需要 `^0.3.0-rc.3`，其余插件支持 `^0.3.0-rc.2`。
+- 生成式 UI、提示词优化、输入预测、更好的子智能体和系统通知需要 DeepSeek Harness `^0.3.0-rc.4`，配置插件需要 `^0.3.0-rc.3`，其余插件支持 `^0.3.0-rc.2`。
 - 仅面向 DSH 的 Web 界面（包括桌面应用中的 Web 界面）。
 
 ## 安装
@@ -81,6 +93,7 @@
    - `packages/composer-effects-silicon-based`
    - `packages/settings-silicon-based`
    - `packages/gen-ui-silicon-based`
+   - `packages/notifications-silicon-based`
 2. **插件安装后默认关闭**，不会立即生效。到 **Plugins** 页按需开启要用的插件即可——每个包都有独立的开关。先装好、再按需逐个开启，就不会一安装就与其他插件起冲突。
 3. 刷新界面，即可看到各包独立的名称和说明。
 
@@ -101,6 +114,7 @@
 - **输入预测**：每次预测额外调用一次模型，发送近期用户和助手的对话文本。默认跟随会话，可在「DSH 硅基配置 → 通用 → 输入预测」单独指定模型。调用失败时跳过预测，建议不会自动发送。与独立版 0.2.0 同时启用时由合集版接管，旧版请先停用。
 - **氛围**：只做本地动效，不联网。
 - **DSH 硅基配置**：各插件偏好统一存到 `~/.dsh/silicon-based/settings-silicon-based/`，`localStorage` 仅作缓存；「关闭自动审查确认弹窗」默认关闭。
+- **系统通知**：只在本机读取 DSH 事件和窗口聚焦状态，并调用系统命令发出通知；正文只含会话标题、工具或问题摘要，不包含智能体的具体回复，不写入日志、不发给模型、不联网。
 
 ## 项目结构
 
@@ -117,7 +131,8 @@ dsh-enhance-silicon-based/
 │   ├── composer-predict-silicon-based/ [硅基]输入预测
 │   ├── settings-silicon-based/         DSH 硅基配置
 │   ├── gen-ui-silicon-based/           生成式 UI
-│   └── composer-effects-silicon-based/ [硅基]氛围
+│   ├── composer-effects-silicon-based/ [硅基]氛围
+│   └── notifications-silicon-based/    [硅基]系统通知
 └── scripts/              客户端构建与各插件的测试
 ```
 

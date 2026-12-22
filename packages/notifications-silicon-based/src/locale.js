@@ -1,0 +1,26 @@
+export const dictionaries = {
+  en: {
+    title: 'Notifications',
+    enabled: 'Enable notifications',
+    completed: 'Notify when an agent completes a task',
+    input: 'Notify when an agent needs input',
+    errors: 'Notify when a task fails',
+    whenFocused: 'Notify when focused',
+    sound: 'Notification sound',
+    soundOff: 'Off',
+    soundSystem: 'System default',
+    soundSilicon: 'Silicon-based',
+  },
+  zh: {
+    title: '通知',
+    enabled: '启用通知',
+    completed: '智能体任务完成',
+    input: '智能体需要输入',
+    errors: '任务出错',
+    whenFocused: '聚焦时通知',
+    sound: '播放提示音',
+    soundOff: '关闭',
+    soundSystem: '系统默认值',
+    soundSilicon: '硅基',
+  },
+}

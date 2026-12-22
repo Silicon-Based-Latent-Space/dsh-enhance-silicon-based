@@ -65,6 +65,12 @@ const cases = [
     slots: ['conversation.input.overlay', 'conversation.input.dock'],
     menus: 0,
   },
+  {
+    dir: 'notifications-silicon-based',
+    name: 'notifications-silicon-based',
+    slots: [],
+    menus: 0,
+  },
 ]
 
 for (const expected of cases) {
