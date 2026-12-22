@@ -252,10 +252,9 @@ var client = (() => {
 }
 
 /* The band along the top edge: one picture, with the card's top edge line
-   running through it. It stops a little short of both ends and fades out
-   there, so it melts into the card's edge instead of ending in a hard cut.
-   The picture is drawn a little larger than its box and anchored on the
-   left, which keeps the holly at its right end clear of the corner.
+   running through it. It is drawn at the full width of its box, so the whole
+   ribbon from its first loop to the tail after the holly shows; both ends
+   fade out so it melts into the card's edge instead of ending in a hard cut.
    Only the light-theme band shows in the light theme. */
 .sce-xmas-band {
   position: absolute;
@@ -263,10 +262,10 @@ var client = (() => {
   right: 12px;
   top: 0;
   aspect-ratio: 3370 / 210;
-  transform: translateY(-41.39%);
-  background: left top / 106% auto no-repeat;
+  transform: translateY(-39.05%);
+  background: left top / 100% auto no-repeat;
   --sce-band-theme: linear-gradient(light-dark(var(--dsw-alias-label-primary), transparent) 0 0);
-  mask-image: var(--sce-band-theme), linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  mask-image: var(--sce-band-theme), linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
   mask-composite: intersect;
   -webkit-mask-composite: source-in;
   /* Down to a little below the card's edge; the rest is drawn inside the
@@ -289,10 +288,10 @@ var client = (() => {
   right: 12px;
   top: 0;
   aspect-ratio: 3370 / 210;
-  transform: translateY(-41.39%);
-  background: left top / 106% auto no-repeat;
+  transform: translateY(-39.05%);
+  background: left top / 100% auto no-repeat;
   --sce-band-theme: linear-gradient(light-dark(var(--dsw-alias-label-primary), transparent) 0 0);
-  mask-image: var(--sce-band-theme), linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  mask-image: var(--sce-band-theme), linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
   mask-composite: intersect;
   -webkit-mask-composite: source-in;
   clip-path: inset(40% 0 0 0);
@@ -302,11 +301,12 @@ var client = (() => {
   --sce-band-theme: linear-gradient(light-dark(transparent, var(--dsw-alias-label-primary)) 0 0);
 }
 
-/* Snowflakes inside the card along its sides. */
+/* Snowflakes inside the card along its sides; the colour of snow. */
 .sce-xmas-flake {
   position: absolute;
   width: var(--sce-size);
   height: auto;
+  filter: grayscale(1) brightness(1.08);
   animation: sce-fade 1.2s ease-out 1.8s both;
 }
 
