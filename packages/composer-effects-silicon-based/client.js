@@ -293,6 +293,7 @@ var client = (() => {
 /* On a dark card the band drawn for the dark theme takes its place. */
 .sce-xmas-band-dark {
   --sce-band-theme: linear-gradient(light-dark(transparent, var(--dsw-alias-label-primary)) 0 0);
+  filter: brightness(1.4) saturate(1.12);
 }
 
 /* The part of each band below the card's edge, inside the card and behind
@@ -315,6 +316,7 @@ var client = (() => {
 
 .sce-xmas-band-under-dark {
   --sce-band-theme: linear-gradient(light-dark(transparent, var(--dsw-alias-label-primary)) 0 0);
+  filter: brightness(1.4) saturate(1.12);
 }
 
 /* Decorations inside the card below the top edge, cut from the reference
