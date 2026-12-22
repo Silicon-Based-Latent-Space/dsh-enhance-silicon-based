@@ -249,7 +249,7 @@ var client = (() => {
   );
   /* The ribbon round the card: a deep red face and a deep green back that
      show in turn as the ribbon twists, in equal stretches, dark enough never
-     to take over the composer, and the shade in the fold between the two. */
+     to take over the composer. */
   --sce-red: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-error-primary) 62%, var(--dsw-alias-label-primary)),
     color-mix(in srgb, var(--dsw-alias-state-error-primary) 66%, var(--dsw-alias-bg-base))
@@ -261,10 +261,6 @@ var client = (() => {
   --sce-sheen: light-dark(
     color-mix(in srgb, var(--dsw-alias-bg-base) 30%, transparent),
     color-mix(in srgb, var(--dsw-alias-label-primary) 16%, transparent)
-  );
-  --sce-fold: light-dark(
-    color-mix(in srgb, var(--dsw-alias-label-primary) 38%, transparent),
-    color-mix(in srgb, var(--dsw-alias-bg-base) 58%, transparent)
   );
   --sce-gold: light-dark(
     color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
@@ -305,10 +301,9 @@ var client = (() => {
 }
 
 /* A thin twisted ribbon round the whole card: the red face and the green
-   back show in turn, in equal stretches, each melting softly into the next
-   through the shade of the fold. It runs on the slant, so the twist reads
-   the same on every side and round the corners. A pale line down the middle
-   gives it its sheen. */
+   back show in turn, in equal stretches, each melting softly into the next.
+   It runs on the slant, so the twist reads the same on every side and round
+   the corners. A pale line down the middle gives it its sheen. */
 .sce-xmas-border {
   position: absolute;
   left: 0;
@@ -317,7 +312,7 @@ var client = (() => {
   bottom: 0;
   padding: 3px;
   border-radius: inherit;
-  background: repeating-linear-gradient(120deg, var(--sce-red) 0 13px, var(--sce-fold) 17px, var(--sce-green) 21px 34px, var(--sce-fold) 38px, var(--sce-red) 42px);
+  background: repeating-linear-gradient(120deg, var(--sce-red) 0 13px, var(--sce-green) 21px 34px, var(--sce-red) 42px);
   /* Two full-size masks, one clipped to the content box, one to the border
      box; excluding one from the other leaves the padding ring. */
   mask-image:
