@@ -90,6 +90,11 @@ const actualDirs = fs.readdirSync(path.join(ROOT, 'packages'), { withFileTypes: 
   .filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort()
 check('packages/ 与插件清单一致', JSON.stringify(actualDirs) === JSON.stringify(expected.map((pkg) => pkg.dir).sort()), JSON.stringify(actualDirs))
 
+// Changing only the accessible title does not give a plugin its own artwork.
+const artwork = svg => svg.replace(/<title\b[^>]*>[\s\S]*?<\/title>/g, '').trim()
+const projectIcon = fs.readFileSync(path.join(ROOT, 'assets', 'icon.svg'), 'utf8')
+const iconOwners = new Map([[artwork(projectIcon), '项目总标']])
+
 for (const pkg of expected) {
   const pkgRoot = path.join(ROOT, 'packages', pkg.dir)
   let manifest
@@ -123,7 +128,6 @@ for (const pkg of expected) {
     && (pkg.dir === 'gen-ui-silicon-based' || rewind) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-chat')
     && (pkg.dir === 'model-picker-silicon-based') === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-model-selection'))
 
-  const brandIcon = fs.readFileSync(path.join(ROOT, 'assets', 'icon.svg'))
   const pkgIcon = fs.readFileSync(path.join(pkgRoot, 'icon.svg'))
   const iconPath = path.resolve(pkgRoot, manifest.exports?.['./icon'] ?? '')
   const iconExt = path.extname(iconPath).toLowerCase()
@@ -138,8 +142,9 @@ for (const pkg of expected) {
     && (iconExt !== '.svg'
       || (/viewBox="[^"]+"/.test(iconSvg) && !/<script\b/i.test(iconSvg) && linkedIcon.length === 0)),
     `${iconExt} ${pkgIcon.length} bytes`)
-  check('icon 与仓库品牌 logo 统一（字节相同）', pkgIcon.equals(brandIcon),
-    `${pkgIcon.length} vs ${brandIcon.length} bytes`)
+  const drawing = artwork(iconSvg)
+  check('插件使用独立图标', !iconOwners.has(drawing), iconOwners.get(drawing))
+  iconOwners.set(drawing, pkg.name)
 
   const patch = fs.readFileSync(path.join(pkgRoot, 'cordis.patch.yml'), 'utf8')
   check('patch 只有一条指向包根的 Loader row',

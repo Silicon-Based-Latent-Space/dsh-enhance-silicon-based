@@ -20,16 +20,16 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 
 | Plugin | What it does |
 | --- | --- |
-| ⏪ [Rewind](./packages/rewind-silicon-based/) | Rewind to a message and optionally restore files. **Discarded messages are permanently deleted.** |
-| 📊 [\[Silicon-based\] Generative UI](./packages/gen-ui-silicon-based/) | Present replies with structured layouts, data charts, and Mermaid diagrams, with source viewing, zoom previews, and SVG and PNG export. |
-| 🎛️ [Model picker](./packages/model-picker-silicon-based/) | Find and switch models across providers with automatically matched icons. |
-| 🐳 [Better subagents](./packages/subagents-silicon-based/) | Manage delegation limits, the default model and the allowed models in **Subagents**. Create reusable subagent templates. |
-| ✨ [Prompt optimizer](./packages/prompt-optimizer-silicon-based/) | Click the wand beside Send to rewrite the prompt in your composer more clearly. |
-| 💬 [Composer Predict](./packages/composer-predict-silicon-based/) | Preview a suggested follow-up in the empty composer after a reply. Press `Tab` to edit it. |
-| ❄️ [Atmosphere](./packages/composer-effects-silicon-based/) | Add animated snow, frost and other effects to the composer. |
-| ⚙️ [DSH Silicon-based settings](./packages/settings-silicon-based/) | Manage settings for supported plugins in one place; open it from Settings or the **DSH Silicon-based settings** entry in the main sidebar. |
-| 🗑️ [Delete session](./packages/delete-session-silicon-based/) | Permanently delete local session logs. **This cannot be undone.** |
-| 🔔 [System notifications](./packages/notifications-silicon-based/) | Notify when an agent needs input, completes a task or fails, with configurable switches and sound. |
+| <img src="./packages/rewind-silicon-based/icon.svg" width="20" height="20" alt="" /> [Rewind](./packages/rewind-silicon-based/) | Rewind to a message and optionally restore files. **Discarded messages are permanently deleted.** |
+| <img src="./packages/gen-ui-silicon-based/icon.svg" width="20" height="20" alt="" /> [\[Silicon-based\] Generative UI](./packages/gen-ui-silicon-based/) | Present replies with structured layouts, data charts, and Mermaid diagrams, with source viewing, zoom previews, and SVG and PNG export. |
+| <img src="./packages/model-picker-silicon-based/icon.svg" width="20" height="20" alt="" /> [Model picker](./packages/model-picker-silicon-based/) | Find and switch models across providers with automatically matched icons. |
+| <img src="./packages/subagents-silicon-based/icon.svg" width="20" height="20" alt="" /> [Better subagents](./packages/subagents-silicon-based/) | Manage delegation limits, the default model and the allowed models in **Subagents**. Create reusable subagent templates. |
+| <img src="./packages/prompt-optimizer-silicon-based/icon.svg" width="20" height="20" alt="" /> [Prompt optimizer](./packages/prompt-optimizer-silicon-based/) | Click the wand beside Send to rewrite the prompt in your composer more clearly. |
+| <img src="./packages/composer-predict-silicon-based/icon.svg" width="20" height="20" alt="" /> [Composer Predict](./packages/composer-predict-silicon-based/) | Preview a suggested follow-up in the empty composer after a reply. Press `Tab` to edit it. |
+| <img src="./packages/composer-effects-silicon-based/icon.svg" width="20" height="20" alt="" /> [Atmosphere](./packages/composer-effects-silicon-based/) | Add animated snow, frost and other effects to the composer. |
+| <img src="./packages/settings-silicon-based/icon.svg" width="20" height="20" alt="" /> [DSH Silicon-based settings](./packages/settings-silicon-based/) | Manage settings for supported plugins in one place; open it from Settings or the **DSH Silicon-based settings** entry in the main sidebar. |
+| <img src="./packages/delete-session-silicon-based/icon.svg" width="20" height="20" alt="" /> [Delete session](./packages/delete-session-silicon-based/) | Permanently delete local session logs. **This cannot be undone.** |
+| <img src="./packages/notifications-silicon-based/icon.svg" width="20" height="20" alt="" /> [System notifications](./packages/notifications-silicon-based/) | Notify when an agent needs input, completes a task or fails, with configurable switches and sound. |
 
 <details>
 <summary>Rewind behavior and file recovery</summary>

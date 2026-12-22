@@ -27,20 +27,22 @@ test('CRLF checkout preserves Composer Predict and its settings model picker bun
   const packages = fileURLToPath(new URL('../packages/', import.meta.url))
   const root = mkdtempSync(join(tmpdir(), 'composer-predict-crlf-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
+  const checkoutPackages = join(root, 'packages')
+  cpSync(join(packages, '../assets/icon.svg'), join(root, 'assets/icon.svg'))
   const predict = 'composer-predict-silicon-based'
   const settings = 'settings-silicon-based'
   const picker = 'model-picker-silicon-based'
   for (const name of [predict, settings, picker]) {
-    cpSync(join(packages, name, 'src'), join(root, name, 'src'), { recursive: true })
-    cpSync(join(packages, name, 'package.json'), join(root, name, 'package.json'))
+    cpSync(join(packages, name, 'src'), join(checkoutPackages, name, 'src'), { recursive: true })
+    cpSync(join(packages, name, 'package.json'), join(checkoutPackages, name, 'package.json'))
   }
   // The shared settings bundle embeds the picker stylesheet, not the prediction dock.
   for (const file of [`${predict}/src/main.js`, `${picker}/src/styles/picker.css`, `${settings}/icon.svg`]) {
     const source = readFileSync(join(packages, file), 'utf8')
-    writeFileSync(join(root, file), source.replace(/\r?\n/g, '\r\n'))
+    writeFileSync(join(checkoutPackages, file), source.replace(/\r?\n/g, '\r\n'))
   }
   for (const name of [predict, settings]) {
-    const options = createBundleOptions(join(root, name), name)
+    const options = createBundleOptions(join(checkoutPackages, name), name)
     const { outputFiles } = await build({ ...options, write: false })
     assert.equal(outputFiles[0].text, readFileSync(join(packages, name, 'client.js'), 'utf8'), name)
   }

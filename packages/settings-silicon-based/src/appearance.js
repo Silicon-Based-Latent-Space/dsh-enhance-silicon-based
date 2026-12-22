@@ -1,6 +1,6 @@
 import React from 'react'
 import { Button, IconSlidersTwoOutlineRegular, Modal } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import logo from '../icon.svg'
+import projectLogo from '../../../assets/icon.svg'
 import { appearanceGroups, extendMenu, followAccountLauncher, placeChoices } from './launcher.js'
 import { menuPreferences } from './preferences.js'
 import {
@@ -211,7 +211,7 @@ function appearanceMenu(ctx, t, preference, fontStyle, selectFontStyle, fontSize
   const project = {
     id: 'silicon.project', label: t('projectLabel'),
     icon: h('img', {
-      src: logo, width: 14, height: 14, alt: '', draggable: false,
+      src: projectLogo, width: 14, height: 14, alt: '', draggable: false,
       style: { display: 'block', objectFit: 'contain' },
     }),
     onSelect: () => window.open(PROJECT_URL, '_blank', 'noopener,noreferrer'),
