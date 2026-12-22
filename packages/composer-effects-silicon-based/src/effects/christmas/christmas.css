@@ -40,16 +40,14 @@
    Only the light-theme band shows in the light theme. */
 .sce-xmas-band {
   position: absolute;
-  left: 12px;
-  right: 12px;
+  left: 0;
+  right: 0;
   top: 0;
   aspect-ratio: 3370 / 210;
   transform: translateY(-39.05%);
   background: left top / 100% auto no-repeat;
   --sce-band-theme: linear-gradient(light-dark(var(--dsw-alias-label-primary), transparent) 0 0);
-  mask-image: var(--sce-band-theme), linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
-  mask-composite: intersect;
-  -webkit-mask-composite: source-in;
+  mask-image: var(--sce-band-theme);
   /* Down to a little below the card's edge; the rest is drawn inside the
      card, behind the text. */
   clip-path: inset(0 0 55.2% 0);
@@ -66,16 +64,14 @@
    types. */
 .sce-xmas-band-under {
   position: absolute;
-  left: 12px;
-  right: 12px;
+  left: 0;
+  right: 0;
   top: 0;
   aspect-ratio: 3370 / 210;
   transform: translateY(-39.05%);
   background: left top / 100% auto no-repeat;
   --sce-band-theme: linear-gradient(light-dark(var(--dsw-alias-label-primary), transparent) 0 0);
-  mask-image: var(--sce-band-theme), linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
-  mask-composite: intersect;
-  -webkit-mask-composite: source-in;
+  mask-image: var(--sce-band-theme);
   clip-path: inset(40% 0 0 0);
 }
 
@@ -94,7 +90,7 @@
   aspect-ratio: 1685 / 195;
   transform: translateY(32.8%);
   background: left top / 100% 100% no-repeat;
-  opacity: .9;
+  opacity: 1;
   animation: sce-fade 1.4s ease-out both;
 }
 
