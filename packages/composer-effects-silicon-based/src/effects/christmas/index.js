@@ -22,56 +22,29 @@ const at = text => Object.fromEntries(text.split(';').map(rule => rule.split(':'
 // Inside the card, as in the reference picture: one gilt star on the left,
 // snowflakes down the left side and the right side, clear of the buttons and
 // of every line of text. All of them are the same white snowflake.
-const INSIDE = [['a', 'left: 15px; top: 61%; --sce-size: 14px'], ['b', 'left: 58px; bottom: 3%; --sce-size: 13px'],
-  ['c', 'right: 72px; top: 22%; --sce-size: 12px'], ['d', 'right: 48px; top: 29%; --sce-size: 10px'], ['e', 'right: 12px; top: 48%; --sce-size: 14px'],
-  ['f', 'right: 28px; top: 59%; --sce-size: 12px'], ['g', 'right: 3px; top: 59%; --sce-size: 11px'], ['h', 'right: 3px; bottom: 6%; --sce-size: 13px']]
+const INSIDE = [['a', 'left: 15px; top: 61%; --sce-size: 11px'], ['b', 'left: 58px; bottom: 3%; --sce-size: 10px'],
+  ['c', 'right: 72px; top: 22%; --sce-size: 9px'], ['d', 'right: 48px; top: 29%; --sce-size: 8px'], ['e', 'right: 12px; top: 48%; --sce-size: 11px'],
+  ['f', 'right: 28px; top: 59%; --sce-size: 9px'], ['g', 'right: 3px; top: 59%; --sce-size: 8px'], ['h', 'right: 3px; bottom: 6%; --sce-size: 10px']]
 const STARS = [['a', 'left: 12px; top: 35%; --sce-size: 9px']]
 
-// A frost fern of our own for the card's bottom corners: a corner rosette of
-// slender ice fronds, each feathered with paired barbs that shorten towards
-// the tip, and a scatter of tiny ice specks.
-function frostFern(seed) {
+// Soft frost in the card's bottom corners: a quiet mist (its gradient is in
+// the stylesheet) and a scatter of tiny ice specks, no line work.
+function frostSpecks(seed) {
   const rnd = seededRandom(seed)
-  const p = (x, y) => `${round(x, 1)} ${round(y, 1)}`
-  const ox = 3, oy = 97
-  let fronds = ''
-  let barbs = ''
-  let specks = ''
-  for (let i = 0; i < 6; i++) {
-    const a = (-86 + i * 16.5 + rnd() * 5) * Math.PI / 180
-    const len = 38 + rnd() * 38 + i * 4
-    const dx = Math.cos(a), dy = Math.sin(a)
-    const bend = (rnd() - .5) * 10
-    const mx = ox + dx * len * .55 - dy * bend, my = oy + dy * len * .55 + dx * bend
-    const tx = ox + dx * len, ty = oy + dy * len
-    fronds += `M${p(ox, oy)}Q${p(mx, my)} ${p(tx, ty)}`
-    for (const side of [-1, 1]) {
-      for (let d = 9 + rnd() * 4; d < len - 5; d += 6 + rnd() * 3) {
-        const k = d / len
-        const px = ox + dx * d - dy * bend * 4 * k * (1 - k)
-        const py = oy + dy * d + dx * bend * 4 * k * (1 - k)
-        const bl = (len - d) * .42
-        const ba = a + side * (0.72 + rnd() * .18)
-        barbs += `M${p(px, py)}L${p(px + Math.cos(ba) * bl, py + Math.sin(ba) * bl)}`
-      }
-    }
+  let d = ''
+  for (let i = 0; i < 26; i++) {
+    const a = (-90 + rnd() * 90) * Math.PI / 180
+    const r = 4 + rnd() * rnd() * 86
+    d += `M${round(3 + Math.cos(a) * r, 1)} ${round(97 + Math.sin(a) * r, 1)}h.01`
   }
-  for (let i = 0; i < 14; i++) {
-    const a = (-88 + rnd() * 88) * Math.PI / 180
-    const r = 12 + rnd() * rnd() * 80
-    specks += `M${p(ox + Math.cos(a) * r, oy + Math.sin(a) * r)}h.01`
-  }
-  return { fronds, barbs, specks }
+  return d
 }
 
 function frostCorner(corner) {
-  const f = frostFern(corner === 'bl' ? 0xf00571 : 0xf00572)
   return h(
     'svg',
     { key: `frost-${corner}`, className: `sce-xmas-frost sce-xmas-frost-${corner}`, viewBox: '0 0 150 100', 'aria-hidden': 'true' },
-    h('path', { className: 'frond', d: f.fronds }),
-    h('path', { className: 'barb', d: f.barbs }),
-    h('path', { className: 'speck', d: f.specks }),
+    h('path', { className: 'speck', d: frostSpecks(corner === 'bl' ? 0xf00571 : 0xf00572) }),
   )
 }
 

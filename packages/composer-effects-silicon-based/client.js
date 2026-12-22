@@ -290,6 +290,7 @@ var client = (() => {
 /* On a dark card the band drawn for the dark theme takes its place. */
 .sce-xmas-band-dark {
   --sce-band-theme: linear-gradient(light-dark(transparent, var(--dsw-alias-label-primary)) 0 0);
+  filter: brightness(.68) saturate(.82) contrast(.94);
 }
 
 /* The part of each band below the card's edge, inside the card and behind
@@ -312,6 +313,7 @@ var client = (() => {
 
 .sce-xmas-band-under-dark {
   --sce-band-theme: linear-gradient(light-dark(transparent, var(--dsw-alias-label-primary)) 0 0);
+  filter: brightness(.68) saturate(.82) contrast(.94);
 }
 
 /* Decorations inside the card below the top edge, cut from the reference
@@ -335,7 +337,8 @@ var client = (() => {
   position: absolute;
   width: var(--sce-size);
   height: auto;
-  filter: drop-shadow(0 .5px .8px color-mix(in srgb, var(--dsw-alias-label-primary) 30%, transparent));
+  opacity: .58;
+  filter: grayscale(1) brightness(1.08) drop-shadow(0 .5px .8px color-mix(in srgb, var(--dsw-alias-label-primary) 26%, transparent));
   animation: sce-fade 1.2s ease-out 1.8s both;
 }
 
@@ -363,8 +366,8 @@ var client = (() => {
   animation: sce-fade 1.4s ease-out both;
 }
 
-/* Ice ferns in the two bottom corners, drawn for Christmas alone: slender
-   fronds with paired barbs and a scatter of ice specks. */
+/* Soft frost in the two bottom corners: a quiet mist and tiny ice specks,
+   no line work. */
 .sce-xmas-frost {
   position: absolute;
   width: 100px;
@@ -372,9 +375,8 @@ var client = (() => {
   overflow: visible;
   fill: none;
   stroke: var(--sce-frost);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: .85;
+  background: radial-gradient(ellipse 82% 76% at 0% 100%, color-mix(in srgb, var(--sce-frost) 42%, transparent), transparent 70%);
+  opacity: .8;
   animation: sce-fade 1.6s ease-out .4s both;
 }
 
@@ -389,17 +391,9 @@ var client = (() => {
   transform: scaleX(-1);
 }
 
-.sce-xmas-frost .frond {
-  stroke-width: 1.5;
-}
-
-.sce-xmas-frost .barb {
-  stroke-width: .9;
-  opacity: .85;
-}
-
 .sce-xmas-frost .speck {
-  stroke-width: 2.2;
+  stroke-width: 2.4;
+  stroke-linecap: round;
   opacity: .8;
 }
 
@@ -509,57 +503,31 @@ var client = (() => {
   var h5 = import_react5.default.createElement;
   var at = (text) => Object.fromEntries(text.split(";").map((rule) => rule.split(":").map((part) => part.trim())));
   var INSIDE = [
-    ["a", "left: 15px; top: 61%; --sce-size: 14px"],
-    ["b", "left: 58px; bottom: 3%; --sce-size: 13px"],
-    ["c", "right: 72px; top: 22%; --sce-size: 12px"],
-    ["d", "right: 48px; top: 29%; --sce-size: 10px"],
-    ["e", "right: 12px; top: 48%; --sce-size: 14px"],
-    ["f", "right: 28px; top: 59%; --sce-size: 12px"],
-    ["g", "right: 3px; top: 59%; --sce-size: 11px"],
-    ["h", "right: 3px; bottom: 6%; --sce-size: 13px"]
+    ["a", "left: 15px; top: 61%; --sce-size: 11px"],
+    ["b", "left: 58px; bottom: 3%; --sce-size: 10px"],
+    ["c", "right: 72px; top: 22%; --sce-size: 9px"],
+    ["d", "right: 48px; top: 29%; --sce-size: 8px"],
+    ["e", "right: 12px; top: 48%; --sce-size: 11px"],
+    ["f", "right: 28px; top: 59%; --sce-size: 9px"],
+    ["g", "right: 3px; top: 59%; --sce-size: 8px"],
+    ["h", "right: 3px; bottom: 6%; --sce-size: 10px"]
   ];
   var STARS = [["a", "left: 12px; top: 35%; --sce-size: 9px"]];
-  function frostFern(seed) {
+  function frostSpecks(seed) {
     const rnd = seededRandom(seed);
-    const p = (x, y) => `${round(x, 1)} ${round(y, 1)}`;
-    const ox = 3, oy = 97;
-    let fronds = "";
-    let barbs = "";
-    let specks = "";
-    for (let i = 0; i < 6; i++) {
-      const a = (-86 + i * 16.5 + rnd() * 5) * Math.PI / 180;
-      const len = 38 + rnd() * 38 + i * 4;
-      const dx = Math.cos(a), dy = Math.sin(a);
-      const bend = (rnd() - 0.5) * 10;
-      const mx = ox + dx * len * 0.55 - dy * bend, my = oy + dy * len * 0.55 + dx * bend;
-      const tx = ox + dx * len, ty = oy + dy * len;
-      fronds += `M${p(ox, oy)}Q${p(mx, my)} ${p(tx, ty)}`;
-      for (const side of [-1, 1]) {
-        for (let d = 9 + rnd() * 4; d < len - 5; d += 6 + rnd() * 3) {
-          const k = d / len;
-          const px = ox + dx * d - dy * bend * 4 * k * (1 - k);
-          const py = oy + dy * d + dx * bend * 4 * k * (1 - k);
-          const bl = (len - d) * 0.42;
-          const ba = a + side * (0.72 + rnd() * 0.18);
-          barbs += `M${p(px, py)}L${p(px + Math.cos(ba) * bl, py + Math.sin(ba) * bl)}`;
-        }
-      }
+    let d = "";
+    for (let i = 0; i < 26; i++) {
+      const a = (-90 + rnd() * 90) * Math.PI / 180;
+      const r = 4 + rnd() * rnd() * 86;
+      d += `M${round(3 + Math.cos(a) * r, 1)} ${round(97 + Math.sin(a) * r, 1)}h.01`;
     }
-    for (let i = 0; i < 14; i++) {
-      const a = (-88 + rnd() * 88) * Math.PI / 180;
-      const r = 12 + rnd() * rnd() * 80;
-      specks += `M${p(ox + Math.cos(a) * r, oy + Math.sin(a) * r)}h.01`;
-    }
-    return { fronds, barbs, specks };
+    return d;
   }
   function frostCorner(corner) {
-    const f = frostFern(corner === "bl" ? 15730033 : 15730034);
     return h5(
       "svg",
       { key: `frost-${corner}`, className: `sce-xmas-frost sce-xmas-frost-${corner}`, viewBox: "0 0 150 100", "aria-hidden": "true" },
-      h5("path", { className: "frond", d: f.fronds }),
-      h5("path", { className: "barb", d: f.barbs }),
-      h5("path", { className: "speck", d: f.specks })
+      h5("path", { className: "speck", d: frostSpecks(corner === "bl" ? 15730033 : 15730034) })
     );
   }
   function edge() {

@@ -59,6 +59,7 @@
 /* On a dark card the band drawn for the dark theme takes its place. */
 .sce-xmas-band-dark {
   --sce-band-theme: linear-gradient(light-dark(transparent, var(--dsw-alias-label-primary)) 0 0);
+  filter: brightness(.68) saturate(.82) contrast(.94);
 }
 
 /* The part of each band below the card's edge, inside the card and behind
@@ -81,6 +82,7 @@
 
 .sce-xmas-band-under-dark {
   --sce-band-theme: linear-gradient(light-dark(transparent, var(--dsw-alias-label-primary)) 0 0);
+  filter: brightness(.68) saturate(.82) contrast(.94);
 }
 
 /* Decorations inside the card below the top edge, cut from the reference
@@ -104,7 +106,8 @@
   position: absolute;
   width: var(--sce-size);
   height: auto;
-  filter: drop-shadow(0 .5px .8px color-mix(in srgb, var(--dsw-alias-label-primary) 30%, transparent));
+  opacity: .58;
+  filter: grayscale(1) brightness(1.08) drop-shadow(0 .5px .8px color-mix(in srgb, var(--dsw-alias-label-primary) 26%, transparent));
   animation: sce-fade 1.2s ease-out 1.8s both;
 }
 
@@ -132,8 +135,8 @@
   animation: sce-fade 1.4s ease-out both;
 }
 
-/* Ice ferns in the two bottom corners, drawn for Christmas alone: slender
-   fronds with paired barbs and a scatter of ice specks. */
+/* Soft frost in the two bottom corners: a quiet mist and tiny ice specks,
+   no line work. */
 .sce-xmas-frost {
   position: absolute;
   width: 100px;
@@ -141,9 +144,8 @@
   overflow: visible;
   fill: none;
   stroke: var(--sce-frost);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: .85;
+  background: radial-gradient(ellipse 82% 76% at 0% 100%, color-mix(in srgb, var(--sce-frost) 42%, transparent), transparent 70%);
+  opacity: .8;
   animation: sce-fade 1.6s ease-out .4s both;
 }
 
@@ -158,17 +160,9 @@
   transform: scaleX(-1);
 }
 
-.sce-xmas-frost .frond {
-  stroke-width: 1.5;
-}
-
-.sce-xmas-frost .barb {
-  stroke-width: .9;
-  opacity: .85;
-}
-
 .sce-xmas-frost .speck {
-  stroke-width: 2.2;
+  stroke-width: 2.4;
+  stroke-linecap: round;
   opacity: .8;
 }
 
