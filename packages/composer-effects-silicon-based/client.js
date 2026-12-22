@@ -367,8 +367,8 @@ var client = (() => {
    fronds with paired barbs and a scatter of ice specks. */
 .sce-xmas-frost {
   position: absolute;
-  width: 150px;
-  height: 100px;
+  width: 100px;
+  height: 67px;
   overflow: visible;
   fill: none;
   stroke: var(--sce-frost);
