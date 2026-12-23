@@ -2,6 +2,8 @@ import React from 'react'
 import icon from '../icon.svg'
 import { SettingsPage } from './page.js'
 import { dictionaries } from './locale.js'
+import { dictionaries as workspaceEditorDictionaries } from './workspace-editor/locale.js'
+import { installWorkspaceEditor } from './workspace-editor/install.js'
 import { createPanelRegistry } from './registry.js'
 import { installAppearance } from './appearance.js'
 import { createModelCatalog } from './model-catalog.js'
@@ -11,6 +13,15 @@ import { installAutoReview } from './auto-review.js'
 
 const name = 'settings-silicon-based'
 const h = React.createElement
+
+function prefixed(dictionary, prefix) {
+  return Object.fromEntries(Object.entries(dictionary).map(([key, value]) => [`${prefix}.${key}`, value]))
+}
+
+const settingsDictionaries = {
+  zh: { ...dictionaries.zh, ...prefixed(workspaceEditorDictionaries.zh, 'workspaceEditor') },
+  en: { ...dictionaries.en, ...prefixed(workspaceEditorDictionaries.en, 'workspaceEditor') },
+}
 
 function SettingsIcon({ size }) {
   return h('img', {
@@ -35,8 +46,13 @@ export default {
   name,
   inject: ['slots', 'locale'],
   apply(ctx) {
-    ctx.effect(() => ctx.locale.register(name, dictionaries), `${name}: dictionaries`)
+    ctx.effect(() => ctx.locale.register(name, settingsDictionaries), `${name}: dictionaries`)
     const t = ctx.locale.bind(name)
+    // Workspace editing is part of this plugin, but it only installs when the
+    // web client has the optional workspace/context-menu services.
+    ctx.inject(['slots', 'locale', 'contextMenus', 'workspaces', 'remote', 'uiWorkspace'], child => {
+      installWorkspaceEditor(child, { name, t })
+    })
     ctx.inject(['theme'], child => child.effect(() => installAppearance(child, t)))
     const tabs = createPanelRegistry()
     const sections = createPanelRegistry()

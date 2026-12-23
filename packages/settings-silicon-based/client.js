@@ -42,7 +42,7 @@ var client = (() => {
   __export(main_exports, {
     default: () => main_default
   });
-  var import_react17 = __toESM(__require("react"), 1);
+  var import_react22 = __toESM(__require("react"), 1);
 
   // icon.svg
   var icon_default = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">%0A  <title>DSH 硅基配置</title>%0A  <defs>%0A    <linearGradient id="side" gradientUnits="userSpaceOnUse" x1="10" y1="59" x2="84" y2="55">%0A      <stop offset="0" stop-color="%23b7c3c9"/>%0A      <stop offset="0.18" stop-color="%23778a97"/>%0A      <stop offset="0.5" stop-color="%23425460"/>%0A      <stop offset="0.76" stop-color="%23637784"/>%0A      <stop offset="1" stop-color="%23aab8bf"/>%0A    </linearGradient>%0A    <radialGradient id="plate" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"%0A        gradientTransform="matrix(83 28 -13 61 22 -8)">%0A      <stop offset="0" stop-color="%238796a0"/>%0A      <stop offset="0.27" stop-color="%23d8dddc"/>%0A      <stop offset="0.4" stop-color="%23eeeee7"/>%0A      <stop offset="0.61" stop-color="%23b6c1c7"/>%0A      <stop offset="0.83" stop-color="%238496a2"/>%0A      <stop offset="1" stop-color="%23637481"/>%0A    </radialGradient>%0A    <linearGradient id="bevel" gradientUnits="userSpaceOnUse" x1="15" y1="10" x2="70" y2="87">%0A      <stop offset="0" stop-color="%235e707e"/>%0A      <stop offset="0.23" stop-color="%23dfe2df"/>%0A      <stop offset="0.42" stop-color="%23acb9c0"/>%0A      <stop offset="0.65" stop-color="%234d606f"/>%0A      <stop offset="0.84" stop-color="%23687b88"/>%0A      <stop offset="1" stop-color="%23b8c3c9"/>%0A    </linearGradient>%0A    <linearGradient id="bore" gradientUnits="userSpaceOnUse" x1="44" y1="31" x2="52" y2="63">%0A      <stop offset="0" stop-color="%233f515e"/>%0A      <stop offset="0.27" stop-color="%23637783"/>%0A      <stop offset="0.53" stop-color="%238799a4"/>%0A      <stop offset="0.83" stop-color="%23e2e6e3"/>%0A      <stop offset="1" stop-color="%23abb8bf"/>%0A    </linearGradient>%0A    <path id="gear" fill-rule="evenodd" d="M34.86 19.28Q36.76 18.18 37.8 17.83L38.69 17.52Q39.73 17.16 39.77 14.96L39.85 10.05Q39.89 7.85 42.09 7.85L53.91 7.85Q56.11 7.85 56.15 10.05L56.23 14.96Q56.27 17.16 57.31 17.52L58.2 17.83Q59.24 18.18 61.14 19.28%0A      L64.56 21.26Q66.47 22.36 67.3 23.08L68.01 23.7Q68.84 24.42 70.76 23.35L75.06 20.97Q76.98 19.9 78.08 21.81L83.99 32.04Q85.09 33.95 83.21 35.08L78.99 37.61Q77.11 38.74 77.32 39.82L77.5 40.75Q77.71 41.82 77.71 44.02%0A      L77.71 47.98Q77.71 50.18 77.5 51.25L77.32 52.18Q77.11 53.26 78.99 54.39L83.21 56.92Q85.09 58.05 83.99 59.96L78.08 70.19Q76.98 72.1 75.06 71.03L70.76 68.65Q68.84 67.58 68.01 68.3L67.3 68.92Q66.47 69.64 64.56 70.74%0A      L61.14 72.72Q59.24 73.82 58.2 74.17L57.31 74.48Q56.27 74.84 56.23 77.04L56.15 81.95Q56.11 84.15 53.91 84.15L42.09 84.15Q39.89 84.15 39.85 81.95L39.77 77.04Q39.73 74.84 38.69 74.48L37.8 74.17Q36.76 73.82 34.86 72.72%0A      L31.44 70.74Q29.53 69.64 28.7 68.92L27.99 68.3Q27.16 67.58 25.24 68.65L20.94 71.03Q19.02 72.1 17.92 70.19L12.01 59.96Q10.91 58.05 12.79 56.92L17.01 54.39Q18.89 53.26 18.68 52.18L18.5 51.25Q18.29 50.18 18.29 47.98%0A      L18.29 44.02Q18.29 41.82 18.5 40.75L18.68 39.82Q18.89 38.74 17.01 37.61L12.79 35.08Q10.91 33.95 12.01 32.04L17.92 21.81Q19.02 19.9 20.94 20.97L25.24 23.35Q27.16 24.42 27.99 23.7L28.7 23.08Q29.53 22.36 31.44 21.26Z%0A      M48 32a14 14 0 1 0 0 28a14 14 0 1 0 0-28Z"/>%0A  </defs>%0A  <g transform="rotate(9 48 48)">%0A    <use href="%23gear" transform="translate(.6 3.1)" fill="url(%23side)" stroke="%234d606d" stroke-width=".9"/>%0A    <use href="%23gear" fill="url(%23plate)" stroke="url(%23bevel)" stroke-width="1.4" stroke-linejoin="round"/>%0A    <circle cx="48" cy="46" r="16.2" fill="none" stroke="url(%23bore)" stroke-width="4.5"/>%0A    <circle cx="48" cy="46" r="19" fill="none" stroke="url(%23bevel)" stroke-width=".8"/>%0A  </g>%0A</svg>%0A';
@@ -2043,9 +2043,1021 @@ var client = (() => {
     pt: { mode: "Modo de cor" }
   };
 
-  // src/appearance.js
+  // src/workspace-editor/locale.js
+  var dictionaries2 = {
+    zh: {
+      action: "编辑工作区",
+      title: "编辑工作区",
+      close: "关闭",
+      sources: "源文件夹",
+      addFolder: "添加",
+      primary: "主要",
+      removeFolder: "移除 {name}",
+      foldersHint: "会话仍在主要文件夹中运行。",
+      name: "工作区名称",
+      nameRequired: "工作区名称不能为空。",
+      nameDuplicate: "已有同名工作区。",
+      icon: "工作区图标",
+      color: "工作区颜色",
+      systemIcon: "系统默认图标",
+      systemColor: "跟随系统",
+      colorLabel: "颜色 {color}",
+      cancel: "取消",
+      save: "保存",
+      saving: "保存中…",
+      saveFailed: "保存失败，请重试。",
+      pickFailed: "无法选择文件夹。",
+      "icon.folder": "文件夹",
+      "icon.code": "代码",
+      "icon.terminal": "终端",
+      "icon.database": "数据库",
+      "icon.globe": "全球",
+      "icon.layers": "图层",
+      "icon.plan": "计划",
+      "icon.skill": "技能",
+      "icon.sparkle": "闪光",
+      "icon.gauge": "仪表",
+      "icon.hub": "枢纽",
+      "icon.tree": "目录树",
+      "icon.shield": "盾牌",
+      "icon.plugin": "插件",
+      "icon.personalization": "个性化"
+    },
+    en: {
+      action: "Edit workspace",
+      title: "Edit workspace",
+      close: "Close",
+      sources: "Source folders",
+      addFolder: "Add",
+      primary: "Primary",
+      removeFolder: "Remove {name}",
+      foldersHint: "Sessions still run in the primary folder.",
+      name: "Workspace name",
+      nameRequired: "Enter a workspace name.",
+      nameDuplicate: "A workspace with this name already exists.",
+      icon: "Workspace icon",
+      color: "Workspace color",
+      systemIcon: "System folder",
+      systemColor: "Follow system",
+      colorLabel: "Color {color}",
+      cancel: "Cancel",
+      save: "Save",
+      saving: "Saving…",
+      saveFailed: "Could not save. Try again.",
+      pickFailed: "Could not choose a folder.",
+      "icon.folder": "Folder",
+      "icon.code": "Code",
+      "icon.terminal": "Terminal",
+      "icon.database": "Database",
+      "icon.globe": "Globe",
+      "icon.layers": "Layers",
+      "icon.plan": "Plan",
+      "icon.skill": "Skill",
+      "icon.sparkle": "Sparkle",
+      "icon.gauge": "Gauge",
+      "icon.hub": "Hub",
+      "icon.tree": "Workspace tree",
+      "icon.shield": "Shield",
+      "icon.plugin": "Plugin",
+      "icon.personalization": "Personalization"
+    }
+  };
+
+  // src/workspace-editor/install.js
+  var import_react18 = __toESM(__require("react"), 1);
+  var import_client6 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+  // src/workspace-editor/icon-ids.js
+  var DEFAULT_ICON_ID = "folder";
+  var ICON_DEFS = Object.freeze([
+    { id: "folder", glyph: "folder-close" },
+    { id: "code", glyph: "code-outline" },
+    { id: "terminal", glyph: "terminal-outline" },
+    { id: "database", glyph: "database-outline" },
+    { id: "globe", glyph: "globe-outline" },
+    { id: "layers", glyph: "layers-outline" },
+    { id: "plan", glyph: "plan-outline" },
+    { id: "skill", glyph: "skill-outline" },
+    { id: "sparkle", glyph: "sparkle" },
+    { id: "gauge", glyph: "gauge-outline" },
+    { id: "hub", glyph: "hub-outline" },
+    { id: "tree", glyph: "workspace-tree-outline" },
+    { id: "shield", glyph: "shield-outline" },
+    { id: "plugin", glyph: "cordis-plugin-outline" },
+    { id: "personalization", glyph: "personalization-outline" }
+  ]);
+  var ICON_IDS = new Set(ICON_DEFS.map((def) => def.id));
+  function isIconId(value) {
+    return typeof value === "string" && ICON_IDS.has(value);
+  }
+  function iconDef(id) {
+    return ICON_DEFS.find((def) => def.id === id) ?? ICON_DEFS[0];
+  }
+
+  // src/workspace-editor/colors.js
+  var COLORS = Object.freeze([
+    "#3fb950",
+    "#56d364",
+    "#2f81f7",
+    "#d29922",
+    "#f85149",
+    "#db61a2",
+    "#a371f7",
+    "#e3b341",
+    "#f0883e",
+    "#39c5cf",
+    "#58a6ff",
+    "#8b949e",
+    "#6e7681",
+    "#b392f0"
+  ]);
+  var COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
+  function isColor(value) {
+    return typeof value === "string" && COLOR_PATTERN.test(value);
+  }
+
+  // src/workspace-editor/meta.js
+  var META_STORAGE_KEY = ["dsh", "silicon", "workspace-editor", "v1"].join(".");
+  var META_VERSION = 1;
+  var MAX_FOLDERS = 32;
+  var MAX_FOLDER_LENGTH = 4096;
+  var EMPTY_META = Object.freeze({
+    icon: null,
+    color: null,
+    folders: Object.freeze([])
+  });
+  function normalizeFolders(value) {
+    if (!Array.isArray(value)) return EMPTY_META.folders;
+    const folders = [];
+    const seen = /* @__PURE__ */ new Set();
+    for (const item of value) {
+      if (typeof item !== "string") continue;
+      const path = item.trim();
+      if (path === "" || path.length > MAX_FOLDER_LENGTH || seen.has(path)) continue;
+      seen.add(path);
+      folders.push(path);
+      if (folders.length >= MAX_FOLDERS) break;
+    }
+    return Object.freeze(folders);
+  }
+  function normalizeMeta(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return EMPTY_META;
+    const icon2 = isIconId(value.icon) && value.icon !== DEFAULT_ICON_ID ? value.icon : null;
+    const color = isColor(value.color) ? value.color.toLowerCase() : null;
+    const folders = normalizeFolders(value.folders);
+    if (icon2 === null && color === null && folders.length === 0) return EMPTY_META;
+    return Object.freeze({ icon: icon2, color, folders });
+  }
+  function normalizeAll(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return Object.freeze({});
+    const out = {};
+    for (const [workspaceId, entry] of Object.entries(value)) {
+      if (typeof workspaceId !== "string" || workspaceId === "" || workspaceId === "__proto__" || workspaceId === "constructor" || workspaceId === "prototype") continue;
+      const normalized = normalizeMeta(entry);
+      if (normalized !== EMPTY_META) out[workspaceId] = normalized;
+    }
+    return Object.freeze(out);
+  }
+  function mapFromDocument(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return Object.freeze({});
+    if (value.version !== META_VERSION) return Object.freeze({});
+    return normalizeAll(value.workspaces);
+  }
+  function readDocument(raw) {
+    if (typeof raw !== "string" || raw === "") return Object.freeze({});
+    try {
+      return mapFromDocument(JSON.parse(raw));
+    } catch {
+      return Object.freeze({});
+    }
+  }
+  function defaultStorage() {
+    try {
+      return globalThis.localStorage ?? null;
+    } catch {
+      return null;
+    }
+  }
+  function createMetaStore({
+    storage = defaultStorage(),
+    key: key4 = META_STORAGE_KEY,
+    listen = typeof globalThis.addEventListener === "function"
+  } = {}) {
+    const listeners5 = /* @__PURE__ */ new Set();
+    let snapshot5 = readRaw();
+    let disposed = false;
+    function readRaw() {
+      try {
+        return readDocument(storage?.getItem(key4));
+      } catch {
+        return Object.freeze({});
+      }
+    }
+    function emit() {
+      for (const listener of listeners5) {
+        try {
+          listener();
+        } catch {
+        }
+      }
+    }
+    function persist(next) {
+      const text2 = JSON.stringify({ version: META_VERSION, workspaces: next });
+      if (Object.keys(next).length === 0) storage?.removeItem(key4);
+      else storage?.setItem(key4, text2);
+    }
+    function getAll() {
+      return snapshot5;
+    }
+    function toDocument() {
+      return { version: META_VERSION, workspaces: snapshot5 };
+    }
+    function replace(value) {
+      const all = mapFromDocument(value);
+      try {
+        persist(all);
+      } catch {
+      }
+      snapshot5 = all;
+      emit();
+      return snapshot5;
+    }
+    function get(workspaceId) {
+      return Object.hasOwn(snapshot5, workspaceId) ? snapshot5[workspaceId] : EMPTY_META;
+    }
+    function set(workspaceId, value) {
+      if (typeof workspaceId !== "string" || workspaceId === "" || workspaceId === "__proto__" || workspaceId === "constructor" || workspaceId === "prototype") {
+        throw new Error("invalid workspace id");
+      }
+      const next = { ...snapshot5 };
+      const normalized = normalizeMeta(value);
+      if (normalized === EMPTY_META) delete next[workspaceId];
+      else next[workspaceId] = normalized;
+      const all = normalizeAll(next);
+      persist(all);
+      snapshot5 = all;
+      emit();
+      return normalized;
+    }
+    function remove(workspaceId) {
+      return set(workspaceId, EMPTY_META);
+    }
+    function subscribe(listener) {
+      listeners5.add(listener);
+      return () => {
+        listeners5.delete(listener);
+      };
+    }
+    function onStorage5(event) {
+      if (event?.key !== key4 && event?.key !== null) return;
+      snapshot5 = readRaw();
+      emit();
+    }
+    function dispose() {
+      if (disposed) return;
+      disposed = true;
+      listeners5.clear();
+      if (listen) globalThis.removeEventListener?.("storage", onStorage5);
+    }
+    if (listen && typeof globalThis.addEventListener === "function") {
+      globalThis.addEventListener("storage", onStorage5);
+    }
+    return { key: key4, getAll, get, set, remove, replace, toDocument, subscribe, dispose, getSnapshot: getAll };
+  }
+
+  // src/workspace-editor/request-store.js
+  function createRequestStore() {
+    let current = null;
+    let seq = 0;
+    const listeners5 = /* @__PURE__ */ new Set();
+    function emit() {
+      for (const listener of listeners5) {
+        try {
+          listener();
+        } catch {
+        }
+      }
+    }
+    return {
+      open(target) {
+        current = {
+          seq: ++seq,
+          workspaceId: target.workspaceId,
+          path: target.path ?? "",
+          displayTitle: target.displayTitle ?? ""
+        };
+        emit();
+      },
+      close() {
+        if (current === null) return;
+        current = null;
+        emit();
+      },
+      getSnapshot() {
+        return current;
+      },
+      subscribe(listener) {
+        listeners5.add(listener);
+        return () => {
+          listeners5.delete(listener);
+        };
+      }
+    };
+  }
+
+  // src/workspace-editor/overlay.js
+  var import_react17 = __toESM(__require("react"), 1);
+
+  // src/workspace-editor/dialog.js
+  var import_react15 = __toESM(__require("react"), 1);
+  var import_client4 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+  // src/workspace-editor/icons.js
   var import_react14 = __toESM(__require("react"), 1);
   var import_client3 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
+  var COMPONENTS = {
+    folder: import_client3.IconFolderCloseRegular,
+    code: import_client3.IconCodeOutlineRegular,
+    terminal: import_client3.IconTerminalOutlineRegular,
+    database: import_client3.IconDatabaseOutlineRegular,
+    globe: import_client3.IconGlobeOutlineRegular,
+    layers: import_client3.IconLayersOutlineRegular,
+    plan: import_client3.IconPlanOutlineRegular,
+    skill: import_client3.IconSkillOutlineRegular,
+    sparkle: import_client3.IconSparkleRegular,
+    gauge: import_client3.IconGaugeOutlineRegular,
+    hub: import_client3.IconHubOutlineRegular,
+    tree: import_client3.IconWorkspaceTreeOutlineRegular,
+    shield: import_client3.IconShieldOutlineRegular,
+    plugin: import_client3.IconCordisPluginOutlineRegular,
+    personalization: import_client3.IconPersonalizationOutlineRegular
+  };
+  var ICON_CHOICES = Object.freeze(ICON_DEFS.map((def) => ({ ...def, Icon: COMPONENTS[def.id] })));
+
+  // src/workspace-editor/styles.js
+  var styles = `
+.wsed-dialog.wsed-dialog {
+  width: min(640px, 100%);
+  max-height: 100%;
+}
+
+.wsed-content.wsed-content {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.wsed-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  padding-bottom: 4px;
+}
+
+.wsed-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wsed-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+}
+
+.wsed-section-title {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+}
+
+.wsed-folder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wsed-folder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 12px 0 14px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-lg);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.wsed-folder-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.wsed-folder-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.wsed-primary-tag {
+  flex: none;
+}
+
+.wsed-folder-remove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  cursor: pointer;
+}
+
+.wsed-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.wsed-name {
+  width: 100%;
+}
+
+.wsed-icon-grid,
+.wsed-color-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wsed-icon-choice {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0.5px solid transparent;
+  border-radius: var(--dsw-radius-md);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  cursor: pointer;
+}
+
+.wsed-icon-choice[aria-pressed='true'] {
+  border: 1px solid var(--wsed-choice-color, var(--dsw-alias-state-business-primary));
+  color: var(--wsed-choice-color, var(--dsw-alias-state-business-primary));
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.wsed-color-choice {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  corner-shape: round;
+  background: transparent;
+  cursor: pointer;
+}
+
+.wsed-color-choice[aria-pressed='true'] {
+  border-color: var(--dsw-alias-state-business-primary);
+}
+
+.wsed-swatch {
+  display: block;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--wsed-swatch-color);
+  box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l3);
+}
+
+.wsed-swatch[data-system='true'] {
+  background: linear-gradient(
+    135deg,
+    var(--dsw-alias-label-tertiary) 0 50%,
+    var(--dsw-alias-state-business-primary) 50% 100%
+  );
+}
+
+.wsed-error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-state-error-primary);
+}
+
+@media (hover: hover) {
+  .wsed-icon-choice:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-primary);
+  }
+
+  .wsed-icon-choice[aria-pressed='true']:hover {
+    color: var(--wsed-choice-color, var(--dsw-alias-state-business-primary));
+  }
+
+  .wsed-folder-remove:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+.wsed-icon-choice:focus-visible,
+.wsed-color-choice:focus-visible,
+.wsed-folder-remove:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+
+.wsed-icon-choice:disabled,
+.wsed-color-choice:disabled,
+.wsed-folder-remove:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wsed-icon-choice,
+  .wsed-color-choice {
+    transition: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .wsed-form {
+    gap: 20px;
+  }
+
+  .wsed-folder {
+    padding-inline: 10px;
+  }
+}
+`;
+
+  // src/workspace-editor/dialog.js
+  var h12 = import_react15.default.createElement;
+  function folderLabel(path) {
+    const clean = String(path).replace(/[\\/]+$/, "");
+    const parts = clean.split(/[\\/]/);
+    return parts[parts.length - 1] || clean;
+  }
+  function WorkspaceEditorDialog({
+    request,
+    t,
+    workspaces,
+    list,
+    initialMeta,
+    metaStore,
+    pickDirectory,
+    onClose
+  }) {
+    const workspaceId = request.workspaceId;
+    const current = list.items.find((item) => item.workspaceId === workspaceId);
+    const primary = current?.path ?? request.path;
+    const baseMeta = initialMeta ?? EMPTY_META;
+    const [name2, setName] = import_react15.default.useState(
+      () => request.displayTitle || current?.title || ""
+    );
+    const [icon2, setIcon] = import_react15.default.useState(() => baseMeta.icon ?? DEFAULT_ICON_ID);
+    const [color, setColor] = import_react15.default.useState(() => baseMeta.color ?? null);
+    const [folders, setFolders] = import_react15.default.useState(
+      () => baseMeta.folders.filter((path) => path !== primary)
+    );
+    const [picking, setPicking] = import_react15.default.useState(false);
+    const [saving, setSaving] = import_react15.default.useState(false);
+    const [error, setError] = import_react15.default.useState(null);
+    const busy = picking || saving;
+    const trimmed = name2.trim();
+    const duplicate = trimmed !== "" && list.items.some((item) => item.workspaceId !== workspaceId && item.title === trimmed);
+    const nameError = trimmed === "" ? t("nameRequired") : duplicate ? t("nameDuplicate") : null;
+    const invalid = nameError !== null;
+    const inputId = import_react15.default.useId();
+    const nameErrorId = `${inputId}-error`;
+    import_react15.default.useEffect(() => {
+      if (list.phase === "ready" && current === void 0) onClose();
+    }, [list.phase, current, onClose]);
+    async function addFolder() {
+      if (busy) return;
+      setPicking(true);
+      setError(null);
+      try {
+        const path = await pickDirectory();
+        if (typeof path !== "string" || path === "" || path === primary) return;
+        setFolders((previous) => previous.includes(path) ? previous : [...previous, path]);
+      } catch (reason) {
+        setError(reason instanceof Error && reason.message ? reason.message : t("pickFailed"));
+      } finally {
+        setPicking(false);
+      }
+    }
+    async function save() {
+      if (busy || invalid) return;
+      if (current === void 0) {
+        onClose();
+        return;
+      }
+      setSaving(true);
+      setError(null);
+      try {
+        metaStore.set(workspaceId, {
+          icon: icon2 === DEFAULT_ICON_ID ? null : icon2,
+          color,
+          folders
+        });
+      } catch {
+        setSaving(false);
+        setError(t("saveFailed"));
+        return;
+      }
+      try {
+        if (trimmed !== current.title) {
+          if (!workspaces?.rename) throw new Error(t("saveFailed"));
+          await workspaces.rename(workspaceId, trimmed);
+        }
+        onClose();
+      } catch (reason) {
+        try {
+          metaStore.set(workspaceId, baseMeta);
+        } catch {
+        }
+        setSaving(false);
+        setError(reason instanceof Error && reason.message ? reason.message : t("saveFailed"));
+      }
+    }
+    function onKeyDown(event) {
+      if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        void save();
+      }
+    }
+    const sourceFolders = [primary, ...folders].filter((path) => typeof path === "string" && path !== "");
+    const footer = h12(
+      import_react15.default.Fragment,
+      null,
+      h12(import_client4.Button, {
+        variant: "outline",
+        disabled: busy,
+        onClick: onClose
+      }, t("cancel")),
+      h12(import_client4.Button, {
+        variant: "primary",
+        disabled: busy || invalid,
+        onClick: save
+      }, saving ? t("saving") : t("save"))
+    );
+    return h12(
+      import_client4.Modal,
+      {
+        open: true,
+        onClose: () => {
+          if (!busy) onClose();
+        },
+        title: t("title"),
+        closeLabel: t("close"),
+        className: "wsed-dialog",
+        contentClassName: "wsed-content",
+        footer
+      },
+      h12("style", null, styles),
+      h12(
+        "div",
+        { className: "wsed-form", onKeyDown },
+        h12(
+          "section",
+          { className: "wsed-section", "aria-labelledby": `${inputId}-sources` },
+          h12(
+            "div",
+            { className: "wsed-section-head" },
+            h12("h3", { className: "wsed-section-title", id: `${inputId}-sources` }, t("sources")),
+            h12(import_client4.Button, {
+              variant: "ghost",
+              size: "sm",
+              icon: h12(import_client4.IconPlusOutlineRegular, { size: 14 }),
+              disabled: busy,
+              onClick: addFolder
+            }, t("addFolder"))
+          ),
+          h12(
+            "div",
+            { className: "wsed-folder-list" },
+            sourceFolders.map((path, index) => {
+              const primaryRow = path === primary && index === 0;
+              const label = folderLabel(path);
+              return h12(
+                "div",
+                {
+                  key: primaryRow ? "primary" : `extra:${path}`,
+                  className: "wsed-folder"
+                },
+                h12("span", { className: "wsed-folder-icon" }, h12(import_client4.IconFolderCloseRegular, { size: 16 })),
+                h12("span", { className: "wsed-folder-name", title: path }, label),
+                primaryRow ? h12(import_client4.Tag, { tone: "info", className: "wsed-primary-tag" }, t("primary")) : h12("button", {
+                  type: "button",
+                  className: "wsed-folder-remove",
+                  "aria-label": t("removeFolder", { name: label }),
+                  disabled: busy,
+                  onClick: () => {
+                    setFolders((previous) => previous.filter((item) => item !== path));
+                  }
+                }, h12(import_client4.IconCloseOutlineRegular, { size: 14 }))
+              );
+            })
+          ),
+          folders.length > 0 && h12("p", { className: "wsed-hint" }, t("foldersHint"))
+        ),
+        h12(
+          "div",
+          { className: "wsed-section" },
+          h12("label", { className: "wsed-section-title", htmlFor: inputId }, t("name")),
+          h12(import_client4.Input, {
+            id: inputId,
+            className: "wsed-name",
+            value: name2,
+            disabled: saving,
+            "data-modal-autofocus": "",
+            "aria-invalid": invalid || void 0,
+            "aria-describedby": nameError ? nameErrorId : void 0,
+            onFocus: (event) => event.target.select(),
+            onChange: (event) => {
+              setName(event.target.value);
+              setError(null);
+            }
+          }),
+          nameError !== null && h12("p", { className: "wsed-error", id: nameErrorId, role: "alert" }, nameError)
+        ),
+        h12(
+          "div",
+          { className: "wsed-section" },
+          h12("h3", { className: "wsed-section-title", id: `${inputId}-icons` }, t("icon")),
+          h12("div", {
+            className: "wsed-icon-grid",
+            role: "group",
+            "aria-labelledby": `${inputId}-icons`
+          }, ICON_CHOICES.map((choice) => h12("button", {
+            key: choice.id,
+            type: "button",
+            className: "wsed-icon-choice",
+            "aria-label": choice.id === DEFAULT_ICON_ID ? t("systemIcon") : t(`icon.${choice.id}`),
+            "aria-pressed": icon2 === choice.id,
+            // The selected tile previews the workspace's chosen accent. The
+            // selection ring stays on the theme accent so it is always visible.
+            style: icon2 === choice.id && color !== null ? { "--wsed-choice-color": color } : void 0,
+            disabled: saving,
+            onClick: () => setIcon(choice.id)
+          }, h12(choice.Icon, { size: 18 }))))
+        ),
+        h12(
+          "div",
+          { className: "wsed-section" },
+          h12("h3", { className: "wsed-section-title", id: `${inputId}-colors` }, t("color")),
+          h12(
+            "div",
+            {
+              className: "wsed-color-grid",
+              role: "group",
+              "aria-labelledby": `${inputId}-colors`
+            },
+            h12("button", {
+              key: "system",
+              type: "button",
+              className: "wsed-color-choice",
+              "aria-label": t("systemColor"),
+              "aria-pressed": color === null,
+              disabled: saving,
+              onClick: () => setColor(null)
+            }, h12("span", { className: "wsed-swatch", "data-system": "true" })),
+            COLORS.map((hex) => h12("button", {
+              key: hex,
+              type: "button",
+              className: "wsed-color-choice",
+              "aria-label": t("colorLabel", { color: hex }),
+              "aria-pressed": color === hex,
+              disabled: saving,
+              style: { "--wsed-swatch-color": hex },
+              onClick: () => setColor(hex)
+            }, h12("span", { className: "wsed-swatch" })))
+          )
+        ),
+        error !== null && h12("p", { className: "wsed-error", role: "alert" }, error)
+      )
+    );
+  }
+
+  // src/workspace-editor/decorator.js
+  var import_react16 = __toESM(__require("react"), 1);
+  var import_client5 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+  // src/workspace-editor/decoration-css.js
+  function cssAttribute(value) {
+    return String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  }
+  function svgMaskDataUrl(svg) {
+    if (typeof svg !== "string" || svg === "") return null;
+    const opaque = svg.replaceAll("currentColor", "#000000");
+    return `url("data:image/svg+xml,${encodeURIComponent(opaque)}")`;
+  }
+  function buildDecorationCss({ meta, workspaces, maskFor: maskFor2 }) {
+    const items = workspaces?.items ?? [];
+    if (!meta || items.length === 0) return "";
+    const rules = [];
+    for (const workspace of items) {
+      const entry = meta[workspace.workspaceId];
+      if (!entry || entry.icon === null && entry.color === null) continue;
+      const key4 = `workspace:${cssAttribute(workspace.workspaceId)}`;
+      const color = entry.color === null ? "" : `--wsed-color:${entry.color};`;
+      const icon2 = entry.icon ?? DEFAULT_ICON_ID;
+      if (icon2 === DEFAULT_ICON_ID) {
+        rules.push(`[data-row-key="${key4}"] > span:first-child{${color}color:var(--wsed-color,var(--dsw-alias-label-tertiary))}`);
+        continue;
+      }
+      const mask = maskFor2(iconDef(icon2).glyph);
+      if (typeof mask !== "string" || mask === "") continue;
+      rules.push(`[data-row-key="${key4}"] > span:first-child{${color}--wsed-mask:${mask}}`);
+      rules.push(`[data-row-key="${key4}"] > span:first-child>svg{display:none}`);
+      rules.push(
+        `[data-row-key="${key4}"] > span:first-child::before{content:"";display:block;width:16px;height:16px;background-color:var(--wsed-color,var(--dsw-alias-label-tertiary));-webkit-mask:var(--wsed-mask) center/16px 16px no-repeat;mask:var(--wsed-mask) center/16px 16px no-repeat}`
+      );
+    }
+    return rules.join("\n");
+  }
+
+  // src/workspace-editor/decorator.js
+  var maskCache = /* @__PURE__ */ new Map();
+  function maskFor(glyph) {
+    if (maskCache.has(glyph)) return maskCache.get(glyph);
+    const symbol = import_client5.ICON_SYMBOLS?.[`dsw-icon-${glyph}-regular`];
+    const mask = svgMaskDataUrl(symbol);
+    maskCache.set(glyph, mask);
+    return mask;
+  }
+  function WorkspaceRowDecorator({ meta, workspaces }) {
+    const css = import_react16.default.useMemo(
+      () => buildDecorationCss({ meta, workspaces, maskFor }),
+      [meta, workspaces]
+    );
+    if (css === "") return null;
+    return import_react16.default.createElement("style", { "data-workspace-editor-style": "" }, css);
+  }
+
+  // src/workspace-editor/overlay.js
+  var EMPTY_LIST = Object.freeze({ phase: "ready", items: Object.freeze([]) });
+  function useWorkspaceList(workspaces) {
+    const subscribe = import_react17.default.useCallback((listener) => {
+      if (!workspaces?.list?.subscribe) return () => {
+      };
+      return workspaces.list.subscribe(listener);
+    }, [workspaces]);
+    const getSnapshot2 = import_react17.default.useCallback(
+      () => workspaces?.list?.getSnapshot?.() ?? EMPTY_LIST,
+      [workspaces]
+    );
+    return import_react17.default.useSyncExternalStore(subscribe, getSnapshot2);
+  }
+  function WorkspaceEditorOverlay({
+    t,
+    requests,
+    metaStore,
+    workspaces,
+    pickDirectory
+  }) {
+    const request = import_react17.default.useSyncExternalStore(requests.subscribe, requests.getSnapshot);
+    const meta = import_react17.default.useSyncExternalStore(metaStore.subscribe, metaStore.getSnapshot);
+    const list = useWorkspaceList(workspaces);
+    return import_react17.default.createElement(
+      import_react17.default.Fragment,
+      null,
+      import_react17.default.createElement(WorkspaceRowDecorator, { meta, workspaces: list }),
+      request !== null && import_react17.default.createElement(WorkspaceEditorDialog, {
+        key: request.seq,
+        request,
+        t,
+        workspaces,
+        list,
+        initialMeta: metaStore.get(request.workspaceId),
+        metaStore,
+        pickDirectory,
+        onClose: requests.close
+      })
+    );
+  }
+
+  // src/workspace-editor/install.js
+  var h13 = import_react18.default.createElement;
+  function withHostSync(local, sync) {
+    return {
+      ...local,
+      set(workspaceId, value) {
+        const result = local.set(workspaceId, value);
+        sync();
+        return result;
+      },
+      remove(workspaceId) {
+        const result = local.remove(workspaceId);
+        sync();
+        return result;
+      }
+    };
+  }
+  function installWorkspaceEditor(ctx, { t, name: name2 }) {
+    const local = createMetaStore();
+    const hostConfig = createHostConfig({
+      id: "workspace-editor",
+      defaults: { version: META_VERSION, workspaces: {} },
+      collect: () => local.toDocument(),
+      apply: (data) => local.replace(data)
+    });
+    const metaStore = withHostSync(local, () => hostConfig.sync());
+    ctx.effect(() => () => local.dispose(), `${name2}: workspace-editor metadata store`);
+    const wt = (key4, values) => t(`workspaceEditor.${key4}`, values);
+    const requests = createRequestStore();
+    const workspaces = ctx.get("workspaces");
+    const remote = ctx.get("remote");
+    const uiWorkspace = ctx.get("uiWorkspace");
+    const remoteAccess = ctx.get("remoteAccess");
+    async function pickDirectory() {
+      const desktopPicker = globalThis.__DSH_DIRECTORY_PICKER__;
+      if (typeof desktopPicker?.pick === "function") return desktopPicker.pick();
+      if (typeof uiWorkspace?.pickDirectory === "function") return uiWorkspace.pickDirectory();
+      const result = await remote?.directoryPicker?.pick?.();
+      if (!result?.ok) throw new Error(result?.error?.message ?? wt("pickFailed"));
+      return result.value ?? null;
+    }
+    ctx.slots.inject("contextMenu.icon", () => ctx.slots.register({
+      name: "contextMenu.icon",
+      key: `${name2}.workspace-editor.edit`
+    }, import_client6.IconEditOutlineRegular));
+    ctx.slots.inject("shell.overlay", () => ctx.slots.register({
+      name: "shell.overlay",
+      id: `${name2}-workspace-editor`,
+      order: 80
+    }, () => h13(WorkspaceEditorOverlay, {
+      t: wt,
+      requests,
+      metaStore,
+      workspaces,
+      pickDirectory
+    })));
+    ctx.effect(() => ctx.contextMenus.register({
+      id: `${name2}.workspace-editor`,
+      target: "workspace",
+      // The built-in Rename action uses order 100; Edit sits before it.
+      order: 80,
+      observe: () => [ctx.locale],
+      resolve: (target) => {
+        if (!target?.workspaceId) return [];
+        try {
+          const access = remoteAccess?.source?.("workspace", target.workspaceId, "workspace/rename");
+          if (access && access.getSnapshot?.() === false) return [];
+        } catch {
+        }
+        return [{
+          id: "edit-workspace",
+          label: wt("action"),
+          icon: { key: `${name2}.workspace-editor.edit` },
+          run: () => requests.open({
+            workspaceId: target.workspaceId,
+            path: target.path ?? "",
+            displayTitle: target.displayTitle ?? ""
+          })
+        }];
+      }
+    }), `${name2}: edit workspace menu`);
+  }
+
+  // src/appearance.js
+  var import_react19 = __toESM(__require("react"), 1);
+  var import_client7 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
 
   // ../../assets/icon.svg
   var icon_default2 = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="256" height="189" viewBox="0 0 256 189">%0A  <title>Better DSH</title>%0A  <defs>%0A    <path id="whale" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A    <clipPath id="cut"><use href="%23whale"/></clipPath>%0A%0A    <!-- A broad studio reflection rolls off the convex back into the darker flank. -->%0A    <radialGradient id="back" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"%0A        gradientTransform="matrix(273 129 -91.5 174 20 -17)">%0A      <stop stop-color="%2347535f"/>%0A      <stop offset=".153" stop-color="%2387939d"/>%0A      <stop offset=".273" stop-color="%23c6cdd0"/>%0A      <stop offset=".327" stop-color="%23f4f0e8"/>%0A      <stop offset=".367" stop-color="%23c9cdce"/>%0A      <stop offset=".397" stop-color="%2380909b"/>%0A      <stop offset=".413" stop-color="%233b4b58"/>%0A      <stop offset=".46" stop-color="%23202d3b"/>%0A      <stop offset=".553" stop-color="%235a6c7b"/>%0A      <stop offset=".627" stop-color="%23c3cdd1"/>%0A      <stop offset=".667" stop-color="%238999a4"/>%0A      <stop offset=".78" stop-color="%23516272"/>%0A      <stop offset=".85" stop-color="%23697a87"/>%0A      <stop offset="1" stop-color="%23aeb8be"/>%0A    </radialGradient>%0A    <radialGradient id="belly" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"%0A        gradientTransform="matrix(122 91 -54 73 89 93)">%0A      <stop offset=".48" stop-color="%2327343f"/>%0A      <stop offset=".68" stop-color="%233e4b58"/>%0A      <stop offset=".78" stop-color="%238a99a5"/>%0A      <stop offset=".83" stop-color="%23d6dde0"/>%0A      <stop offset=".87" stop-color="%23f1efea"/>%0A      <stop offset=".93" stop-color="%23a3adb2"/>%0A      <stop offset="1" stop-color="%23586674"/>%0A    </radialGradient>%0A    <linearGradient id="tail" gradientUnits="userSpaceOnUse" x1="181" y1="24" x2="233" y2="62">%0A      <stop stop-color="%23747f88"/>%0A      <stop offset=".25" stop-color="%23d6d9d9"/>%0A      <stop offset=".4" stop-color="%23f7f5ef"/>%0A      <stop offset=".6" stop-color="%23818d97"/>%0A      <stop offset=".77" stop-color="%2343515e"/>%0A      <stop offset="1" stop-color="%23778895"/>%0A    </linearGradient>%0A    <linearGradient id="fin" gradientUnits="userSpaceOnUse" x1="79" y1="46" x2="99" y2="3">%0A      <stop stop-color="%234c5864"/>%0A      <stop offset=".54" stop-color="%23909da6"/>%0A      <stop offset=".82" stop-color="%23d4d9da"/>%0A      <stop offset="1" stop-color="%23959ea4"/>%0A    </linearGradient>%0A    <linearGradient id="fluke" gradientUnits="userSpaceOnUse" x1="212" y1="29" x2="223" y2="75">%0A      <stop stop-color="%23b4bec4"/>%0A      <stop offset=".23" stop-color="%23dedfdd"/>%0A      <stop offset=".41" stop-color="%238c99a3"/>%0A      <stop offset=".62" stop-color="%2343515e"/>%0A      <stop offset="1" stop-color="%2325323e"/>%0A    </linearGradient>%0A    <linearGradient id="bevel" gradientUnits="userSpaceOnUse" x1="3" y1="80" x2="244" y2="104">%0A      <stop stop-color="%2335424d"/>%0A      <stop offset=".09" stop-color="%23a5b1b9"/>%0A      <stop offset=".23" stop-color="%23eff1ed"/>%0A      <stop offset=".41" stop-color="%2352606a"/>%0A      <stop offset=".54" stop-color="%23323e48"/>%0A      <stop offset=".74" stop-color="%23c1cbd2"/>%0A      <stop offset="1" stop-color="%234b5966"/>%0A    </linearGradient>%0A    <linearGradient id="glint" gradientUnits="userSpaceOnUse" x1="9" y1="0" x2="132" y2="35">%0A      <stop stop-color="%23fafaf5" stop-opacity="0"/>%0A      <stop offset=".3" stop-color="%23fafaf5" stop-opacity=".9"/>%0A      <stop offset=".64" stop-color="%23fafaf5" stop-opacity=".75"/>%0A      <stop offset="1" stop-color="%23fafaf5" stop-opacity="0"/>%0A    </linearGradient>%0A    <radialGradient id="neck-fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"%0A        gradientTransform="matrix(78 25 -32 103 221 22)">%0A      <stop offset=".57" stop-color="white"/>%0A      <stop offset="1" stop-color="black"/>%0A    </radialGradient>%0A    <mask id="neck"><rect x="130" width="126" height="145" fill="url(%23neck-fade)"/></mask>%0A    <linearGradient id="jaw-fade" gradientUnits="userSpaceOnUse" x1="10" y1="65" x2="16" y2="111">%0A      <stop stop-color="black"/>%0A      <stop offset="1" stop-color="white"/>%0A    </linearGradient>%0A    <mask id="jaw"><path fill="url(%23jaw-fade)" d="M-2 60h165v130H-2z"/></mask>%0A    <radialGradient id="breast" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"%0A        gradientTransform="matrix(46 24 -10 23 181 180)">%0A      <stop stop-color="%23526474"/>%0A      <stop offset=".45" stop-color="%238d9ba5"/>%0A      <stop offset=".63" stop-color="%23d4d8d7"/>%0A      <stop offset=".78" stop-color="%23e0e1dc" stop-opacity=".65"/>%0A      <stop offset="1" stop-color="%23ced3d4" stop-opacity="0"/>%0A    </radialGradient>%0A    <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">%0A      <feTurbulence type="fractalNoise" baseFrequency=".025 .69" numOctaves="2" seed="8"/>%0A      <feColorMatrix type="saturate" values="0"/>%0A    </filter>%0A    <filter id="tooling" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">%0A      <feGaussianBlur in="SourceAlpha" stdDeviation="2.1"/>%0A      <feSpecularLighting surfaceScale="5" specularConstant=".83" specularExponent="19" lighting-color="%23fffaf2">%0A        <feDistantLight azimuth="228" elevation="26"/>%0A      </feSpecularLighting>%0A      <feComposite in2="SourceAlpha" operator="in"/>%0A    </filter>%0A  </defs>%0A%0A  <!-- Skip subpixel texture and bevel lighting at menu sizes. -->%0A  <style>@media (max-width: 48px) { .surface-detail { display: none } }</style>%0A  <g clip-path="url(%23cut)">%0A    <rect width="256" height="189" fill="url(%23back)"/>%0A    <!-- The dorsal fin and the folded tail catch the light at different angles. -->%0A    <path fill="url(%23fin)" d="M73 9C100 12 116 21 135 33L150 3V0H73Z"/>%0A    <rect x="130" width="126" height="145" fill="url(%23tail)" mask="url(%23neck)"/>%0A    <path fill="url(%23fluke)" d="M208.5 35.5C211 46 205 57 198 66%0A        C217 57 234 52 260 22V4Z"/>%0A    <path fill="url(%23belly)" mask="url(%23jaw)" d="M-2 72C3 62 13 63 19 67%0A        C43 69 84 118 99 145Q129 170 158 167C144 188 122 194 92 195H-5Z"/>%0A    <path fill="url(%23breast)" d="M126 116H213V178H160Q137 157 126 139Z"/>%0A    <g class="surface-detail" opacity=".19" style="mix-blend-mode: soft-light">%0A      <rect x="-30" y="-30" width="320" height="250" transform="rotate(-13 128 94)" filter="url(%23grain)"/>%0A    </g>%0A    <!-- A narrow, polished cut follows the outside and the negative-space details. -->%0A    <use href="%23whale" fill="none" stroke="url(%23bevel)" stroke-width="3" stroke-linejoin="round"/>%0A    <use href="%23whale" fill="none" stroke="%2335414a" stroke-opacity=".7" stroke-width="1.1" stroke-linejoin="round"/>%0A    <use href="%23whale" class="surface-detail" filter="url(%23tooling)"/>%0A    <path fill="url(%23glint)" d="M5 65C13 30 41 11.5 74 12C95 12 113 18 128 27%0A        C111 18 94 14 74 14C42 13.5 16 31 5 65Z"/>%0A    <path fill="%23f6f7f4" opacity=".78" d="M21 65C48 59 77 72 98 96%0A        C73 73 47 63 21 65Z"/>%0A    <path fill="%23e9edef" opacity=".5" d="M206 55C218 47 237 42 252 20%0A        C241 41 224 49 206 55Z"/>%0A  </g>%0A</svg>%0A';
@@ -2470,7 +3482,7 @@ var client = (() => {
   var appearance_default = ".sbc-appearance {\n  /* Cancel the host's heading inset so these rows align with native rows. */\n  margin: -6px -8px;\n}\n\n.sbc-appearance button {\n  display: flex;\n  align-items: center;\n  box-sizing: border-box;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: 0;\n  border-radius: var(--dsw-radius-md);\n  color: var(--dsw-alias-label-primary);\n  background: transparent;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  text-align: start;\n  cursor: pointer;\n}\n\n.sbc-appearance button span {\n  flex: 1 1 auto;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-appearance svg { flex: none; }\n.sbc-appearance svg:first-child { color: var(--dsw-alias-menu-icon); }\n.sbc-choices [aria-checked='false']::after {\n  content: '';\n  flex: 0 0 14px;\n}\n\n/* Only one back action on the stacked, narrow-screen page. */\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > :has([data-menu-back]),\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > [role='separator'] {\n  display: none;\n}\n\n.sbc-appearance button:is(:focus-visible, [aria-expanded='true']) {\n  outline: none;\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n@media (hover: hover) {\n  .sbc-appearance button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n\n.sbc-choices[popover] {\n  position: fixed;\n  inset: auto;\n  box-sizing: border-box;\n  margin: 0;\n  padding: 4px;\n  width: max-content;\n  min-width: min(163px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow: auto;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n}\n\n.sbc-font-download-error {\n  margin: 0;\n  font-size: 13px;\n  line-height: 20px;\n  color: var(--dsw-alias-state-error-primary);\n}\n.sbc-font-progress {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n.sbc-font-progress > [role='progressbar'] {\n  position: relative;\n  height: 4px;\n  width: 100%;\n  overflow: hidden;\n  border-radius: 999px;\n  corner-shape: round;\n  background: var(--dsw-alias-border-l3);\n}\n.sbc-font-progress-fill {\n  display: block;\n  height: 100%;\n  border-radius: 999px;\n  corner-shape: round;\n  background: var(--dsw-alias-state-business-primary);\n  transition: inline-size 0.2s ease-out;\n}\n.sbc-font-progress-text {\n  margin: 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 20px;\n  font-variant-numeric: tabular-nums;\n}\n@media (prefers-reduced-motion: reduce) {\n  .sbc-font-progress-fill { transition: none; }\n}\n";
 
   // src/appearance.js
-  var h12 = import_react14.default.createElement;
+  var h14 = import_react19.default.createElement;
   var PROJECT_URL = "https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based";
   var icons = {
     appearance: "M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1v12a6 6 0 0 1 0-12Z",
@@ -2486,7 +3498,7 @@ var client = (() => {
   };
   function icon(name2) {
     const filled = name2 === "appearance";
-    return h12("svg", {
+    return h14("svg", {
       width: 14,
       height: 14,
       viewBox: "0 0 16 16",
@@ -2497,7 +3509,7 @@ var client = (() => {
       strokeWidth: name2 === "check" ? 1.6 : 1.2,
       strokeLinecap: "round",
       strokeLinejoin: "round"
-    }, h12("path", { d: icons[name2] }));
+    }, h14("path", { d: icons[name2] }));
   }
   function walk(event, rows) {
     if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -2521,14 +3533,14 @@ var client = (() => {
     const total = Math.max(0, Number(download.progress?.total) || 0);
     const percent = total > 0 ? Math.min(100, Math.round(received / total * 100)) : 0;
     const footer = failed ? [
-      h12(import_client3.Button, { key: "cancel", onClick: cancel }, t("fontDownloadCancel")),
-      h12(import_client3.Button, { key: "retry", variant: "primary", "data-modal-autofocus": "", onClick: onConfirm }, t("fontDownloadRetry"))
+      h14(import_client7.Button, { key: "cancel", onClick: cancel }, t("fontDownloadCancel")),
+      h14(import_client7.Button, { key: "retry", variant: "primary", "data-modal-autofocus": "", onClick: onConfirm }, t("fontDownloadRetry"))
     ] : busy ? void 0 : [
-      h12(import_client3.Button, { key: "cancel", onClick: cancel }, t("fontDownloadCancel")),
-      h12(import_client3.Button, { key: "confirm", variant: "primary", "data-modal-autofocus": "", onClick: onConfirm }, t("fontDownloadConfirm"))
+      h14(import_client7.Button, { key: "cancel", onClick: cancel }, t("fontDownloadCancel")),
+      h14(import_client7.Button, { key: "confirm", variant: "primary", "data-modal-autofocus": "", onClick: onConfirm }, t("fontDownloadConfirm"))
     ];
-    return h12(
-      import_client3.Modal,
+    return h14(
+      import_client7.Modal,
       {
         open: true,
         onClose: cancel,
@@ -2538,30 +3550,30 @@ var client = (() => {
         description: t("fontDownloadSize", { name: name2, size: FONT_DOWNLOAD_MB[download.id] ?? "" })
       },
       // The dialog can outlive the account menu whose submenu owns these styles.
-      h12("style", null, appearance_default + "\n" + font_preview_default),
-      busy && h12(
+      h14("style", null, appearance_default + "\n" + font_preview_default),
+      busy && h14(
         "div",
         { className: "sbc-font-progress" },
-        h12("p", { role: "status", className: "sbc-font-progress-text" }, `${t("fontDownloading")} ${percent}%`),
-        h12("div", {
+        h14("p", { role: "status", className: "sbc-font-progress-text" }, `${t("fontDownloading")} ${percent}%`),
+        h14("div", {
           role: "progressbar",
           "aria-label": t("fontDownloadTitle"),
           "aria-valuemin": 0,
           "aria-valuemax": 100,
           "aria-valuenow": percent,
           "aria-valuetext": `${percent}%`
-        }, h12("div", { className: "sbc-font-progress-fill", style: { inlineSize: `${percent}%` } }))
+        }, h14("div", { className: "sbc-font-progress-fill", style: { inlineSize: `${percent}%` } }))
       ),
-      failed && h12("p", { role: "alert", className: "sbc-font-download-error" }, t("fontDownloadFailed"))
+      failed && h14("p", { role: "alert", className: "sbc-font-download-error" }, t("fontDownloadFailed"))
     );
   }
   function AppearanceGroups({ groups }) {
-    const id = import_react14.default.useId();
-    const triggers = import_react14.default.useRef([]);
-    const panel = import_react14.default.useRef(null);
-    const restore5 = import_react14.default.useRef(null);
-    const hoverTimer = import_react14.default.useRef(null);
-    const [open, setOpen] = import_react14.default.useState(null);
+    const id = import_react19.default.useId();
+    const triggers = import_react19.default.useRef([]);
+    const panel = import_react19.default.useRef(null);
+    const restore5 = import_react19.default.useRef(null);
+    const hoverTimer = import_react19.default.useRef(null);
+    const [open, setOpen] = import_react19.default.useState(null);
     const group = groups[open?.index];
     function cancelHover() {
       clearTimeout(hoverTimer.current);
@@ -2582,7 +3594,7 @@ var client = (() => {
       restore5.current = open.index;
       setOpen(null);
     }
-    import_react14.default.useLayoutEffect(() => {
+    import_react19.default.useLayoutEffect(() => {
       if (!open) {
         if (restore5.current !== null) triggers.current[restore5.current]?.focus();
         restore5.current = null;
@@ -2641,11 +3653,11 @@ var client = (() => {
       event.preventDefault();
       event.stopPropagation();
     }
-    return h12(
+    return h14(
       "div",
       { className: "sbc-appearance" },
-      h12("style", null, appearance_default + "\n" + font_preview_default),
-      !open?.page && groups.map(({ id: key4, label }, index) => h12(
+      h14("style", null, appearance_default + "\n" + font_preview_default),
+      !open?.page && groups.map(({ id: key4, label }, index) => h14(
         "button",
         {
           key: key4,
@@ -2673,10 +3685,10 @@ var client = (() => {
           }
         },
         icon(key4 === "mode" ? "appearance" : key4 === "fontStyle" ? "font" : key4 === "textSize" ? "textSize" : "language"),
-        h12("span", null, label),
+        h14("span", null, label),
         icon("next")
       )),
-      group && h12(
+      group && h14(
         "div",
         {
           key: `${group.id}-${!!open.page}`,
@@ -2689,8 +3701,8 @@ var client = (() => {
           onKeyDown: navigate,
           onPointerEnter: cancelHover
         },
-        open.page && h12("button", { type: "button", role: "menuitem", onClick: back }, icon("back"), group.label),
-        group.choices.map((choice) => h12(
+        open.page && h14("button", { type: "button", role: "menuitem", onClick: back }, icon("back"), group.label),
+        group.choices.map((choice) => h14(
           "button",
           {
             key: choice.id,
@@ -2703,7 +3715,7 @@ var client = (() => {
             }
           },
           choice.icon && icon(choice.icon),
-          h12("span", { className: choice.preview ? `sbc-font-preview-${choice.preview}` : void 0 }, choice.label),
+          h14("span", { className: choice.preview ? `sbc-font-preview-${choice.preview}` : void 0 }, choice.label),
           choice.selected && icon("check")
         ))
       )
@@ -2713,17 +3725,17 @@ var client = (() => {
     const appearance = {
       id: "silicon.appearance",
       label: ctx.locale.bind("settings.theme")("appearance.title"),
-      icon: h12(import_client3.IconSlidersTwoOutlineRegular, { size: 14 }),
+      icon: h14(import_client7.IconSlidersTwoOutlineRegular, { size: 14 }),
       // Stock submenu entries are leaf buttons. Use its presentation container
       // to host both triggers and the next level without nesting buttons.
-      submenu: [{ type: "label", id: "groups", text: h12(AppearanceGroups, {
+      submenu: [{ type: "label", id: "groups", text: h14(AppearanceGroups, {
         groups: appearanceGroups(ctx, preference, t, fontStyle, selectFontStyle, fontSize)
       }) }]
     };
     const project = {
       id: "silicon.project",
       label: t("projectLabel"),
-      icon: h12("img", {
+      icon: h14("img", {
         src: icon_default2,
         width: 14,
         height: 14,
@@ -2748,13 +3760,13 @@ var client = (() => {
             const theme = props.useTheme((snapshot5) => snapshot5);
             const preference = theme.preference;
             const fontSize = theme.fontSizes?.text ?? 14;
-            const fontStyle = import_react14.default.useSyncExternalStore(
+            const fontStyle = import_react19.default.useSyncExternalStore(
               fontStylePreferences.subscribe,
               fontStylePreferences.getSnapshot
             );
-            const [download, setDownload] = import_react14.default.useState(null);
+            const [download, setDownload] = import_react19.default.useState(null);
             const root = useLauncher(props);
-            const withDialog = (content) => download ? h12(import_react14.default.Fragment, null, content, h12(FontDownloadDialog, {
+            const withDialog = (content) => download ? h14(import_react19.default.Fragment, null, content, h14(FontDownloadDialog, {
               download,
               t,
               onConfirm: confirmDownload,
@@ -2805,7 +3817,7 @@ var client = (() => {
             if (!menu) return withDialog(root);
             const extra = appearanceMenu(ctx, t, preference, fontStyle, chooseFontStyle, fontSize, menu.props);
             if (!extra) return withDialog(root);
-            return withDialog(import_react14.default.cloneElement(root, { children: children.map((child) => child === menu ? import_react14.default.cloneElement(menu, extra) : child) }));
+            return withDialog(import_react19.default.cloneElement(root, { children: children.map((child) => child === menu ? import_react19.default.cloneElement(menu, extra) : child) }));
           };
         }));
       } else if (!enabled && remove) {
@@ -2823,10 +3835,10 @@ var client = (() => {
   }
 
   // src/auto-review.js
-  var import_react16 = __toESM(__require("react"), 1);
+  var import_react21 = __toESM(__require("react"), 1);
 
   // src/permission-select.js
-  var import_react15 = __toESM(__require("react"), 1);
+  var import_react20 = __toESM(__require("react"), 1);
 
   // src/permission.css
   var permission_default = ".sbc-perm-root {\n  position: relative;\n  display: inline-flex;\n  min-width: 0;\n}\n\n.sbc-perm-trigger {\n  anchor-name: var(--sbc-perm-anchor);\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  min-width: 0;\n  max-width: 220px;\n  height: 28px;\n  padding: 0 4px 0 12px;\n  border: none;\n  border-radius: var(--dsw-radius-sm);\n  outline: none;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-family: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n@media (hover: hover) {\n  .sbc-perm-trigger:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-trigger:focus-visible {\n  box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n}\n\n.sbc-perm-trigger:disabled {\n  color: var(--dsw-alias-label-dimmed);\n  cursor: default;\n}\n\n.sbc-perm-trigger-icon {\n  display: inline-flex;\n  flex: 0 0 auto;\n}\n\n.sbc-perm-trigger-icon svg {\n  display: block;\n  width: 16px;\n  height: 16px;\n}\n\n.sbc-perm-trigger-label {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-perm-chevron {\n  display: inline-flex;\n  flex: 0 0 auto;\n  color: var(--dsw-alias-label-caption);\n  transition: transform 120ms ease;\n}\n\n.sbc-perm-chevron svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-chevron-open {\n  transform: rotate(180deg);\n}\n\n/* Match the composer permission chip: the narrow row keeps the icon and\n   chevron while the text label collapses. */\n@container (max-width: 460px) {\n  .sbc-perm-trigger-icon ~ .sbc-perm-trigger-label {\n    display: none;\n  }\n}\n\n.sbc-perm-menu {\n  --dsh-menu-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));\n  --dsh-menu-above-inset: max(12px, calc(anchor(top) + 4px));\n  --dsh-menu-row-height: 34px;\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--sbc-perm-anchor);\n  position-area: none;\n  top: var(--dsh-menu-window-top);\n  bottom: var(--dsh-menu-above-inset);\n  left: max(12px, anchor(left));\n  right: 12px;\n  align-self: end;\n  justify-self: start;\n  margin: 0;\n  z-index: 1100;\n  width: max-content;\n  height: fit-content;\n  min-width: min(144px, calc(100vw - 24px));\n  max-width: min(360px, calc(100vw - 24px));\n  max-height: calc(100vh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  display: flex;\n  flex-direction: column;\n  gap: 0;\n  padding: 4px;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-1));\n  box-shadow: var(--dsw-elevation-prominent);\n  backdrop-filter: var(--dsw-menu-backdrop-filter);\n  -webkit-backdrop-filter: var(--dsw-menu-backdrop-filter);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);\n  position-try-fallbacks: --sbc-perm-below, --sbc-perm-wide-above, --sbc-perm-wide-below, --sbc-perm-window, --sbc-perm-wide-window;\n}\n\n@position-try --sbc-perm-below {\n  top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));\n  bottom: 12px;\n  align-self: start;\n}\n\n@position-try --sbc-perm-wide-above {\n  top: var(--dsh-menu-window-top);\n  bottom: var(--dsh-menu-above-inset);\n  left: 12px;\n  right: 12px;\n  align-self: end;\n  justify-self: safe end;\n}\n\n@position-try --sbc-perm-wide-below {\n  top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));\n  bottom: 12px;\n  left: 12px;\n  right: 12px;\n  align-self: start;\n  justify-self: safe end;\n}\n\n@position-try --sbc-perm-window {\n  top: var(--dsh-menu-window-top);\n  bottom: 12px;\n  align-self: safe start;\n}\n\n@position-try --sbc-perm-wide-window {\n  top: var(--dsh-menu-window-top);\n  left: 12px;\n  right: 12px;\n  bottom: 12px;\n  align-self: safe start;\n  justify-self: safe end;\n}\n\n.sbc-perm-item {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  width: 100%;\n  min-height: var(--dsh-menu-row-height);\n  padding: 6px 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  cursor: pointer;\n  font-family: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  color: var(--dsw-alias-label-primary);\n  text-align: left;\n}\n\n@media (hover: hover) {\n  .sbc-perm-item:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-item:focus-visible {\n  background: var(--dsw-alias-interactive-bg-hover);\n  outline: none;\n}\n\n.sbc-perm-item:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n\n.sbc-perm-item-icon {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 14px;\n  height: 14px;\n  color: var(--dsw-alias-menu-icon);\n}\n\n.sbc-perm-item-icon svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-item-label {\n  flex: 1;\n  min-width: 0;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  overflow: hidden;\n}\n\n.sbc-perm-item-text {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-perm-badge {\n  flex: none;\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 8px;\n  line-height: 10px;\n  font-weight: 500;\n  letter-spacing: 0.2px;\n}\n\n.sbc-perm-check {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 14px;\n  height: 14px;\n  color: var(--dsw-alias-label-primary);\n  visibility: hidden;\n}\n\n.sbc-perm-check[data-checked] {\n  visibility: visible;\n}\n\n.sbc-perm-check svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n/* Risk confirmation modal copied from the Web UI's compact warning dialog\n   geometry and tokens; it stays local to this plugin and never targets the\n   settings page classes. */\n.sbc-perm-modal-root {\n  pointer-events: auto;\n  position: fixed;\n  inset: 0;\n  z-index: 1000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: max(24px, var(--dsh-frame-overlay-top, 24px)) 24px;\n}\n\n.sbc-perm-mask {\n  position: absolute;\n  inset: var(--dsh-frame-chrome-top, 0px) 0 0;\n  backdrop-filter: var(--dsw-mask-blur);\n  -webkit-backdrop-filter: var(--dsw-mask-blur);\n}\n\n.sbc-perm-mask::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  background: var(--dsw-alias-bg-mask-1);\n  animation: sbc-perm-modal-enter var(--ds-transition-duration) var(--ds-ease-in-out);\n}\n\n.sbc-perm-dialog {\n  box-sizing: border-box;\n  position: relative;\n  z-index: 1;\n  display: flex;\n  flex-direction: column;\n  gap: 20px;\n  width: min(440px, 100%);\n  max-height: 100%;\n  padding: 0 0 24px;\n  overflow: hidden;\n  border: 0;\n  border-radius: var(--dsw-radius-panel);\n  background: var(--dsw-alias-bg-layer-2);\n  box-shadow: var(--dsw-elevation-prominent);\n  color: var(--dsw-alias-label-primary);\n  animation: sbc-perm-modal-enter var(--ds-transition-duration) var(--ds-ease-in-out);\n}\n\n@supports (height: 100dvh) {\n  .sbc-perm-dialog {\n    max-height: calc(100dvh - 48px);\n  }\n}\n\n@keyframes sbc-perm-modal-enter {\n  from { opacity: 0; }\n  to { opacity: 1; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .sbc-perm-mask::after,\n  .sbc-perm-dialog {\n    animation: none;\n  }\n}\n\n.sbc-perm-dialog:focus {\n  outline: none;\n}\n\n.sbc-perm-dialog-content {\n  display: flex;\n  flex-direction: column;\n  width: 100%;\n  min-height: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n}\n\n.sbc-perm-dialog-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 22px 24px 12px;\n}\n\n.sbc-perm-dialog-title {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  margin: 0;\n  font-size: 16px;\n  line-height: 24px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-perm-dialog-warning {\n  flex: none;\n  margin-top: 3px;\n  color: var(--dsw-alias-state-warn-primary);\n}\n\n.sbc-perm-dialog-warning svg {\n  display: block;\n  width: 18px;\n  height: 18px;\n}\n\n.sbc-perm-dialog-close {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: none;\n  border-radius: var(--dsw-radius-sm);\n  background: transparent;\n  cursor: pointer;\n  color: var(--dsw-alias-label-secondary);\n}\n\n@media (hover: hover) {\n  .sbc-perm-dialog-close:hover {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-dialog-close svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-dialog-description {\n  margin: 0;\n  padding: 0 24px 12px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 14px;\n  line-height: 22px;\n  overflow-wrap: anywhere;\n}\n\n.sbc-perm-dialog-body {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  padding: 0 24px;\n}\n\n.sbc-perm-checkbox {\n  position: relative;\n  display: inline-flex;\n  align-items: flex-start;\n  gap: 6px;\n  margin-top: 16px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 14px;\n  font-weight: 400;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n.sbc-perm-checkbox input {\n  appearance: none;\n  box-sizing: border-box;\n  flex: 0 0 auto;\n  width: 14px;\n  height: 14px;\n  margin: 3px 0 0;\n  border: 0.5px solid var(--dsw-alias-border-l4);\n  border-radius: var(--dsw-radius-xs);\n  background: var(--dsw-alias-bg-layer-1);\n  cursor: inherit;\n}\n\n.sbc-perm-checkbox input:checked {\n  border-color: var(--dsw-alias-button-primary-fill);\n  background: var(--dsw-alias-button-primary-fill);\n}\n\n.sbc-perm-checkbox input:focus-visible {\n  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n\n.sbc-perm-checkbox-mark {\n  position: absolute;\n  top: 0;\n  left: 0;\n  display: flex;\n  width: 10px;\n  height: 10px;\n  margin: 5px 0 0 2px;\n  align-items: center;\n  justify-content: center;\n  visibility: hidden;\n  pointer-events: none;\n  color: var(--dsw-alias-label-primary-foreground);\n}\n\n.sbc-perm-checkbox input:checked + .sbc-perm-checkbox-mark {\n  visibility: visible;\n}\n\n.sbc-perm-checkbox-mark svg {\n  display: block;\n  width: 10px;\n  height: 10px;\n}\n\n.sbc-perm-checkbox:has(input:disabled) {\n  cursor: default;\n  opacity: 0.5;\n}\n\n.sbc-perm-dialog-footer {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  padding: 0 24px;\n}\n\n.sbc-perm-button {\n  box-sizing: border-box;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 4px;\n  height: 36px;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  cursor: pointer;\n  background: transparent;\n  font-family: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-perm-button:disabled {\n  cursor: not-allowed;\n  opacity: 0.4;\n}\n\n.sbc-perm-button-outline {\n  border: 0.5px solid transparent;\n  box-shadow: inset 0 0 0 var(--dsh-hairline-width, 0.5px) var(--dsh-button-outline-color, var(--dsw-alias-border-l3));\n}\n\n@media (hover: hover) {\n  .sbc-perm-button-outline:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-button-primary {\n  background: var(--dsw-alias-button-primary-fill);\n  color: var(--dsw-alias-label-primary-foreground);\n}\n\n@media (hover: hover) {\n  .sbc-perm-button-primary:hover:not(:disabled) {\n    background: var(--dsw-alias-button-primary-hover);\n  }\n}\n";
@@ -2848,7 +3860,7 @@ var client = (() => {
   }
 
   // src/permission-select.js
-  var h13 = import_react15.default.createElement;
+  var h15 = import_react20.default.createElement;
   var PRESET_LABEL_KEYS = /* @__PURE__ */ new Map([
     ["read-only", "preset.readOnly"],
     ["workspace-write", "preset.workspaceWrite"],
@@ -2882,7 +3894,7 @@ var client = (() => {
   function PermissionIcon({ value, size = 14, strokeWidth = 1 }) {
     const paths = ICON_PATHS[value];
     if (paths === void 0) return null;
-    return h13("svg", {
+    return h15("svg", {
       viewBox: "0 0 16 16",
       width: size,
       height: size,
@@ -2890,7 +3902,7 @@ var client = (() => {
       "aria-hidden": "true",
       strokeWidth,
       xmlns: "http://www.w3.org/2000/svg"
-    }, paths.map((path, index) => h13("path", {
+    }, paths.map((path, index) => h15("path", {
       key: index,
       vectorEffect: "non-scaling-stroke",
       stroke: "currentColor",
@@ -2898,10 +3910,10 @@ var client = (() => {
     })));
   }
   function ChevronIcon() {
-    return h13(
+    return h15(
       "svg",
       { viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" },
-      h13("path", {
+      h15("path", {
         d: "M4 6.25L8 10.25L12 6.25",
         stroke: "currentColor",
         strokeWidth: 1,
@@ -2912,10 +3924,10 @@ var client = (() => {
     );
   }
   function CheckIcon() {
-    return h13(
+    return h15(
       "svg",
       { viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" },
-      h13("path", {
+      h15("path", {
         d: "M3.5 8.5L6.5 11.25L12.5 4.75",
         stroke: "currentColor",
         strokeWidth: 1,
@@ -2926,10 +3938,10 @@ var client = (() => {
     );
   }
   function CloseIcon() {
-    return h13(
+    return h15(
       "svg",
       { viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" },
-      h13("path", {
+      h15("path", {
         d: "M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5",
         stroke: "currentColor",
         strokeWidth: 1,
@@ -2939,17 +3951,17 @@ var client = (() => {
     );
   }
   function WarningIcon() {
-    return h13(
+    return h15(
       "svg",
       { viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" },
-      h13("path", {
+      h15("path", {
         d: "M8 2.1L14.5 13.5H1.5L8 2.1Z",
         stroke: "currentColor",
         strokeWidth: 1,
         strokeLinejoin: "round",
         vectorEffect: "non-scaling-stroke"
       }),
-      h13("path", {
+      h15("path", {
         d: "M8 6V9.2M8 11.4V11.7",
         stroke: "currentColor",
         strokeWidth: 1,
@@ -2991,9 +4003,9 @@ var client = (() => {
     returnFocus,
     Portal
   }) {
-    const dialogRef = import_react15.default.useRef(null);
-    const descriptionId = import_react15.default.useId() + "-description";
-    import_react15.default.useEffect(() => {
+    const dialogRef = import_react20.default.useRef(null);
+    const descriptionId = import_react20.default.useId() + "-description";
+    import_react20.default.useEffect(() => {
       const previous = typeof document === "undefined" ? null : document.activeElement;
       const dialog = dialogRef.current;
       const initial = dialog?.querySelector?.("[data-sbc-perm-autofocus]") ?? dialog;
@@ -3030,14 +4042,14 @@ var client = (() => {
         }
       };
     }, [onCancel, returnFocus]);
-    return h13(
+    return h15(
       Portal,
       null,
-      h13(
+      h15(
         "div",
         { className: "sbc-perm-modal-root", role: "presentation" },
-        h13("div", { className: "sbc-perm-mask", "aria-hidden": "true", onClick: onCancel }),
-        h13(
+        h15("div", { className: "sbc-perm-mask", "aria-hidden": "true", onClick: onCancel }),
+        h15(
           "div",
           {
             ref: dialogRef,
@@ -3048,53 +4060,53 @@ var client = (() => {
             "aria-label": title,
             "aria-describedby": descriptionId
           },
-          h13(
+          h15(
             "div",
             { className: "sbc-perm-dialog-content" },
-            h13(
+            h15(
               "div",
               { className: "sbc-perm-dialog-header" },
-              h13(
+              h15(
                 "h2",
                 { className: "sbc-perm-dialog-title" },
-                h13("span", { className: "sbc-perm-dialog-warning" }, h13(WarningIcon)),
+                h15("span", { className: "sbc-perm-dialog-warning" }, h15(WarningIcon)),
                 title
               ),
-              h13("button", {
+              h15("button", {
                 type: "button",
                 className: "sbc-perm-dialog-close",
                 "aria-label": closeLabel,
                 onClick: onCancel
-              }, h13(CloseIcon))
+              }, h15(CloseIcon))
             ),
-            h13("p", { id: descriptionId, className: "sbc-perm-dialog-description" }, description),
-            h13(
+            h15("p", { id: descriptionId, className: "sbc-perm-dialog-description" }, description),
+            h15(
               "div",
               { className: "sbc-perm-dialog-body" },
-              h13(
+              h15(
                 "label",
                 { className: "sbc-perm-checkbox" },
-                h13("input", {
+                h15("input", {
                   type: "checkbox",
                   checked: acknowledged,
                   disabled,
                   "data-sbc-perm-autofocus": "",
                   onChange: (event) => onAcknowledgedChange(event.currentTarget.checked)
                 }),
-                h13("span", { className: "sbc-perm-checkbox-mark", "aria-hidden": "true" }, h13(CheckIcon)),
-                h13("span", null, acknowledgeLabel)
+                h15("span", { className: "sbc-perm-checkbox-mark", "aria-hidden": "true" }, h15(CheckIcon)),
+                h15("span", null, acknowledgeLabel)
               )
             )
           ),
-          h13(
+          h15(
             "div",
             { className: "sbc-perm-dialog-footer" },
-            h13("button", {
+            h15("button", {
               type: "button",
               className: "sbc-perm-button sbc-perm-button-outline",
               onClick: onCancel
             }, cancelLabel),
-            h13("button", {
+            h15("button", {
               type: "button",
               className: "sbc-perm-button sbc-perm-button-primary",
               disabled: disabled || !acknowledged,
@@ -3115,30 +4127,30 @@ var client = (() => {
   }) {
     const selection = useProjection("permissions");
     const catalog = usePermissionCatalog((state) => state.value);
-    const preferences = import_react15.default.useSyncExternalStore(
+    const preferences = import_react20.default.useSyncExternalStore(
       autoReviewPreferences.subscribe,
       autoReviewPreferences.getSnapshot
     );
     const skipAutoReviewConfirmation = preferences.skipAutoReviewConfirmation;
     const Portal = useDocumentPortal();
-    const id = import_react15.default.useId();
+    const id = import_react20.default.useId();
     const menuId = id + "-menu";
     const anchorName = "--sbc-perm-" + String(id).replace(/[^a-zA-Z0-9_-]/g, "-");
-    const itemRefs = import_react15.default.useRef([]);
-    const triggerRef = import_react15.default.useRef(null);
-    const rootRef = import_react15.default.useRef(null);
-    const menuRef = import_react15.default.useRef(null);
-    const [pick, setPick] = import_react15.default.useState(null);
-    const [open, setOpen] = import_react15.default.useState(false);
-    const [confirmation, setConfirmation] = import_react15.default.useState(null);
-    const [acknowledged, setAcknowledged] = import_react15.default.useState(false);
-    import_react15.default.useEffect(() => {
+    const itemRefs = import_react20.default.useRef([]);
+    const triggerRef = import_react20.default.useRef(null);
+    const rootRef = import_react20.default.useRef(null);
+    const menuRef = import_react20.default.useRef(null);
+    const [pick, setPick] = import_react20.default.useState(null);
+    const [open, setOpen] = import_react20.default.useState(false);
+    const [confirmation, setConfirmation] = import_react20.default.useState(null);
+    const [acknowledged, setAcknowledged] = import_react20.default.useState(false);
+    import_react20.default.useEffect(() => {
       if (!locked && selection !== void 0 && catalog !== null && (confirmation === null || catalog.options.some((option) => option.value === confirmation))) return;
       setOpen(false);
       setAcknowledged(false);
       setConfirmation(null);
     }, [catalog, confirmation, locked, selection]);
-    import_react15.default.useEffect(() => {
+    import_react20.default.useEffect(() => {
       if (!open) return void 0;
       const onPointerDown = (event) => {
         const target = event.target;
@@ -3164,30 +4176,30 @@ var client = (() => {
         window.removeEventListener("blur", onWindowBlur);
       };
     }, [open]);
-    import_react15.default.useEffect(() => {
+    import_react20.default.useEffect(() => {
       if (!open) return;
       const items2 = itemRefs.current.filter(Boolean);
       if (items2.length === 0) return;
       const index = catalog?.options.findIndex((option) => option.value === (pick !== null && catalog.options.some((item) => item.value === pick) ? pick : selection?.currentValue)) ?? -1;
       items2[index >= 0 ? index : 0]?.focus?.();
     }, [open]);
-    const submit = import_react15.default.useCallback((preset) => {
+    const submit = import_react20.default.useCallback((preset) => {
       setPick(preset);
       void select(preset).catch(() => false).then(() => {
         setPick(null);
       });
     }, [select]);
-    const closeConfirmation = import_react15.default.useCallback(() => {
+    const closeConfirmation = import_react20.default.useCallback(() => {
       setAcknowledged(false);
       setConfirmation(null);
     }, []);
-    const returnFocus = import_react15.default.useCallback(() => {
+    const returnFocus = import_react20.default.useCallback(() => {
       triggerRef.current?.focus?.();
     }, []);
-    const closeMenu = import_react15.default.useCallback(() => {
+    const closeMenu = import_react20.default.useCallback(() => {
       setOpen(false);
     }, []);
-    const choose = import_react15.default.useCallback((preset) => {
+    const choose = import_react20.default.useCallback((preset) => {
       if (selection === void 0) return;
       setOpen(false);
       triggerRef.current?.focus?.();
@@ -3200,7 +4212,7 @@ var client = (() => {
       submit(preset);
     }, [selection, skipAutoReviewConfirmation, submit]);
     const confirmationPreset = confirmation === AUTO_REVIEW_PRESET ? AUTO_REVIEW_PRESET : FULL_ACCESS_PRESET;
-    const confirmSelection = import_react15.default.useCallback(() => {
+    const confirmSelection = import_react20.default.useCallback(() => {
       closeConfirmation();
       submit(confirmationPreset);
     }, [closeConfirmation, confirmationPreset, submit]);
@@ -3234,11 +4246,11 @@ var client = (() => {
       items2[next]?.focus?.();
     };
     const items = catalog.options.map((option, index) => {
-      const icon2 = h13(PermissionIcon, { value: option.value });
+      const icon2 = h15(PermissionIcon, { value: option.value });
       const label = permissionLabel(option.value, option.name, t);
       const badge = option.value === AUTO_REVIEW_PRESET ? t("auto.badge") : void 0;
       const checked = option.value === currentValue;
-      return h13(
+      return h15(
         "button",
         {
           key: option.value,
@@ -3254,21 +4266,21 @@ var client = (() => {
             choose(option.value);
           }
         },
-        h13("span", { className: "sbc-perm-item-icon", "aria-hidden": "true" }, icon2),
-        h13(
+        h15("span", { className: "sbc-perm-item-icon", "aria-hidden": "true" }, icon2),
+        h15(
           "span",
           { className: "sbc-perm-item-label" },
-          h13("span", { className: "sbc-perm-item-text" }, label),
-          badge === void 0 ? null : h13("span", { className: "sbc-perm-badge" }, badge)
+          h15("span", { className: "sbc-perm-item-text" }, label),
+          badge === void 0 ? null : h15("span", { className: "sbc-perm-badge" }, badge)
         ),
-        h13("span", {
+        h15("span", {
           className: "sbc-perm-check",
           "aria-hidden": "true",
           "data-checked": checked ? "" : void 0
-        }, h13(CheckIcon))
+        }, h15(CheckIcon))
       );
     });
-    const trigger = h13(
+    const trigger = h15(
       "button",
       {
         ref: triggerRef,
@@ -3290,21 +4302,21 @@ var client = (() => {
           setOpen(true);
         }
       },
-      h13(
+      h15(
         "span",
         { className: "sbc-perm-trigger-icon", "aria-hidden": "true" },
-        h13(PermissionIcon, { value: currentValue, size: 16, strokeWidth: 1.3 })
+        h15(PermissionIcon, { value: currentValue, size: 16, strokeWidth: 1.3 })
       ),
-      h13("span", { className: "sbc-perm-trigger-label" }, currentLabel),
-      h13("span", {
+      h15("span", { className: "sbc-perm-trigger-label" }, currentLabel),
+      h15("span", {
         className: "sbc-perm-chevron" + (open ? " sbc-perm-chevron-open" : ""),
         "aria-hidden": "true"
-      }, h13(ChevronIcon))
+      }, h15(ChevronIcon))
     );
-    const menu = open && h13(
+    const menu = open && h15(
       Portal,
       null,
-      h13("div", {
+      h15("div", {
         ref: menuRef,
         id: menuId,
         className: "sbc-perm-menu",
@@ -3324,16 +4336,16 @@ var client = (() => {
     const confirmationDescription = confirmationAuto ? t("auto.confirm.description") : t("confirm.description");
     const confirmationAcknowledge = confirmationAuto ? t("auto.confirm.acknowledge") : t("confirm.acknowledge");
     const confirmationEnable = confirmationAuto ? t("auto.confirm.enable") : t("confirm.enable");
-    return h13(
-      import_react15.default.Fragment,
+    return h15(
+      import_react20.default.Fragment,
       null,
-      h13("style", null, permission_default),
-      h13(
+      h15("style", null, permission_default),
+      h15(
         "div",
         { ref: rootRef, className: "sbc-perm-root" },
         trigger,
         menu,
-        confirmation !== null && h13(RiskConfirmation, {
+        confirmation !== null && h15(RiskConfirmation, {
           title: confirmationTitle,
           description: confirmationDescription,
           acknowledgeLabel: confirmationAcknowledge,
@@ -3448,11 +4460,11 @@ var client = (() => {
     return true;
   }
   function AutoReviewConfirmation({ popup }) {
-    const preferences = import_react16.default.useSyncExternalStore(
+    const preferences = import_react21.default.useSyncExternalStore(
       autoReviewPreferences.subscribe,
       autoReviewPreferences.getSnapshot
     );
-    import_react16.default.useEffect(() => {
+    import_react21.default.useEffect(() => {
       if (popup === null || !preferences.skipAutoReviewConfirmation) return void 0;
       const adopt = () => {
         advanceAutoReviewConfirmation(popup);
@@ -3508,9 +4520,16 @@ var client = (() => {
 
   // src/main.js
   var name = "settings-silicon-based";
-  var h14 = import_react17.default.createElement;
+  var h16 = import_react22.default.createElement;
+  function prefixed(dictionary, prefix) {
+    return Object.fromEntries(Object.entries(dictionary).map(([key4, value]) => [`${prefix}.${key4}`, value]));
+  }
+  var settingsDictionaries = {
+    zh: { ...dictionaries.zh, ...prefixed(dictionaries2.zh, "workspaceEditor") },
+    en: { ...dictionaries.en, ...prefixed(dictionaries2.en, "workspaceEditor") }
+  };
   function SettingsIcon({ size }) {
-    return h14("img", {
+    return h16("img", {
       src: icon_default,
       width: size,
       height: size,
@@ -3521,13 +4540,13 @@ var client = (() => {
   }
   function SettingsMain({ tabs, sections, modelCatalog, ...props }) {
     const inset = props.useMobile() ? 20 : "max(clamp(24px, 4vw, 48px), (100% - 960px) / 2)";
-    return h14(
+    return h16(
       "div",
       { className: "sbc-main" },
-      h14(
+      h16(
         "div",
         { className: "sbc-main-body", style: { paddingInline: inset } },
-        h14(SettingsPage, {
+        h16(SettingsPage, {
           tabs,
           sections,
           modelCatalog,
@@ -3544,8 +4563,11 @@ var client = (() => {
     name,
     inject: ["slots", "locale"],
     apply(ctx) {
-      ctx.effect(() => ctx.locale.register(name, dictionaries), `${name}: dictionaries`);
+      ctx.effect(() => ctx.locale.register(name, settingsDictionaries), `${name}: dictionaries`);
       const t = ctx.locale.bind(name);
+      ctx.inject(["slots", "locale", "contextMenus", "workspaces", "remote", "uiWorkspace"], (child) => {
+        installWorkspaceEditor(child, { name, t });
+      });
       ctx.inject(["theme"], (child) => child.effect(() => installAppearance(child, t)));
       const tabs = createPanelRegistry();
       const sections = createPanelRegistry();
@@ -3568,7 +4590,7 @@ var client = (() => {
         order: 30,
         label: () => t("title"),
         locale: name
-      }, (props) => h14(SettingsPage, {
+      }, (props) => h16(SettingsPage, {
         tabs,
         sections,
         t: props.t,
@@ -3582,7 +4604,7 @@ var client = (() => {
         name: "main",
         key: name,
         locale: name
-      }, (props) => h14(SettingsMain, { tabs, sections, modelCatalog, ...props })));
+      }, (props) => h16(SettingsMain, { tabs, sections, modelCatalog, ...props })));
       ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({
         name: "sidebar.panellist",
         id: name,

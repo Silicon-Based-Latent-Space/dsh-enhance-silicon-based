@@ -28,7 +28,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 | <img src="./packages/wake-lock-silicon-based/icon.svg" width="20" height="20" alt="" /> [\[Silicon-based\] Keep awake](./packages/wake-lock-silicon-based/) | Keep the computer or display awake when needed. |
 | <img src="./packages/composer-predict-silicon-based/icon.svg" width="20" height="20" alt="" /> [Composer Predict](./packages/composer-predict-silicon-based/) | Preview a suggested follow-up in the empty composer after a reply. Press `Tab` to edit it. |
 | <img src="./packages/composer-effects-silicon-based/icon.svg" width="20" height="20" alt="" /> [Atmosphere](./packages/composer-effects-silicon-based/) | Add animated snow, frost and other effects to the composer. |
-| <img src="./packages/settings-silicon-based/icon.svg" width="20" height="20" alt="" /> [DSH Silicon-based settings](./packages/settings-silicon-based/) | Manage settings for supported plugins in one place; open it from Settings or the **DSH Silicon-based settings** entry in the main sidebar. |
+| <img src="./packages/settings-silicon-based/icon.svg" width="20" height="20" alt="" /> [DSH Silicon-based settings](./packages/settings-silicon-based/) | Manage settings for supported plugins in one place; open it from Settings or the **DSH Silicon-based settings** entry in the main sidebar. The workspace row's **Edit workspace** action is also provided by this plugin. |
 | <img src="./packages/delete-session-silicon-based/icon.svg" width="20" height="20" alt="" /> [Delete session](./packages/delete-session-silicon-based/) | Permanently delete local session logs. **This cannot be undone.** |
 | <img src="./packages/notifications-silicon-based/icon.svg" width="20" height="20" alt="" /> [System notifications](./packages/notifications-silicon-based/) | Notify when an agent needs input, completes a task or fails, with configurable switches and sound. |
 
@@ -74,6 +74,10 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 | :---: |
 | <img src="./assets/seasonal-atmosphere.png" alt="Pale blue snow falls above the new session composer, with a snowdrift along the top and frost in the upper right and both lower corners" width="900" /> |
 
+| Workspace editor (DSH Silicon-based settings) · Dark | Workspace editor (DSH Silicon-based settings) · Light |
+| :---: | :---: |
+| <img src="./assets/workspace-editor-dark.png" alt="The workspace editor in a dark theme: the selected folder icon takes the chosen red, with source folders, workspace name, fifteen workspace icons and fifteen workspace colors, and Cancel and Save actions" width="450" /> | <img src="./assets/workspace-editor-light.png" alt="The same workspace editor in a light theme" width="450" /> |
+
 ## Compatibility
 
 - Rewind requires exactly DSH `0.3.0-rc.4` and relies on its internal session lifecycle. It blocks conversation deletion if the writer or session state cannot be verified.
@@ -116,7 +120,7 @@ The plugins add no third-party service, account or telemetry. One line per plugi
 - **Keep awake**: blocks idle sleep or display sleep locally with macOS `caffeinate`. macOS only.
 - **Composer Predict**: each prediction sends recent user and assistant text in one extra model call. It follows the session model unless you choose another model and how many recent messages to use as context under **DSH Silicon-based settings → General → Composer Predict**. Failed predictions are skipped and suggestions are never sent automatically. The collection takes over when standalone 0.2.0 is also enabled. Disable older standalone versions first.
 - **Atmosphere**: local animation only, no network.
-- **DSH Silicon-based settings**: plugin preferences live under `~/.dsh/silicon-based/settings-silicon-based/` with `localStorage` as a cache; **Turn off the Auto review confirmation dialog** is off by default.
+- **DSH Silicon-based settings**: plugin preferences live under `~/.dsh/silicon-based/settings-silicon-based/` with `localStorage` as a cache; **Turn off the Auto review confirmation dialog** is off by default. Workspace editor icons, colors and extra source folders live in the same unified store (`config-workspace-editor.json`), keyed by workspace id; extra source folders are metadata only today and do not change a session's working directory.
 - **System notifications**: reads DSH events and the window focus state locally, then raises notifications through system commands; the body only carries the session title, tool, question or error summary, never the agent's reply text, and is not written to the log, sent to the model, or sent over the network.
 
 ## Project structure

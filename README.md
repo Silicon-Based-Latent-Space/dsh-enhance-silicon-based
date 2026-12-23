@@ -28,7 +28,7 @@
 | <img src="./packages/wake-lock-silicon-based/icon.svg" width="20" height="20" alt="" /> [\[硅基\]保持唤醒](./packages/wake-lock-silicon-based/) | 按需防止电脑或屏幕休眠。 |
 | <img src="./packages/composer-predict-silicon-based/icon.svg" width="20" height="20" alt="" /> [输入预测](./packages/composer-predict-silicon-based/) | 助手回复后，在空输入框预览下一条消息。按 `Tab` 填入可编辑草稿。 |
 | <img src="./packages/composer-effects-silicon-based/icon.svg" width="20" height="20" alt="" /> [氛围](./packages/composer-effects-silicon-based/) | 为输入框添加落雪、冰霜等动效。 |
-| <img src="./packages/settings-silicon-based/icon.svg" width="20" height="20" alt="" /> [DSH 硅基配置](./packages/settings-silicon-based/) | 在一个页面管理各插件的设置；可从设置对话框或主界面侧栏「DSH 硅基配置」打开。 |
+| <img src="./packages/settings-silicon-based/icon.svg" width="20" height="20" alt="" /> [DSH 硅基配置](./packages/settings-silicon-based/) | 在一个页面管理各插件的设置；可从设置对话框或主界面侧栏「DSH 硅基配置」打开。工作区行菜单中的「编辑工作区」也由该插件提供。 |
 | <img src="./packages/delete-session-silicon-based/icon.svg" width="20" height="20" alt="" /> [删除会话](./packages/delete-session-silicon-based/) | 永久删除本地会话记录，**无法撤销**。 |
 | <img src="./packages/notifications-silicon-based/icon.svg" width="20" height="20" alt="" /> [系统通知](./packages/notifications-silicon-based/) | 智能体需要输入、任务完成或出错时发送系统通知，可配置开关与提示音。 |
 
@@ -74,6 +74,10 @@
 | :---: |
 | <img src="./assets/seasonal-atmosphere.png" alt="新会话界面中，淡蓝色雪花飘落在输入框上方，顶边积起雪脊，右上角和底部两角结出霜花" width="900" /> |
 
+| 工作区编辑（DSH 硅基配置）· 深色 | 工作区编辑（DSH 硅基配置）· 浅色 |
+| :---: | :---: |
+| <img src="./assets/workspace-editor-dark.png" alt="深色主题的工作区编辑对话框：选中的文件夹图标显示为所选红色，包含源文件夹、工作区名称、十五个工作区图标和十五个工作区颜色，底部为取消和保存" width="450" /> | <img src="./assets/workspace-editor-light.png" alt="浅色主题的工作区编辑对话框，布局与深色一致" width="450" /> |
+
 ## 兼容性
 
 - 回溯仅适配 DSH `0.3.0-rc.4`，依赖该版本内部的会话释放机制。无法确认写锁或会话状态时会阻止回溯对话。
@@ -116,7 +120,7 @@
 - **保持唤醒**：只在本机用 macOS `caffeinate` 阻止空闲休眠或关闭屏幕，仅 macOS 可用。
 - **输入预测**：每次预测额外调用一次模型，发送近期用户和助手的对话文本。默认跟随会话，可在「DSH 硅基配置 → 通用 → 输入预测」单独指定模型和作为上下文的最近对话条数。调用失败时跳过预测，建议不会自动发送。与独立版 0.2.0 同时启用时由合集版接管，旧版请先停用。
 - **氛围**：只做本地动效，不联网。
-- **DSH 硅基配置**：各插件偏好统一存到 `~/.dsh/silicon-based/settings-silicon-based/`，`localStorage` 仅作缓存；「关闭自动审查确认弹窗」默认关闭。
+- **DSH 硅基配置**：各插件偏好统一存到 `~/.dsh/silicon-based/settings-silicon-based/`，`localStorage` 仅作缓存；「关闭自动审查确认弹窗」默认关闭。工作区编辑的图标、颜色和附加源文件夹也写入同一统一存储的 `config-workspace-editor.json`，按工作区 id 关联；附加源文件夹目前仅作记录，不改变会话工作目录。
 - **系统通知**：只在本机读取 DSH 事件和窗口聚焦状态，并调用系统命令发出通知；正文只含会话标题、工具、问题或错误摘要，不包含智能体的具体回复，不写入日志、不发给模型、不联网。
 
 ## 项目结构
