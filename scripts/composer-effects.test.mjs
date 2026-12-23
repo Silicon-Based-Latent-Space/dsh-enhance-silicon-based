@@ -94,7 +94,7 @@ function fixture(initial, form = { getSnapshot: () => ({ status: 'ready', value:
             assert.equal(panel.id, 'composer-effects-silicon-based')
             assert.equal(panel.form, form)
             assert.deepEqual(Array.from(panel.switches, item => item.label()), ['节日氛围'])
-            assert.match(panel.switches[0].hint(), /12 月 20–26 日/)
+            assert.equal(panel.switches[0].hint(), '节日出现的彩蛋氛围。')
             return () => { registration = undefined }
           } },
         })
@@ -292,7 +292,8 @@ test('节日氛围不在手动选项里，只在本地 12 月 20–26 日自动�
   assert.equal(f.overlay().props['data-sce-effect'], 'christmas', '20 日零点开始')
   assert.ok(f.sky())
   assert.equal(f.settings().value, 'rain')
-  assert.match(f.hint(), /节日氛围正在显示/)
+  assert.match(f.hint(), /节日彩蛋氛围正在显示/)
+  assert.match(f.hint(), /活动结束后恢复/)
   clock.set(new Date(2026, 11, 26, 23, 59, 59, 999))
   assert.equal(f.overlay().props['data-sce-effect'], 'christmas', '26 日包含在时段内')
   clock.set(new Date(2026, 11, 27))
