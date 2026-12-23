@@ -9,7 +9,7 @@
 
 **English** · [简体中文](./README.md)
 
-![Version](https://img.shields.io/badge/version-1.11.1-4c6ef5?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.11.2-4c6ef5?style=flat-square)
 ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.4-5f3dc4?style=flat-square)
 
 </div>

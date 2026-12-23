@@ -1,6 +1,6 @@
 {
   "name": "wake-lock-silicon-based",
-  "version": "1.11.1",
+  "version": "1.11.2",
   "description": "按需防止电脑或屏幕休眠。",
   "license": "MIT",
   "repository": {

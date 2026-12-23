@@ -1,6 +1,6 @@
 {
   "name": "rewind-silicon-based",
-  "version": "1.11.1",
+  "version": "1.11.2",
   "description": "[硅基]回溯，从指定消息回溯对话，可同时恢复文件。",
   "license": "MIT",
   "repository": {

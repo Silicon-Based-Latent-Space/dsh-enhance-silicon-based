@@ -1,6 +1,6 @@
 {
   "name": "prompt-optimizer-silicon-based",
-  "version": "1.11.1",
+  "version": "1.11.2",
   "description": "[硅基]提示词优化，在发送按钮左侧显示提示词优化入口。",
   "license": "MIT",
   "repository": {
