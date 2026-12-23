@@ -8,7 +8,7 @@
 .sce-sky {
   --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
   --sce-flake: light-dark(
-    color-mix(in srgb, var(--sce-blue) 36%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--sce-blue) 24%, var(--dsw-alias-bg-base)),
     color-mix(in srgb, var(--dsw-alias-label-primary) 82%, var(--dsw-alias-bg-base))
   );
   --sce-gold: light-dark(
@@ -229,7 +229,7 @@
   position: absolute;
   right: 0;
   bottom: 8px;
-  width: 76px;
+  width: 68px;
   height: auto;
   transform-origin: 50% 60%;
   animation: sce-xmas-santa-gallop .9s ease-in-out infinite alternate;
