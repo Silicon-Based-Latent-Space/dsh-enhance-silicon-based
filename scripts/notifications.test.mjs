@@ -172,7 +172,7 @@ test('3. 三个平台的系统通知命令构造与文本转义', () => {
 
   const macSound = buildSiliconSoundCommand('darwin')
   assert.equal(macSound.command, '/usr/bin/afplay')
-  assert.ok(macSound.args[0].endsWith('/assets/silicon-based.wav'))
+  assert.ok(macSound.args[0].endsWith(join('assets', 'silicon-based.wav')))
   assert.ok(existsSync(macSound.args[0]))
   assert.equal(buildSiliconSoundCommand('linux').command, 'paplay')
 

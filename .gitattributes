@@ -1,3 +1,4 @@
 *.svg text eol=lf
 packages/*/src/**/*.css text eol=lf
 packages/*/client.js text eol=lf linguist-generated=true
+packages/*/generated/** text eol=lf
