@@ -1,6 +1,6 @@
 {
   "name": "dsh-enhance-silicon-based",
-  "version": "1.11.2",
+  "version": "1.12.0",
   "private": true,
   "description": "更好的 DSH - 硅基，提供可独立安装和启停的 DeepSeek Harness 界面增强插件。",
   "license": "MIT",

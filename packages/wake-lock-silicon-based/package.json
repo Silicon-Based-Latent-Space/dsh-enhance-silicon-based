@@ -1,6 +1,6 @@
 {
   "name": "wake-lock-silicon-based",
-  "version": "1.11.2",
+  "version": "1.12.0",
   "description": "按需防止电脑或屏幕休眠。",
   "license": "MIT",
   "repository": {
@@ -17,11 +17,30 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "host/*.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg"],
-  "keywords": ["dsh", "dsh-plugin", "dsh-bundle", "deepseek-harness", "silicon-based", "wake-lock", "caffeine"],
-  "engines": { "dsh": "^0.3.0-rc.4" },
+  "files": [
+    "index.js",
+    "host/*.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "deepseek-harness",
+    "silicon-based",
+    "wake-lock",
+    "caffeine"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true,

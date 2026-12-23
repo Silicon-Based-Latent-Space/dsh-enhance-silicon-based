@@ -9,7 +9,7 @@
 
 **English** · [简体中文](./README.md)
 
-![Version](https://img.shields.io/badge/version-1.11.2-4c6ef5?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.12.0-4c6ef5?style=flat-square)
 ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.4-5f3dc4?style=flat-square)
 
 </div>
@@ -70,13 +70,9 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 | :---: | :---: |
 | <img src="./assets/model-picker.png" alt="Model picker" width="400" /> | <img src="./assets/delete-session.png" alt="Delete session" width="180" /> |
 
-| Ambient effects · Snow & frost |
+| Workspace editor (DSH Silicon-based settings) |
 | :---: |
-| <img src="./assets/seasonal-atmosphere.png" alt="Pale blue snow falls above the new session composer, with a snowdrift along the top and frost in the upper right and both lower corners" width="900" /> |
-
-| Workspace editor (DSH Silicon-based settings) · Dark | Workspace editor (DSH Silicon-based settings) · Light |
-| :---: | :---: |
-| <img src="./assets/workspace-editor-dark.png" alt="The workspace editor in a dark theme: the selected folder icon takes the chosen red, with source folders, workspace name, fifteen workspace icons and fifteen workspace colors, and Cancel and Save actions" width="450" /> | <img src="./assets/workspace-editor-light.png" alt="The same workspace editor in a light theme" width="450" /> |
+| <img src="./assets/workspace-editor.png" alt="The workspace editor in a light theme, with source folders, workspace name, fifteen workspace icons, fifteen workspace colors, and Cancel and Save actions" width="650" /> |
 
 ## Compatibility
 

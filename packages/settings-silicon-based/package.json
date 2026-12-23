@@ -1,6 +1,6 @@
 {
   "name": "settings-silicon-based",
-  "version": "1.11.2",
+  "version": "1.12.0",
   "description": "DSH 硅基配置，集中管理已接入插件的设置，并提供工作区编辑。",
   "license": "MIT",
   "repository": {
@@ -17,12 +17,33 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "host/*.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "assets/*.txt"],
-  "keywords": ["dsh", "dsh-plugin", "dsh-bundle", "deepseek-harness", "silicon-based", "settings"],
-  "engines": { "dsh": "^0.3.0-rc.3" },
-  "dependencies": { "@deepseek-ai/schemastery": "3.20.1" },
+  "files": [
+    "index.js",
+    "host/*.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "assets/*.txt"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "deepseek-harness",
+    "silicon-based",
+    "settings"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.3"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "3.20.1"
+  },
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true,

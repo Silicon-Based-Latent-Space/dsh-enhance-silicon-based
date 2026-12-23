@@ -1,6 +1,6 @@
 {
   "name": "prompt-optimizer-silicon-based",
-  "version": "1.11.2",
+  "version": "1.12.0",
   "description": "[硅基]提示词优化，在发送按钮左侧显示提示词优化入口。",
   "license": "MIT",
   "repository": {
@@ -17,11 +17,29 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "host/*.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg"],
-  "keywords": ["dsh", "dsh-plugin", "dsh-bundle", "deepseek-harness", "silicon-based", "prompt-optimizer"],
-  "engines": { "dsh": "^0.3.0-rc.4" },
+  "files": [
+    "index.js",
+    "host/*.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "deepseek-harness",
+    "silicon-based",
+    "prompt-optimizer"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true,

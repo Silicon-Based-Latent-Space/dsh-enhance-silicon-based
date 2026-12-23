@@ -9,7 +9,7 @@
 
 **简体中文** · [English](./README.en.md)
 
-![版本](https://img.shields.io/badge/version-1.11.2-4c6ef5?style=flat-square)
+![版本](https://img.shields.io/badge/version-1.12.0-4c6ef5?style=flat-square)
 ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.4-5f3dc4?style=flat-square)
 
 </div>
@@ -70,13 +70,9 @@
 | :---: | :---: |
 | <img src="./assets/model-picker.png" alt="模型选择器" width="400" /> | <img src="./assets/delete-session.png" alt="删除会话" width="180" /> |
 
-| 环境氛围 · 落雪与冰霜 |
+| 工作区编辑（DSH 硅基配置） |
 | :---: |
-| <img src="./assets/seasonal-atmosphere.png" alt="新会话界面中，淡蓝色雪花飘落在输入框上方，顶边积起雪脊，右上角和底部两角结出霜花" width="900" /> |
-
-| 工作区编辑（DSH 硅基配置）· 深色 | 工作区编辑（DSH 硅基配置）· 浅色 |
-| :---: | :---: |
-| <img src="./assets/workspace-editor-dark.png" alt="深色主题的工作区编辑对话框：选中的文件夹图标显示为所选红色，包含源文件夹、工作区名称、十五个工作区图标和十五个工作区颜色，底部为取消和保存" width="450" /> | <img src="./assets/workspace-editor-light.png" alt="浅色主题的工作区编辑对话框，布局与深色一致" width="450" /> |
+| <img src="./assets/workspace-editor.png" alt="浅色主题下的工作区编辑对话框：源文件夹、工作区名称、十五个工作区图标和十五个工作区颜色，底部为取消和保存" width="650" /> |
 
 ## 兼容性
 
