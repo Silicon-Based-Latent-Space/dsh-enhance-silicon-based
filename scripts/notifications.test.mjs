@@ -570,7 +570,26 @@ test('11. 聚焦报告在本进程内生效并随时间失效，路由只接受�
   assert.equal((await focus.route.fetch(post(JSON.stringify({ focused: true }), 'text/plain'))).status, 400)
   assert.equal((await focus.route.fetch(post(JSON.stringify({ focused: 'yes' })))).status, 400)
   assert.equal((await focus.route.fetch(post('not json'))).status, 400)
+  assert.equal((await focus.route.fetch(post(JSON.stringify({ focused: true, client: 1 })))).status, 400)
+  assert.equal((await focus.route.fetch(post(JSON.stringify({ focused: true, client: 'x'.repeat(65) })))).status, 400)
   assert.equal(focus.isFocused(), true)
+
+  // The route forwards each page's id to the per-page state.
+  const routed = createFocusReporter({ now: () => now, freshMs: 100 })
+  assert.equal((await routed.route.fetch(post(JSON.stringify({ focused: true, client: 'front' })))).status, 200)
+  assert.equal((await routed.route.fetch(post(JSON.stringify({ focused: false, client: 'back' })))).status, 200)
+  assert.equal(routed.isFocused(), true)
+
+  // A background window's heartbeat must not hide the focused window.
+  const windows = createFocusReporter({ now: () => now, freshMs: 100 })
+  windows.update(true, 'front')
+  windows.update(false, 'back')
+  assert.equal(windows.isFocused(), true)
+  windows.update(true, 'back')
+  windows.update(false, 'front')
+  assert.equal(windows.isFocused(), true)
+  windows.update(false, 'back')
+  assert.equal(windows.isFocused(), false)
 })
 
 test('12. 客户端聚焦上报在未聚焦时继续心跳，并始终使用 keepalive', async () => {
@@ -613,7 +632,10 @@ test('12. 客户端聚焦上报在未聚焦时继续心跳，并始终使用 kee
     assert.equal(calls.length, 1)
     assert.equal(calls[0].url, 'api/notifications-silicon-based/focus')
     assert.equal(calls[0].options.keepalive, true)
-    assert.deepEqual(JSON.parse(calls[0].options.body), { focused: false })
+    const { client, ...first } = JSON.parse(calls[0].options.body)
+    assert.match(client, /^[a-z0-9]+-[a-z0-9]*$/)
+    assert.ok(client.length <= 64)
+    assert.deepEqual(first, { focused: false })
     assert.equal(timers.size, 1)
 
     // Even while unfocused, the next heartbeat must run and stay scheduled.
@@ -621,7 +643,7 @@ test('12. 客户端聚焦上报在未聚焦时继续心跳，并始终使用 kee
     firstHeartbeat()
     await Promise.resolve()
     assert.equal(calls.length, 2)
-    assert.deepEqual(JSON.parse(calls[1].options.body), { focused: false })
+    assert.deepEqual(JSON.parse(calls[1].options.body), { client, focused: false })
     assert.equal(calls[1].options.keepalive, true)
     assert.equal(timers.size, 1)
 
@@ -630,14 +652,14 @@ test('12. 客户端聚焦上报在未聚焦时继续心跳，并始终使用 kee
     focusedHeartbeat()
     await Promise.resolve()
     assert.equal(calls.length, 3)
-    assert.deepEqual(JSON.parse(calls[2].options.body), { focused: true })
+    assert.deepEqual(JSON.parse(calls[2].options.body), { client, focused: true })
     assert.equal(timers.size, 1)
 
     dispose()
     dispose = undefined
     await Promise.resolve()
     assert.equal(calls.length, 4)
-    assert.deepEqual(JSON.parse(calls[3].options.body), { focused: false })
+    assert.deepEqual(JSON.parse(calls[3].options.body), { client, focused: false })
     assert.equal(calls[3].options.keepalive, true)
     assert.equal(timers.size, 0)
   } finally {

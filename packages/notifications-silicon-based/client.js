@@ -32,6 +32,7 @@ var client = (() => {
   var HEARTBEAT_MS = 2e4;
   function installFocusReporter() {
     if (typeof document === "undefined" || typeof globalThis.fetch !== "function") return;
+    const client = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
     let timer;
     let disposed = false;
     function focused() {
@@ -49,7 +50,7 @@ var client = (() => {
           credentials: "same-origin",
           cache: "no-store",
           keepalive: true,
-          body: JSON.stringify({ focused: value })
+          body: JSON.stringify({ client, focused: value })
         }).catch(() => {
         });
       } catch {

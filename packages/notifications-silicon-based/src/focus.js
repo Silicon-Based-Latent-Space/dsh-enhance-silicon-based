@@ -12,6 +12,8 @@ const HEARTBEAT_MS = 20_000
 export function installFocusReporter() {
   if (typeof document === 'undefined' || typeof globalThis.fetch !== 'function') return
 
+  // Several windows can be open at once; the Host tracks each one separately.
+  const client = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
   let timer
   let disposed = false
 
@@ -31,7 +33,7 @@ export function installFocusReporter() {
         credentials: 'same-origin',
         cache: 'no-store',
         keepalive: true,
-        body: JSON.stringify({ focused: value }),
+        body: JSON.stringify({ client, focused: value }),
       }).catch(() => {})
     } catch {
       // Focus reporting is best-effort; notifications must keep working.
