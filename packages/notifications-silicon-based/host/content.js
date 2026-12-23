@@ -3,11 +3,22 @@
  * to the user; nothing here enters the model context or the session log.
  */
 
-/** Collapse whitespace and cap one string for a notification surface. */
+const ANSI_SEQUENCE = /\u001b\[[0-?]*[ -/]*[@-~]/g
+// XML 1.0, and so a Windows toast, rejects lone surrogates and these non-characters.
+const INVALID_XML = /[\p{Cs}\ufffe\uffff]/gu
+
+/**
+ * Collapse whitespace and control characters, then cap one string for a
+ * notification surface. The cap counts code points so it never splits an emoji.
+ */
 export function cleanText(value, max = 240) {
-  const text = String(value ?? '').replace(/\s+/g, ' ').trim()
-  if (!text) return ''
-  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text
+  const text = String(value ?? '')
+    .replace(ANSI_SEQUENCE, '')
+    .replace(/[\s\p{Cc}]+/gu, ' ')
+    .replace(INVALID_XML, '')
+    .trim()
+  const points = Array.from(text)
+  return points.length > max ? `${points.slice(0, max - 1).join('').trimEnd()}…` : text
 }
 
 /**
@@ -41,7 +52,7 @@ function withSession(sessionTitle, detail) {
 /** Build the visible copy for one pending tool approval. */
 export function approvalNotice({ toolName, reason, sessionTitle }) {
   const tool = cleanText(toolName) || '工具'
-  const why = localizedText(reason)
+  const why = cleanText(localizedText(reason))
   return {
     title: '需要你的审批',
     body: withSession(sessionTitle, `工具 ${tool}${why ? `：${why}` : ''}`),
@@ -79,5 +90,13 @@ export function errorNotice({ sessionTitle, message }) {
   return {
     title: '任务出错',
     body: withSession(sessionTitle, cleanText(message, 160) || '任务未能完成'),
+  }
+}
+
+/** Build the visible copy when work stops early without a model error. */
+export function stoppedNotice({ sessionTitle, message }) {
+  return {
+    title: '任务已停止',
+    body: withSession(sessionTitle, cleanText(message, 160)),
   }
 }

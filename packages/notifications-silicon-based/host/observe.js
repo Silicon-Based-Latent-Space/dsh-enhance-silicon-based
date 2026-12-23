@@ -5,13 +5,17 @@
  *   listener prepends itself, calls `next()` unchanged, and only notifies when
  *   the request is still pending after a short grace period.
  * - `agent/status` is the completion signal; the preceding session events
- *   supply the turn outcome and the last assistant text.
+ *   supply the turn outcome. A goal goes idle between rounds, so completion
+ *   waits until the goal stops continuing on its own; `goal/changed` reports a
+ *   goal that DSH stopped early.
  *
  * Every listener is observation-only. Any failure inside the notification
  * path is contained so it cannot change the outcome of the observed request.
  */
 
-import { approvalNotice, cleanText, completionNotice, contentText, errorNotice, questionNotice } from './content.js'
+import {
+  approvalNotice, cleanText, completionNotice, contentText, errorNotice, questionNotice, stoppedNotice,
+} from './content.js'
 
 /** Wait briefly so an answerer that settles immediately stays silent. */
 export const PENDING_DELAY_MS = 500
@@ -41,7 +45,7 @@ export function installNotificationObservers(ctx, options) {
   function stateOf(session) {
     let state = sessionState.get(session)
     if (!state) {
-      state = { userText: '', turnEnd: undefined }
+      state = { userText: '', turnEnd: undefined, claimedUser: false, goalBlocked: false }
       sessionState.set(session, state)
     }
     return state
@@ -58,6 +62,17 @@ export function installNotificationObservers(ctx, options) {
     if (state?.userText) return cleanText(state.userText, 40)
     const id = String(session?.id ?? '')
     return id ? `会话 ${id.slice(0, 8)}` : ''
+  }
+
+  /** Whether DSH will start another round by itself once this agent is idle. */
+  function goalContinues(agent) {
+    try {
+      const goal = ctx.get?.('goals')?.get?.(agent)
+      return goal?.phase === 'active' && goal.activation === 'armed'
+    } catch {
+      // Without a readable goal, one finished turn is one finished task.
+      return false
+    }
   }
 
   function settings() {
@@ -153,11 +168,39 @@ export function installNotificationObservers(ctx, options) {
         if (!state.userText && event.data?.source?.kind === 'user') {
           state.userText = contentText(event.data?.content)
         }
+      } else if (event.type === 'turn/start') {
+        state.turnEnd = undefined
+        state.claimedUser = false
       } else if (event.type === 'turn/end') {
         state.turnEnd = event.data?.reason
       }
     } catch (error) {
       warn('could not follow the session log', error)
+    }
+  }))
+
+  // A blocked turn only matters when it took the user's own message: DSH also
+  // blocks stale goal rounds internally and schedules them again.
+  disposers.push(ctx.on('agent/inbox/claimed', (payload) => {
+    try {
+      const session = payload?.agent?.session
+      if (session && payload.message?.source?.kind === 'user') stateOf(session).claimedUser = true
+    } catch (error) {
+      warn('could not follow the agent inbox', error)
+    }
+  }))
+
+  disposers.push(ctx.on('goal/changed', (payload) => {
+    try {
+      const session = payload?.agent?.session
+      if (payload?.change?.operation !== 'block' || !session || session.header?.origin === 'subagent') return
+      stateOf(session).goalBlocked = true
+      send(() => stoppedNotice({
+        sessionTitle: sessionTitle(session),
+        message: `目标已停止：${payload.change.goal?.blockedReason?.message ?? '无法继续'}`,
+      }), 'errors')
+    } catch (error) {
+      warn('could not follow the goal', error)
     }
   }))
 
@@ -167,19 +210,31 @@ export function installNotificationObservers(ctx, options) {
       if (!agent) return
       if (payload.status === 'running') {
         wasRunning.add(agent)
+        if (agent.session) stateOf(agent.session).goalBlocked = false
         return
       }
       if (payload.status !== 'idle' || !wasRunning.delete(agent)) return
       const session = agent.session
       if (!session || session.header?.origin === 'subagent') return
       const state = sessionState.get(session)
+      // The blocked goal has already been reported.
+      if (state?.goalBlocked) return
       const kind = state?.turnEnd?.kind
       if (kind === 'completed') {
+        if (goalContinues(agent)) return
         send(() => completionNotice({ sessionTitle: sessionTitle(session) }), 'completed')
       } else if (kind === 'error') {
         send(() => errorNotice({
           sessionTitle: sessionTitle(session),
           message: state.turnEnd?.error?.message ?? '',
+        }), 'errors')
+      } else if (kind === 'max-tokens') {
+        send(() => stoppedNotice({
+          sessionTitle: sessionTitle(session), message: '模型输出达到 token 上限',
+        }), 'errors')
+      } else if (kind === 'blocked' && state.claimedUser) {
+        send(() => stoppedNotice({
+          sessionTitle: sessionTitle(session), message: '消息在执行前被拦截',
         }), 'errors')
       }
     } catch (error) {

@@ -1863,6 +1863,18 @@ test('runtime context never enters the model prompt or displaces the latest user
   assert.deepEqual(contextOnly.calls, []);
 });
 
+test('only direct human prompts count as user messages', () => {
+  const event = (content, source) => ({ type: 'user/message', data: { content, source } });
+  const events = [
+    event('用户真正的目标', { kind: 'user' }),
+    assistant('好的'),
+    ...['goal', 'skill', 'agent-instructions', 'webhook'].map((kind) => event(`injected ${kind}`, { kind })),
+  ];
+  assert.deepEqual(JSON.parse(buildTranscript(events, 2)), [
+    { role: 'user', text: '用户真正的目标' }, { role: 'assistant', text: '好的' },
+  ]);
+});
+
 test('a prediction override selects its own adapter without changing the session model', async () => {
   const host = createHost({ modelInfo: {} });
   const model = { provider: 'other', model: 'small' };

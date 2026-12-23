@@ -27,15 +27,25 @@ export function normalizeSound(value) {
   return SOUND_MODES.includes(value) ? value : 'system'
 }
 
-function psQuote(value) {
-  return `'${String(value).replaceAll("'", "''")}'`
+/**
+ * Embed text in a PowerShell script as Base64 data. Quoting is not enough:
+ * PowerShell also ends a single-quoted string at the typographic quotes
+ * U+2018-U+201B, so notification text could otherwise run as a command.
+ */
+function psText(value) {
+  const encoded = Buffer.from(String(value), 'utf8').toString('base64')
+  return `([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${encoded}')))`
 }
 
-function escapeXml(value) {
+function escapeMarkup(value) {
   return String(value)
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
+}
+
+function escapeXml(value) {
+  return escapeMarkup(value)
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;')
 }
@@ -63,9 +73,10 @@ export function buildNotificationCommand(platform, notice) {
   }
 
   if (platform === 'linux') {
+    // The body, unlike the title, may carry markup on freedesktop servers.
     return {
       command: 'notify-send',
-      args: ['--app-name', APP_NAME, '--urgency=normal', '--expire-time=10000', title, body],
+      args: ['--app-name', APP_NAME, '--urgency=normal', '--expire-time=10000', title, escapeMarkup(body)],
     }
   }
 
@@ -81,14 +92,14 @@ export function buildNotificationCommand(platform, notice) {
       '$ErrorActionPreference = "Stop"',
       '[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null',
       '[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom, ContentType = WindowsRuntime] | Out-Null',
-      `$appId = ${psQuote(appId)}`,
+      `$appId = '${appId}'`,
       '$reg = "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\" + $appId',
       'if (-not (Test-Path -LiteralPath $reg)) {',
       '  New-Item -Path $reg -Force | Out-Null',
       '  New-ItemProperty -Path $reg -Name ShowInActionCenter -Value 1 -PropertyType DWORD -Force | Out-Null',
       '}',
       '$xml = New-Object Windows.Data.Xml.Dom.XmlDocument',
-      `$xml.LoadXml(${psQuote(xml)})`,
+      `$xml.LoadXml(${psText(xml)})`,
       '$toast = [Windows.UI.Notifications.ToastNotification]::new($xml)',
       `[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId).Show($toast)`,
     ].join('\n')
@@ -148,7 +159,7 @@ export function buildSiliconSoundCommand(platform) {
   if (platform === 'win32') {
     const script = [
       '$ErrorActionPreference = "Stop"',
-      `$player = New-Object System.Media.SoundPlayer ${psQuote(SILICON_SOUND)}`,
+      `$player = New-Object System.Media.SoundPlayer ${psText(SILICON_SOUND)}`,
       '$player.PlaySync()',
     ].join('\n')
     const encoded = Buffer.from(script, 'utf16le').toString('base64')
