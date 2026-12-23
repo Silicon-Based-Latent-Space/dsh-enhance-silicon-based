@@ -1,5 +1,6 @@
 import { ComposerEffects, ComposerEffectsSky } from './layers.js'
 import { dictionaries } from './locale.js'
+import { connectHolidaySettings } from './preference.js'
 import { environmentSettings } from './setting.js'
 
 const name = 'composer-effects-silicon-based'
@@ -9,15 +10,16 @@ export default {
   inject: ['slots', 'locale', 'configForms'],
   apply(ctx) {
     ctx.effect(() => ctx.locale.register(name, dictionaries), `${name}: dictionaries`)
+    const form = ctx.configForms.get(name)
+    ctx.effect(() => connectHolidaySettings(form), `${name}: holiday preference`)
     ctx.inject(['siliconSettings'], child => {
       const t = ctx.locale.bind(name)
       const { registerGeneralSection } = child.siliconSettings
       // The atmosphere owns its Host Config, so the page edits its own form
       // instead of borrowing the settings plugin's config.
-      const form = ctx.configForms.get(name)
       child.effect(() => registerGeneralSection({
         id: name, order: 10, title: () => t('title'), form,
-        switches: [{ field: 'holiday', label: () => t('holiday') }],
+        switches: [{ field: 'holiday', label: () => t('holiday'), hint: () => t('holidayHint') }],
         ...environmentSettings(t),
       }))
     })

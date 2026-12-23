@@ -1,0 +1,346 @@
+/* Christmas decorations share the host's snow, frost and gold tones. */
+.sce-root[data-sce-effect="christmas"],
+.sce-sky {
+  --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
+  --sce-flake: light-dark(
+    var(--dsw-alias-bg-base),
+    var(--dsw-alias-label-primary)
+  );
+  --sce-gold: light-dark(
+    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 82%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--dsw-alias-state-warn-primary) 78%, var(--dsw-alias-label-primary))
+  );
+  --sce-flake-line: light-dark(
+    color-mix(in srgb, var(--sce-blue) 26%, var(--dsw-alias-label-secondary)),
+    color-mix(in srgb, var(--dsw-alias-label-primary) 74%, var(--dsw-alias-bg-base))
+  );
+  --sce-frost: light-dark(
+    color-mix(in srgb, var(--sce-blue) 16%, var(--dsw-alias-bg-base)),
+    color-mix(in srgb, var(--dsw-alias-label-primary) 70%, var(--dsw-alias-bg-base))
+  );
+}
+
+.sce-root[data-sce-effect="christmas"] {
+  --sce-ink: light-dark(var(--dsw-alias-label-primary), var(--dsw-alias-bg-base));
+  --sce-snow: light-dark(var(--sce-flake), color-mix(in srgb, var(--sce-flake) 76%, var(--sce-ink)));
+  --sce-ice: light-dark(color-mix(in srgb, var(--sce-flake-line) 27%, var(--sce-snow)), var(--dsw-alias-label-secondary));
+  --sce-shadow: color-mix(in srgb, var(--sce-ink) 24%, transparent);
+  --sce-bronze: color-mix(in srgb, var(--sce-gold) 56%, var(--sce-ink));
+  --sce-red: color-mix(in srgb, var(--dsw-alias-state-error-primary) 93%, var(--sce-ink));
+  --sce-wine: color-mix(in srgb, var(--sce-red) 52%, var(--sce-ink));
+  --sce-green: color-mix(in srgb, var(--dsw-alias-state-success-primary) 55%, var(--sce-ink));
+  --sce-pine: color-mix(in srgb, var(--sce-green) 56%, var(--sce-ink));
+}
+
+.sce-root[data-sce-effect="christmas"] .sce-edge {
+  container: sce-edge / inline-size;
+}
+
+/* No viewBox on the outer SVG. Its origin moves with the card and one unit
+   stays one CSS pixel, with the lip of the card at y=20. */
+.sce-xmas-garland {
+  position: absolute;
+  inset: -20px 0 auto;
+  mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+  animation: sce-fade 1.4s ease-out both;
+}
+
+.sce-xmas-bank {
+  filter: drop-shadow(0 1px 1.6px var(--sce-shadow));
+}
+
+/* Overlap the two 28px snow caps by one pixel to avoid a seam. */
+.sce-xmas-bank rect {
+  width: calc(100% - 54px);
+}
+
+.sce-xmas-cap-right {
+  transform: translateX(100%) scaleX(-1);
+}
+
+.sce-xmas-loop {
+  transform: translateX(14.5%);
+}
+
+.sce-xmas-fold {
+  transform: translateX(43%);
+}
+
+.sce-xmas-tail {
+  transform: translateX(calc(100% - 394px));
+}
+
+.sce-xmas-loop, .sce-xmas-fold, .sce-xmas-tail {
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--sce-ink) 14%, transparent));
+}
+
+.sce-edge .sce-xmas-star {
+  --sce-size: 11px;
+  left: 44%;
+  top: 8px;
+}
+
+/* Keep the berry sprigs pinned to the corner as the optional folds disappear. */
+@container sce-edge (width < 860px) {
+  .sce-xmas-fold, .sce-edge .sce-xmas-flake:nth-of-type(n+4) { display: none; }
+  .sce-edge .sce-xmas-star { left: calc(100% - 414px); }
+}
+
+@container sce-edge (width < 700px) {
+  .sce-xmas-loop { display: none; }
+  .sce-xmas-fold { display: block; transform: translateX(15%); }
+}
+
+@container sce-edge (width < 580px) {
+  .sce-xmas-fold, .sce-edge .sce-xmas-star { display: none; }
+}
+
+@container sce-edge (width < 460px) {
+  .sce-xmas-knot { display: none; }
+}
+
+@container sce-edge (width < 370px) {
+  .sce-edge .sce-xmas-flake { display: none; }
+}
+
+.sce-xmas-flake, .sce-xmas-flake-crystal {
+  position: absolute;
+  width: var(--sce-size);
+  height: var(--sce-size);
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.sce-xmas-flake {
+  stroke: var(--sce-snow);
+  filter: drop-shadow(0 .6px .8px var(--sce-shadow));
+  animation: sce-fade 1.4s ease-out both;
+}
+
+.sce-fx .sce-xmas-flake {
+  stroke: light-dark(color-mix(in srgb, var(--sce-ice) 34%, var(--sce-snow)), var(--sce-snow));
+  filter: drop-shadow(0 .8px .7px color-mix(in srgb, var(--sce-ink) 42%, transparent));
+  opacity: .76;
+}
+
+/* Small gilt stars on the edge and inside the card. */
+.sce-xmas-star {
+  position: absolute;
+  width: var(--sce-size);
+  height: var(--sce-size);
+  background: repeating-conic-gradient(var(--sce-gold) 0deg, var(--sce-flake) 35deg, var(--sce-gold) 36deg, color-mix(in srgb, var(--sce-gold) 65%, var(--sce-ink)) 72deg);
+  clip-path: polygon(50% 0, 61% 36%, 100% 38%, 69% 60%, 80% 98%, 50% 74%, 20% 98%, 31% 60%, 0 38%, 39% 36%);
+  animation: sce-xmas-star-twinkle 4.4s ease-in-out 2.2s infinite both;
+}
+
+/* Warm reflections are separate from the snow and ribbons. */
+.sce-xmas-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 48px 12px at 4% 0, color-mix(in srgb, var(--sce-gold) 15%, transparent), transparent),
+    radial-gradient(ellipse 76px 21px at right 48px top 6px, color-mix(in srgb, var(--sce-gold) 18%, transparent), transparent),
+    radial-gradient(ellipse 10px 4px, color-mix(in srgb, var(--sce-gold) 16%, transparent), transparent) right 1px / 96px 9px repeat-x;
+  box-shadow: inset 0 1px 3px var(--sce-shadow), inset 0 0 6px color-mix(in srgb, var(--sce-ice) 18%, transparent);
+  animation: sce-fade 1.4s ease-out both;
+}
+
+/* Reuse the branching ice crystals and keep the densest detail at the rim. */
+.sce-fx[data-sce-effect="christmas"] .sce-frost {
+  position: absolute;
+  fill: light-dark(color-mix(in srgb, var(--sce-flake-line) 45%, var(--sce-ice)), var(--sce-ice));
+  background: radial-gradient(ellipse 100% 90% at 0 0, color-mix(in srgb, var(--sce-frost) 32%, transparent), transparent);
+  mask-image: radial-gradient(ellipse 100% 100% at 0 0, #000 36%, transparent);
+  opacity: .72;
+  animation: sce-fade 1.6s ease-out .4s both;
+}
+
+.sce-fx[data-sce-effect="christmas"] .sce-frost path:nth-child(2) {
+  fill: var(--sce-snow);
+}
+
+.sce-fx[data-sce-effect="christmas"] .sce-frost-bl {
+  left: 0;
+  bottom: 0;
+  opacity: .86;
+  transform: scaleY(-1);
+}
+
+.sce-fx[data-sce-effect="christmas"] .sce-frost-br {
+  right: 0;
+  bottom: 0;
+  transform: scale(-1);
+  opacity: .48;
+}
+
+.sce-fx[data-sce-effect="christmas"] .sce-frost-tr {
+  right: 0;
+  top: 0;
+  transform: scaleX(-1);
+  opacity: .36;
+}
+
+.sce-xmas-sprig {
+  position: absolute;
+  right: 1px;
+  top: 40px;
+  width: 26px;
+  fill: none;
+  stroke: var(--sce-gold);
+  stroke-width: .85;
+  stroke-linecap: round;
+  opacity: .52;
+}
+
+@keyframes sce-xmas-star-twinkle {
+  0%, 100% {
+    opacity: .68;
+    transform: scale(.9);
+  }
+
+  50% {
+    opacity: .95;
+    transform: scale(1);
+  }
+}
+
+.sce-xmas-flake-crystal {
+  stroke: var(--sce-flake);
+  stroke-width: 2.1;
+  filter: drop-shadow(0 .7px .75px light-dark(var(--dsw-alias-label-secondary), var(--dsw-alias-bg-base)));
+  animation-name: sce-xmas-flake-fall;
+}
+
+.sce-xmas-flake-soft {
+  width: var(--sce-size);
+  height: var(--sce-size);
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--sce-flake);
+  box-shadow: 0 .6px 1.6px .25px light-dark(
+    color-mix(in srgb, var(--dsw-alias-label-secondary) 56%, transparent),
+    color-mix(in srgb, var(--dsw-alias-bg-base) 46%, transparent)
+  );
+  filter: blur(var(--sce-blur, 0px));
+  animation-name: sce-xmas-flake-fall;
+}
+
+@keyframes sce-xmas-flake-fall {
+  0% {
+    transform: translate3d(0, -20px, 0) rotate(0deg);
+    opacity: 0;
+  }
+
+  8% {
+    opacity: var(--sce-o);
+  }
+
+  50% {
+    transform: translate3d(calc(var(--sce-drift) * .6), calc(var(--sce-sky-h) * .5), 0) rotate(calc(var(--sce-turn, 0deg) * .5));
+  }
+
+  88% {
+    opacity: var(--sce-o);
+  }
+
+  100% {
+    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 20px), 0) rotate(var(--sce-turn, 0deg));
+    opacity: 0;
+  }
+}
+
+/* The vertical motion and spray share three low points per crossing. */
+.sce-xmas-santa {
+  --sce-flight: 60s ease-in-out 13s infinite both;
+  position: absolute;
+  inset: 0;
+  transform: translate3d(100%, 0, 0);
+  animation: sce-xmas-santa-run var(--sce-flight);
+  animation-timing-function: cubic-bezier(.28, .49, .72, .51);
+}
+
+.sce-xmas-sleigh {
+  position: absolute;
+  /* Keep the tilted nose beyond the clip while waiting for the first pass. */
+  left: 3px;
+  bottom: 6px;
+  width: 60px;
+  transform-origin: 65% 90%;
+  animation: sce-xmas-swoop var(--sce-flight);
+}
+
+.sce-xmas-santa-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes sce-xmas-santa-run {
+  0% { transform: translate3d(100%, 0, 0); }
+  24%, 100% { transform: translate3d(-110px, 0, 0); }
+}
+
+@keyframes sce-xmas-swoop {
+  0% { transform: translateY(-24px); rotate: -3deg; }
+  6%, 12%, 18% { transform: translateY(0); rotate: 0deg; }
+  7.5%, 13.5% { rotate: 1.8deg; }
+  9% { transform: translateY(-8px); }
+  10.5%, 16.5% { rotate: -1.8deg; }
+  15% { transform: translateY(-10px); }
+  24%, 100% { transform: translateY(-26px); rotate: 4deg; }
+}
+
+/* The plume follows the rear runner and fades away when it lifts off. */
+.sce-xmas-snow-spray {
+  position: absolute;
+  left: calc(100% - 5px);
+  bottom: -2px;
+  width: 38px;
+  height: 19px;
+  overflow: visible;
+  fill: var(--sce-frost);
+  stroke: var(--sce-flake-line);
+  stroke-linejoin: round;
+  stroke-width: .7;
+  animation: sce-xmas-contact var(--sce-flight);
+}
+
+@keyframes sce-xmas-contact {
+  0%, 3%, 9%, 15%, 21%, 100% { opacity: 0; }
+  6%, 12%, 18% { opacity: 1; }
+}
+
+.sce-xmas-crest {
+  fill: var(--sce-flake);
+  stroke: none;
+}
+
+.sce-xmas-powder {
+  transform-origin: 1px 17px;
+  animation: sce-xmas-billow .65s ease-in-out infinite alternate;
+}
+
+.sce-xmas-spindrift {
+  animation: sce-xmas-lift .95s ease-out infinite;
+}
+
+@keyframes sce-xmas-billow {
+  from { transform: scale(.88, .72); }
+  to { transform: scale(1, 1.06); }
+}
+
+@keyframes sce-xmas-lift {
+  0% { transform: translate(-4px, 5px); opacity: 0; }
+  30% { opacity: .92; }
+  100% { transform: translate(5px, -2px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sce-xmas-garland,
+  .sce-xmas-flake {
+    animation: none;
+  }
+}

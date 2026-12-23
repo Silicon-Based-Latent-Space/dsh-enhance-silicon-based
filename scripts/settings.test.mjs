@@ -721,7 +721,7 @@ test('模型选择器只作为通用分栏，切换图标不写入宿主表单',
   assert.ok(holiday)
   assert.ok(icons)
   assert.equal(holiday.props['aria-label'], '节日氛围')
-  assert.equal(holiday.props['aria-describedby'], undefined)
+  assert.ok(holiday.props['aria-describedby'], '说明自动出现的日期范围')
   assert.equal(slots.has('settings.general.item'), false)
   assert.equal(icons.props['aria-checked'], true)
   assert.match(view.status, /模型名称前/)

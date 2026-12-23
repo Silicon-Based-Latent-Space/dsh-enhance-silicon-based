@@ -1,0 +1,44 @@
+/* Shared by the holiday atmospheres: the anchor on the card's top edge, the
+   slow fall every sky particle uses and the one-shot fade. Tones stay in each
+   atmosphere's own file. */
+
+/* The edge layer sits on the card's top edge with zero height, so what it
+   carries hangs above or below the edge. */
+.sce-edge {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+}
+
+@keyframes sce-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.sce-fall {
+  position: absolute;
+  top: 0;
+  left: var(--sce-x);
+  opacity: 0;
+  animation: sce-fall var(--sce-dur) linear var(--sce-delay) infinite both;
+}
+
+@keyframes sce-fall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+    opacity: 0;
+  }
+
+  6%, 88% {
+    opacity: var(--sce-o);
+  }
+
+  100% {
+    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0);
+    opacity: 0;
+  }
+}
