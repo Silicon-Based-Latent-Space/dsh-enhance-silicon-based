@@ -25,6 +25,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 | <img src="./packages/model-picker-silicon-based/icon.svg" width="20" height="20" alt="" /> [Model picker](./packages/model-picker-silicon-based/) | Find and switch models across providers with automatically matched icons. |
 | <img src="./packages/subagents-silicon-based/icon.svg" width="20" height="20" alt="" /> [Better subagents](./packages/subagents-silicon-based/) | Manage delegation limits, the default model and the allowed models in **Subagents**. Create reusable subagent templates. |
 | <img src="./packages/prompt-optimizer-silicon-based/icon.svg" width="20" height="20" alt="" /> [Prompt optimizer](./packages/prompt-optimizer-silicon-based/) | Click the wand beside Send to rewrite the prompt in your composer more clearly. |
+| <img src="./packages/wake-lock-silicon-based/icon.svg" width="20" height="20" alt="" /> [\[Silicon-based\] Keep awake](./packages/wake-lock-silicon-based/) | Keep the computer or display awake when needed. |
 | <img src="./packages/composer-predict-silicon-based/icon.svg" width="20" height="20" alt="" /> [Composer Predict](./packages/composer-predict-silicon-based/) | Preview a suggested follow-up in the empty composer after a reply. Press `Tab` to edit it. |
 | <img src="./packages/composer-effects-silicon-based/icon.svg" width="20" height="20" alt="" /> [Atmosphere](./packages/composer-effects-silicon-based/) | Add animated snow, frost and other effects to the composer. |
 | <img src="./packages/settings-silicon-based/icon.svg" width="20" height="20" alt="" /> [DSH Silicon-based settings](./packages/settings-silicon-based/) | Manage settings for supported plugins in one place; open it from Settings or the **DSH Silicon-based settings** entry in the main sidebar. |
@@ -76,7 +77,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 ## Compatibility
 
 - Rewind requires exactly DSH `0.3.0-rc.4` and relies on its internal session lifecycle. It blocks conversation deletion if the writer or session state cannot be verified.
-- Generative UI, Prompt optimizer, Composer Predict, Better subagents and System notifications require DeepSeek Harness `^0.3.0-rc.4`. DSH Silicon-based settings requires `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
+- Generative UI, Prompt optimizer, Keep awake, Composer Predict, Better subagents and System notifications require DeepSeek Harness `^0.3.0-rc.4`. DSH Silicon-based settings requires `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
 - For DSH's Web interface, including the Web interface inside the desktop app.
 
 ## Installation
@@ -89,6 +90,7 @@ Each plugin is a standalone package; install the ones you need. The repository r
    - `packages/model-picker-silicon-based`
    - `packages/subagents-silicon-based`
    - `packages/prompt-optimizer-silicon-based`
+   - `packages/wake-lock-silicon-based`
    - `packages/composer-predict-silicon-based`
    - `packages/composer-effects-silicon-based`
    - `packages/settings-silicon-based`
@@ -111,6 +113,7 @@ The plugins add no third-party service, account or telemetry. One line per plugi
 - **Model picker**: reuses DSH’s model directory and `/model` state, and replaces the built-in model menu.
 - **Better subagents**: templates persist to `~/.dsh/silicon-based/config-subagents-silicon-based.json`; the plugin replaces the built-in settings page and takes over delegation tools of the Standard, Cordis and PTC presets.
 - **Prompt optimizer**: sends the draft to the chosen model on click, plus the last few turns of plain text when **Use conversation context** is on; the result only fills the composer.
+- **Keep awake**: blocks idle sleep or display sleep locally with macOS `caffeinate`. macOS only.
 - **Composer Predict**: each prediction sends recent user and assistant text in one extra model call. It follows the session model unless you choose another model and how many recent messages to use as context under **DSH Silicon-based settings → General → Composer Predict**. Failed predictions are skipped and suggestions are never sent automatically. The collection takes over when standalone 0.2.0 is also enabled. Disable older standalone versions first.
 - **Atmosphere**: local animation only, no network.
 - **DSH Silicon-based settings**: plugin preferences live under `~/.dsh/silicon-based/settings-silicon-based/` with `localStorage` as a cache; **Turn off the Auto review confirmation dialog** is off by default.
@@ -128,6 +131,7 @@ dsh-enhance-silicon-based/
 │   ├── model-picker-silicon-based/     [Silicon-based] Model picker
 │   ├── subagents-silicon-based/        [Silicon-based] Better subagents
 │   ├── prompt-optimizer-silicon-based/ [Silicon-based] Prompt optimizer
+│   ├── wake-lock-silicon-based/        [Silicon-based] Keep awake
 │   ├── composer-predict-silicon-based/ [Silicon-based] Composer Predict
 │   ├── settings-silicon-based/         DSH Silicon-based settings
 │   ├── gen-ui-silicon-based/           Generative UI
