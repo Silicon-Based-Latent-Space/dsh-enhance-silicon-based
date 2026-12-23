@@ -15,13 +15,12 @@ export const OPENUI_RULES = [
   'Keep mutable state in $variables with literal defaults. The only action steps are @Set and @Reset for local state, @ToAssistant which only fills the input draft and never sends the message, and @OpenUrl which only opens an explicit user-clicked http(s) URL.',
   'Compose pages with restraint: use Title md for card headings and lg for sections; use inner gap 1-2, group gap 3-4 and section gap 24px; leave gap unset on the root Col and Card contents so the app applies spacing tiers.',
   'Use only the semantic Color tokens documented in the component groups (no arbitrary CSS colors) and only Length values that are positive px numbers or simple percentages.',
-  'Link accepts only http(s) URLs. Markdown is rendered through a safe pipeline; Code is read-only and Math uses strict rendering. Never rely on raw HTML, scripts or event attributes.',
-  'Image and YouTube require a validated https URL the user or a tool gave in this conversation. They show a local placeholder or info card until the user clicks to load, so never promise automatic loading.',
+  'Image requires a validated https URL the user or a tool gave in this conversation. It shows a local placeholder until the user clicks to load, so never promise automatic loading.',
   'Svg is for decorative shapes, illustrations and simple drawings only. HtmlView accepts static HTML/CSS only; scripts, forms, navigation and network are blocked and disallowed content falls back to source.',
   'Chart requires real numeric data from the answer and one of bar, line, area, pie, donut or scatter. Keep rows within the data limits, and repeat key values in nearby Text or Table so the chart has an accessible text equivalent.',
   'Table accepts at most 100 rows and 12 columns. Keep cells within bounds and avoid huge tables.',
   'Inputs and Forms are local to the view. Provide labels, validation rules where needed and a visible effect or form purpose for every input.',
-  'For ordinary knowledge, explanation or safety questions, answer in Markdown and use a Quote callout only where it helps.',
+  'For ordinary knowledge, explanation or safety questions, answer in Markdown.',
 ]
 
 export const OPENUI_EXAMPLE_PROGRAMS = [

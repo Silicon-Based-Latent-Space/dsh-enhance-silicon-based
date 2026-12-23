@@ -315,7 +315,7 @@ function HtmlView({ props = {} }) {
   const source = typeof props.html === 'string' ? props.html : ''
   const scheme = useOpenUiColorScheme()
   const rawTitle = typeof props.title === 'string' ? props.title.trim() : ''
-  const title = (rawTitle || 'HTML view').slice(0, limits.youtubeTitleChars)
+  const title = (rawTitle || 'HTML view').slice(0, limits.viewTitleChars)
   let height = OPENUI_HTML_DEFAULT_HEIGHT
   if (props.height !== undefined && props.height !== null) {
     const value = finiteNumber(props.height)

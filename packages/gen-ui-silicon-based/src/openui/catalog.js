@@ -13,7 +13,7 @@ export const OPENUI_BASELINE = Object.freeze({
 export const OPENUI_COMPONENT_GROUPS = Object.freeze([
   {
     name: 'Layout',
-    components: Object.freeze(['Col', 'Row', 'Box', 'Grid', 'Card', 'Carousel', 'Popover', 'Divider', 'Spacer']),
+    components: Object.freeze(['Col', 'Row', 'Grid', 'Card', 'Divider']),
     notes: Object.freeze([
       '- gap and padding count 4px steps, so 4 means 16px and 8 means 32px; leave Card padding out to keep its default. Length is a positive px number or a simple percentage like "50%". Radius is "sm", "md", "lg", "xl", "full" or a non-negative px number up to 64.',
       '- Color is one of "ink", "muted", "faint", "surface", "info", "success", "warning", "danger", "purple", "pink", "chart1" to "chart6". As a background, status colors are soft tints.',
@@ -21,11 +21,11 @@ export const OPENUI_COMPONENT_GROUPS = Object.freeze([
   },
   {
     name: 'Text',
-    components: Object.freeze(['Title', 'Text', 'Caption', 'Label', 'Badge', 'Link', 'List', 'ListItem', 'Markdown', 'Quote', 'Code', 'Math']),
+    components: Object.freeze(['Title', 'Text', 'Caption', 'Label', 'Badge', 'List', 'ListItem']),
   },
   {
     name: 'Inputs',
-    components: Object.freeze(['Button', 'IconButton', 'Pressable', 'Input', 'TextArea', 'Select', 'SegmentedControl', 'Slider', 'Checkbox', 'RadioGroup', 'DatePicker', 'Timer', 'Form']),
+    components: Object.freeze(['Button', 'IconButton', 'Pressable', 'Input', 'TextArea', 'Select', 'SegmentedControl', 'Slider', 'Checkbox', 'RadioGroup', 'DatePicker', 'Form']),
     notes: Object.freeze([
       "- An input's first argument is its value, usually a $variable that other statements read.",
       '- Every input either changes something shown on the page, or sits in a Form whose Button uses @ToAssistant to fill the input draft with a short first-person message; nothing is sent automatically. No dead inputs.',
@@ -34,11 +34,11 @@ export const OPENUI_COMPONENT_GROUPS = Object.freeze([
   },
   {
     name: 'Media and data',
-    components: Object.freeze(['Image', 'Icon', 'Table', 'Chart', 'YouTube']),
+    components: Object.freeze(['Image', 'Icon', 'Table', 'Chart']),
   },
   {
     name: 'Play',
-    components: Object.freeze(['Flashcard', 'Celebration']),
+    components: Object.freeze(['Flashcard']),
   },
   {
     name: 'Drawing',
@@ -105,11 +105,7 @@ const align = z.enum(['start', 'center', 'end', 'stretch'])
 const justify = z.enum(['start', 'center', 'end', 'between'])
 const slot = z.union([z.string(), children])
 
-const httpUrl = z.string().max(OPENUI_LIMITS.urlChars).regex(/^https?:\/\/[^\s]+$/i)
 const httpsUrl = z.string().max(OPENUI_LIMITS.urlChars).regex(/^https:\/\/[^\s]+$/i)
-const youtubeVideo = z.string().max(OPENUI_LIMITS.urlChars).regex(
-  /^(?:[A-Za-z0-9_-]{11}|https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)[A-Za-z0-9_-]{11}(?:[&?][^\s]*)?)$/,
-)
 
 const SVG_POINTS = /^[\d\s,.eE+-]*$/
 const SVG_PATH = /^[MmLlHhVvCcSsQqTtAaZz\d\s,.eE+-]*$/
@@ -182,22 +178,6 @@ const Row = component('Row', z.object({
   wrap: z.boolean().optional(),
 }), 'Horizontal layout; items are vertically centered.')
 
-const Box = component('Box', z.object({
-  children: children.optional(),
-  direction: z.enum(['row', 'col']).optional(),
-  gap: z.number().optional(),
-  padding: z.number().optional(),
-  background: color.optional(),
-  radius: radiusSchema.optional(),
-  border: z.boolean().optional(),
-  width: length.optional(),
-  height: length.optional(),
-  flex: z.number().optional(),
-  align: align.optional(),
-  justify: justify.optional(),
-  wrap: z.boolean().optional(),
-}), 'Flex container, a column by default. radius also clips the content.')
-
 const Grid = component('Grid', z.object({
   children,
   columns: z.number().int().min(1).max(12).optional(),
@@ -212,19 +192,7 @@ const Card = component('Card', z.object({
   padding: z.number().optional(),
 }), 'Panel with a border; soft is a filled panel for summaries.')
 
-const Carousel = component('Carousel', z.object({
-  children,
-  itemWidth: z.number().optional(),
-  gap: z.number().optional(),
-}), 'Horizontal row that scrolls and snaps, each child an item itemWidth px wide (default 240): photos, cards, options, days.')
-
-const Popover = component('Popover', z.object({
-  trigger: slot,
-  content: slot,
-}), 'Shows content in a small panel when the trigger is clicked: a definition, a source, details behind an Icon("info", "sm"). The trigger is text or an Icon, never a Button: it is a button already.')
-
 const Divider = component('Divider', z.object({}), 'A thin horizontal rule between blocks.')
-const Spacer = component('Spacer', z.object({}), 'Fills the free space in a Row.')
 
 const Title = component('Title', z.object({
   text: z.string(),
@@ -257,11 +225,6 @@ const Badge = component('Badge', z.object({
   icon: z.string().optional(),
 }), 'Pill tag; icon is an optional leading Icon name.')
 
-const Link = component('Link', z.object({
-  text: z.string(),
-  url: httpUrl,
-}), 'Opens an http(s) URL in a new tab.')
-
 const ListItem = component('ListItem', z.object({
   title: z.string(),
   description: z.string().optional(),
@@ -274,25 +237,6 @@ const List = component('List', z.object({
   marker: z.enum(['bullet', 'number', 'none']).optional(),
   timeline: z.boolean().optional(),
 }), 'timeline joins the markers with a line.')
-
-const Markdown = component('Markdown', z.object({
-  text: z.string().max(OPENUI_LIMITS.markdownChars),
-}), 'Prose with headings, lists, quotes, code and tables.')
-
-const Quote = component('Quote', z.object({
-  text: z.string(),
-  cite: z.string().optional(),
-}), 'A quotation or a callout with a side rule; cite names the source.')
-
-const Code = component('Code', z.object({
-  code: z.string().max(OPENUI_LIMITS.codeChars),
-  language: z.string().optional(),
-}), 'Code block with a copy button.')
-
-const Math = component('Math', z.object({
-  tex: z.string().max(OPENUI_LIMITS.mathChars),
-  inline: z.boolean().optional(),
-}), 'LaTeX formula, e.g. Math("E = mc^2"); inline true to sit in a Text list.')
 
 const Button = component('Button', z.object({
   label: z.string(),
@@ -384,11 +328,6 @@ const DatePicker = component('DatePicker', z.object({
   rules: rulesSchema.optional(),
 }), 'Dates, min and max are "YYYY-MM-DD". rules takes only required.')
 
-const Timer = component('Timer', z.object({
-  seconds: reactive(z.number().finite().min(OPENUI_LIMITS.timerSeconds.min).max(OPENUI_LIMITS.timerSeconds.max)),
-  label: z.string().optional(),
-}), 'Countdown with start, pause and reset. It counts the bound seconds down to 0, so other statements can react, e.g. $left == 0.')
-
 const Form = component('Form', z.object({ children }), "Groups fields; their values go with any @ToAssistant inside, once every field's rules pass.")
 
 const Image = component('Image', z.object({
@@ -423,20 +362,11 @@ const Chart = component('Chart', z.object({
   height: z.number().finite().min(OPENUI_LIMITS.chartHeight.min).max(OPENUI_LIMITS.chartHeight.max).optional(),
 }), 'Rows of data; x is the category key (a number key for scatter), series the value keys (default: every number key). format applies to pie and donut only: "percent" shows each slice as a share of the total, "number" its value. stacked stacks bar and area series. height sets the plot height in px; pie and donut ignore it and size themselves.')
 
-const YouTube = component('YouTube', z.object({
-  video: youtubeVideo,
-  title: z.string().max(OPENUI_LIMITS.youtubeTitleChars).optional(),
-}), 'YouTube video by id or https URL. Only a video you know exists. Shows a local info card until the user clicks to load.')
-
 const Flashcard = component('Flashcard', z.object({
   front: slot,
   back: slot,
   hint: z.string().optional(),
-}), 'Card that flips between front and back when tapped. Put several in a Carousel or Grid.')
-
-const Celebration = component('Celebration', z.object({
-  when: z.boolean(),
-}), 'Bursts confetti when its condition turns true, e.g. Celebration($score == 5) at the end of a quiz.')
+}), 'Card that flips between front and back when tapped. Put several in a Grid.')
 
 const Circle = component('Circle', z.object({
   cx: z.number(),
@@ -515,18 +445,26 @@ const Svg = component('Svg', z.object({
 const HtmlView = component('HtmlView', z.object({
   html: z.string().max(OPENUI_LIMITS.htmlChars),
   height: z.number().finite().min(OPENUI_LIMITS.htmlHeight.min).max(OPENUI_LIMITS.htmlHeight.max).optional(),
-  title: z.string().max(OPENUI_LIMITS.youtubeTitleChars).optional(),
+  title: z.string().max(OPENUI_LIMITS.viewTitleChars).optional(),
 }), 'Static sandboxed HTML/CSS view; scripts, forms, navigation and network are blocked. The view is 200px tall unless height (80 to 1200) is set, so pass a height close to the content height.')
 
-// Official intelligent-ui-library@0.0.6 insertion order; groups above keep the
-// prompt order. Svg shapes and G stay together because their schemas reference
-// each other by component ref.
+// DSH prompt catalog: a deliberate subset of official intelligent-ui-library@0.0.6.
+// Box/Carousel/Popover/Spacer duplicate Col/Row/Card/Grid structure, Timer/YouTube/
+// Celebration are demo-style extras, and Markdown/Quote/Code/Math/Link duplicate
+// what DSH already renders in ordinary Markdown. The remaining order follows the
+// official library insertion order; groups above keep the prompt order. Svg shapes
+// and G stay together because their schemas reference each other by component ref.
+export const OPENUI_OMITTED_COMPONENTS = Object.freeze([
+  'Box', 'Carousel', 'Popover', 'Spacer', 'Timer', 'YouTube', 'Celebration',
+  'Code', 'Link', 'Markdown', 'Math', 'Quote',
+])
+
 export const openUiComponents = Object.freeze([
-  Col, Row, Box, Grid, Card, Carousel, Popover, Divider, Spacer,
-  Title, Text, Caption, Label, Badge, Link, List, ListItem, Markdown, Quote, Code, Math,
-  Button, IconButton, Pressable, Input, TextArea, Select, SegmentedControl, Slider, Checkbox, RadioGroup, DatePicker, Timer, Form,
-  Image, Icon, Table, Chart, YouTube,
-  Flashcard, Celebration,
+  Col, Row, Grid, Card, Divider,
+  Title, Text, Caption, Label, Badge, List, ListItem,
+  Button, IconButton, Pressable, Input, TextArea, Select, SegmentedControl, Slider, Checkbox, RadioGroup, DatePicker, Form,
+  Image, Icon, Table, Chart,
+  Flashcard,
   Svg, ...shapeComponents, G, HtmlView,
 ])
 

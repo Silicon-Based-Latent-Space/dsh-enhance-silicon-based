@@ -44,34 +44,8 @@ const FG = Object.freeze({
   chart6: 'var(--dsw-alias-state-business-primary)',
 })
 
-const BG = Object.freeze({
-  ink: 'var(--dsw-alias-label-primary)',
-  muted: 'var(--dsw-alias-bg-module-platform)',
-  faint: 'var(--dsw-alias-bg-module-platform)',
-  surface: 'var(--dsw-alias-bg-module-platform)',
-  info: 'var(--dsw-alias-state-business-tertiary)',
-  success: 'var(--dsw-alias-state-success-tertiary)',
-  warning: 'var(--dsw-alias-state-warn-tertiary)',
-  danger: 'var(--dsw-alias-interactive-bg-hover-danger)',
-  purple: 'var(--dsw-alias-bg-module-platform)',
-  pink: 'var(--dsw-alias-interactive-bg-hover-danger)',
-  chart1: 'var(--dsw-alias-state-business-tertiary)',
-  chart2: 'var(--dsw-alias-state-success-tertiary)',
-  chart3: 'var(--dsw-alias-state-business-tertiary)',
-  chart4: 'var(--dsw-alias-state-warn-tertiary)',
-  chart5: 'var(--dsw-alias-interactive-bg-hover-danger)',
-  chart6: 'var(--dsw-alias-state-business-tertiary)',
-})
-
 const ALIGN = Object.freeze({ start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch' })
 const JUSTIFY = Object.freeze({ start: 'flex-start', center: 'center', end: 'flex-end', between: 'space-between' })
-const RADIUS = Object.freeze({
-  sm: 'var(--dsw-radius-sm, 6px)',
-  md: 'var(--dsw-radius-md, 8px)',
-  lg: 'var(--dsw-radius-lg, 12px)',
-  xl: 'var(--dsw-radius-xl, 14px)',
-})
-const PERCENT = /^(?:100(?:\.0+)?|[0-9]{1,2}(?:\.[0-9]+)?)%$/
 const TITLE_LEVEL = Object.freeze({ '3xl': 1, '2xl': 2, xl: 2, lg: 2, md: 3, sm: 4 })
 const BADGE_TONES = Object.freeze({
   neutral: 'neutral',
@@ -86,18 +60,6 @@ const BADGE_TONES = Object.freeze({
 function space(value) {
   if (!Number.isFinite(value)) return undefined
   return `${Math.min(200, Math.max(0, value)) * 4}px`
-}
-
-function length(value) {
-  if (typeof value === 'number' && Number.isFinite(value) && value > 0) return `${value}px`
-  if (typeof value === 'string' && PERCENT.test(value)) return value
-  return undefined
-}
-
-function radius(value) {
-  if (typeof value === 'string') return RADIUS[value]
-  if (typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= OPENUI_LIMITS.radiusMax) return `${value}px`
-  return undefined
 }
 
 function renderChildren(renderNode, value) {
@@ -179,35 +141,6 @@ function Row({ props = {}, renderNode }) {
   return h('div', { className: 'sbo-row', style }, renderChildren(renderNode, children ?? []))
 }
 
-function Box({ props = {}, renderNode }) {
-  const {
-    children, direction, gap, padding, background, radius: radiusProp, border,
-    width, height, flex, align, justify, wrap,
-  } = props
-  const row = direction === 'row'
-  const flow = !row && gap == null
-  const style = {
-    gap: gap == null ? undefined : space(gap),
-    padding: space(padding),
-    alignItems: ALIGN[align],
-    justifyContent: JUSTIFY[justify],
-    flexWrap: wrap ? 'wrap' : undefined,
-    textAlign: !row && (align === 'center' || align === 'end') ? align : undefined,
-    width: length(width),
-    height: length(height),
-    flex: flex != null ? `${Math.max(0, flex)} 1 0%` : typeof width === 'number' ? '0 0 auto' : undefined,
-    overflow: radiusProp !== undefined ? 'clip' : undefined,
-    background: background ? BG[background] : undefined,
-    color: background ? (background === 'ink' ? 'var(--dsw-alias-label-primary-foreground)' : FG[background]) : undefined,
-    borderRadius: radius(radiusProp),
-    border: border ? '0.5px solid var(--dsw-alias-border-l2)' : undefined,
-  }
-  const classes = ['sbo-box', row ? 'sbo-row' : 'sbo-col']
-  if (flow) classes.push('sbo-flow')
-  if (radiusProp === 'full') classes.push('sbo-radius-full')
-  return h('div', { className: classes.join(' '), style }, renderChildren(renderNode, children ?? []))
-}
-
 function Grid({ props = {}, renderNode }) {
   const columns = Number.isFinite(props.columns) ? Math.min(12, Math.max(1, Math.round(props.columns))) : 2
   const gap = props.gap == null ? '12px' : space(props.gap) ?? '12px'
@@ -242,10 +175,6 @@ function Card({ props = {}, renderNode }) {
 
 function Divider() {
   return h('hr', { className: 'sbo-divider' })
-}
-
-function Spacer() {
-  return h('div', { className: 'sbo-spacer', 'aria-hidden': true })
 }
 
 function Title({ props = {} }) {
@@ -370,13 +299,7 @@ function List({ props = {}, renderNode }) {
   }, rows)
 }
 
-function Quote({ props = {} }) {
-  return h('blockquote', { className: 'sbo-quote' },
-    h('p', { className: 'sbo-quote-text' }, typeof props.text === 'string' ? props.text : ''),
-    props.cite != null && h('cite', { className: 'sbo-quote-cite' }, typeof props.cite === 'string' ? props.cite : ''))
-}
-
 export const openUiRenderers = Object.freeze({
-  Col, Row, Box, Grid, Card, Divider, Spacer,
-  Title, Text, Caption, Label, Badge, List, ListItem, Quote,
+  Col, Row, Grid, Card, Divider,
+  Title, Text, Caption, Label, Badge, List, ListItem,
 })

@@ -9,10 +9,6 @@
       "signature": "Row(children: Node[], gap?: number, align?: \"start\" | \"center\" | \"end\" | \"stretch\", justify?: \"start\" | \"center\" | \"end\" | \"between\", wrap?: boolean)",
       "description": "Horizontal layout; items are vertically centered."
     },
-    "Box": {
-      "signature": "Box(children?: Node[], direction?: \"row\" | \"col\", gap?: number, padding?: number, background?: Color, radius?: Radius, border?: boolean, width?: Length, height?: Length, flex?: number, align?: \"start\" | \"center\" | \"end\" | \"stretch\", justify?: \"start\" | \"center\" | \"end\" | \"between\", wrap?: boolean)",
-      "description": "Flex container, a column by default. radius also clips the content."
-    },
     "Grid": {
       "signature": "Grid(children: Node[], columns?: number, minChildWidth?: number, gap?: number)",
       "description": "Equal columns, 1 to 12 (default 2). With minChildWidth (px), columns drop on narrow screens."
@@ -21,21 +17,9 @@
       "signature": "Card(children: Node[], variant?: \"outline\" | \"soft\", gap?: number, padding?: number)",
       "description": "Panel with a border; soft is a filled panel for summaries."
     },
-    "Carousel": {
-      "signature": "Carousel(children: Node[], itemWidth?: number, gap?: number)",
-      "description": "Horizontal row that scrolls and snaps, each child an item itemWidth px wide (default 240): photos, cards, options, days."
-    },
-    "Popover": {
-      "signature": "Popover(trigger: string | Node[], content: string | Node[])",
-      "description": "Shows content in a small panel when the trigger is clicked: a definition, a source, details behind an Icon(\"info\", \"sm\"). The trigger is text or an Icon, never a Button: it is a button already."
-    },
     "Divider": {
       "signature": "Divider()",
       "description": "A thin horizontal rule between blocks."
-    },
-    "Spacer": {
-      "signature": "Spacer()",
-      "description": "Fills the free space in a Row."
     },
     "Title": {
       "signature": "Title(text: string, size?: \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"3xl\", color?: Color)",
@@ -57,10 +41,6 @@
       "signature": "Badge(text: string, color?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"purple\" | \"pink\", icon?: string)",
       "description": "Pill tag; icon is an optional leading Icon name."
     },
-    "Link": {
-      "signature": "Link(text: string, url: string)",
-      "description": "Opens an http(s) URL in a new tab."
-    },
     "List": {
       "signature": "List(items: (string | ListItem)[], marker?: \"bullet\" | \"number\" | \"none\", timeline?: boolean)",
       "description": "timeline joins the markers with a line."
@@ -68,22 +48,6 @@
     "ListItem": {
       "signature": "ListItem(title: string, description?: string, marker?: string, children?: Node[])",
       "description": "marker replaces the bullet or number, e.g. a time or an emoji."
-    },
-    "Markdown": {
-      "signature": "Markdown(text: string)",
-      "description": "Prose with headings, lists, quotes, code and tables."
-    },
-    "Quote": {
-      "signature": "Quote(text: string, cite?: string)",
-      "description": "A quotation or a callout with a side rule; cite names the source."
-    },
-    "Code": {
-      "signature": "Code(code: string, language?: string)",
-      "description": "Code block with a copy button."
-    },
-    "Math": {
-      "signature": "Math(tex: string, inline?: boolean)",
-      "description": "LaTeX formula, e.g. Math(\"E = mc^2\"); inline true to sit in a Text list."
     },
     "Button": {
       "signature": "Button(label: string, action?: ActionExpression, variant?: \"solid\" | \"outline\" | \"soft\" | \"ghost\", color?: \"primary\" | \"danger\" | \"success\", size?: \"sm\" | \"md\" | \"lg\", icon?: string, disabled?: boolean, block?: boolean)",
@@ -129,10 +93,6 @@
       "signature": "DatePicker(value: $binding<string>, label?: string, min?: string, max?: string, rules?: Rules)",
       "description": "Dates, min and max are \"YYYY-MM-DD\". rules takes only required."
     },
-    "Timer": {
-      "signature": "Timer(seconds: $binding<number>, label?: string)",
-      "description": "Countdown with start, pause and reset. It counts the bound seconds down to 0, so other statements can react, e.g. $left == 0."
-    },
     "Form": {
       "signature": "Form(children: Node[])",
       "description": "Groups fields; their values go with any @ToAssistant inside, once every field's rules pass."
@@ -153,17 +113,9 @@
       "signature": "Chart(type: \"bar\" | \"line\" | \"area\" | \"pie\" | \"donut\" | \"scatter\", data: Record<string, string | number>[], x?: string, series?: string[], format?: \"number\" | \"percent\", stacked?: boolean, height?: number)",
       "description": "Rows of data; x is the category key (a number key for scatter), series the value keys (default: every number key). format applies to pie and donut only: \"percent\" shows each slice as a share of the total, \"number\" its value. stacked stacks bar and area series. height sets the plot height in px; pie and donut ignore it and size themselves."
     },
-    "YouTube": {
-      "signature": "YouTube(video: string, title?: string)",
-      "description": "YouTube video by id or https URL. Only a video you know exists. Shows a local info card until the user clicks to load."
-    },
     "Flashcard": {
       "signature": "Flashcard(front: string | Node[], back: string | Node[], hint?: string)",
-      "description": "Card that flips between front and back when tapped. Put several in a Carousel or Grid."
-    },
-    "Celebration": {
-      "signature": "Celebration(when: boolean)",
-      "description": "Bursts confetti when its condition turns true, e.g. Celebration($score == 5) at the end of a quiz."
+      "description": "Card that flips between front and back when tapped. Put several in a Grid."
     },
     "Svg": {
       "signature": "Svg(children: (Circle | Ellipse | Rect | Line | Path | Polyline | Polygon | SvgText | G)[], viewBox: string, label?: string, width?: Length, height?: Length)",
@@ -216,13 +168,9 @@
       "components": [
         "Col",
         "Row",
-        "Box",
         "Grid",
         "Card",
-        "Carousel",
-        "Popover",
-        "Divider",
-        "Spacer"
+        "Divider"
       ],
       "notes": [
         "- gap and padding count 4px steps, so 4 means 16px and 8 means 32px; leave Card padding out to keep its default. Length is a positive px number or a simple percentage like \"50%\". Radius is \"sm\", \"md\", \"lg\", \"xl\", \"full\" or a non-negative px number up to 64.",
@@ -237,13 +185,8 @@
         "Caption",
         "Label",
         "Badge",
-        "Link",
         "List",
-        "ListItem",
-        "Markdown",
-        "Quote",
-        "Code",
-        "Math"
+        "ListItem"
       ]
     },
     {
@@ -260,7 +203,6 @@
         "Checkbox",
         "RadioGroup",
         "DatePicker",
-        "Timer",
         "Form"
       ],
       "notes": [
@@ -275,15 +217,13 @@
         "Image",
         "Icon",
         "Table",
-        "Chart",
-        "YouTube"
+        "Chart"
       ]
     },
     {
       "name": "Play",
       "components": [
-        "Flashcard",
-        "Celebration"
+        "Flashcard"
       ]
     },
     {
@@ -313,26 +253,14 @@
       "Row": {
         "$ref": "#/$defs/Row"
       },
-      "Box": {
-        "$ref": "#/$defs/Box"
-      },
       "Grid": {
         "$ref": "#/$defs/Grid"
       },
       "Card": {
         "$ref": "#/$defs/Card"
       },
-      "Carousel": {
-        "$ref": "#/$defs/Carousel"
-      },
-      "Popover": {
-        "$ref": "#/$defs/Popover"
-      },
       "Divider": {
         "$ref": "#/$defs/Divider"
-      },
-      "Spacer": {
-        "$ref": "#/$defs/Spacer"
       },
       "Title": {
         "$ref": "#/$defs/Title"
@@ -349,26 +277,11 @@
       "Badge": {
         "$ref": "#/$defs/Badge"
       },
-      "Link": {
-        "$ref": "#/$defs/Link"
-      },
       "List": {
         "$ref": "#/$defs/List"
       },
       "ListItem": {
         "$ref": "#/$defs/ListItem"
-      },
-      "Markdown": {
-        "$ref": "#/$defs/Markdown"
-      },
-      "Quote": {
-        "$ref": "#/$defs/Quote"
-      },
-      "Code": {
-        "$ref": "#/$defs/Code"
-      },
-      "Math": {
-        "$ref": "#/$defs/Math"
       },
       "Button": {
         "$ref": "#/$defs/Button"
@@ -403,9 +316,6 @@
       "DatePicker": {
         "$ref": "#/$defs/DatePicker"
       },
-      "Timer": {
-        "$ref": "#/$defs/Timer"
-      },
       "Form": {
         "$ref": "#/$defs/Form"
       },
@@ -421,14 +331,8 @@
       "Chart": {
         "$ref": "#/$defs/Chart"
       },
-      "YouTube": {
-        "$ref": "#/$defs/YouTube"
-      },
       "Flashcard": {
         "$ref": "#/$defs/Flashcard"
-      },
-      "Celebration": {
-        "$ref": "#/$defs/Celebration"
       },
       "Svg": {
         "$ref": "#/$defs/Svg"
@@ -467,25 +371,16 @@
     "required": [
       "Col",
       "Row",
-      "Box",
       "Grid",
       "Card",
-      "Carousel",
-      "Popover",
       "Divider",
-      "Spacer",
       "Title",
       "Text",
       "Caption",
       "Label",
       "Badge",
-      "Link",
       "List",
       "ListItem",
-      "Markdown",
-      "Quote",
-      "Code",
-      "Math",
       "Button",
       "IconButton",
       "Pressable",
@@ -497,15 +392,12 @@
       "Checkbox",
       "RadioGroup",
       "DatePicker",
-      "Timer",
       "Form",
       "Image",
       "Icon",
       "Table",
       "Chart",
-      "YouTube",
       "Flashcard",
-      "Celebration",
       "Svg",
       "Circle",
       "Ellipse",
@@ -589,123 +481,6 @@
         "additionalProperties": false,
         "description": "Horizontal layout; items are vertically centered."
       },
-      "Box": {
-        "type": "object",
-        "properties": {
-          "children": {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/Node"
-            }
-          },
-          "direction": {
-            "type": "string",
-            "enum": [
-              "row",
-              "col"
-            ]
-          },
-          "gap": {
-            "type": "number"
-          },
-          "padding": {
-            "type": "number"
-          },
-          "background": {
-            "$ref": "#/$defs/Color"
-          },
-          "radius": {
-            "$ref": "#/$defs/Radius"
-          },
-          "border": {
-            "type": "boolean"
-          },
-          "width": {
-            "$ref": "#/$defs/Length"
-          },
-          "height": {
-            "$ref": "#/$defs/Length"
-          },
-          "flex": {
-            "type": "number"
-          },
-          "align": {
-            "type": "string",
-            "enum": [
-              "start",
-              "center",
-              "end",
-              "stretch"
-            ]
-          },
-          "justify": {
-            "type": "string",
-            "enum": [
-              "start",
-              "center",
-              "end",
-              "between"
-            ]
-          },
-          "wrap": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false,
-        "description": "Flex container, a column by default. radius also clips the content."
-      },
-      "Color": {
-        "type": "string",
-        "enum": [
-          "ink",
-          "muted",
-          "faint",
-          "surface",
-          "info",
-          "success",
-          "warning",
-          "danger",
-          "purple",
-          "pink",
-          "chart1",
-          "chart2",
-          "chart3",
-          "chart4",
-          "chart5",
-          "chart6"
-        ]
-      },
-      "Radius": {
-        "anyOf": [
-          {
-            "type": "string",
-            "enum": [
-              "sm",
-              "md",
-              "lg",
-              "xl",
-              "full"
-            ]
-          },
-          {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 64
-          }
-        ]
-      },
-      "Length": {
-        "anyOf": [
-          {
-            "type": "number",
-            "exclusiveMinimum": 0
-          },
-          {
-            "type": "string",
-            "pattern": "^(?:100(?:\\.0+)?|[0-9]{1,2}(?:\\.[0-9]+)?)%$"
-          }
-        ]
-      },
       "Grid": {
         "type": "object",
         "properties": {
@@ -762,76 +537,11 @@
         "additionalProperties": false,
         "description": "Panel with a border; soft is a filled panel for summaries."
       },
-      "Carousel": {
-        "type": "object",
-        "properties": {
-          "children": {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/Node"
-            }
-          },
-          "itemWidth": {
-            "type": "number"
-          },
-          "gap": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "children"
-        ],
-        "additionalProperties": false,
-        "description": "Horizontal row that scrolls and snaps, each child an item itemWidth px wide (default 240): photos, cards, options, days."
-      },
-      "Popover": {
-        "type": "object",
-        "properties": {
-          "trigger": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/Node"
-                }
-              }
-            ]
-          },
-          "content": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/Node"
-                }
-              }
-            ]
-          }
-        },
-        "required": [
-          "trigger",
-          "content"
-        ],
-        "additionalProperties": false,
-        "description": "Shows content in a small panel when the trigger is clicked: a definition, a source, details behind an Icon(\"info\", \"sm\"). The trigger is text or an Icon, never a Button: it is a button already."
-      },
       "Divider": {
         "type": "object",
         "properties": {},
         "additionalProperties": false,
         "description": "A thin horizontal rule between blocks."
-      },
-      "Spacer": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false,
-        "description": "Fills the free space in a Row."
       },
       "Title": {
         "type": "object",
@@ -859,6 +569,27 @@
         ],
         "additionalProperties": false,
         "description": "Heading; md for a card title, lg for a section, 2xl for a big number."
+      },
+      "Color": {
+        "type": "string",
+        "enum": [
+          "ink",
+          "muted",
+          "faint",
+          "surface",
+          "info",
+          "success",
+          "warning",
+          "danger",
+          "purple",
+          "pink",
+          "chart1",
+          "chart2",
+          "chart3",
+          "chart4",
+          "chart5",
+          "chart6"
+        ]
       },
       "Text": {
         "type": "object",
@@ -972,25 +703,6 @@
         "additionalProperties": false,
         "description": "Pill tag; icon is an optional leading Icon name."
       },
-      "Link": {
-        "type": "object",
-        "properties": {
-          "text": {
-            "type": "string"
-          },
-          "url": {
-            "type": "string",
-            "maxLength": 2048,
-            "pattern": "^https?:\\/\\/[^\\s]+$"
-          }
-        },
-        "required": [
-          "text",
-          "url"
-        ],
-        "additionalProperties": false,
-        "description": "Opens an http(s) URL in a new tab."
-      },
       "List": {
         "type": "object",
         "properties": {
@@ -1049,70 +761,6 @@
         ],
         "additionalProperties": false,
         "description": "marker replaces the bullet or number, e.g. a time or an emoji."
-      },
-      "Markdown": {
-        "type": "object",
-        "properties": {
-          "text": {
-            "type": "string",
-            "maxLength": 32768
-          }
-        },
-        "required": [
-          "text"
-        ],
-        "additionalProperties": false,
-        "description": "Prose with headings, lists, quotes, code and tables."
-      },
-      "Quote": {
-        "type": "object",
-        "properties": {
-          "text": {
-            "type": "string"
-          },
-          "cite": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "text"
-        ],
-        "additionalProperties": false,
-        "description": "A quotation or a callout with a side rule; cite names the source."
-      },
-      "Code": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "maxLength": 32768
-          },
-          "language": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code"
-        ],
-        "additionalProperties": false,
-        "description": "Code block with a copy button."
-      },
-      "Math": {
-        "type": "object",
-        "properties": {
-          "tex": {
-            "type": "string",
-            "maxLength": 4096
-          },
-          "inline": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "tex"
-        ],
-        "additionalProperties": false,
-        "description": "LaTeX formula, e.g. Math(\"E = mc^2\"); inline true to sit in a Text list."
       },
       "Button": {
         "type": "object",
@@ -1277,6 +925,25 @@
         ],
         "additionalProperties": false,
         "description": "Makes any content clickable, such as a tile or a swatch. Needs an action."
+      },
+      "Radius": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "sm",
+              "md",
+              "lg",
+              "xl",
+              "full"
+            ]
+          },
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 64
+          }
+        ]
       },
       "Input": {
         "type": "object",
@@ -1619,24 +1286,6 @@
         "additionalProperties": false,
         "description": "Dates, min and max are \"YYYY-MM-DD\". rules takes only required."
       },
-      "Timer": {
-        "type": "object",
-        "properties": {
-          "seconds": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 86400
-          },
-          "label": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "seconds"
-        ],
-        "additionalProperties": false,
-        "description": "Countdown with start, pause and reset. It counts the bound seconds down to 0, so other statements can react, e.g. $left == 0."
-      },
       "Form": {
         "type": "object",
         "properties": {
@@ -1811,25 +1460,6 @@
         "additionalProperties": false,
         "description": "Rows of data; x is the category key (a number key for scatter), series the value keys (default: every number key). format applies to pie and donut only: \"percent\" shows each slice as a share of the total, \"number\" its value. stacked stacks bar and area series. height sets the plot height in px; pie and donut ignore it and size themselves."
       },
-      "YouTube": {
-        "type": "object",
-        "properties": {
-          "video": {
-            "type": "string",
-            "maxLength": 2048,
-            "pattern": "^(?:[A-Za-z0-9_-]{11}|https:\\/\\/(?:www\\.|m\\.)?(?:youtube\\.com\\/(?:watch\\?v=|shorts\\/)|youtu\\.be\\/)[A-Za-z0-9_-]{11}(?:[&?][^\\s]*)?)$"
-          },
-          "title": {
-            "type": "string",
-            "maxLength": 200
-          }
-        },
-        "required": [
-          "video"
-        ],
-        "additionalProperties": false,
-        "description": "YouTube video by id or https URL. Only a video you know exists. Shows a local info card until the user clicks to load."
-      },
       "Flashcard": {
         "type": "object",
         "properties": {
@@ -1868,20 +1498,7 @@
           "back"
         ],
         "additionalProperties": false,
-        "description": "Card that flips between front and back when tapped. Put several in a Carousel or Grid."
-      },
-      "Celebration": {
-        "type": "object",
-        "properties": {
-          "when": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "when"
-        ],
-        "additionalProperties": false,
-        "description": "Bursts confetti when its condition turns true, e.g. Celebration($score == 5) at the end of a quiz."
+        "description": "Card that flips between front and back when tapped. Put several in a Grid."
       },
       "Svg": {
         "type": "object",
@@ -2256,6 +1873,18 @@
         ],
         "additionalProperties": false,
         "description": "Group; transform like \"rotate(30 50 50)\" or \"translate(10 0)\"; one with the wrong number of arguments is dropped."
+      },
+      "Length": {
+        "anyOf": [
+          {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          {
+            "type": "string",
+            "pattern": "^(?:100(?:\\.0+)?|[0-9]{1,2}(?:\\.[0-9]+)?)%$"
+          }
+        ]
       },
       "HtmlView": {
         "type": "object",

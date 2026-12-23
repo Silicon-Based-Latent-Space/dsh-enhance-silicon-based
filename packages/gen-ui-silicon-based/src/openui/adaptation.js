@@ -31,17 +31,6 @@ export const OPENUI_ADAPTATIONS = Object.freeze([
     security: layoutSecurity, propChanges: [],
   },
   {
-    name: 'Box', group: 'Layout', target: 'OpenUiBox', status: 'implemented',
-    behavior: 'Flex container with direction, gap, padding, surface, border, radius and sizing mapped to DSH semantic styles.',
-    security: layoutSecurity,
-    propChanges: [
-      { prop: 'background', change: 'Color enum of DSH semantic tokens only', reason: 'No arbitrary CSS colors or theme literals.' },
-      { prop: 'radius', change: 'Radius tokens or a finite px number in 0..64', reason: 'Bound geometry to the DSH themes.' },
-      { prop: 'width', change: 'Length is a positive px number or simple 0..100% value', reason: 'No arbitrary CSS length injection.' },
-      { prop: 'height', change: 'Length is a positive px number or simple 0..100% value', reason: 'No arbitrary CSS length injection.' },
-    ],
-  },
-  {
     name: 'Grid', group: 'Layout', target: 'OpenUiGrid', status: 'implemented',
     behavior: 'Equal-column responsive grid, collapsing to one column on narrow screens and with minChildWidth.',
     security: layoutSecurity,
@@ -55,24 +44,8 @@ export const OPENUI_ADAPTATIONS = Object.freeze([
     security: layoutSecurity, propChanges: [],
   },
   {
-    name: 'Carousel', group: 'Layout', target: 'OpenUiCarousel', status: 'implemented',
-    behavior: 'Horizontally scrollable snap row with bounded item width, keyboard access and reduced-motion behavior.',
-    security: layoutSecurity, propChanges: [],
-  },
-  {
-    name: 'Popover', group: 'Layout', target: 'OpenUiPopover', status: 'implemented',
-    behavior: 'Click-triggered disclosure panel with focus/Esc handling and safe slot content.',
-    security: [...layoutSecurity, 'Trigger is text or an icon, not an interactive Button; dismiss restores focus.'],
-    propChanges: [],
-  },
-  {
     name: 'Divider', group: 'Layout', target: 'OpenUiDivider', status: 'implemented',
     behavior: 'Hairline horizontal rule.',
-    security: layoutSecurity, propChanges: [],
-  },
-  {
-    name: 'Spacer', group: 'Layout', target: 'OpenUiSpacer', status: 'implemented',
-    behavior: 'Flexible space filler in a Row.',
     security: layoutSecurity, propChanges: [],
   },
   {
@@ -115,14 +88,6 @@ export const OPENUI_ADAPTATIONS = Object.freeze([
     descriptionChange: 'Says the icon is an Icon name instead of a lucide name.',
   },
   {
-    name: 'Link', group: 'Text', target: 'OpenUiLink', status: 'implemented',
-    behavior: 'Clickable link that opens in a new tab with noopener/noreferrer.',
-    security: ['Only http(s) URLs; javascript:, data: and other schemes are rejected at validation and render time.'],
-    propChanges: [
-      { prop: 'url', change: 'http(s) URL up to 2048 chars with no whitespace', reason: 'Block javascript:, data: and malformed URL schemes.' },
-    ],
-  },
-  {
     name: 'List', group: 'Text', target: 'OpenUiList', status: 'implemented',
     behavior: 'Bulleted, numbered or timeline list accepting strings or ListItem nodes.',
     security: textSecurity, propChanges: [],
@@ -131,35 +96,6 @@ export const OPENUI_ADAPTATIONS = Object.freeze([
     name: 'ListItem', group: 'Text', target: 'OpenUiListItem', status: 'implemented',
     behavior: 'List item with title, optional description, custom marker and nested children.',
     security: textSecurity, propChanges: [],
-  },
-  {
-    name: 'Markdown', group: 'Text', target: 'OpenUiMarkdown', status: 'implemented',
-    behavior: 'Safe Markdown renderer with headings, lists, quotes, code and tables; raw HTML and dangerous URLs are disabled.',
-    security: ['Sanitized Markdown pipeline only; no raw HTML, script execution or automatic external resource loading.'],
-    propChanges: [
-      { prop: 'text', change: 'Maximum 32768 chars', reason: 'Bound rich-text payload size.' },
-    ],
-  },
-  {
-    name: 'Quote', group: 'Text', target: 'OpenUiQuote', status: 'implemented',
-    behavior: 'Quotation or callout with side rule and optional citation.',
-    security: textSecurity, propChanges: [],
-  },
-  {
-    name: 'Code', group: 'Text', target: 'OpenUiCode', status: 'implemented',
-    behavior: 'Read-only highlighted code block with copy action; never executes code.',
-    security: ['Highlighting escapes code as text and never evaluates it.'],
-    propChanges: [
-      { prop: 'code', change: 'Maximum 32768 chars', reason: 'Bound code payload size.' },
-    ],
-  },
-  {
-    name: 'Math', group: 'Text', target: 'OpenUiMath', status: 'implemented',
-    behavior: 'KaTeX formula rendering in strict mode with accessible text fallback.',
-    security: ['Strict KaTeX mode; Trust HTML, external resources and script-capable macros are disabled.'],
-    propChanges: [
-      { prop: 'tex', change: 'Maximum 4096 chars', reason: 'Bound formula input size.' },
-    ],
   },
   {
     name: 'Button', group: 'Inputs', target: 'ui-primitives Button', status: 'implemented',
@@ -245,14 +181,6 @@ export const OPENUI_ADAPTATIONS = Object.freeze([
     ],
   },
   {
-    name: 'Timer', group: 'Inputs', target: 'OpenUiTimer', status: 'implemented',
-    behavior: 'Local countdown with start/pause/reset, reduced-motion behavior and cleanup on unmount/hide.',
-    security: [...inputSecurity, 'Timer is local-only, bounded to 0..86400 seconds and cleared on unmount/hide.'],
-    propChanges: [
-      { prop: 'seconds', change: 'Finite number in 0..86400 seconds', reason: 'Bound timer duration and reject invalid values.' },
-    ],
-  },
-  {
     name: 'Form', group: 'Inputs', target: 'OpenUiForm', status: 'implemented',
     behavior: 'Groups local fields; validation runs before @ToAssistant fills the draft, never auto-sending.',
     security: [...inputSecurity, 'Form values stay local and are added to a draft only after explicit submit; no mutation/tool action exists.'],
@@ -300,26 +228,11 @@ export const OPENUI_ADAPTATIONS = Object.freeze([
     ],
   },
   {
-    name: 'YouTube', group: 'Media and data', target: 'OpenUiYouTube', status: 'implemented',
-    behavior: 'Shows a local info card with title/link; embeds via official YouTube privacy-enhanced iframe only after an explicit user click, falling back to a link when CSP blocks.',
-    security: mediaSecurity,
-    propChanges: [
-      { prop: 'video', change: '11-char YouTube ID or https youtube.com/youtu.be URL only', reason: 'Restrict video input to known YouTube identifiers/domains.' },
-      { prop: 'title', change: 'Maximum 200 chars', reason: 'Bound title size.' },
-    ],
-    descriptionChange: 'States that a local info card is shown until the user clicks to load.',
-  },
-  {
     name: 'Flashcard', group: 'Play', target: 'OpenUiFlashcard', status: 'implemented',
-    behavior: 'Keyboard-accessible front/back flip card with hint and reduced-motion handling; composes in Carousel or Grid.',
+    behavior: 'Keyboard-accessible front/back flip card with hint and reduced-motion handling; composes in a Grid.',
     security: ['No scripts; flip state is local and text/content is rendered safely.'],
     propChanges: [],
-  },
-  {
-    name: 'Celebration', group: 'Play', target: 'OpenUiCelebration', status: 'implemented',
-    behavior: 'Local confetti burst when condition becomes true; disabled or static under prefers-reduced-motion and cleaned up on unmount.',
-    security: ['No external assets/scripts; animation respects reduced-motion and cleans up.'],
-    propChanges: [],
+    descriptionChange: 'Points at Grid only; Carousel is not part of the DSH catalog.',
   },
   {
     name: 'Svg', group: 'Drawing', target: 'OpenUiSvg', status: 'implemented',

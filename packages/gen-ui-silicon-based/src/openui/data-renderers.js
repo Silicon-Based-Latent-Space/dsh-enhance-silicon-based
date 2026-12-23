@@ -42,7 +42,6 @@ const RADIUS_VARS = Object.freeze({
 })
 
 const ICON_SIZES = Object.freeze({ sm: 14, md: 18, lg: 24, xl: 32 })
-const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/
 const NUMERIC_CELL = /^[-+\u2212]?[$€£¥₹]?\s?\d[\d,]*(?:\.\d+)?\s?(?:%|[kKmMbB]|bn)?$/
 
 function finiteNumber(value) {
@@ -83,46 +82,6 @@ export function isSafeHttpsUrl(value) {
     return true
   } catch {
     return false
-  }
-}
-
-export function parseYouTubeVideo(value) {
-  if (typeof value !== 'string') return null
-  const text = value.trim()
-  if (text.length === 0 || text.length > OPENUI_LIMITS.urlChars) return null
-  if (YOUTUBE_ID.test(text)) {
-    return {
-      id: text,
-      watchUrl: `https://www.youtube.com/watch?v=${text}`,
-      embedUrl: `https://www.youtube-nocookie.com/embed/${text}`,
-    }
-  }
-  if (!/^https:\/\//i.test(text) || /\s/.test(text)) return null
-  let url
-  try {
-    url = new URL(text)
-  } catch {
-    return null
-  }
-  if (url.protocol !== 'https:' || url.username || url.password) return null
-  const host = url.hostname.toLowerCase()
-  let id = null
-  if (host === 'youtu.be') {
-    const parts = url.pathname.split('/').filter(Boolean)
-    if (parts.length === 1) id = parts[0]
-  } else if (host === 'www.youtube.com' || host === 'm.youtube.com' || host === 'youtube.com') {
-    if (url.pathname === '/watch') {
-      id = url.searchParams.get('v')
-    } else {
-      const match = /^\/shorts\/([A-Za-z0-9_-]{11})$/.exec(url.pathname)
-      if (match) id = match[1]
-    }
-  }
-  if (!id || !YOUTUBE_ID.test(id)) return null
-  return {
-    id,
-    watchUrl: `https://www.youtube.com/watch?v=${id}`,
-    embedUrl: `https://www.youtube-nocookie.com/embed/${id}`,
   }
 }
 
@@ -186,50 +145,6 @@ function Image({ props = {} }) {
               rel: 'noopener noreferrer',
             }, 'Open link')))),
     h('figcaption', { className: 'sbo-media-caption' }, alt))
-}
-
-function YouTube({ props = {} }) {
-  const parsed = parseYouTubeVideo(props.video)
-  const rawTitle = typeof props.title === 'string' ? props.title.trim() : ''
-  const title = (rawTitle || 'YouTube video').slice(0, OPENUI_LIMITS.youtubeTitleChars)
-  const [loaded, setLoaded] = React.useState(false)
-
-  React.useEffect(() => {
-    setLoaded(false)
-  }, [parsed?.id])
-
-  if (!parsed) {
-    return h('figure', { className: 'sbo-youtube sbo-media-blocked' },
-      h('div', { className: 'sbo-youtube-card' },
-        h('p', { className: 'sbo-media-title' }, title),
-        h('p', { className: 'sbo-media-desc' }, 'Video unavailable: only YouTube IDs or https YouTube links are accepted.')))
-  }
-
-  return h('figure', { className: 'sbo-youtube' },
-    h('div', { className: 'sbo-youtube-card' },
-      h('p', { className: 'sbo-media-title' }, title),
-      h('p', { className: 'sbo-media-desc' }, `YouTube video ${parsed.id}`),
-      loaded
-        ? h('div', { className: 'sbo-youtube-embed' },
-          h('iframe', {
-            className: 'sbo-youtube-frame',
-            src: parsed.embedUrl,
-            title,
-            loading: 'lazy',
-            allow: 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen',
-            allowFullScreen: true,
-            referrerPolicy: 'no-referrer',
-            sandbox: 'allow-scripts allow-same-origin allow-presentation allow-popups',
-          }))
-        : h('div', { className: 'sbo-media-actions' },
-          h(ActionButton, { onClick: () => setLoaded(true) }, 'Load video')),
-      h('p', { className: 'sbo-youtube-links' },
-        h('a', {
-          className: 'sbo-media-link',
-          href: parsed.watchUrl,
-          target: '_blank',
-          rel: 'noopener noreferrer',
-        }, 'Open on YouTube'))))
 }
 
 function Icon({ props = {} }) {
@@ -420,151 +335,11 @@ function Chart({ props = {} }) {
               }, cell)))))))))
 }
 
-export const CELEBRATION_DURATION_MS = 2200
-export const OPENUI_CONFETTI_COUNT = 36
-
-export function createCelebrationRunner(options = {}) {
-  const duration = options.durationMs ?? CELEBRATION_DURATION_MS
-  const setTimer = options.setTimeout ?? ((fn, ms) => globalThis.setTimeout(fn, ms))
-  const clearTimer = options.clearTimeout ?? ((id) => globalThis.clearTimeout(id))
-  const onChange = options.onChange ?? (() => {})
-  let previous = typeof options.initial === 'boolean' ? options.initial : null
-  let active = false
-  let timer = null
-  let sequence = 0
-  let disposed = false
-
-  function clearTimerOnly() {
-    if (timer !== null) {
-      clearTimer(timer)
-      timer = null
-    }
-  }
-
-  function stop() {
-    clearTimerOnly()
-    if (active) {
-      active = false
-      onChange(false, sequence)
-    }
-  }
-
-  function update(when, reducedMotion = false) {
-    if (disposed) return
-    const next = when === true
-    const rising = previous === false && next
-    previous = next
-    if (!rising || reducedMotion) return
-    clearTimerOnly()
-    active = true
-    sequence += 1
-    onChange(true, sequence)
-    timer = setTimer(() => {
-      timer = null
-      if (active) {
-        active = false
-        onChange(false, sequence)
-      }
-    }, duration)
-  }
-
-  function dispose() {
-    if (disposed) return
-    disposed = true
-    stop()
-  }
-
-  return { update, stop, dispose, getActive: () => active, isDisposed: () => disposed }
-}
-
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
-
-function subscribeReducedMotion(listener) {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {}
-  try {
-    const media = window.matchMedia(REDUCED_MOTION_QUERY)
-    if (typeof media.addEventListener === 'function') {
-      media.addEventListener('change', listener)
-      return () => media.removeEventListener('change', listener)
-    }
-    if (typeof media.addListener === 'function') {
-      media.addListener(listener)
-      return () => media.removeListener(listener)
-    }
-  } catch {
-    return () => {}
-  }
-  return () => {}
-}
-
-function getReducedMotion() {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
-  try {
-    return window.matchMedia(REDUCED_MOTION_QUERY).matches === true
-  } catch {
-    return false
-  }
-}
-
-function getReducedMotionServer() {
-  return false
-}
-
-function Celebration({ props = {} }) {
-  const [active, setActive] = React.useState(false)
-  const [burstId, setBurstId] = React.useState(0)
-  const runnerRef = React.useRef(null)
-  if (runnerRef.current === null) {
-    runnerRef.current = createCelebrationRunner({
-      onChange: (running, id) => {
-        setActive(running)
-        if (running) setBurstId(id)
-      },
-    })
-  }
-  const reducedMotion = React.useSyncExternalStore(subscribeReducedMotion, getReducedMotion, getReducedMotionServer)
-  const when = Boolean(props.when)
-
-  React.useEffect(() => {
-    runnerRef.current.update(when, reducedMotion)
-  }, [when, reducedMotion])
-
-  React.useEffect(() => {
-    if (typeof document === 'undefined') return undefined
-    const onVisibility = () => {
-      if (document.visibilityState === 'hidden') runnerRef.current?.stop()
-    }
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [])
-
-  React.useEffect(() => () => {
-    runnerRef.current?.dispose()
-  }, [])
-
-  if (!active || reducedMotion) return null
-
-  return h('div', { className: 'sbo-celebration', 'aria-hidden': 'true' },
-    Array.from({ length: OPENUI_CONFETTI_COUNT }, (_, index) => h('i', {
-      key: `${burstId}-${index}`,
-      className: `sbo-confetti sbo-confetti-${(index % 6) + 1}`,
-      style: {
-        left: `${(index * 37) % 100}%`,
-        animationDelay: `${(index % 10) * 40}ms`,
-        animationDuration: `${1200 + ((index * 53) % 900)}ms`,
-        '--sbo-confetti-drift': `${((index * 71) % 200) - 100}px`,
-        '--sbo-confetti-spin': `${(index * 97) % 720}deg`,
-      },
-    })))
-}
-
 export const openUiDataRenderers = Object.freeze({
   Image,
   Icon,
   Table,
   Chart,
-  YouTube,
-  Celebration,
 })
 
 export { OPENUI_CHART_TYPES }

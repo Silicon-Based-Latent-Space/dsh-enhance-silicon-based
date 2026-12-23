@@ -6,6 +6,7 @@
 > 包 ID：`gen-ui-silicon-based`  
 > 当前兼容基线：DSH `0.3.0-rc.4`
 > 测试入口：原先按功能拆分的 gen-ui 测试已合并到 `scripts/gen-ui.test.mjs`，下文历史条目中的旧文件名仅作记录。
+> 2026-12-22 精简：OpenUI 目录从官方 52 个组件中移除 12 个——Box、Carousel、Popover、Spacer（结构冗余），Timer、YouTube、Celebration（演示型），以及 Code、Markdown、Math、Quote、Link（与 DSH 原生 Markdown 重复）——当前 40 个；下文涉及这些组件的历史条目仅作记录。
 
 “生成式 UI”合并现有 Mermaid 与新增 OpenUI 能力。本方案确定其架构、能力边界、旧插件替换和验收标准。
 
@@ -154,22 +155,22 @@ Client
 
 OpenUI Lang 本身没有固定组件上限，组件由所加载的 library 定义。本方案的“全量支持”特指官方 `@openuidev/intelligent-ui-library` 当前目录中的 **52 个组件**，不是承诺支持任意第三方自定义组件。
 
-组件库在模块作用域稳定创建，不能在每次 React render 时重建。52 个组件全部进入 spec、系统提示词、Renderer 和测试矩阵，不再以精简目录为由省略。
+组件库在模块作用域稳定创建，不能在每次 React render 时重建。当前目录保留官方 52 个中的 40 个：移除 Box、Carousel、Popover、Spacer（与 Col/Row/Card/Grid 结构重叠），Timer、YouTube、Celebration（演示型交互），以及 Code、Markdown、Math、Quote、Link（与 DSH 原生 Markdown 重复）。40 个组件全部进入 spec、系统提示词、Renderer 和测试矩阵；省略清单在 `OPENUI_OMITTED_COMPONENTS` 中声明。
 
-| 官方分组 | 数量 | 全部组件 |
+| 官方分组 | 数量 | 当前组件 |
 | --- | ---: | --- |
-| Layout | 9 | `Col`、`Row`、`Box`、`Grid`、`Card`、`Carousel`、`Popover`、`Divider`、`Spacer` |
-| Text | 12 | `Title`、`Text`、`Caption`、`Label`、`Badge`、`Link`、`List`、`ListItem`、`Markdown`、`Quote`、`Code`、`Math` |
-| Inputs | 13 | `Button`、`IconButton`、`Pressable`、`Input`、`TextArea`、`Select`、`SegmentedControl`、`Slider`、`Checkbox`、`RadioGroup`、`DatePicker`、`Timer`、`Form` |
-| Media and data | 5 | `Image`、`Icon`、`Table`、`Chart`、`YouTube` |
-| Play | 2 | `Flashcard`、`Celebration` |
+| Layout | 5 | `Col`、`Row`、`Grid`、`Card`、`Divider` |
+| Text | 7 | `Title`、`Text`、`Caption`、`Label`、`Badge`、`List`、`ListItem` |
+| Inputs | 12 | `Button`、`IconButton`、`Pressable`、`Input`、`TextArea`、`Select`、`SegmentedControl`、`Slider`、`Checkbox`、`RadioGroup`、`DatePicker`、`Form` |
+| Media and data | 4 | `Image`、`Icon`、`Table`、`Chart` |
+| Play | 1 | `Flashcard` |
 | Drawing | 11 | `Svg`、`G`、`Circle`、`Ellipse`、`Rect`、`Line`、`Path`、`Polyline`、`Polygon`、`SvgText`、`HtmlView` |
-| 合计 | 52 | `Col` 为官方根组件 |
+| 合计 | 40 | `Col` 为官方根组件 |
 
 ### 适配原则
 
 - 组件名称、用途和 props 与所选官方版本保持明确映射；若为了安全或 DSH 主题需要收紧 props，必须在组件适配表和测试中写明，不能悄悄忽略。
-- 标准控件优先映射到 DSH `ui-primitives`；官方没有的 Carousel、Flashcard 等复合组件才自绘。
+- 标准控件优先映射到 DSH `ui-primitives`；官方没有的 Flashcard 等复合组件才自绘。
 - 不直接引入 OpenUI 官方 Radix/Tailwind 视觉体系，但复用其组件语义、schema、spec 和必要的运行时能力。
 - 不为模型开放任意 className、style、主题色或阴影参数；官方 props 中存在此类字段时，通过适配层映射到固定 DSH 语义样式。
 - 每个组件都要有正常、空数据、长文本、错误输入、窄屏、键盘和明暗主题测试。
@@ -177,11 +178,8 @@ OpenUI Lang 本身没有固定组件上限，组件由所加载的 library 定�
 ### 文本与富内容
 
 - `Text`、`Title` 等普通文本默认按文本节点渲染。
-- `Markdown` 使用安全 Markdown 管线，禁用原始 HTML、危险 URL 和外部资源自动加载。
-- `Code` 提供只读代码展示与复制，高亮实现不得执行代码；技术回答仍优先使用原生 Markdown 代码块。
-- `Math` 使用成熟数学渲染器并启用严格模式，不允许 Trust HTML、外部资源或宏导致的网络/脚本能力。
+- Markdown、引用、代码和公式仍用 DSH 原生 Markdown 渲染，不在 OpenUI 内重复实现；OpenUI 只负责结构化排版与数据展示。
 - `Table` 支持窄屏滚动、空状态和行列上限。
-- `Link` 只允许明确的 `https` / `http` 地址并由用户点击打开，禁止 `javascript:`、`data:` 等协议和自动跳转。
 
 ### 输入、表单与 Action
 
@@ -191,13 +189,12 @@ OpenUI Lang 本身没有固定组件上限，组件由所加载的 library 定�
 - `@OpenUrl` 只处理合法 `https` / `http` 链接并需要明确点击，使用安全的 `noopener` / `noreferrer` 行为。
 - 不开放 `@Run`、`Query`、`Mutation`、`toolProvider`、工作区写入或自定义网络 Action。
 - `onAction` 运行时按事件逐项白名单处理，不能只依赖 prompt 或 schema 中的 action 限制。
-- `Timer`、`Carousel`、`Flashcard`、`Celebration` 支持减少动态效果；页面隐藏、组件卸载和消息切换时清理计时器及监听。
+- `Flashcard` 支持减少动态效果；页面隐藏、组件卸载和消息切换时清理监听。
 
 ### 外部媒体与 Drawing
 
-- `Image` 和 `YouTube` 默认显示本地生成的占位/信息卡，不自动连接第三方；用户明确点击后才加载对应外部内容。
+- `Image` 默认显示本地生成的占位卡，不自动连接第三方；用户明确点击后才加载外部内容。
 - 外部资源只接受校验后的 `https` URL，不转发 DSH 凭据，不允许任意协议；加载失败时保留链接和原始描述。
-- `YouTube` 使用官方嵌入方式，受宿主 CSP 实测约束；无法嵌入时回退为可点击链接，不尝试绕过宿主限制。
 - `Svg` 及其图形子组件支持静态、安全的矢量绘制；移除脚本、事件属性、`foreignObject`、外部引用和危险 URL，并限制节点数、路径长度和画布尺寸。
 - Drawing 仍不得代替 Mermaid 的语义图布局；它用于装饰、示意图和用户明确要求的自由矢量内容。
 - `HtmlView` 只能放入独立沙箱 iframe，禁止脚本、表单提交、弹窗、顶层导航、同源访问和默认网络访问；静态 HTML/CSS 经清洗后通过受限 `srcdoc` 与 CSP 渲染。

@@ -108,7 +108,7 @@ When upgrading from the former Mermaid plugin, disable `mermaid-silicon-based` f
 The plugins add no third-party service, account or telemetry. One line per plugin:
 
 - **Rewind**: snapshots stay local under `rewind-silicon-based` and may contain sensitive text, covering regular UTF-8 files up to 4 MiB that DSH file tools changed in the current workspace.
-- **Generative UI**: Mermaid and OpenUI render locally and fall back to the source when a limit is exceeded or parsing fails; images, YouTube and links make no request before you click, and manual layout sends only that reply.
+- **Generative UI**: Mermaid and OpenUI render locally and fall back to the source when a limit is exceeded or parsing fails; images and links make no request before you click, and manual layout sends only that reply.
 - **Delete session**: removes local JSONL logs only; DSH has no official deletion API, so other windows, in-memory sessions and search indexes may briefly retain old content.
 - **Model picker**: reuses DSH’s model directory and `/model` state, and replaces the built-in model menu.
 - **Better subagents**: templates persist to `~/.dsh/silicon-based/config-subagents-silicon-based.json`; the plugin replaces the built-in settings page and takes over delegation tools of the Standard, Cordis and PTC presets.

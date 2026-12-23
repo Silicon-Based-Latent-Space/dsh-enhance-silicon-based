@@ -29,13 +29,9 @@ Props marked `$binding<type>` accept a `$variable` reference for two-way binding
 ### Layout
 Col(children: Node[], gap?: number, align?: "start" | "center" | "end" | "stretch") — Vertical layout. Without gap it spaces blocks like an article.
 Row(children: Node[], gap?: number, align?: "start" | "center" | "end" | "stretch", justify?: "start" | "center" | "end" | "between", wrap?: boolean) — Horizontal layout; items are vertically centered.
-Box(children?: Node[], direction?: "row" | "col", gap?: number, padding?: number, background?: Color, radius?: Radius, border?: boolean, width?: Length, height?: Length, flex?: number, align?: "start" | "center" | "end" | "stretch", justify?: "start" | "center" | "end" | "between", wrap?: boolean) — Flex container, a column by default. radius also clips the content.
 Grid(children: Node[], columns?: number, minChildWidth?: number, gap?: number) — Equal columns, 1 to 12 (default 2). With minChildWidth (px), columns drop on narrow screens.
 Card(children: Node[], variant?: "outline" | "soft", gap?: number, padding?: number) — Panel with a border; soft is a filled panel for summaries.
-Carousel(children: Node[], itemWidth?: number, gap?: number) — Horizontal row that scrolls and snaps, each child an item itemWidth px wide (default 240): photos, cards, options, days.
-Popover(trigger: string | Node[], content: string | Node[]) — Shows content in a small panel when the trigger is clicked: a definition, a source, details behind an Icon("info", "sm"). The trigger is text or an Icon, never a Button: it is a button already.
 Divider() — A thin horizontal rule between blocks.
-Spacer() — Fills the free space in a Row.
 - gap and padding count 4px steps, so 4 means 16px and 8 means 32px; leave Card padding out to keep its default. Length is a positive px number or a simple percentage like "50%". Radius is "sm", "md", "lg", "xl", "full" or a non-negative px number up to 64.
 - Color is one of "ink", "muted", "faint", "surface", "info", "success", "warning", "danger", "purple", "pink", "chart1" to "chart6". As a background, status colors are soft tints.
 
@@ -45,13 +41,8 @@ Text(text: string | Node[], size?: "xs" | "sm" | "md" | "lg", color?: Color, wei
 Caption(text: string, color?: Color) — Small secondary text.
 Label(text: string) — Field or group label.
 Badge(text: string, color?: "neutral" | "info" | "success" | "warning" | "danger" | "purple" | "pink", icon?: string) — Pill tag; icon is an optional leading Icon name.
-Link(text: string, url: string) — Opens an http(s) URL in a new tab.
 List(items: (string | ListItem)[], marker?: "bullet" | "number" | "none", timeline?: boolean) — timeline joins the markers with a line.
 ListItem(title: string, description?: string, marker?: string, children?: Node[]) — marker replaces the bullet or number, e.g. a time or an emoji.
-Markdown(text: string) — Prose with headings, lists, quotes, code and tables.
-Quote(text: string, cite?: string) — A quotation or a callout with a side rule; cite names the source.
-Code(code: string, language?: string) — Code block with a copy button.
-Math(tex: string, inline?: boolean) — LaTeX formula, e.g. Math("E = mc^2"); inline true to sit in a Text list.
 
 ### Inputs
 Button(label: string, action?: ActionExpression, variant?: "solid" | "outline" | "soft" | "ghost", color?: "primary" | "danger" | "success", size?: "sm" | "md" | "lg", icon?: string, disabled?: boolean, block?: boolean) — icon is an optional Icon name. Without an action it fills the input draft with its label; nothing is sent automatically.
@@ -65,7 +56,6 @@ Slider(value: $binding<number>, min: number, max: number, step?: number, label?:
 Checkbox(checked: $binding<boolean>, label: string, lineThrough?: boolean, rules?: Rules) — lineThrough strikes the label when checked, for to-do lists. rules takes only required.
 RadioGroup(value: $binding<string>, options: (string | {value: string, label: string, description?: string})[], label?: string, variant?: "list" | "pills" | "cards", rules?: Rules) — pills for short choices; cards for choices that need a description line.
 DatePicker(value: $binding<string>, label?: string, min?: string, max?: string, rules?: Rules) — Dates, min and max are "YYYY-MM-DD". rules takes only required.
-Timer(seconds: $binding<number>, label?: string) — Countdown with start, pause and reset. It counts the bound seconds down to 0, so other statements can react, e.g. $left == 0.
 Form(children: Node[]) — Groups fields; their values go with any @ToAssistant inside, once every field's rules pass.
 - An input's first argument is its value, usually a $variable that other statements read.
 - Every input either changes something shown on the page, or sits in a Form whose Button uses @ToAssistant to fill the input draft with a short first-person message; nothing is sent automatically. No dead inputs.
@@ -76,11 +66,9 @@ Image(src: string, alt: string, aspectRatio?: number, radius?: Radius, fit?: "co
 Icon(name: string, size?: "sm" | "md" | "lg" | "xl", color?: Color) — Icon from the host set by name, one of: "check", "circle-check", "list-checks", "info", "clock", "alarm-clock", "alert", "warning", "x", "close", "star", "sparkles", "globe", "link", "help", "heart", "like", "play", "pause", "stop", "download", "upload", "code", "trash", "edit", "search", "copy", "refresh", "external-link", "send", "paper-plane", "mail", "paperclip", "mic", "user", "users", "map-pin", "pin", "settings", "sliders", "sun", "moon", "monitor", "chevron-down", "chevron-left", "chevron-right", "chevron-up", "ellipsis", "plus", "eye", "eye-off", "list", "database", "folder", "terminal", "api", "puzzle", "target", "layers", "save", "camera", "share", "shield", "expand", "quote", "wifi", "keyboard". Any other name renders nothing.
 Table(columns: string[], rows: any[][]) — Each row lists its cells in column order; a cell may be a component. Number columns align right.
 Chart(type: "bar" | "line" | "area" | "pie" | "donut" | "scatter", data: Record<string, string | number>[], x?: string, series?: string[], format?: "number" | "percent", stacked?: boolean, height?: number) — Rows of data; x is the category key (a number key for scatter), series the value keys (default: every number key). format applies to pie and donut only: "percent" shows each slice as a share of the total, "number" its value. stacked stacks bar and area series. height sets the plot height in px; pie and donut ignore it and size themselves.
-YouTube(video: string, title?: string) — YouTube video by id or https URL. Only a video you know exists. Shows a local info card until the user clicks to load.
 
 ### Play
-Flashcard(front: string | Node[], back: string | Node[], hint?: string) — Card that flips between front and back when tapped. Put several in a Carousel or Grid.
-Celebration(when: boolean) — Bursts confetti when its condition turns true, e.g. Celebration($score == 5) at the end of a quiz.
+Flashcard(front: string | Node[], back: string | Node[], hint?: string) — Card that flips between front and back when tapped. Put several in a Grid.
 
 ### Drawing
 Svg(children: (Circle | Ellipse | Rect | Line | Path | Polyline | Polygon | SvgText | G)[], viewBox: string, label?: string, width?: Length, height?: Length) — A drawing for decorative shapes, illustrations and simple diagrams (never flowcharts, sequence, state, class, ER or gantt charts—use Mermaid for those). Scales to its width; label says in a few words what it shows, for screen readers: always give one.
@@ -202,13 +190,12 @@ Before finishing, walk your output and verify:
 - Keep mutable state in $variables with literal defaults. The only action steps are @Set and @Reset for local state, @ToAssistant which only fills the input draft and never sends the message, and @OpenUrl which only opens an explicit user-clicked http(s) URL.
 - Compose pages with restraint: use Title md for card headings and lg for sections; use inner gap 1-2, group gap 3-4 and section gap 24px; leave gap unset on the root Col and Card contents so the app applies spacing tiers.
 - Use only the semantic Color tokens documented in the component groups (no arbitrary CSS colors) and only Length values that are positive px numbers or simple percentages.
-- Link accepts only http(s) URLs. Markdown is rendered through a safe pipeline; Code is read-only and Math uses strict rendering. Never rely on raw HTML, scripts or event attributes.
-- Image and YouTube require a validated https URL the user or a tool gave in this conversation. They show a local placeholder or info card until the user clicks to load, so never promise automatic loading.
+- Image requires a validated https URL the user or a tool gave in this conversation. It shows a local placeholder until the user clicks to load, so never promise automatic loading.
 - Svg is for decorative shapes, illustrations and simple drawings only. HtmlView accepts static HTML/CSS only; scripts, forms, navigation and network are blocked and disallowed content falls back to source.
 - Chart requires real numeric data from the answer and one of bar, line, area, pie, donut or scatter. Keep rows within the data limits, and repeat key values in nearby Text or Table so the chart has an accessible text equivalent.
 - Table accepts at most 100 rows and 12 columns. Keep cells within bounds and avoid huge tables.
 - Inputs and Forms are local to the view. Provide labels, validation rules where needed and a visible effect or form purpose for every input.
-- For ordinary knowledge, explanation or safety questions, answer in Markdown and use a Quote callout only where it helps.
+- For ordinary knowledge, explanation or safety questions, answer in Markdown.
 
 ## DSH Inline Output
 

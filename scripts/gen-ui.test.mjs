@@ -35,6 +35,7 @@ import {
   OPENUI_BASELINE,
   OPENUI_COMPONENT_GROUPS,
   OPENUI_COMPONENT_NAMES,
+  OPENUI_OMITTED_COMPONENTS,
   openUiComponents,
 } from '../packages/gen-ui-silicon-based/src/openui/catalog.js'
 import {
@@ -64,7 +65,7 @@ import {
 } from '../packages/gen-ui-silicon-based/src/openui/chart.js'
 import { escapeMarkupAttr, sanitizeStaticHtml, sanitizeSvgMarkup } from '../packages/gen-ui-silicon-based/src/openui/sanitize.js'
 import { HTML_IFRAME_SANDBOX, HTML_SANDBOX_CSP, buildHtmlSandboxDocument } from '../packages/gen-ui-silicon-based/src/openui/html-sandbox.js'
-import { createCelebrationRunner, openUiDataRenderers } from '../packages/gen-ui-silicon-based/src/openui/data-renderers.js'
+import { openUiDataRenderers } from '../packages/gen-ui-silicon-based/src/openui/data-renderers.js'
 import { openUiDrawingRenderers } from '../packages/gen-ui-silicon-based/src/openui/drawing-renderers.js'
 import { createDiagramStore, estimateSize } from '../packages/gen-ui-silicon-based/src/diagram-store.js'
 import { download, pngSize } from '../packages/gen-ui-silicon-based/src/export.js'
@@ -283,29 +284,25 @@ function fakeTimers() {
 }
 
 
-test('17 个数据与绘图渲染器导出键完整且均为函数', () => {
-  assert.deepEqual(Object.keys(openUiDataRenderers), ['Image', 'Icon', 'Table', 'Chart', 'YouTube', 'Celebration'])
+test('15 个数据与绘图渲染器导出键完整且均为函数', () => {
+  assert.deepEqual(Object.keys(openUiDataRenderers), ['Image', 'Icon', 'Table', 'Chart'])
   assert.deepEqual(Object.keys(openUiDrawingRenderers), [
     'Svg', 'G', 'Circle', 'Ellipse', 'Rect', 'Line', 'Path', 'Polyline', 'Polygon', 'SvgText', 'HtmlView',
   ])
   for (const value of [...Object.values(openUiDataRenderers), ...Object.values(openUiDrawingRenderers)]) {
     assert.equal(typeof value, 'function')
   }
-  assert.equal(Object.keys(openUiDataRenderers).length + Object.keys(openUiDrawingRenderers).length, 17)
+  assert.equal(Object.keys(openUiDataRenderers).length + Object.keys(openUiDrawingRenderers).length, 15)
 })
 
-test('Image 与 YouTube 点击前零请求，危险 URL 被拒绝', () => {
+test('Image 点击前零请求，危险 URL 被拒绝', () => {
   let fetchCalls = 0
   const originalFetch = globalThis.fetch
   globalThis.fetch = () => { fetchCalls += 1; throw new Error('no network') }
   let imageHtml
-  let youtubeHtml
   try {
     imageHtml = renderComponent(openUiDataRenderers.Image, {
       src: 'https://cdn.example.com/photo.png', alt: 'A photo',
-    })
-    youtubeHtml = renderComponent(openUiDataRenderers.YouTube, {
-      video: 'dQw4w9WgXcQ', title: 'Demo video',
     })
   } finally {
     globalThis.fetch = originalFetch
@@ -318,12 +315,6 @@ test('Image 与 YouTube 点击前零请求，危险 URL 被拒绝', () => {
   assert.match(imageHtml, /href="https:\/\/cdn\.example\.com\/photo\.png"/)
   assert.match(imageHtml, /rel="noopener noreferrer"/)
 
-  assert.doesNotMatch(youtubeHtml, /<iframe\b/i)
-  assert.doesNotMatch(youtubeHtml, /youtube-nocookie/)
-  assert.match(youtubeHtml, /Demo video/)
-  assert.match(youtubeHtml, /Load video/)
-  assert.match(youtubeHtml, /href="https:\/\/www\.youtube\.com\/watch\?v=dQw4w9WgXcQ"/)
-
   for (const src of [
     'http://example.com/a.png', 'javascript:alert(1)', 'data:image/png;base64,AAAA',
     'https://user:pass@example.com/a.png', 'https://example.com/a b.png', 'not a url',
@@ -334,19 +325,9 @@ test('Image 与 YouTube 点击前零请求，危险 URL 被拒绝', () => {
     assert.doesNotMatch(html, /href=/i)
     assert.match(html, /Blocked image/)
   }
-  for (const video of [
-    'javascript:alert(1)', 'http://www.youtube.com/watch?v=dQw4w9WgXcQ',
-    'https://evil.example/watch?v=dQw4w9WgXcQ', 'https://youtu.be/short',
-  ]) {
-    const html = renderComponent(openUiDataRenderers.YouTube, { video, title: 'Blocked video' })
-    assert.doesNotMatch(html, /<iframe\b/i)
-    assert.doesNotMatch(html, /youtube\.com|youtu\.be|youtube-nocookie/i)
-    assert.match(html, /Blocked video/)
-  }
-  assert.match(renderComponent(openUiDataRenderers.YouTube, { video: 'https://youtu.be/dQw4w9WgXcQ' }), /Load video/)
 })
 
-test('Image 与 YouTube 只有用户点击后才渲染外部资源', () => {
+test('Image 只有用户点击后才渲染外部资源', () => {
   const fake = createFakeReact()
   const data = loadDataRenderers(fake)
   const renderNode = () => null
@@ -367,26 +348,7 @@ test('Image 与 YouTube 只有用户点击后才渲染外部资源', () => {
   assert.ok(img)
   assert.equal(img.props.src, 'https://cdn.example.com/photo.png')
   assert.equal(img.props.referrerPolicy, 'no-referrer')
-
-  const youtube = fake.render(data.openUiDataRenderers.YouTube, {
-    props: { video: 'dQw4w9WgXcQ', title: 'Demo' },
-    renderNode,
-  })
-  assert.equal(fake.collect(youtube.output).some((node) => node.type === 'iframe'), false)
-  const loadVideo = fake.collect(youtube.output).find((node) => typeof node.props?.onClick === 'function' && node.props.children === 'Load video')
-  assert.ok(loadVideo)
-  loadVideo.props.onClick()
-  const loadedVideo = fake.render(data.openUiDataRenderers.YouTube, {
-    props: { video: 'dQw4w9WgXcQ', title: 'Demo' },
-    renderNode,
-  }, youtube.instance)
-  const iframe = fake.collect(loadedVideo.output).find((node) => node.type === 'iframe')
-  assert.ok(iframe)
-  assert.equal(iframe.props.src, 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ')
-  assert.equal(iframe.props.referrerPolicy, 'no-referrer')
-  assert.match(iframe.props.sandbox, /allow-scripts/)
   fake.cleanup(image.instance)
-  fake.cleanup(youtube.instance)
 })
 
 test('Icon 只映射本地白名单图标且不拉取外部资源', () => {
@@ -786,105 +748,6 @@ test('HtmlView 清洗静态 HTML/CSS 并在 CSP 沙箱 iframe 中渲染，违规
   const badHeight = renderComponent(openUiDrawingRenderers.HtmlView, { html: '<p>x</p>', height: 9999 })
   assert.doesNotMatch(badHeight, /<iframe\b/)
   assert.match(badHeight, /HTML view unavailable: height/)
-})
-
-test('Celebration 减少动态效果与隐藏/卸载清理计时器与监听器', () => {
-  const fake = createFakeReact()
-  const listeners = new Map()
-  const fakeDocument = {
-    visibilityState: 'visible',
-    addEventListener(type, listener) {
-      if (!listeners.has(type)) listeners.set(type, new Set())
-      listeners.get(type).add(listener)
-    },
-    removeEventListener(type, listener) {
-      listeners.get(type)?.delete(listener)
-    },
-  }
-  const timers = fakeTimers()
-  const data = loadDataRenderers(fake, {
-    document: fakeDocument,
-    setTimeout: timers.setTimeout.bind(timers),
-    clearTimeout: timers.clearTimeout.bind(timers),
-  })
-  const renderNode = () => null
-  const first = fake.render(data.openUiDataRenderers.Celebration, { props: { when: false }, renderNode })
-  assert.equal(first.output, null)
-  assert.equal(timers.tasks.size, 0)
-  assert.equal(listeners.get('visibilitychange')?.size, 1)
-
-  const rising = fake.render(data.openUiDataRenderers.Celebration, { props: { when: true }, renderNode }, first.instance)
-  assert.equal(rising.output, null)
-  const shown = fake.render(data.openUiDataRenderers.Celebration, { props: { when: true }, renderNode }, first.instance)
-  assert.ok(shown.output)
-  assert.equal(shown.output.props.className, 'sbo-celebration')
-  assert.equal(shown.output.props['aria-hidden'], 'true')
-  assert.equal(shown.output.props.children.length, 36)
-  assert.equal(timers.tasks.size, 1)
-
-  fakeDocument.visibilityState = 'hidden'
-  for (const listener of listeners.get('visibilitychange')) listener()
-  const hidden = fake.render(data.openUiDataRenderers.Celebration, { props: { when: true }, renderNode }, first.instance)
-  assert.equal(hidden.output, null)
-  assert.equal(timers.tasks.size, 0)
-
-  fakeDocument.visibilityState = 'visible'
-  fake.render(data.openUiDataRenderers.Celebration, { props: { when: false }, renderNode }, first.instance)
-  fake.render(data.openUiDataRenderers.Celebration, { props: { when: true }, renderNode }, first.instance)
-  assert.equal(timers.tasks.size, 1)
-  timers.runAll()
-  const timedOut = fake.render(data.openUiDataRenderers.Celebration, { props: { when: true }, renderNode }, first.instance)
-  assert.equal(timedOut.output, null)
-
-  fake.render(data.openUiDataRenderers.Celebration, { props: { when: false }, renderNode }, first.instance)
-  fake.render(data.openUiDataRenderers.Celebration, { props: { when: true }, renderNode }, first.instance)
-  assert.equal(timers.tasks.size, 1)
-  fake.cleanup(first.instance)
-  assert.equal(timers.tasks.size, 0)
-  assert.equal(listeners.get('visibilitychange')?.size, 0)
-
-  const runner = createCelebrationRunner({
-    setTimeout: timers.setTimeout.bind(timers),
-    clearTimeout: timers.clearTimeout.bind(timers),
-  })
-  runner.update(false)
-  runner.update(true, true)
-  assert.equal(runner.getActive(), false)
-  assert.equal(timers.tasks.size, 0)
-  runner.update(false)
-  runner.update(true, false)
-  assert.equal(runner.getActive(), true)
-  assert.equal(timers.tasks.size, 1)
-  runner.stop()
-  assert.equal(runner.getActive(), false)
-  assert.equal(timers.tasks.size, 0)
-  runner.update(false)
-  runner.update(true, false)
-  assert.equal(timers.tasks.size, 1)
-  runner.dispose()
-  assert.equal(runner.isDisposed(), true)
-  assert.equal(timers.tasks.size, 0)
-  runner.update(false)
-  runner.update(true, false)
-  assert.equal(timers.tasks.size, 0)
-
-  const resolvedWindow = globalThis.window
-  globalThis.window = {
-    matchMedia: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }),
-  }
-  try {
-    const runnerReduced = createCelebrationRunner({
-      setTimeout: timers.setTimeout.bind(timers),
-      clearTimeout: timers.clearTimeout.bind(timers),
-    })
-    runnerReduced.update(false)
-    runnerReduced.update(true, true)
-    assert.equal(runnerReduced.getActive(), false)
-    assert.equal(timers.tasks.size, 0)
-  } finally {
-    if (resolvedWindow === undefined) delete globalThis.window
-    else globalThis.window = resolvedWindow
-  }
 })
 
 test('自绘样式与新增源码遵守语义 token、焦点、窄屏、减少动态与安全约束', () => {
@@ -1413,10 +1276,8 @@ const realJsxRuntime = requireFromHere('react/jsx-runtime')
 const packageDir = fileURLToPath(new URL('../packages/gen-ui-silicon-based/', import.meta.url))
 
 const EXPECTED_COMPONENTS = [
-  'Link', 'Markdown', 'Code', 'Math',
   'Button', 'IconButton', 'Pressable', 'Input', 'TextArea', 'Select', 'SegmentedControl', 'Slider',
-  'Checkbox', 'RadioGroup', 'DatePicker', 'Timer', 'Form',
-  'Carousel', 'Popover', 'Flashcard',
+  'Checkbox', 'RadioGroup', 'DatePicker', 'Form', 'Flashcard',
 ]
 
 const bundleSource = buildSync({
@@ -1540,12 +1401,14 @@ function buildTestLibrary(renderers) {
   return createLibrary({ root: 'Col', components, componentGroups: OPENUI_COMPONENT_GROUPS })
 }
 
-test('导出恰好覆盖 20 个交互 renderer 且新增样式遵守语义 token 与可访问性约束', () => {
+test('导出恰好覆盖 12 个交互 renderer 且新增样式遵守语义 token 与可访问性约束', () => {
   const renderers = realBundle.openUiInteractiveRenderers
   assert.deepEqual(Object.keys(renderers).sort(), [...EXPECTED_COMPONENTS].sort())
   for (const name of EXPECTED_COMPONENTS) assert.equal(typeof renderers[name], 'function', name)
   const css = realBundle.openUiInteractiveCss
   assert.equal(typeof css, 'string')
+  assert.ok(css.includes('.sbo-row > .sbo-i-pressable'), 'a pressable inside a Row must not force width: 100%')
+  assert.ok(css.includes('.sbo-row > button'), 'buttons inside a Row must keep their natural width')
   assert.match(css, /\.sbo-i-/)
   assert.match(css, /--dsw-alias-/)
   assert.match(css, /focus-visible/)
@@ -1689,132 +1552,7 @@ test('Action 处理函数写入本地状态、填草稿不发送、OpenUrl 需�
   assert.deepEqual(call.slice(0, 3), ['https://example.org/wired', '_blank', 'noopener,noreferrer'])
 })
 
-test('Link 只渲染经校验的 http(s) URL 并强制 noopener/noreferrer', () => {
-  const Link = realBundle.openUiInteractiveRenderers.Link
-  const html = renderToStaticMarkup(React.createElement(Link, { props: { text: 'Docs', url: 'https://example.com/a' } }))
-  assert.equal(html, '<a class="sbo-i-link" href="https://example.com/a" target="_blank" rel="noopener noreferrer">Docs</a>')
-  for (const url of ['javascript:alert(1)', 'data:text/html,<b>x</b>', 'file:///etc/passwd', '//evil.example/x', 'https://example.com/a b']) {
-    const unsafe = renderToStaticMarkup(React.createElement(Link, { props: { text: 'Bad', url } }))
-    assert.doesNotMatch(unsafe, /href=/)
-    assert.match(unsafe, /class="sbo-i-link-blocked">Bad</)
-  }
-})
-
-test('Markdown 使用 marked+DOMPurify 安全管线，禁用原始 HTML、危险 URL 与图片自动加载', () => {
-  const Markdown = realBundle.openUiInteractiveRenderers.Markdown
-  const source = [
-    '# Heading',
-    '',
-    '**bold** [good](https://example.com) [bad](javascript:alert(1))',
-    '',
-    '<script>globalThis.pwned = true</script>',
-    '',
-    '<img src="https://evil.example/x.png" onerror="alert(2)">',
-    '',
-    '![photo](https://evil.example/y.png)',
-    '',
-    '| A | B |',
-    '| - | - |',
-    '| 1 | 2 |',
-    '',
-    '- one',
-    '- two',
-    '',
-    '> quote',
-  ].join('\n')
-  const html = renderToStaticMarkup(React.createElement(Markdown, { props: { text: source } }))
-  assert.match(html, /<h1 class="sbo-i-md-heading sbo-i-md-h1">Heading<\/h1>/)
-  assert.match(html, /<strong class="sbo-i-md-strong">bold<\/strong>/)
-  assert.match(html, /<a class="sbo-i-link" href="https:\/\/example.com" target="_blank" rel="noopener noreferrer">good<\/a>/)
-  assert.doesNotMatch(html, /href="javascript:/i)
-  assert.doesNotMatch(html, /<script/i)
-  assert.doesNotMatch(html, /onerror\s*=/i)
-  assert.doesNotMatch(html, /<img/i)
-  assert.doesNotMatch(html, /evil\.example\/y\.png/)
-  assert.match(html, /\[Image: photo\]/)
-  assert.match(html, /<table class="sbo-i-md-table">/)
-  assert.match(html, /<blockquote class="sbo-i-md-quote">/)
-  const raw = renderToStaticMarkup(React.createElement(Markdown, { props: { text: 'Hello <b onclick="alert(3)">bold</b>' } }))
-  assert.doesNotMatch(raw, /<b\b/i)
-  assert.doesNotMatch(raw, /onclick/i)
-  const empty = renderToStaticMarkup(React.createElement(Markdown, { props: { text: '' } }))
-  assert.equal(empty, '<div class="sbo-i-md"></div>')
-})
-
-test('Code 只读展示代码并转义内容，Math 使用严格 KaTeX 且失败回退纯文本', () => {
-  const { Code, Math: MathBlock } = realBundle.openUiInteractiveRenderers
-  const code = renderToStaticMarkup(React.createElement(Code, {
-    props: { code: '<script>globalThis.pwned = true</script>\nconst x = 1 < 2', language: 'js' },
-  }))
-  assert.match(code, /<pre class="sbo-i-code-pre" tabindex="0" aria-label="Code \(js\)"><code>&lt;script&gt;globalThis.pwned = true&lt;\/script&gt;/)
-  assert.doesNotMatch(code, /<script>/)
-  assert.doesNotMatch(code, /contenteditable/)
-  assert.match(code, /class="sbo-i-code-lang">js</)
-  assert.match(code, />Copy</)
-
-  // Node has no DOMParser: the browser maps KaTeX's MathML onto React elements,
-  // while the no-DOM path keeps the TeX source as plain text.
-  const tex = renderToStaticMarkup(React.createElement(MathBlock, { props: { tex: 'E = mc^2' } }))
-  assert.match(tex, /class="sbo-i-math sbo-i-math-block"/)
-  assert.match(tex, /class="sbo-i-math-fallback">E = mc\^2</)
-  assert.doesNotMatch(tex, /<script|<iframe|<math|<a\s|href=/i)
-  const inline = renderToStaticMarkup(React.createElement(MathBlock, { props: { tex: '\\frac{1}{2}', inline: true } }))
-  assert.match(inline, /class="sbo-i-math sbo-i-math-inline"/)
-  assert.match(inline, /class="sbo-i-math-fallback">\\frac\{1\}\{2\}</)
-  const untrusted = renderToStaticMarkup(React.createElement(MathBlock, { props: { tex: '\\href{javascript:alert(1)}{click}' } }))
-  assert.doesNotMatch(untrusted, /<a\s|href=/i)
-  assert.match(untrusted, /sbo-i-math-fallback/)
-  const broken = renderToStaticMarkup(React.createElement(MathBlock, { props: { tex: '\\frac{1}{2' } }))
-  assert.match(broken, /class="sbo-i-math-fallback"/)
-  assert.match(broken, /\\frac\{1\}\{2/)
-  assert.equal(typeof DOMParser, 'undefined')
-})
-
-// Minimal DOM double: KaTeX's MathML is well-formed markup, so a tag scanner
-// is enough to exercise the browser-only DOMParser path of the Math renderer.
-function fakeDomParser() {
-  const element = (localName, attributes = []) => ({ nodeType: 1, localName, attributes, childNodes: [] })
-  return class DomParserDouble {
-    parseFromString(html) {
-      const body = element('body')
-      const stack = [body]
-      const pattern = /<\/([a-z0-9]+)\s*>|<([a-z0-9]+)((?:\s+[^\s=<>\/]+(?:="[^"]*")?)*)\s*(\/?)>|([^<]+)/gi
-      let match
-      while ((match = pattern.exec(html))) {
-        if (match[1]) { stack.pop(); continue }
-        if (match[2]) {
-          const attributes = []
-          const attrPattern = /([^\s=]+)(?:="([^"]*)")?/g
-          let attr
-          while ((attr = attrPattern.exec(match[3] || ''))) attributes.push({ name: attr[1], value: attr[2] ?? '' })
-          const node = element(match[2], attributes)
-          stack.at(-1).childNodes.push(node)
-          if (!match[4]) stack.push(node)
-          continue
-        }
-        if (match[5]) stack.at(-1).childNodes.push({ nodeType: 3, nodeValue: match[5] })
-      }
-      return { body: Object.assign(body, { firstChild: body.childNodes[0] ?? null }) }
-    }
-  }
-}
-
-test('浏览器路径把 KaTeX MathML 映射为 React 元素并过滤标签与属性', () => {
-  const browser = loadBundle({ sandbox: { DOMParser: fakeDomParser() } })
-  const html = renderToStaticMarkup(React.createElement(browser.openUiInteractiveRenderers.Math, {
-    props: { tex: 'E = mc^2' },
-  }))
-  assert.match(html, /class="sbo-i-math-output"><math xmlns="http:\/\/www\.w3\.org\/1998\/Math\/MathML"/)
-  assert.match(html, /<mi>E<\/mi><mo>=<\/mo>/)
-  assert.doesNotMatch(html, /annotation|x-tex/)
-  const filtered = renderToStaticMarkup(React.createElement(browser.openUiInteractiveRenderers.Math, {
-    props: { tex: 'x' },
-  }))
-  assert.match(filtered, /<mi>x<\/mi>/)
-  assert.doesNotMatch(filtered, /<script|<a\s|href=|class="(?:mord|katex)"/)
-})
-
-test('20 个组件在真实 Renderer 中静态渲染且不发起网络请求', () => {
+test('12 个交互组件在真实 Renderer 中静态渲染且不发起网络请求', () => {
   const library = buildTestLibrary(realBundle.openUiInteractiveRenderers)
   const code = `$name = "Ada"
 $bio = "Hi"
@@ -1824,14 +1562,9 @@ $level = 30
 $done = false
 $pick = "One"
 $when = "2026-06-01"
-$left = 90
 $flag = 1
 $formName = ""
-root = Col([link, md, code, math, button, iconBtn, press, input, textArea, select, seg, slider, checkbox, radio, date, timer, form, carousel, popover, flashcard])
-link = Link("Example", "https://example.com")
-md = Markdown("# Title\\n\\n**bold**")
-code = Code("const x = 1 < 2", "js")
-math = Math("E = mc^2")
+root = Col([link, md, code, math, button, iconBtn, press, input, textArea, select, seg, slider, checkbox, radio, date, form, flashcard])
 button = Button("Go", @ToAssistant("Go"), "solid", "primary", "md", "check")
 iconBtn = IconButton("star", @OpenUrl("https://example.com/icon"), "Star", "outline")
 press = Pressable([Text("Tile")], @Set($flag, 2), true, 2, "info", "md")
@@ -1843,10 +1576,7 @@ slider = Slider($level, 0, 100, 5, "Level", "%", [{value: 0, label: "Low"}, {val
 checkbox = Checkbox($done, "Done", true, {required: true})
 radio = RadioGroup($pick, ["One", "Two"], "Pick", "cards", {required: true})
 date = DatePicker($when, "When", "2026-01-01", "2026-12-31", {required: true})
-timer = Timer($left, "Countdown")
 form = Form([Input($formName, "Form name", "text", "Your name", {required: true}), Button("Submit", @ToAssistant("Submit"), "solid")])
-carousel = Carousel([Card([Text("One")]), Flashcard("Q", "A", "Hint")], 240, 2)
-popover = Popover("Info", "Details")
 flashcard = Flashcard("Front", "Back", "Recall")`
   let fetchCalls = 0
   const originalFetch = globalThis.fetch
@@ -1864,10 +1594,6 @@ flashcard = Flashcard("Front", "Back", "Recall")`
   assert.equal(fetchCalls, 0)
   assert.doesNotMatch(html, /not implemented in this build/)
   for (const marker of [
-    'class="sbo-i-link"',
-    'class="sbo-i-md"',
-    'class="sbo-i-code"',
-    'class="sbo-i-math sbo-i-math-block"',
     'data-control="Button"',
     'aria-label="Star"',
     'class="sbo-i-pressable"',
@@ -1879,10 +1605,7 @@ flashcard = Flashcard("Front", "Back", "Recall")`
     'role="checkbox"',
     'role="radiogroup"',
     'type="date"',
-    'role="timer"',
     'role="form"',
-    'class="sbo-i-carousel"',
-    'aria-haspopup="dialog"',
     'class="sbo-i-flashcard"',
   ]) {
     assert.ok(html.includes(marker), `missing ${marker}`)
@@ -2295,6 +2018,9 @@ test('Select、SegmentedControl、Slider 复用官方控件并维持受控状态
   assert.equal(menu.props.selectedId, 'a')
   const anchor = menu.props.anchor
   assert.equal(anchor.type, h.controls.Button)
+  assert.equal(anchor.props.icon, undefined)
+  assert.equal(anchor.props.children[0], 'a', 'the selected label comes before the chevron')
+  assert.equal(typeof anchor.props.children[1]?.type, 'function')
   anchor.props.onClick()
   select.rerender()
   menu = select.find((item) => item.type === h.controls.Menu)
@@ -2531,193 +2257,6 @@ test('Button/IconButton/Pressable 执行白名单 Action、拒绝 @Run 与其他
   assert.equal(streamingHarness.state.triggerCalls.length, 0)
 })
 
-test('Timer 倒计时、暂停/继续/重置、页面隐藏暂停并清理计时器与监听', () => {
-  const h = createHarness()
-  const timer = mount(h, 'Timer', { seconds: 5, label: 'Countdown' }, { statementId: 'left' })
-  assert.equal(h.doc.listenerCount('visibilitychange'), 1)
-  let buttons = timer.findAll((item) => item.type === h.controls.Button)
-  assert.equal(buttons.length, 2)
-  assert.equal(String(buttons[0].props.children), 'Start')
-  assert.equal(buttons[0].props.disabled, false)
-  assert.equal(String(buttons[1].props.children), 'Reset')
-  assert.equal(buttons[1].props.disabled, true)
-  assert.equal(timer.find((item) => item.type === 'span' && item.props.className === 'sbo-i-timer-time').props.children, '0:05')
-
-  buttons[0].props.onClick()
-  timer.rerender()
-  buttons = timer.findAll((item) => item.type === h.controls.Button)
-  assert.equal(String(buttons[0].props.children), 'Pause')
-  assert.equal(h.clock.intervals.size, 1)
-  h.clock.tickIntervals()
-  assert.equal(h.state.updates.at(-1).value, 4)
-  timer.rerender()
-  assert.equal(timer.find((item) => item.type === 'span' && item.props.className === 'sbo-i-timer-time').props.children, '0:04')
-  buttons = timer.findAll((item) => item.type === h.controls.Button)
-  buttons[0].props.onClick()
-  timer.rerender()
-  assert.equal(h.clock.intervals.size, 0)
-  assert.equal(String(timer.findAll((item) => item.type === h.controls.Button)[0].props.children), 'Resume')
-
-  h.clock.tickIntervals()
-  assert.equal(h.state.updates.at(-1).value, 4)
-  timer.findAll((item) => item.type === h.controls.Button)[0].props.onClick()
-  timer.rerender()
-  assert.equal(h.clock.intervals.size, 1)
-  h.doc.api.hidden = true
-  h.doc.dispatch('visibilitychange', {})
-  timer.rerender()
-  assert.equal(h.clock.intervals.size, 0)
-  assert.equal(String(timer.findAll((item) => item.type === h.controls.Button)[0].props.children), 'Resume')
-
-  timer.findAll((item) => item.type === h.controls.Button)[1].props.onClick()
-  timer.rerender()
-  assert.equal(h.state.updates.at(-1).value, 5)
-  assert.equal(String(timer.findAll((item) => item.type === h.controls.Button)[0].props.children), 'Start')
-  assert.equal(timer.find((item) => item.type === 'span' && item.props.className === 'sbo-i-timer-time').props.children, '0:05')
-
-  timer.findAll((item) => item.type === h.controls.Button)[0].props.onClick()
-  timer.rerender()
-  assert.equal(h.clock.intervals.size, 1)
-  timer.cleanup()
-  assert.equal(h.clock.intervals.size, 0)
-  assert.equal(h.doc.listenerCount('visibilitychange'), 0)
-
-  const doneHarness = createHarness()
-  const done = mount(doneHarness, 'Timer', { seconds: 1 }, { statementId: 'short' })
-  done.findAll((item) => item.type === doneHarness.controls.Button)[0].props.onClick()
-  done.rerender()
-  doneHarness.clock.tickIntervals()
-  done.rerender()
-  assert.equal(doneHarness.clock.intervals.size, 0)
-  assert.equal(String(done.findAll((item) => item.type === doneHarness.controls.Button)[0].props.children), 'Start')
-  assert.equal(done.findAll((item) => item.type === doneHarness.controls.Button)[0].props.disabled, true)
-  done.cleanup()
-  assert.equal(doneHarness.doc.listenerCount('visibilitychange'), 0)
-})
-
-test('Code 复制只写剪贴板、不执行代码，并在卸载或隐藏时清理计时器与监听', async () => {
-  const h = createHarness()
-  const code = mount(h, 'Code', { code: 'const x = 1', language: 'js' })
-  const button = code.find((item) => item.type === h.controls.Button)
-  button.props.onClick()
-  await Promise.resolve()
-  await Promise.resolve()
-  assert.deepEqual(h.state.copied, ['const x = 1'])
-  code.rerender()
-  assert.equal(String(code.find((item) => item.type === h.controls.Button).props.children), 'Copied')
-  assert.equal(h.clock.timeouts.size, 1)
-  h.doc.api.hidden = true
-  h.doc.dispatch('visibilitychange', {})
-  code.rerender()
-  assert.equal(h.clock.timeouts.size, 0)
-  assert.equal(String(code.find((item) => item.type === h.controls.Button).props.children), 'Copy')
-  code.cleanup()
-  assert.equal(h.doc.listenerCount('visibilitychange'), 0)
-})
-
-test('Carousel 支持键盘方向键与减少动态效果，并清理 matchMedia 监听', () => {
-  const h = createHarness({ reducedMotion: true })
-  const carousel = mount(h, 'Carousel', { children: ['one', 'two', 'three'], itemWidth: 200, gap: 2 })
-  carousel.rerender()
-  const track = carousel.find((item) => item.props && item.props.className === 'sbo-i-carousel-track')
-  assert.equal(track.props.tabIndex, 0)
-  assert.equal(track.props.style['--sbo-carousel-gap'], '8px')
-  assert.equal(carousel.findAll((item) => item.props && item.props.className === 'sbo-i-carousel-item').length, 3)
-  const calls = []
-  const target = {
-    scrollLeft: 0,
-    clientWidth: 300,
-    scrollWidth: 900,
-    scrollBy(arg) { calls.push(['by', arg]) },
-    scrollTo(arg) { calls.push(['to', arg]) },
-    focus() { calls.push(['focus']) },
-  }
-  let prevented = false
-  track.props.onKeyDown({ key: 'ArrowRight', currentTarget: target, preventDefault() { prevented = true } })
-  assert.equal(prevented, true)
-  assert.equal(calls[0][0], 'by')
-  assert.equal(calls[0][1].left, 208)
-  assert.equal(calls[0][1].behavior, 'auto')
-  track.props.onKeyDown({ key: 'ArrowLeft', currentTarget: target, preventDefault() {} })
-  assert.equal(calls[1][0], 'by')
-  assert.equal(calls[1][1].left, -208)
-  assert.equal(calls[1][1].behavior, 'auto')
-  track.props.onKeyDown({ key: 'End', currentTarget: target, preventDefault() {} })
-  assert.equal(calls[2][0], 'to')
-  assert.equal(calls[2][1].left, 900)
-  assert.equal(calls[2][1].behavior, 'auto')
-  track.props.onKeyDown({ key: 'Escape', currentTarget: target, preventDefault() {} })
-  assert.equal(calls[3][0], 'to')
-  assert.equal(calls[3][1].left, 0)
-  assert.equal(calls[4][0], 'focus')
-  assert.equal(h.win.mediaListeners.size, 1)
-  carousel.cleanup()
-  assert.equal(h.win.mediaListeners.size, 0)
-
-  const smooth = createHarness()
-  const smoothCarousel = mount(smooth, 'Carousel', { children: ['one', 'two'], itemWidth: 120 })
-  const smoothTrack = smoothCarousel.find((item) => item.props && item.props.className === 'sbo-i-carousel-track')
-  const smoothCalls = []
-  smoothTrack.props.onKeyDown({
-    key: 'ArrowRight',
-    preventDefault() {},
-    currentTarget: { scrollLeft: 0, clientWidth: 200, scrollWidth: 400, scrollBy(arg) { smoothCalls.push(arg) } },
-  })
-  assert.equal(smoothCalls[0].behavior, 'smooth')
-  smoothCarousel.cleanup()
-  assert.equal(smooth.win.mediaListeners.size, 0)
-
-  const empty = mount(smooth, 'Carousel', { children: [] })
-  assert.match(String(empty.find((item) => item.props && item.props.className === 'sbo-i-carousel-empty').props.children), /No items/)
-})
-
-test('Popover 支持点击/方向键打开、Esc 关闭、外部点击与卸载清理监听', () => {
-  const h = createHarness()
-  const popover = mount(h, 'Popover', { trigger: 'Info', content: 'Details' })
-  let trigger = popover.find((item) => item.type === h.controls.Button)
-  assert.equal(trigger.props['aria-haspopup'], 'dialog')
-  assert.equal(trigger.props['aria-expanded'], false)
-  assert.equal(popover.find((item) => item.props && item.props.role === 'dialog'), null)
-  let prevented = false
-  trigger.props.onKeyDown({ key: 'ArrowDown', preventDefault() { prevented = true } })
-  assert.equal(prevented, true)
-  popover.rerender()
-  let panel = popover.find((item) => item.props && item.props.role === 'dialog')
-  assert.ok(panel)
-  assert.equal(panel.props.tabIndex, -1)
-  assert.equal(panel.props['aria-labelledby'], popover.find((item) => item.type === h.controls.Button).props.id)
-  assert.equal(h.doc.listenerCount('pointerdown'), 1)
-  assert.equal(h.doc.listenerCount('keydown'), 1)
-  assert.equal(h.doc.listenerCount('visibilitychange'), 1)
-  h.doc.dispatch('keydown', { key: 'Escape', preventDefault() {} })
-  popover.rerender()
-  assert.equal(popover.find((item) => item.props && item.props.role === 'dialog'), null)
-  assert.equal(h.doc.listenerCount('keydown'), 0)
-  assert.equal(h.doc.listenerCount('pointerdown'), 0)
-
-  popover.find((item) => item.type === h.controls.Button).props.onClick()
-  popover.rerender()
-  assert.ok(popover.find((item) => item.props && item.props.role === 'dialog'))
-  h.doc.dispatch('pointerdown', { target: { outside: true } })
-  popover.rerender()
-  assert.equal(popover.find((item) => item.props && item.props.role === 'dialog'), null)
-
-  popover.find((item) => item.type === h.controls.Button).props.onClick()
-  popover.rerender()
-  assert.equal(h.doc.listenerCount('pointerdown'), 1)
-  h.doc.api.hidden = true
-  h.doc.dispatch('visibilitychange', {})
-  popover.rerender()
-  assert.equal(popover.find((item) => item.props && item.props.role === 'dialog'), null)
-  popover.find((item) => item.type === h.controls.Button).props.onClick()
-  popover.rerender()
-  assert.equal(h.doc.listenerCount('visibilitychange'), 1)
-  popover.cleanup()
-  assert.equal(h.doc.listenerCount('pointerdown'), 0)
-  assert.equal(h.doc.listenerCount('keydown'), 0)
-  assert.equal(h.doc.listenerCount('visibilitychange'), 0)
-})
-
 test('Flashcard 支持点击与方向键翻转、Esc 复位并显示提示', () => {
   const h = createHarness()
   const flashcard = mount(h, 'Flashcard', { front: 'Question', back: 'Answer', hint: 'Recall' })
@@ -2811,7 +2350,7 @@ test('排版结果只在全部 openui 程序完整可用时接受', () => {
   assert.deepEqual(inspectLayoutResult(original, `## 标题\n\n\`\`\`openui\n${valid}\n\`\`\`\n\n\`\`\`openui\nroot = Col([Unknown("x")])\n\`\`\``), {
     status: 'invalid', reason: 'unknown-component',
   })
-  assert.deepEqual(inspectLayoutResult(original, '```openui\nroot = Col([Link("x", "https://example.com")])\n```'), {
+  assert.deepEqual(inspectLayoutResult(original, '```openui\nroot = Col([Image("https://example.com/a.png", "x")])\n```'), {
     status: 'ok', openuiBlocks: 1,
   })
   assert.deepEqual(inspectLayoutResult(original, '```openui\nroot = Col([])\n```'), { status: 'invalid', reason: 'empty' })
@@ -3261,7 +2800,6 @@ test('OpenUI 程序校验覆盖空、语法、未知组件、未实现组件与�
   assert.equal(inspectOpenUi('root = Col([Title("Hi", "lg"), Text("Hello")])').status, 'ok')
   assert.equal(inspectOpenUi('  ').status, 'empty')
   assert.equal(inspectOpenUi('root = Col([])').status, 'empty')
-  assert.equal(inspectOpenUi('root = Col([Spacer()])').status, 'empty')
   assert.equal(inspectOpenUi('  '.repeat(10)).status, 'empty')
   assert.equal(inspectOpenUi('root = Col([Table(["A", "B"], [["1", "2"]])])').status, 'ok')
   assert.equal(inspectOpenUi('root = Col([SegmentedControl($mode, ["a", "b"])])').status, 'ok')
@@ -3282,11 +2820,11 @@ test('OpenUI 程序校验覆盖空、语法、未知组件、未实现组件与�
   assert.equal(inspectOpenUi('root = Col([Title()])').reason, 'missing-required')
   assert.equal(inspectOpenUi('root = Col([title])').reason, 'unresolved')
   assert.equal(inspectOpenUi('root = Col([Title("Hi")').reason, 'incomplete')
-  assert.equal(inspectOpenUi('root = Col([Link("x", "https://example.com")])').status, 'ok')
+  assert.equal(inspectOpenUi('root = Col([Image("https://example.com/a.png", "x")])').status, 'ok')
   configureOpenUiRenderers(Object.fromEntries(
-    OPENUI_COMPONENT_NAMES.filter((name) => name !== 'Link').map((name) => [name, () => null])))
-  assert.deepEqual(inspectOpenUi('root = Col([Link("x", "https://example.com")])'), {
-    status: 'unimplemented', reason: 'component:Link', component: 'Link',
+    OPENUI_COMPONENT_NAMES.filter((name) => name !== 'Image').map((name) => [name, () => null])))
+  assert.deepEqual(inspectOpenUi('root = Col([Image("https://example.com/a.png", "x")])'), {
+    status: 'unimplemented', reason: 'component:Image', component: 'Image',
   })
   configureOpenUiRenderers(null)
   assert.deepEqual(inspectOpenUi('root = Co', { streaming: true }), { status: 'pending', reason: 'no-root' })
@@ -3369,14 +2907,14 @@ test('流式期间保留最后有效视图，完成失败后回退，卸载清�
 test('未实现组件与超限在流式阶段也立即回退', () => {
   const registered = getOpenUiRenderers()
   configureOpenUiRenderers(Object.fromEntries(
-    OPENUI_COMPONENT_NAMES.filter((name) => name !== 'Link').map((name) => [name, () => null])))
+    OPENUI_COMPONENT_NAMES.filter((name) => name !== 'Image').map((name) => [name, () => null])))
   try {
     const controller = createOpenUiController({
-      code: 'root = Col([Link("x", "https://example.com")])',
+      code: 'root = Col([Image("https://example.com/a.png", "x")])',
       streaming: true,
     })
     assert.deepEqual(controller.getSnapshot(), {
-      mode: 'fallback', code: null, isStreaming: false, reason: 'component:Link',
+      mode: 'fallback', code: null, isStreaming: false, reason: 'component:Image',
     })
   } finally {
     configureOpenUiRenderers(registered)
@@ -3387,14 +2925,12 @@ test('未实现组件与超限在流式阶段也立即回退', () => {
   })
 })
 
-test('A 组 15 个组件通过真实 Renderer 静态渲染', () => {
-  const code = `root = Col([title, row, grid, card, box, quote, list, Divider()])
+test('基础静态组件通过真实 Renderer 静态渲染', () => {
+  const code = `root = Col([title, row, grid, card, list, Divider()])
 title = Title("标题 <script>", "lg")
-row = Row([Badge("Easy", "success", "check"), Caption("说明"), Spacer(), Label("标签")], 2)
+row = Row([Badge("Easy", "success", "check"), Caption("说明"), Label("标签")], 2)
 grid = Grid([Text("**粗体** *斜体* \`code\` [链接](https://example.com)"), Text("坏链接 [x](javascript:alert(1))")], 2, null, 2)
 card = Card([Text("卡片", "md", "muted", "semibold")], "soft", null, 3)
-box = Box([Text("盒子")], "col", 1, 2, "info", "md", true)
-quote = Quote("引用", "来源")
 list = List([ListItem("第一", "描述", "1"), "第二"], "number", true)`
   let fetchCalls = 0
   const originalFetch = globalThis.fetch
@@ -3415,7 +2951,6 @@ list = List([ListItem("第一", "描述", "1"), "第二"], "number", true)`
   assert.match(html, /class="sbo-row"/)
   assert.match(html, /data-test-tag="success"/)
   assert.match(html, /data-test-icon="12"/)
-  assert.match(html, /class="sbo-spacer" aria-hidden="true"/)
   assert.match(html, /class="sbo-label">标签</)
   assert.match(html, /class="sbo-grid" data-sbo-grid="fixed"/)
   assert.match(html, /class="sbo-strong">粗体</)
@@ -3424,10 +2959,6 @@ list = List([ListItem("第一", "描述", "1"), "第二"], "number", true)`
   assert.match(html, /<a class="sbo-link" href="https:\/\/example.com" target="_blank" rel="noopener noreferrer">链接<\/a>/)
   assert.match(html, /坏链接 \[x\]\(javascript:alert\(1\)\)/)
   assert.match(html, /<section class="sbo-card sbo-card-soft sbo-flow"/)
-  assert.match(html, /class="sbo-box sbo-col"/)
-  assert.match(html, /background:var\(--dsw-alias-state-business-tertiary\)/)
-  assert.match(html, /<blockquote class="sbo-quote">/)
-  assert.match(html, /<cite class="sbo-quote-cite">来源<\/cite>/)
   assert.match(html, /<ol class="sbo-list sbo-list-marker-number sbo-list-timeline">/)
   assert.match(html, /class="sbo-list-chip">1</)
   assert.match(html, /class="sbo-list-desc">描述</)
@@ -3486,8 +3017,8 @@ test('fence 空代码、流式无根、非法、未实现与超限程序回退�
   assert.match(render({ code: 'root = Col([Title()])' }), /^<pre class="native">raw<\/pre>$/)
   assert.match(render({ code: 'root = Col([Unknown("x")])' }), /^<pre class="native">raw<\/pre>$/)
   fence.configureOpenUiRenderers(Object.fromEntries(
-    OPENUI_COMPONENT_NAMES.filter((name) => name !== 'Link').map((name) => [name, () => null])))
-  assert.match(render({ code: 'root = Col([Link("x", "https://example.com")])' }), /^<pre class="native">raw<\/pre>$/)
+    OPENUI_COMPONENT_NAMES.filter((name) => name !== 'Image').map((name) => [name, () => null])))
+  assert.match(render({ code: 'root = Col([Image("https://example.com/a.png", "x")])' }), /^<pre class="native">raw<\/pre>$/)
   fence.configureOpenUiRenderers(fence.openUiRenderers)
   assert.match(render({ code: nestedCode(OPENUI_LIMITS.depth) }), /^<pre class="native">raw<\/pre>$/)
   assert.match(render({ code: `root = Col([Text("${'a'.repeat(OPENUI_LIMITS.textChars + 1)}")])` }), /^<pre class="native">raw<\/pre>$/)
@@ -3834,19 +3365,9 @@ test('自绘样式与源码遵守语义 token、焦点、窄屏和减少动态�
   for (const [file, selector, property] of [
     ['openui.css', '.sbo-render .sbo-text', 'margin: 0'],
     ['openui.css', '.sbo-render .sbo-caption', 'margin: 0'],
-    ['openui.css', '.sbo-render .sbo-quote', 'margin: 0'],
-    ['openui.css', '.sbo-render .sbo-quote', 'border: 0'],
     ['openui.css', '.sbo-render .sbo-divider', 'margin: 0'],
     ['openui.css', '.sbo-render .sbo-list', 'padding: 0'],
     ['openui.css', '.sbo-render .sbo-list-row:not(:first-child)', 'margin-top: 0'],
-    ['interactive.css', '.sbo-render .sbo-i-md-heading', 'margin: 0'],
-    ['interactive.css', '.sbo-render .sbo-i-md-h1', 'font-size: 22px'],
-    ['interactive.css', '.sbo-render .sbo-i-md-paragraph', 'margin: 0'],
-    ['interactive.css', '.sbo-render .sbo-i-md-pre', 'margin: 0'],
-    ['interactive.css', '.sbo-render .sbo-i-md-quote', 'margin: 0'],
-    ['interactive.css', '.sbo-render .sbo-i-md-list', 'padding-inline-start: 1.4em'],
-    ['interactive.css', '.sbo-render .sbo-i-md-hr', 'margin: 0'],
-    ['interactive.css', '.sbo-render .sbo-i-code-pre', 'margin: 0'],
     ['data.css', '.sbo-render .sbo-html-fallback-title', 'margin: 0'],
     ['data.css', '.sbo-render .sbo-html-source', 'margin: 0'],
   ]) {
@@ -3879,6 +3400,14 @@ const officialSpec = officialLibrary.toSpec()
 const ourSpec = openUiLibrary.toSpec()
 const officialNames = Object.keys(officialSpec.components)
 const officialGroupByName = new Map(officialGroups.flatMap((group) => group.components.map((name) => [name, group.name])))
+const omittedNames = [...OPENUI_OMITTED_COMPONENTS]
+const selectedOfficialNames = officialNames.filter((name) => !omittedNames.includes(name))
+const selectedOfficialGroups = officialGroups
+  .map((group) => ({
+    name: group.name,
+    components: [...group.components].filter((name) => !omittedNames.includes(name)),
+  }))
+  .filter((group) => group.components.length > 0)
 
 // The renderer registry imports the official controls and CSS, so like the
 // Client bundle it is loaded through esbuild with the primitives test double.
@@ -3934,32 +3463,38 @@ function derefSchema(schema, defs, seen = new Set()) {
   return out
 }
 
-test('测试索引与官方 52 组件清单一一对应', () => {
+test('测试索引与 40 组件子集一一对应（官方 52 去掉 12 个）', () => {
   assert.equal(OPENUI_BASELINE.package, '@openuidev/intelligent-ui-library')
   assert.equal(OPENUI_BASELINE.version, '0.0.6')
   assert.equal(OPENUI_BASELINE.componentCount, 52)
   assert.equal(OPENUI_BASELINE.root, 'Col')
-  assert.equal(COMPONENT_TEST_INDEX.size, 52)
-  assert.deepEqual([...COMPONENT_TEST_INDEX.keys()], officialNames)
+  assert.deepEqual([...omittedNames].sort(), [
+    'Box', 'Carousel', 'Celebration', 'Code', 'Link', 'Markdown',
+    'Math', 'Popover', 'Quote', 'Spacer', 'Timer', 'YouTube',
+  ])
+  assert.equal(new Set(omittedNames).size, omittedNames.length)
+  assert.deepEqual(officialNames.filter((name) => !OPENUI_COMPONENT_NAMES.includes(name)).sort(), [...omittedNames].sort())
+  assert.equal(COMPONENT_TEST_INDEX.size, 40)
+  assert.deepEqual([...COMPONENT_TEST_INDEX.keys()], selectedOfficialNames)
   assert.deepEqual([...COMPONENT_TEST_INDEX.keys()], [...OPENUI_COMPONENT_NAMES])
 })
 
-test('官方 52 组件、分组、签名与 props 契约一致', () => {
+test('保留的 40 组件、分组、签名与 props 契约与官方一致', () => {
   assert.equal(openUiLibrary.root, 'Col')
-  assert.deepEqual(Object.keys(ourSpec.components), officialNames)
-  assert.equal(Object.keys(ourSpec.components).length, 52)
-  assert.equal(new Set(Object.keys(ourSpec.components)).size, 52)
-  assert.deepEqual(openUiComponents.map((entry) => entry.name), officialNames)
+  assert.deepEqual(Object.keys(ourSpec.components), selectedOfficialNames)
+  assert.equal(Object.keys(ourSpec.components).length, 40)
+  assert.equal(new Set(Object.keys(ourSpec.components)).size, 40)
+  assert.deepEqual(openUiComponents.map((entry) => entry.name), selectedOfficialNames)
   assert.deepEqual(
     OPENUI_COMPONENT_GROUPS.map((group) => ({ name: group.name, components: [...group.components] })),
-    officialGroups.map((group) => ({ name: group.name, components: [...group.components] })),
+    selectedOfficialGroups,
   )
-  assert.equal(OPENUI_COMPONENT_GROUPS.reduce((sum, group) => sum + group.components.length, 0), 52)
-  assert.deepEqual(OPENUI_COMPONENT_GROUPS.map((group) => group.components.length), [9, 12, 13, 5, 2, 11])
+  assert.equal(OPENUI_COMPONENT_GROUPS.reduce((sum, group) => sum + group.components.length, 0), 40)
+  assert.deepEqual(OPENUI_COMPONENT_GROUPS.map((group) => group.components.length), [5, 7, 12, 4, 1, 11])
 
   const ourDefs = ourSpec.schema.$defs
   const officialDefs = officialSpec.schema.$defs
-  for (const name of officialNames) {
+  for (const name of selectedOfficialNames) {
     const ours = ourSpec.components[name]
     const official = officialSpec.components[name]
     assert.equal(ours.signature, official.signature, `${name} signature`)
@@ -3974,7 +3509,7 @@ test('官方 52 组件、分组、签名与 props 契约一致', () => {
 test('安全收紧的 props 差异全部在适配表中声明', () => {
   const ourDefs = ourSpec.schema.$defs
   const officialDefs = officialSpec.schema.$defs
-  for (const name of officialNames) {
+  for (const name of selectedOfficialNames) {
     const adaptation = OPENUI_ADAPTATION_BY_NAME[name]
     const declared = new Set((adaptation?.propChanges ?? []).map((change) => change.prop))
     for (const prop of Object.keys(officialDefs[name].properties ?? {})) {
@@ -3994,19 +3529,10 @@ test('安全限制在实际 Zod 契约中生效', () => {
   assert.equal(parse('Col', { children: [] }).success, true)
   assert.equal(parse('Col', { children: [], extra: true }).success, false)
   assert.equal(parse('Col', { children: [], background: '#fff' }).success, false)
-  assert.equal(parse('Box', { background: 'ink', width: '50%' }).success, true)
-  assert.equal(parse('Box', { background: '#fff' }).success, false)
-  assert.equal(parse('Box', { width: 'calc(100% - 10px)' }).success, false)
-  assert.equal(parse('Box', { radius: 65 }).success, false)
   assert.equal(parse('Grid', { children: [], columns: 13 }).success, false)
-  assert.equal(parse('Link', { text: 'ok', url: 'https://example.com' }).success, true)
-  assert.equal(parse('Link', { text: 'bad', url: 'javascript:alert(1)' }).success, false)
   assert.equal(parse('Image', { src: 'https://example.com/a.png', alt: 'a', aspectRatio: 1.5 }).success, true)
   assert.equal(parse('Image', { src: 'https://example.com/a.png', alt: 'a', aspectRatio: 6 }).success, false)
   assert.equal(parse('Image', { src: 'http://example.com/a.png', alt: 'a' }).success, false)
-  assert.equal(parse('YouTube', { video: 'dQw4w9WgXcQ' }).success, true)
-  assert.equal(parse('YouTube', { video: 'https://youtu.be/dQw4w9WgXcQ' }).success, true)
-  assert.equal(parse('YouTube', { video: 'javascript:alert(1)' }).success, false)
   assert.equal(parse('Table', { columns: ['a'], rows: [['x']] }).success, true)
   assert.equal(parse('Table', { columns: Array.from({ length: 13 }, (_, i) => `c${i}`), rows: [] }).success, false)
   assert.equal(parse('Table', { columns: ['a'], rows: Array.from({ length: 101 }, () => ['x']) }).success, false)
@@ -4023,8 +3549,6 @@ test('安全限制在实际 Zod 契约中生效', () => {
   assert.equal(parse('Polyline', { points: '"><script>' }).success, false)
   assert.equal(parse('G', { children: [], transform: 'rotate(30 50 50)' }).success, true)
   assert.equal(parse('G', { children: [], transform: 'rotate(30 50 50) url(javascript:alert(1))' }).success, false)
-  assert.equal(parse('Timer', { seconds: 10 }).success, true)
-  assert.equal(parse('Timer', { seconds: -1 }).success, false)
   assert.equal(parse('Input', { value: 'x', rules: { pattern: '^(a+)+$' } }).success, false)
   assert.equal(parse('Input', { value: 'x', rules: { pattern: '^a+$' } }).success, true)
   assert.equal(parse('DatePicker', { value: '2026-12-21', min: '2026-12-31' }).success, true)
@@ -4032,12 +3556,12 @@ test('安全限制在实际 Zod 契约中生效', () => {
 })
 
 test('适配表与安全限制表完整且机器可读', () => {
-  assert.equal(OPENUI_ADAPTATIONS.length, 52)
-  assert.equal(new Set(OPENUI_ADAPTATIONS.map((entry) => entry.name)).size, 52)
-  assert.deepEqual(OPENUI_ADAPTATIONS.map((entry) => entry.name).sort(), [...officialNames].sort())
-  assert.equal(OPENUI_IMPLEMENTED_COMPONENTS.length, 52)
-  assert.deepEqual([...OPENUI_IMPLEMENTED_COMPONENTS].sort(), [...officialNames].sort())
-  assert.equal(IMPLEMENTED_SET.size, 52)
+  assert.equal(OPENUI_ADAPTATIONS.length, 40)
+  assert.equal(new Set(OPENUI_ADAPTATIONS.map((entry) => entry.name)).size, 40)
+  assert.deepEqual(OPENUI_ADAPTATIONS.map((entry) => entry.name).sort(), [...selectedOfficialNames].sort())
+  assert.equal(OPENUI_IMPLEMENTED_COMPONENTS.length, 40)
+  assert.deepEqual([...OPENUI_IMPLEMENTED_COMPONENTS].sort(), [...selectedOfficialNames].sort())
+  assert.equal(IMPLEMENTED_SET.size, 40)
   for (const entry of OPENUI_ADAPTATIONS) {
     assert.equal(entry.group, officialGroupByName.get(entry.name), `${entry.name} group`)
     assert.equal(entry.status, IMPLEMENTED_SET.has(entry.name) ? 'implemented' : 'stub', `${entry.name} status`)
@@ -4053,13 +3577,10 @@ test('适配表与安全限制表完整且机器可读', () => {
     }
   }
   assert.equal(OPENUI_ADAPTATION_BY_NAME.HtmlView.status, 'implemented')
-  assert.equal(OPENUI_ADAPTATION_BY_NAME.Link.status, 'implemented')
   assert.equal(OPENUI_ADAPTATION_BY_NAME.Badge.status, 'implemented')
   assert.equal(OPENUI_ADAPTATION_BY_NAME.Col.status, 'implemented')
-  assert.equal(OPENUI_ADAPTATION_BY_NAME.Quote.status, 'implemented')
   assert.match(OPENUI_ADAPTATION_BY_NAME.HtmlView.behavior, /sandboxed iframe/i)
   assert.match(OPENUI_ADAPTATION_BY_NAME.Image.behavior, /explicit user click/i)
-  assert.match(OPENUI_ADAPTATION_BY_NAME.YouTube.behavior, /explicit user click/i)
   assert.match(OPENUI_ADAPTATION_BY_NAME.Button.target, /ui-primitives Button/)
 
   const policyIds = OPENUI_SECURITY_POLICY.map((policy) => policy.id)
@@ -4086,9 +3607,9 @@ test('模块级 Client library 单实例稳定', async () => {
   const loadedAgain = await import(new URL('../packages/gen-ui-silicon-based/src/openui/library.js', import.meta.url).href)
   assert.equal(loadedAgain.openUiLibrary, openUiLibrary)
   assert.equal(openUiLibrary.components.Col, loadedAgain.openUiLibrary.components.Col)
-  assert.equal(Object.keys(openUiLibrary.components).length, 52)
+  assert.equal(Object.keys(openUiLibrary.components).length, 40)
   assert.deepEqual(openUiLibrary.toSpec(), openUiLibrary.toSpec())
-  assert.equal(Object.keys(openUiLibrary.components).length, 52)
+  assert.equal(Object.keys(openUiLibrary.components).length, 40)
 })
 
 test('生成物与同源 spec/prompt 一致且可复现', () => {
@@ -4107,9 +3628,9 @@ test('生成物与同源 spec/prompt 一致且可复现', () => {
 
   const spec = JSON.parse(artifacts.spec)
   assert.equal(spec.root, 'Col')
-  assert.equal(Object.keys(spec.components).length, 52)
+  assert.equal(Object.keys(spec.components).length, 40)
   assert.deepEqual(spec.componentGroups.map((group) => ({ name: group.name, components: [...group.components] })),
-    officialGroups.map((group) => ({ name: group.name, components: [...group.components] })))
+    selectedOfficialGroups)
   let networkCalls = 0
   const originalFetch = globalThis.fetch
   const previousDisabled = process.env.OPENUI_TELEMETRY_DISABLED
@@ -4144,7 +3665,7 @@ test('prompt 混排、围栏与禁用能力符合 DSH 规则', () => {
   ]) {
     assert.ok(prompt.includes(required), `prompt missing ${JSON.stringify(required)}`)
   }
-  for (const group of officialGroups) {
+  for (const group of selectedOfficialGroups) {
     assert.ok(prompt.includes(`### ${group.name}`), `prompt missing group ${group.name}`)
     for (const name of group.components) {
       assert.ok(prompt.includes(ourSpec.components[name].signature), `prompt missing signature ${name}`)
@@ -4274,7 +3795,7 @@ export default {
   assert.ok(required.includes('react/jsx-runtime'), 'react/jsx-runtime must stay external')
   const probeLibrary = context.__openUiProbeLibrary
   assert.ok(probeLibrary)
-  assert.equal(Object.keys(probeLibrary.components).length, 52)
+  assert.equal(Object.keys(probeLibrary.components).length, 40)
   assert.equal(context[Symbol.for('openui.devtools.autoMount')], undefined)
   assert.equal(context[Symbol.for('openui.devtools.libraries')], undefined)
   assert.deepEqual(networkCalls, [])
@@ -4306,7 +3827,7 @@ test('生成物缺失或过期时 --check 非零退出', () => {
   }
 })
 
-for (const name of officialNames) {
+for (const name of selectedOfficialNames) {
   test(COMPONENT_TEST_INDEX.get(name), () => {
     const component = openUiLibrary.components[name]
     const adaptation = OPENUI_ADAPTATION_BY_NAME[name]

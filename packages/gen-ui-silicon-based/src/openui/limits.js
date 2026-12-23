@@ -9,22 +9,18 @@ export const OPENUI_LIMITS = Object.freeze({
   chartPoints: 1000,
   chartSeries: 12,
   chartHeight: Object.freeze({ min: 120, max: 1200 }),
-  markdownChars: 32768,
-  codeChars: 32768,
-  mathChars: 4096,
   svgNodes: 500,
   svgPathChars: 20000,
   svgViewBoxMax: 4096,
   htmlChars: 64 * 1024,
   htmlHeight: Object.freeze({ min: 80, max: 1200 }),
   rulesPatternChars: 120,
-  timerSeconds: Object.freeze({ min: 0, max: 86400 }),
   urlChars: 2048,
   imageAspectRatio: Object.freeze({ min: 0.2, max: 5 }),
   radiusMax: 64,
   transformChars: 500,
   viewBoxChars: 128,
-  youtubeTitleChars: 200,
+  viewTitleChars: 200,
   allowedActionSteps: Object.freeze(['@Set', '@Reset', '@ToAssistant', '@OpenUrl']),
   forbiddenActionSteps: Object.freeze(['@Run']),
   allowedUrlSchemes: Object.freeze(['https:', 'http:']),
@@ -33,11 +29,11 @@ export const OPENUI_LIMITS = Object.freeze({
 export const OPENUI_SECURITY_POLICY = Object.freeze([
   {
     id: 'untrusted-model-output',
-    requirement: 'Every OpenUI program, including replayed history, is validated with strict Zod schemas and the fixed 52-component whitelist; unknown components are rejected.',
+    requirement: 'Every OpenUI program, including replayed history, is validated with strict Zod schemas and the fixed 40-component whitelist; unknown components are rejected.',
   },
   {
     id: 'text-and-rich-content',
-    requirement: 'Plain text renders as React text nodes; Markdown, Math, Code and SVG use dedicated sanitizers with no raw HTML execution, dangerous URLs or automatic external resource loading.',
+    requirement: 'Plain text renders as React text nodes; SVG and HtmlView use dedicated sanitizers with no raw HTML execution, dangerous URLs or automatic external resource loading. Markdown, links, code blocks and math stay in the native DSH Markdown reply and are not re-rendered inside OpenUI.',
   },
   {
     id: 'local-state-only',
@@ -49,7 +45,7 @@ export const OPENUI_SECURITY_POLICY = Object.freeze([
   },
   {
     id: 'external-media-click-to-load',
-    requirement: 'Image and YouTube show local placeholder or info cards with no third-party request until the user explicitly clicks; only validated https URLs load; failures keep the link and description and never forward DSH credentials.',
+    requirement: 'Image shows a local placeholder with no third-party request until the user explicitly clicks; only validated https URLs load; failures keep the link and description and never forward DSH credentials.',
   },
   {
     id: 'svg-static-sanitize',
@@ -69,6 +65,6 @@ export const OPENUI_SECURITY_POLICY = Object.freeze([
   },
   {
     id: 'animation-and-cleanup',
-    requirement: 'Timer, Carousel, Flashcard and Celebration honor prefers-reduced-motion and clear timers and listeners on hide, unmount and message switch.',
+    requirement: 'Flashcard honors prefers-reduced-motion and clears listeners on hide, unmount and message switch.',
   },
 ])

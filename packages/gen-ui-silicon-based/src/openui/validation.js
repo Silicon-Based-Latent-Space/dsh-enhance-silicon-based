@@ -31,15 +31,11 @@ function hasContent(node, seen = new Set()) {
   const props = node.props ?? {}
   let result = false
   switch (node.typeName) {
-    case 'Spacer':
-      result = false
-      break
     case 'Divider':
       result = true
       break
     case 'Col':
     case 'Row':
-    case 'Box':
     case 'Grid':
     case 'Card':
       result = hasContent(props.children, seen)
@@ -59,16 +55,9 @@ function hasContent(node, seen = new Set()) {
     case 'Text':
       result = hasContent(props.text, seen)
       break
-    case 'Quote':
-      result = nonEmpty(props.text) || nonEmpty(props.cite)
-      break
     case 'Slider':
-    case 'Timer':
-      result = typeof props.value === 'number' || typeof props.seconds === 'number'
+      result = typeof props.value === 'number'
         || typeof props.min === 'number' || typeof props.max === 'number' || nonEmpty(props.label)
-      break
-    case 'Celebration':
-      result = true
       break
     default:
       result = hasContent(props.children, seen) || hasContent(props.items, seen)
