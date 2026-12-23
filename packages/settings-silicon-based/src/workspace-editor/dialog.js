@@ -161,14 +161,16 @@ export function WorkspaceEditorDialog({
           h('span', { className: 'wsed-folder-icon' }, h(IconFolderCloseRegular, { size: 16 })),
           h('span', { className: 'wsed-folder-name', title: path }, label),
           primaryRow
-            ? h(Tag, { tone: 'info', className: 'wsed-primary-tag' }, t('primary'))
-            : h('button', {
-              type: 'button',
-              className: 'wsed-folder-remove',
-              'aria-label': t('removeFolder', { name: label }),
-              disabled: busy,
-              onClick: () => { setFolders(previous => previous.filter(item => item !== path)) },
-            }, h(IconCloseOutlineRegular, { size: 14 })),
+            ? h(Tag, { tone: 'info', className: 'wsed-folder-tag' }, t('primary'))
+            : h(React.Fragment, null,
+              h(Tag, { tone: 'neutral', className: 'wsed-folder-tag' }, t('secondary')),
+              h('button', {
+                type: 'button',
+                className: 'wsed-folder-remove',
+                'aria-label': t('removeFolder', { name: label }),
+                disabled: busy,
+                onClick: () => { setFolders(previous => previous.filter(item => item !== path)) },
+              }, h(IconCloseOutlineRegular, { size: 14 }))),
           )
         }),
       ),

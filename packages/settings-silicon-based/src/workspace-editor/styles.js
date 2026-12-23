@@ -82,7 +82,7 @@ export const styles = `
   color: var(--dsw-alias-label-primary);
 }
 
-.wsed-primary-tag {
+.wsed-folder-tag {
   flex: none;
 }
 

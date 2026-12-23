@@ -8,6 +8,7 @@ import { createRequestStore } from '../packages/settings-silicon-based/src/works
 import { dictionaries } from '../packages/settings-silicon-based/src/workspace-editor/locale.js'
 import { COLORS, isColor, normalizeColor } from '../packages/settings-silicon-based/src/workspace-editor/colors.js'
 import { ICON_DEFS, isIconId } from '../packages/settings-silicon-based/src/workspace-editor/icon-ids.js'
+import { installWorkspaceEditorHost } from '../packages/settings-silicon-based/host/workspace-editor.js'
 
 function fakeStorage(initial = {}) {
   const map = new Map(Object.entries(initial))
@@ -211,4 +212,66 @@ test('中英文文案键一致', () => {
     Object.keys(dictionaries.zh).sort(),
     Object.keys(dictionaries.en).sort(),
   )
+})
+
+test('host：次要文件夹进入 Session 可写根和模型上下文，配置变化后重新对账', async () => {
+  let data = { version: 1, workspaces: { w1: { folders: ['/extra'] } } }
+  const listeners = []
+  const handle = {
+    read: async () => ({ data }),
+    subscribe(listener) { listeners.push(listener); return () => {} },
+  }
+  const store = { ensure: id => { assert.equal(id, 'workspace-editor'); return handle } }
+  const session = { id: 's1', header: { cwd: '/primary' } }
+  const workspace = { id: 'w1', path: '/primary', sessionIds: ['s1'] }
+  const registrations = []
+  const sandboxPolicy = {
+    registerWritableRoot(target, directory) {
+      registrations.push([target.id, directory])
+      return () => {}
+    },
+  }
+  let contextOptions
+  const systemPrompt = { context(options) { contextOptions = options; return () => {} } }
+  const cleanups = []
+  const effect = fn => {
+    const cleanup = fn()
+    if (typeof cleanup === 'function') cleanups.push(cleanup)
+    return cleanup
+  }
+  const child = extra => ({
+    ...extra,
+    effect,
+    on() { return () => {} },
+    get() { return undefined },
+  })
+  const ctx = {
+    effect,
+    inject(deps, run) {
+      if (deps.includes('sandboxPolicy')) {
+        run(child({
+          agents: { list: () => [{ session }] },
+          workspaceRegistry: { list: () => [workspace] },
+          sandboxPolicy,
+        }))
+      } else if (deps.includes('systemPrompt')) {
+        run(child({ workspaceRegistry: { list: () => [workspace] }, systemPrompt }))
+      }
+    },
+    get() { return undefined },
+  }
+
+  installWorkspaceEditorHost(ctx, store)
+  await new Promise(resolve => setTimeout(resolve, 0))
+  assert.deepEqual(registrations, [['s1', '/extra']])
+  assert.equal(contextOptions.name, 'workspace-editor:source-folders')
+  const text = contextOptions.text({ agent: { session } })
+  assert.match(text, /\/primary.*primary/)
+  assert.match(text, /\/extra/)
+
+  data = { version: 1, workspaces: { w1: { folders: ['/extra-2'] } } }
+  listeners[0]()
+  await new Promise(resolve => setTimeout(resolve, 0))
+  assert.deepEqual(registrations, [['s1', '/extra'], ['s1', '/extra-2']])
+  for (const cleanup of cleanups) cleanup()
 })

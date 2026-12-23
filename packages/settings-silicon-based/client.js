@@ -2052,8 +2052,9 @@ var client = (() => {
       sources: "源文件夹",
       addFolder: "添加",
       primary: "主要",
+      secondary: "次要",
       removeFolder: "移除 {name}",
-      foldersHint: "会话仍在主要文件夹中运行。",
+      foldersHint: "主要文件夹用于会话工作目录；次要文件夹会提供给模型，并在工作区写入模式下可写。",
       name: "工作区名称",
       nameRequired: "工作区名称不能为空。",
       nameDuplicate: "已有同名工作区。",
@@ -2090,8 +2091,9 @@ var client = (() => {
       sources: "Source folders",
       addFolder: "Add",
       primary: "Primary",
+      secondary: "Secondary",
       removeFolder: "Remove {name}",
-      foldersHint: "Sessions still run in the primary folder.",
+      foldersHint: "The primary folder is the session working directory; secondary folders are available to the model and writable in workspace-write mode.",
       name: "Workspace name",
       nameRequired: "Enter a workspace name.",
       nameDuplicate: "A workspace with this name already exists.",
@@ -2474,7 +2476,7 @@ var client = (() => {
   color: var(--dsw-alias-label-primary);
 }
 
-.wsed-primary-tag {
+.wsed-folder-tag {
   flex: none;
 }
 
@@ -2782,15 +2784,20 @@ var client = (() => {
                 },
                 h12("span", { className: "wsed-folder-icon" }, h12(import_client4.IconFolderCloseRegular, { size: 16 })),
                 h12("span", { className: "wsed-folder-name", title: path }, label),
-                primaryRow ? h12(import_client4.Tag, { tone: "info", className: "wsed-primary-tag" }, t("primary")) : h12("button", {
-                  type: "button",
-                  className: "wsed-folder-remove",
-                  "aria-label": t("removeFolder", { name: label }),
-                  disabled: busy,
-                  onClick: () => {
-                    setFolders((previous) => previous.filter((item) => item !== path));
-                  }
-                }, h12(import_client4.IconCloseOutlineRegular, { size: 14 }))
+                primaryRow ? h12(import_client4.Tag, { tone: "info", className: "wsed-folder-tag" }, t("primary")) : h12(
+                  import_react15.default.Fragment,
+                  null,
+                  h12(import_client4.Tag, { tone: "neutral", className: "wsed-folder-tag" }, t("secondary")),
+                  h12("button", {
+                    type: "button",
+                    className: "wsed-folder-remove",
+                    "aria-label": t("removeFolder", { name: label }),
+                    disabled: busy,
+                    onClick: () => {
+                      setFolders((previous) => previous.filter((item) => item !== path));
+                    }
+                  }, h12(import_client4.IconCloseOutlineRegular, { size: 14 }))
+                )
               );
             })
           ),
