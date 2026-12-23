@@ -1,6 +1,6 @@
 {
   "name": "dsh-enhance-silicon-based",
-  "version": "1.7.1",
+  "version": "1.10.0",
   "private": true,
   "description": "更好的 DSH - 硅基，提供可独立安装和启停的 DeepSeek Harness 界面增强插件。",
   "license": "MIT",
@@ -17,12 +17,24 @@
     "build": "node build-clients.mjs",
     "dev": "node build-clients.mjs --watch",
     "check:build": "node build-clients.mjs --check",
+    "eval:prompt-optimizer": "node scripts/prompt-optimizer-eval.mjs",
     "test": "npm run check:build && node scripts/checks/packages.mjs && node scripts/checks/clients.mjs && node --test scripts/*.test.mjs"
   },
   "devDependencies": {
+    "@antv/g-svg": "2.1.3",
+    "@antv/g2": "5.4.9",
     "@mermaid-js/diagram-sankey": "13.0.0",
+    "@openuidev/intelligent-ui-library": "0.0.6",
+    "@openuidev/lang-core": "1.3.1",
+    "@openuidev/react-lang": "1.3.1",
     "dompurify": "3.5.1",
     "esbuild": "0.28.2",
-    "mermaid": "13.0.0"
+    "highlight.js": "11.13.0",
+    "katex": "0.18.7",
+    "marked": "18.4.2",
+    "mermaid": "13.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   }
 }

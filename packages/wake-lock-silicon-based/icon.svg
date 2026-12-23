@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <title>保持唤醒</title>
+  <defs>
+    <linearGradient id="bowl" gradientUnits="userSpaceOnUse" x1="11" y1="54" x2="69" y2="60">
+      <stop stop-color="#667986"/>
+      <stop offset=".19" stop-color="#b6c3ca"/>
+      <stop offset=".34" stop-color="#eeeee7"/>
+      <stop offset=".52" stop-color="#bdc7cb"/>
+      <stop offset=".73" stop-color="#8395a1"/>
+      <stop offset=".88" stop-color="#566977"/>
+      <stop offset="1" stop-color="#8395a0"/>
+    </linearGradient>
+    <linearGradient id="cut" gradientUnits="userSpaceOnUse" x1="12" y1="37" x2="69" y2="42">
+      <stop stop-color="#687b87"/>
+      <stop offset=".22" stop-color="#e4e7e3"/>
+      <stop offset=".43" stop-color="#b1bfc6"/>
+      <stop offset=".7" stop-color="#556975"/>
+      <stop offset="1" stop-color="#bdc8cd"/>
+    </linearGradient>
+    <linearGradient id="loop" gradientUnits="userSpaceOnUse" x1="66" y1="39" x2="78" y2="67">
+      <stop stop-color="#7c8f9a"/>
+      <stop offset=".23" stop-color="#e3e6e1"/>
+      <stop offset=".48" stop-color="#a0b0b9"/>
+      <stop offset=".71" stop-color="#5d707d"/>
+      <stop offset="1" stop-color="#94a5af"/>
+    </linearGradient>
+    <linearGradient id="inside" gradientUnits="userSpaceOnUse" x1="37" y1="33" x2="40" y2="43">
+      <stop stop-color="#83939d"/>
+      <stop offset=".32" stop-color="#596c79"/>
+      <stop offset=".57" stop-color="#3d4e5a"/>
+      <stop offset="1" stop-color="#2c3d48"/>
+    </linearGradient>
+    <linearGradient id="steam" gradientUnits="userSpaceOnUse" x1="32" y1="10" x2="44" y2="25">
+      <stop stop-color="#637683"/>
+      <stop offset=".3" stop-color="#a5b4bc"/>
+      <stop offset=".49" stop-color="#e3e6e0"/>
+      <stop offset=".73" stop-color="#9cabb5"/>
+      <stop offset="1" stop-color="#607482"/>
+    </linearGradient>
+    <radialGradient id="base-turn" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"
+        gradientTransform="matrix(65 7 -6 44 34 36)">
+      <stop offset=".61" stop-color="#526572" stop-opacity="0"/>
+      <stop offset=".89" stop-color="#526572" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#c3cdd0" stop-opacity=".48"/>
+    </radialGradient>
+    <path id="cup" d="M10.7 37.6C11.6 48.4 13.2 58.5 16.4 66.1
+        C20.5 75.9 28.3 79.2 40.7 79.2C53.6 79.2 61 74.6 64.5 64.2
+        C67.2 56 69 45.8 69.5 37.6Z"/>
+  </defs>
+  <g transform="rotate(-7 46 53)" stroke-linejoin="round">
+    <path fill="url(#loop)" fill-rule="evenodd" stroke="#586b77" stroke-width=".8" d="M60 42
+        C64 40 71 38.5 77.3 38.8C85 39.1 89 43.6 89 50.1
+        C89 60.1 80.7 67.2 61.2 70.4L59 64.8Z
+        M68.1 47.4L65.1 62.6C76.1 60.7 81.8 56.6 81.8 50.4
+        C81.8 46.5 77.5 44.9 68.1 47.4Z"/>
+    <path fill="url(#cut)" stroke="#596c77" stroke-width=".65" d="M25.4 73.1H55.5L54.5 79.1
+        C53.5 83.4 29.1 84.1 26.6 79.4Z"/>
+    <use href="#cup" fill="url(#bowl)" stroke="#566975" stroke-width=".9"/>
+    <use href="#cup" fill="url(#base-turn)"/>
+    <ellipse cx="40.1" cy="37.6" rx="29.4" ry="8.2" fill="url(#cut)" stroke="#586a76" stroke-width=".75"/>
+    <ellipse cx="40.1" cy="37" rx="25.9" ry="5.7" fill="url(#inside)"/>
+    <path fill="#edf0e9" d="M13.8 40.1C20.8 44.2 35 45.8 51.5 44.5
+        C37.3 47 20.2 45.3 13.8 40.1Z"/>
+  </g>
+  <path fill="url(#steam)" stroke="#6b7d89" stroke-width=".45" stroke-linejoin="round" d="M41.5 26.7
+      C35.9 25.3 31.7 21.7 32.6 17.2C33.4 12.6 39.9 10.9 39.6 5.5
+      C45.4 8.6 45.2 13.4 41.3 17.1C37.9 20.3 36.8 22.5 41.5 26.7Z"/>
+</svg>

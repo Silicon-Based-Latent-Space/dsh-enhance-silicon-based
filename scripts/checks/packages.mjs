@@ -27,15 +27,25 @@ const expected = [
     forbidden: ['ModelPicker', 'ComposerEffects', 'DeleteSession'],
   },
   {
+    dir: 'wake-lock-silicon-based', name: 'wake-lock-silicon-based',
+    zh: '[硅基]保持唤醒', en: '[Silicon-based] Keep awake',
+    forbidden: ['ModelPicker', 'ComposerEffects', 'DeleteSession', 'PromptOptimizer'],
+  },
+  {
+    dir: 'composer-predict-silicon-based', name: 'composer-predict-silicon-based',
+    zh: '[硅基]输入预测', en: '[Silicon-based] Composer Predict',
+    forbidden: ['ModelPicker', 'ComposerEffects', 'DeleteSession'],
+  },
+  {
     dir: 'rewind-silicon-based', name: 'rewind-silicon-based',
     zh: '[硅基]回溯', en: '[Silicon-based] Rewind',
     forbidden: ['DeleteSession', 'ComposerEffects', 'ModelPicker', 'archiveSession('],
   },
   {
-    dir: 'mermaid-silicon-based',
-    name: 'mermaid-silicon-based',
-    zh: '[硅基]Mermaid',
-    en: '[Silicon-based] Mermaid',
+    dir: 'gen-ui-silicon-based',
+    name: 'gen-ui-silicon-based',
+    zh: '[硅基]生成式 UI',
+    en: '[Silicon-based] Generative UI',
     forbidden: ['ModelPicker', 'DeleteSession', 'ComposerEffects'],
   },
   {
@@ -67,6 +77,13 @@ const expected = [
     en: '[Silicon-based] Atmosphere',
     forbidden: ['ModelPicker', 'DeleteSession', 'MODEL_NS', 'delete-session-silicon-based', 'model-picker-silicon-based'],
   },
+  {
+    dir: 'notifications-silicon-based',
+    name: 'notifications-silicon-based',
+    zh: '[硅基]系统通知',
+    en: '[Silicon-based] System notifications',
+    forbidden: ['ModelPicker', 'DeleteSession', 'ComposerEffects'],
+  },
 ]
 
 const rootManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
@@ -77,6 +94,11 @@ check('仓库根没有遗留单包入口', !fs.existsSync(path.join(ROOT, 'clien
 const actualDirs = fs.readdirSync(path.join(ROOT, 'packages'), { withFileTypes: true })
   .filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort()
 check('packages/ 与插件清单一致', JSON.stringify(actualDirs) === JSON.stringify(expected.map((pkg) => pkg.dir).sort()), JSON.stringify(actualDirs))
+
+// Changing only the accessible title does not give a plugin its own artwork.
+const artwork = svg => svg.replace(/<title\b[^>]*>[\s\S]*?<\/title>/g, '').trim()
+const projectIcon = fs.readFileSync(path.join(ROOT, 'assets', 'icon.svg'), 'utf8')
+const iconOwners = new Map([[artwork(projectIcon), '项目总标']])
 
 for (const pkg of expected) {
   const pkgRoot = path.join(ROOT, 'packages', pkg.dir)
@@ -89,7 +111,7 @@ for (const pkg of expected) {
   }
   console.log(`\n## ${pkg.name}`)
   check('package name 统一', manifest.name === pkg.name, manifest.name)
-  check('版本为 1.7.1', manifest.version === '1.7.1', manifest.version)
+  check('版本为 1.10.0', manifest.version === '1.10.0', manifest.version)
   check('每个包都可以独立作为 bundle',
     manifest.dsh?.bundle?.patch === './cordis.patch.yml' && manifest.dsh?.client?.platform === 'web')
   check('根导出指向 Host、Client、locale 和 icon',
@@ -98,16 +120,19 @@ for (const pkg of expected) {
   const settings = pkg.dir === 'settings-silicon-based'
   const rewind = pkg.dir === 'rewind-silicon-based'
   const subagents = pkg.dir === 'subagents-silicon-based'
+  const notifications = pkg.dir === 'notifications-silicon-based'
+  const settingsForm = settings || rewind || subagents || notifications
+  const conversationless = settings || subagents || notifications
+  const shellPanel = settings || subagents
   check('每个包只带自己需要的 client 依赖',
     manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-locale')
-    && (settings || rewind || subagents) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-settings')
-    && subagents === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-layout')
-    && subagents === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-sidebar')
-    && !(settings || subagents) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-conversation')
-    && (pkg.dir === 'mermaid-silicon-based' || rewind) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-chat')
+    && settingsForm === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-settings')
+    && shellPanel === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-layout')
+    && shellPanel === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-sidebar')
+    && !conversationless === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-conversation')
+    && (pkg.dir === 'gen-ui-silicon-based' || rewind) === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-chat')
     && (pkg.dir === 'model-picker-silicon-based') === manifest.dsh?.client?.inject?.includes('@deepseek-ai/dsh-client-ui-model-selection'))
 
-  const brandIcon = fs.readFileSync(path.join(ROOT, 'assets', 'icon.svg'))
   const pkgIcon = fs.readFileSync(path.join(pkgRoot, 'icon.svg'))
   const iconPath = path.resolve(pkgRoot, manifest.exports?.['./icon'] ?? '')
   const iconExt = path.extname(iconPath).toLowerCase()
@@ -122,8 +147,9 @@ for (const pkg of expected) {
     && (iconExt !== '.svg'
       || (/viewBox="[^"]+"/.test(iconSvg) && !/<script\b/i.test(iconSvg) && linkedIcon.length === 0)),
     `${iconExt} ${pkgIcon.length} bytes`)
-  check('icon 与仓库品牌 logo 统一（字节相同）', pkgIcon.equals(brandIcon),
-    `${pkgIcon.length} vs ${brandIcon.length} bytes`)
+  const drawing = artwork(iconSvg)
+  check('插件使用独立图标', !iconOwners.has(drawing), iconOwners.get(drawing))
+  iconOwners.set(drawing, pkg.name)
 
   const patch = fs.readFileSync(path.join(pkgRoot, 'cordis.patch.yml'), 'utf8')
   check('patch 只有一条指向包根的 Loader row',

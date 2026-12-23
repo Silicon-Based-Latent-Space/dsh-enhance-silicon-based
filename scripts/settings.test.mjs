@@ -2,21 +2,21 @@
  * settings 插件测试:外观菜单与面板注册、配置页模型选择、统一偏好持久化、自动审查确认。
  * 运行:node --test scripts/settings.test.mjs
   *
- * 用例索引（31，供快速定位）：
+ * 用例索引（35，供快速定位）：
  *   1. 外观二级仅显示两个分类，三级菜单连续切换并标记当前偏好
  *   2. 三级菜单靠右展开，底部上移，右侧放不下时使用单页以免遮住账户菜单
  *   3. 外观只插入设置和反馈之间，子菜单和未知操作不会触发退出登录
  *   4. 账户入口延迟挂载、撤销和重载时只保留一个外观入口，卸载后恢复原菜单
  *   5. 配置项按插件排序，重复注册被拒绝，旧清理函数不移除新面板
  *   6. 仓库插件通过配置页声明设置，不再自绘 Content 或覆盖共享样式
- *   7. 氛围与 Mermaid 共用一套设置行、菜单和开关，切换选项相互独立
+ *   7. 氛围在通用分栏，生成式 UI 使用独立标签，设置控件互不影响
  *   8. 左下角菜单开关默认使用 DSH 硅基菜单，可切回原版菜单
  *   9. 分栏和独立标签均拒绝自绘入口，标题、说明与菜单只能显示纯文本
  *  10. 选项函数在渲染时取值，空列表是加载态，失效值仍可改选，非法返回被拒绝
  *  11. 通用固定在首位，同一插件可同时注册独立标签和分栏，按各自顺序卸载
- *  12. 方向键循环切换，Home 和 End 跳到首尾，导航不写入设置
- *  13. 环境菜单可用键盘浏览，取消不改选择，选中后收起并返回焦点
- *  14. 氛围仅在通用分栏显示，切换模型选择器不写入，只有 switch 提交对应字段
+ *  12. 分段标签方向键循环切换，Home 和 End 跳到首尾，导航不写入设置
+ *  13. 环境菜单由官方 Menu 控制开合，取消不改选择，选中后收起并写入
+ *  14. 模型选择器只作为通用分栏，切换图标不写入宿主表单
  *  15. 配置页用模型选择器保存优化模型，并可恢复跟随当前模型
  *  16. 方向键可恢复跟随模型，拒绝清除时保留选择和菜单，搜索结果可正常提交
  *  17. 目录返回失败、拒绝或同步抛错时能重试，并保留上次成功的目录
@@ -26,14 +26,18 @@
  *  21. 损坏拒绝、旧版本 migrate、更高版本拒绝
  *  22. 路由按 id 懒注册读写，冲突 409，非法 id 与 data 400
  *  23. 桥接：默认不种子，旧值种子，Host 优先，写穿透；离线保留本地
- *  24. needsPermissionConfirmation preserves Full access and only skips opted-in Auto review
- *  25. advanceAutoReviewConfirmation acknowledges and confirms only the Auto review slash gate
- *  26. 自动审查偏好默认关闭，设置行可写入并反映到共享偏好
- *  27. 「关闭[自动审查]确认弹窗」关闭时，composer 选择自动审查仍显示风险确认
- *  28. 风险确认的启用按钮必须在勾选后才可用，取消按钮始终可用
- *  29. 「关闭[自动审查]确认弹窗」开启后，composer 直接提交自动审查且完全权限仍需确认
- *  30. 菜单支持方向键、Home、End 和 Esc，打开时聚焦当前权限
- *  31. 「关闭[自动审查]确认弹窗」开启后，/permission 自动确认自动审查，完全权限仍需确认
+ *  24. 桥接迁移：新文件优先，旧文件只读迁移并写入新文件，默认不种子
+ *  25. 桥接迁移：离线保留本地，冲突刷新新文件，revision 从新 id 递增
+ *  26. 桥接迁移落到真实配置文件：写入新文件，不删除旧文件
+ *  27. needsPermissionConfirmation preserves Full access and only skips opted-in Auto review
+ *  28. advanceAutoReviewConfirmation acknowledges and confirms only the Auto review slash gate
+ *  29. 自动审查偏好默认关闭，设置行可写入并反映到共享偏好
+ *  30. 「关闭[自动审查]确认弹窗」关闭时，composer 选择自动审查仍显示风险确认
+ *  31. 风险确认的启用按钮必须在勾选后才可用，取消按钮始终可用
+ *  32. 「关闭[自动审查]确认弹窗」开启后，composer 直接提交自动审查且完全权限仍需确认
+ *  33. 菜单支持方向键、Home、End 和 Esc，打开时聚焦当前权限
+ *  34. 「关闭[自动审查]确认弹窗」开启后，/permission 自动确认自动审查，完全权限仍需确认
+ *  35. 字体下载对话框自带上进度条样式，进度条沿用 DSH 的轨道与填充 token
  */
 import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -49,27 +53,47 @@ import {
   AUTO_REVIEW_PRESET, FULL_ACCESS_PRESET, advanceAutoReviewConfirmation, needsPermissionConfirmation,
 } from '../packages/settings-silicon-based/src/permission-logic.js'
 import { createPanelRegistry } from '../packages/settings-silicon-based/src/registry.js'
+import {
+  FONT_STYLE_KEY, applyFontStyleFromHost, fontStylePreferences, setFontStyle,
+} from '../packages/settings-silicon-based/src/font-style.js'
+import { fontRoute } from '../packages/settings-silicon-based/host/fonts.js'
+import { clientRequire } from './primitives-stub.mjs'
 
 // ---- 合并自 scripts/test-config.mjs ----
 {
-test('外观二级仅显示两个分类，三级菜单连续切换并标记当前偏好', () => {
+test('外观二级显示四个分类，三级菜单连续切换并标记当前偏好', () => {
   const writes = []
   let preference = 'system', active = 'zh'
+  let fontStyle = 'default'
+  let fontSize = 14
+  const fontWrites = []
+  const sizeWrites = []
   const locales = [{ id: 'zh', label: '中文' }, { id: 'ja', label: '日本語' }]
   const ctx = {
-    theme: { setTheme(id) { preference = id; writes.push(['theme', id]) } },
+    theme: {
+      setTheme(id) { preference = id; writes.push(['theme', id]) },
+      setFontSize(role, px) { fontSize = px; sizeWrites.push([role, px]) },
+    },
     locale: {
       getLocale: () => ({ active, locales }), bind: () => key => key,
       setLocale(id) { active = id; writes.push(['locale', id]) },
     },
   }
-  const read = () => appearanceGroups(ctx, preference, key => key)
+  const read = () => appearanceGroups(ctx, preference, key => key, fontStyle, value => {
+    fontStyle = value
+    fontWrites.push(value)
+  }, fontSize)
   const groups = read()
-  assert.deepEqual(groups.map(group => group.label), ['mode', 'language.title'])
+  assert.deepEqual(groups.map(group => group.label), ['mode', 'language.title', 'fontStyle', 'textSize'])
   assert.ok(groups.every(group => !group.select))
-  const [modes, languages] = groups.map(group => group.choices)
+  const [modes, languages, fontStyles, textSizes] = groups.map(group => group.choices)
   assert.deepEqual(modes.map(item => item.selected), [false, false, true])
   assert.deepEqual(languages.map(item => [item.label, item.selected]), [['中文', true], ['日本語', false]])
+  assert.deepEqual(fontStyles.map(item => [item.label, item.selected]),
+    [['fontDefault', true], ['fontSourceHanSerif', false], ['fontLxgwWenkai', false]])
+  assert.deepEqual(fontStyles.map(item => item.preview ?? null), [null, 'source-han-serif', 'lxgw-wenkai'])
+  assert.deepEqual(textSizes.map(item => [item.label, item.selected]),
+    [['textSizeSmall', false], ['textSizeDefault', true], ['textSizeLarge', false]])
   assert.deepEqual(writes, [])
   for (const [index, group] of groups.entries()) {
     for (const choice of group.choices) {
@@ -79,7 +103,116 @@ test('外观二级仅显示两个分类，三级菜单连续切换并标记当�
   }
   locales.pop()
   languages[1].select()
+  assert.deepEqual(fontWrites, ['default', 'source-han-serif', 'lxgw-wenkai'])
+  assert.deepEqual(sizeWrites, [['text', 13], ['text', 14], ['text', 16]])
   assert.deepEqual(writes, [['theme', 'light'], ['theme', 'dark'], ['theme', 'system'], ['locale', 'zh'], ['locale', 'ja']])
+})
+
+test('字体风格默认跟随系统，切换会持久化并通知订阅者', () => {
+  const store = new Map()
+  const previous = globalThis.window
+  globalThis.window = {
+    localStorage: {
+      getItem: key => store.get(key) ?? null,
+      setItem: (key, value) => { store.set(key, String(value)) },
+      removeItem: key => { store.delete(key) },
+    },
+    addEventListener() {},
+    removeEventListener() {},
+  }
+  try {
+    assert.equal(fontStylePreferences.getSnapshot(), 'default')
+    let changes = 0
+    const stop = fontStylePreferences.subscribe(() => { changes++ })
+    assert.equal(setFontStyle('source-han-serif'), true)
+    assert.equal(fontStylePreferences.getSnapshot(), 'source-han-serif')
+    assert.equal(store.get(FONT_STYLE_KEY), 'source-han-serif')
+    assert.equal(changes, 1)
+    assert.equal(setFontStyle('source-han-serif'), true)
+    assert.equal(changes, 1)
+    applyFontStyleFromHost('source-han-serif')
+    assert.equal(changes, 1)
+    assert.equal(setFontStyle('lxgw-wenkai'), true)
+    assert.equal(changes, 2)
+    assert.equal(fontStylePreferences.getSnapshot(), 'lxgw-wenkai')
+    applyFontStyleFromHost('sans')
+    assert.equal(fontStylePreferences.getSnapshot(), 'default')
+    stop()
+  } finally {
+    if (previous === undefined) delete globalThis.window
+    else globalThis.window = previous
+  }
+})
+
+test('字体下载路由按需读取状态，直连失败时通过 gh-proxy 下载并入库', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'dsh-fonts-'))
+  const previous = globalThis.fetch
+  try {
+    const route = fontRoute({ root })
+    const before = await (await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=lxgw-wenkai'))).json()
+    assert.deepEqual([before.ok, before.installed], [true, false])
+    const calls = []
+    globalThis.fetch = async url => {
+      const text = String(url)
+      calls.push(text)
+      if (text.startsWith('https://gh-proxy.com/')) return new Response(Buffer.alloc(2048), { status: 200 })
+      throw new Error('direct blocked')
+    }
+    const response = await route.fetch(new Request('http://host/api/settings-silicon-based/font', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: 'lxgw-wenkai' }),
+    }))
+    assert.equal(response.status, 200)
+    assert.deepEqual(calls, [
+      'https://github.com/lxgw/LxgwWenKai/releases/latest/download/LXGWWenKai-Medium.ttf',
+      'https://gh-proxy.com/https://github.com/lxgw/LxgwWenKai/releases/latest/download/LXGWWenKai-Medium.ttf',
+    ])
+    assert.ok(existsSync(join(root, 'LXGWWenKai-Medium.ttf')))
+    const file = await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=lxgw-wenkai&file=1'))
+    assert.equal(file.headers.get('content-type'), 'font/ttf')
+    assert.equal((await file.arrayBuffer()).byteLength, 2048)
+    const after = await (await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=lxgw-wenkai'))).json()
+    assert.equal(after.installed, true)
+    assert.equal(after.progress?.phase, 'done')
+  } finally {
+    globalThis.fetch = previous
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('字体下载进行中可从状态接口读取已下载字节和总量', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'dsh-font-progress-'))
+  const previous = globalThis.fetch
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  try {
+    globalThis.fetch = async () => new Response(new ReadableStream({
+      async start(controller) {
+        controller.enqueue(new Uint8Array(1024))
+        await gate
+        controller.enqueue(new Uint8Array(1024))
+        controller.close()
+      },
+    }), { status: 200, headers: { 'content-length': '2048' } })
+    const route = fontRoute({ root })
+    const pending = route.fetch(new Request('http://host/api/settings-silicon-based/font', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: 'lxgw-wenkai' }),
+    }))
+    let middle
+    for (let i = 0; i < 20; i++) {
+      await new Promise(resolve => setTimeout(resolve, 10))
+      middle = await (await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=lxgw-wenkai'))).json()
+      if (middle.progress?.received === 1024) break
+    }
+    assert.deepEqual(middle.progress, { phase: 'downloading', received: 1024, total: 2048 })
+    release()
+    assert.equal((await pending).status, 200)
+    const after = await (await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=lxgw-wenkai'))).json()
+    assert.equal(after.installed, true)
+    assert.equal(after.progress?.phase, 'done')
+  } finally {
+    globalThis.fetch = previous
+    rmSync(root, { recursive: true, force: true })
+  }
 })
 
 test('三级菜单靠右展开，底部上移，右侧放不下时使用单页以免遮住账户菜单', () => {
@@ -97,11 +230,12 @@ test('外观只插入设置和反馈之间，子菜单和未知操作不会触�
     const items = [{ id: 'settings', shortcut: { keys: ['⌘', ','] } }, { id: 'contact' }, { id: account }]
     const original = { items, onSelect: id => selected.push(id), onClose: () => selected.push('close') }
     const appearance = { id: 'silicon.appearance' }
-    const menu = extendMenu(original, appearance)
-    assert.deepEqual(menu.items, [items[0], appearance, items[1], items[2]])
+    const project = { id: 'silicon.project', onSelect: () => selected.push('project') }
+    const menu = extendMenu(original, appearance, [project])
+    assert.deepEqual(menu.items, [items[0], appearance, project, items[1], items[2]])
     assert.equal(items.length, 3)
-    for (const id of ['settings', appearance.id, 'silicon.theme.dark', 'silicon.locale.zh', 'silicon.locale.missing', 'other', 'contact']) menu.onSelect(id)
-    assert.deepEqual(selected, ['settings', 'contact'])
+    for (const id of ['settings', appearance.id, project.id, 'silicon.theme.dark', 'silicon.locale.zh', 'silicon.locale.missing', 'other', 'contact']) menu.onSelect(id)
+    assert.deepEqual(selected, ['settings', 'project', 'contact'])
     menu.onSelect(account)
     assert.equal(selected.at(-1), account)
     assert.equal(extendMenu(menu, appearance), undefined)
@@ -178,8 +312,27 @@ function fixture() {
   }
   const react = {
     createElement: (type, props, ...children) => ({ type, props, children }),
-    useRef: current => ({ current }), useLayoutEffect() {},
-    useCallback: fn => fn, useId: () => 'test', useSyncExternalStore: (_, read) => read(),
+    Fragment: Symbol('Fragment'),
+    Component: class {
+      constructor(props) { this.props = props; this.state = {} }
+      setState() {}
+    },
+    createContext: value => ({
+      Provider: ({ children }) => children,
+      Consumer: ({ children }) => (typeof children === 'function' ? children(value) : children),
+      _value: value,
+    }),
+    useContext: context => context?._value ?? null,
+    useCallback: fn => fn,
+    useEffect() {},
+    useInsertionEffect() {},
+    useLayoutEffect() {},
+    useMemo: fn => fn(),
+    memo: component => component,
+    forwardRef: render => render,
+    useRef: current => ({ current }),
+    useId: () => 'test',
+    useSyncExternalStore: (_, read) => read(),
     useState(initial) {
       const index = cursor++
       if (!(index in cells)) cells[index] = typeof initial === 'function' ? initial() : initial
@@ -196,7 +349,7 @@ function fixture() {
     }
     vm.runInNewContext(source, { window: { __ModuleLoader__: { load(v) { definition = v } } }, console: sandboxConsole })
     const cleanup = []
-    definition.factory(() => react).apply({
+    definition.factory(id => clientRequire(react, id)).apply({
       locale, effect: run => run(), configForms: { get: () => form },
       slots: { inject: (_, run) => run(), register: (opts, view) => slots.set(opts.name, view) },
       provide(name, value) { assert.equal(name, 'siliconSettings'); service = value },
@@ -215,7 +368,10 @@ function fixture() {
     return () => cleanup.reverse().forEach(dispose => dispose())
   }
   mount('settings')
-  const page = slots.get('settings.section')({ t: locale.bind('settings-silicon-based'), useMediaQuery: () => false })
+  const page = slots.get('settings.section')({
+    t: locale.bind('settings-silicon-based'), useMediaQuery: () => false, useMobile: () => false,
+    useDocumentPortal: () => 'portal', useDocumentViewport: () => ({ width: 1024, height: 768 }),
+  })
   function render() {
     cursor = 0
     const nodes = []
@@ -245,8 +401,7 @@ function fixture() {
       dropdown: nodes.find(n => n.props?.['aria-haspopup'] === 'menu'),
       dropdowns: nodes.filter(n => n.props?.['aria-haspopup'] === 'menu'),
       menu: nodes.find(n => n.props?.role === 'menu'),
-      choices: nodes.filter(n => n.props?.role === 'menuitemradio'),
-      navigate: nodes.find(n => n.props?.role === 'tablist').props.onKeyDown,
+      choices: nodes.filter(n => n.props?.role === 'menuitem'),
     }
   }
   return { service, render, mount, snapshot, form, writes, slots }
@@ -268,28 +423,34 @@ test('仓库插件通过配置页声明设置，不再自绘 Content 或覆盖�
   }
 })
 
-test('氛围与 Mermaid 共用一套设置行、菜单和开关，切换选项相互独立', () => {
+test('氛围在通用分栏，生成式 UI 使用独立标签，设置控件互不影响', () => {
   const { mount, render, writes } = fixture()
   mount('composer-effects')
-  const remove = mount('mermaid')
-  const { nodes, headings, switches, dropdowns } = render()
-  assert.deepEqual(headings, ['氛围', 'Mermaid', '菜单'])
-  assert.equal(nodes.filter(node => node.type === 'style').length, 1)
-  assert.equal(nodes.filter(node => node.type === 'select').length, 0)
-  assert.equal(nodes.filter(node => node.props?.className === 'sbc-row').length, 8)
-  assert.deepEqual(switches.map(node => node.props.className), Array(5).fill('sbc-switch'))
-  assert.deepEqual(dropdowns.map(node => node.props.className), Array(3).fill('sbc-select'))
-  assert.deepEqual(dropdowns.map(node => node.children[0]), ['落雪与冰霜', '图表', '跟随 DSH'])
-  dropdowns[2].props.onClick()
+  const remove = mount('gen-ui')
+  const general = render()
+  assert.deepEqual(general.tabs.map(tab => tab.children[0]), ['通用', '生成式 UI'])
+  assert.deepEqual(general.headings, ['氛围', '菜单'])
+  assert.equal(general.nodes.filter(node => node.type === 'style').length, 1)
+  assert.equal(general.nodes.filter(node => node.type === 'select').length, 0)
+  assert.match(general.dropdown.props['aria-label'], /^环境氛围 /)
+
+  general.tabs[1].props.onClick()
+  const genUi = render()
+  assert.deepEqual(genUi.headings, [])
+  assert.deepEqual(genUi.dropdowns.map(node => node.children[0]), ['图表', '跟随 DSH'])
+  assert.equal(genUi.nodes.filter(node => node.props?.['data-control'] === 'model').length, 1)
+  genUi.dropdowns[1].props.onClick()
   const open = render()
-  assert.deepEqual(open.dropdowns.map(n => n.props['aria-expanded']), [false, false, true])
   assert.deepEqual(open.choices.map(n => n.children[0]), ['跟随 DSH', '浅色', '深色'])
-  open.dropdowns[2].props.ref.current = { focus() {} }
+  assert.deepEqual(open.choices.map(n => n.props['data-selected']), [true, false, false])
   open.choices[2].props.onClick()
-  switches[1].props.onClick()
-  assert.deepEqual(render().switches.map(n => n.props['aria-checked']), [true, false, true, true, true])
-  assert.deepEqual(render().dropdowns.map(n => n.children[0]), ['落雪与冰霜', '图表', '深色'])
+  assert.deepEqual(render().dropdowns.map(n => n.children[0]), ['图表', '深色'])
+  // Local preferences never touch the Host form; only the OpenUI switch does.
+  assert.equal(render().switches.length, 4)
+  render().switches[1].props.onClick()
   assert.deepEqual(writes, [])
+  render().switches[0].props.onClick()
+  assert.deepEqual(writes, [['enabled', true]])
   remove()
   assert.deepEqual(render().headings, ['氛围', '菜单'])
 })
@@ -379,7 +540,6 @@ test('选项函数在渲染时取值，空列表是加载态，失效值仍可�
   staleView.dropdown.props.onClick()
   const open = stale.render()
   assert.deepEqual(open.choices.map(node => node.children[0]), ['A'])
-  open.dropdown.props.ref.current = { focus() {} }
   open.choices[0].props.onClick()
   assert.deepEqual(writes, ['a'])
 
@@ -430,6 +590,34 @@ test('选项函数在渲染时取值，空列表是加载态，失效值仍可�
   }), /Invalid options/)
 })
 
+test('when 返回 false 时隐藏从属行，条件变化后显示，抛错时退回显示', () => {
+  const { service, render } = fixture()
+  let enabled = false
+  let fail = false
+  service.registerGeneralSection({
+    id: 'dependent', order: 10, title: () => '依赖',
+    store: { subscribe: () => () => {}, getSnapshot: () => ({ enabled }) },
+    rows: [
+      { field: 'enabled', label: '启用', onChange() {} },
+      {
+        field: 'count', control: 'number', min: 1, max: 5, label: '数量',
+        when: snapshot => {
+          if (fail) throw new Error('when exploded')
+          return snapshot.enabled
+        },
+        onChange() {},
+      },
+    ],
+  })
+  const inputs = () => render().nodes.filter(node => node.type === 'input').length
+  assert.equal(inputs(), 0)
+  enabled = true
+  assert.equal(inputs(), 1)
+  fail = true
+  assert.equal(inputs(), 1)
+  assert.match(render().warnings.at(-1), /when exploded/)
+})
+
 test('通用固定在首位，同一插件可同时注册独立标签和分栏，按各自顺序卸载', async () => {
   const { service, render, writes } = fixture()
   assert.equal(render().active, '通用')
@@ -469,123 +657,97 @@ test('通用固定在首位，同一插件可同时注册独立标签和分栏�
   assert.deepEqual(render().headings, ['菜单'])
 })
 
-test('方向键循环切换，Home 和 End 跳到首尾，导航不写入设置', () => {
+test('分段标签用方向键循环切换，Home 和 End 跳到首尾，导航不写入设置', () => {
   const { render, mount, writes, service } = fixture()
-  mount('model-picker')
+  mount('gen-ui')
   mount('composer-effects')
   service.registerTab({ id: 'extra', title: () => '测试插件', order: 30 })
-  let focused = 0
-  render().navigate({ key: 'End', ctrlKey: true, preventDefault: () => assert.fail('Ctrl+End belongs to the page') })
-  for (const [key, expected] of [['ArrowLeft', 2], ['ArrowRight', 0], ['ArrowRight', 1], ['End', 2], ['Home', 0]]) {
-    const { tabs, navigate } = render()
-    const buttons = tabs.map((tab, index) => ({ click: tab.props.onClick, focus: () => { focused = index } }))
+  function press(key) {
+    const active = render().tabs.find(tab => tab.props.tabIndex === 0)
     let prevented = false
-    navigate({ key, currentTarget: { querySelectorAll: () => buttons }, target: buttons[focused], preventDefault: () => { prevented = true } })
+    let stopped = false
+    active.props.onKeyDown({
+      key, preventDefault: () => { prevented = true }, stopPropagation: () => { stopped = true },
+    })
     assert.ok(prevented)
-    assert.equal(focused, expected)
-    assert.equal(render().active, tabs[expected].children[0])
+    assert.ok(stopped)
   }
+  press('ArrowLeft')
+  assert.equal(render().active, '测试插件')
+  press('ArrowRight')
+  assert.equal(render().active, '通用')
+  press('ArrowRight')
+  assert.equal(render().active, '生成式 UI')
+  press('End')
+  assert.equal(render().active, '测试插件')
+  press('Home')
+  assert.equal(render().active, '通用')
   assert.deepEqual(writes, [])
 })
 
-test('环境菜单可用键盘浏览，取消不改选择，选中后收起并返回焦点', () => {
+test('环境菜单由官方 Menu 控制开合，取消不改选择，选中后收起并写入', () => {
   const { mount, render, writes } = fixture()
   mount('composer-effects')
-  const key = (key, extra) => ({ key, nativeEvent: {}, preventDefault() {}, stopPropagation() {}, ...extra })
   const { dropdown } = render()
   assert.equal(dropdown.type, 'button')
   assert.equal(dropdown.props['aria-expanded'], false)
-  dropdown.props.onKeyDown(key('ArrowDown'))
+  dropdown.props.onClick()
   const open = render()
-  assert.equal(open.dropdown.props['aria-controls'], open.menu.props.id)
   assert.equal(open.dropdown.props['aria-expanded'], true)
+  assert.ok(open.menu)
   assert.deepEqual(open.choices.map(row => row.children[0]), ['关闭', '落雪与冰霜', '下雨', '圣诞节'])
-  assert.deepEqual(open.choices.map(row => row.props['aria-checked']), [false, true, false, false])
-  let focus = 1
-  const children = open.choices.map((row, i) => ({ focus: () => { focus = i }, click: row.props.onClick }))
-  open.dropdown.props.ref.current = { focus: () => { focus = 'trigger' } }
-  for (const [name, expected] of [['End', 3], ['ArrowDown', 0], ['ArrowUp', 3], ['Home', 0], ['Escape', 'trigger']]) {
-    open.menu.props.onKeyDown(key(name, { currentTarget: { children }, target: children[focus] }))
-    assert.equal(focus, expected)
-  }
+  assert.deepEqual(open.choices.map(row => row.props['data-selected']), [false, true, false, false])
+  open.menu.props.onClose()
   assert.equal(render().menu, undefined)
   assert.equal(render().dropdown.children[0], '落雪与冰霜')
   render().dropdown.props.onClick()
   const next = render()
-  next.dropdown.props.ref.current = { focus: () => { focus = 'returned' } }
   next.choices[2].props.onClick()
-  assert.equal(focus, 'returned')
   assert.equal(render().dropdown.children[0], '下雨')
   assert.equal(render().menu, undefined)
   assert.deepEqual(writes, [])
 })
 
-test('氛围仅在通用分栏显示，切换模型选择器不写入，只有 switch 提交对应字段', async () => {
-  const { render, mount, snapshot, form, writes, slots } = fixture()
+test('模型选择器只作为通用分栏，切换图标不写入宿主表单', async () => {
+  const { render, mount, snapshot, writes, slots } = fixture()
   const removePicker = mount('model-picker')
   const removeEffects = mount('composer-effects')
-  const { tabs, headings, switches: [holiday], dropdown } = render()
-  const [general, picker] = tabs
-  assert.deepEqual(tabs.map(tab => tab.children[0]), ['通用', '模型选择器'])
-  assert.deepEqual(headings, ['氛围', '菜单'])
+  let view = render()
+  const find = label => view.switches.find(node => node.props['aria-label'] === label)
+  assert.deepEqual(view.tabs.map(tab => tab.children[0]), ['通用'])
+  assert.deepEqual(view.headings, ['氛围', '模型选择器', '菜单'])
+  const holiday = find('节日氛围')
+  const icons = find('自动匹配并显示模型图标')
+  assert.ok(holiday)
+  assert.ok(icons)
   assert.equal(holiday.props['aria-label'], '节日氛围')
   assert.equal(holiday.props['aria-describedby'], undefined)
   assert.equal(slots.has('settings.general.item'), false)
-  assert.match(dropdown.props['aria-label'], /^环境氛围 /)
-  dropdown.props.onClick()
-  const open = render()
-  open.dropdown.props.ref.current = { focus() {} }
-  open.choices[0].props.onClick()
-  picker.props.onClick()
-  assert.deepEqual(render().headings, [])
-  const { switches: modelSwitches, status } = render()
-  assert.equal(modelSwitches.length, 1)
-  const icons = modelSwitches[0].props
-  assert.equal(icons.className, 'sbc-switch')
-  assert.equal(icons['aria-label'], '自动匹配并显示模型图标')
-  assert.equal(icons['aria-checked'], true)
-  assert.match(status, /模型名称前/)
-  icons.onClick()
-  assert.equal(render().switches[0].props['aria-checked'], false)
-  assert.equal(render().dropdown, undefined)
-  assert.equal(render().active, '模型选择器')
-  general.props.onClick()
-  assert.equal(render().dropdown.children[0], '关闭')
+  assert.equal(icons.props['aria-checked'], true)
+  assert.match(view.status, /模型名称前/)
+  icons.props.onClick()
+  view = render()
+  assert.equal(find('自动匹配并显示模型图标').props['aria-checked'], false)
   assert.deepEqual(writes, [])
   snapshot.writable = false
-  assert.equal(render().switches[0].props.disabled, true)
-  assert.match(render().status, /开关.*只读/)
+  view = render()
+  assert.equal(find('节日氛围').props.disabled, true)
+  assert.match(view.status, /开关.*只读/)
   snapshot.status = 'unavailable'
-  assert.equal(render().switches.length, 1)
-  assert.match(render().status, /无法读取开关状态/)
+  view = render()
+  assert.match(view.status, /无法读取开关状态/)
   snapshot.status = 'ready'
   snapshot.writable = true
-  await render().switches[0].props.onClick()
+  view = render()
+  await find('节日氛围').props.onClick()
   assert.deepEqual(writes, [['holiday', false]])
-  snapshot.value.holiday = false
-  assert.equal(render().switches[0].props['aria-checked'], false)
-  assert.equal(render().dropdown.children[0], '关闭')
-  let finish
-  form.set = () => new Promise(resolve => { finish = resolve })
-  const saving = render().switches[0].props.onClick()
-  picker.props.onClick()
-  assert.equal(render().switches[0].props['aria-checked'], false)
-  assert.equal(render().switches[0].props.disabled, false)
-  general.props.onClick()
-  assert.equal(render().switches[0].props.disabled, true)
-  picker.props.onClick()
-  finish(false)
-  await saving
-  assert.equal(render().alert, undefined)
-  general.props.onClick()
-  assert.match(render().alert.children.join(''), /未能保存/)
-  assert.equal(render().switches[0].props.disabled, false)
+
   removeEffects()
-  assert.equal(render().active, '通用')
-  assert.deepEqual(render().headings, ['菜单'])
-  assert.equal(render().alert, undefined)
+  view = render()
+  assert.deepEqual(view.headings, ['模型选择器', '菜单'])
   removePicker()
-  assert.equal(render().tabs.length, 1)
+  view = render()
+  assert.deepEqual(view.headings, ['菜单'])
   assert.equal(writes.length, 1)
 })
 }
@@ -655,7 +817,7 @@ function mount({ accept = () => true } = {}) {
       setTimeout(fn) { const id = ++timerId; timers.set(id, fn); return id },
       clearTimeout(id) { timers.delete(id) },
     })
-    return definition.factory(() => react)
+    return definition.factory(id => clientRequire(react, id))
   }
 
   function visit(node, nodePath) {
@@ -754,6 +916,8 @@ function mount({ accept = () => true } = {}) {
   const trigger = () => classes('lmp-trigger-setting')[0]
   return {
     section: sections[0], storage, trigger, rows, refresh, classes,
+    all: () => nodes,
+    inputs: () => nodes.filter(node => node.type === 'input'),
     search: () => nodes.find(node => node.props?.role === 'combobox'),
     dialog: () => nodes.find(node => node.props?.role === 'dialog'),
     async settle() {
@@ -789,8 +953,12 @@ test('配置页用模型选择器保存优化模型，并可恢复跟随当前�
   assert.ok(second)
   second.props.onClick()
   await f.settle()
-  assert.deepEqual(JSON.parse(JSON.stringify(f.section.store.getSnapshot())), { model: { provider: 'other', model: 'second' } })
-  assert.deepEqual(JSON.parse(f.storage.get('dsh.silicon-based.prompt-optimizer.model')), { provider: 'other', model: 'second' })
+  assert.deepEqual(JSON.parse(JSON.stringify(f.section.store.getSnapshot())), {
+    model: { provider: 'other', model: 'second' }, injectContext: false, contextTurns: 3, contextMaxChars: 4000,
+  })
+  assert.deepEqual(JSON.parse(f.storage.get('dsh.silicon-based.prompt-optimizer.preferences')), {
+    model: { provider: 'other', model: 'second' }, injectContext: false, contextTurns: 3, contextMaxChars: 4000,
+  })
   assert.equal(f.trigger().props['aria-expanded'], false)
   f.flushTimers()
   f.refresh()
@@ -804,8 +972,63 @@ test('配置页用模型选择器保存优化模型，并可恢复跟随当前�
   f.rows()[0].props.onClick()
   await f.settle()
   assert.equal(f.section.store.getSnapshot().model, null)
-  assert.equal(f.storage.has('dsh.silicon-based.prompt-optimizer.model'), false)
+  assert.equal(f.storage.has('dsh.silicon-based.prompt-optimizer.preferences'), false)
   assert.match(f.trigger().props['aria-label'], /modelLabel.*modelFollow/)
+  f.dispose()
+})
+
+test('提示词优化的上下文设置默认关闭并隐藏从属项，开启后可设置轮数和字符上限', async () => {
+  const f = mount()
+  assert.equal(f.section.store.getSnapshot().injectContext, false)
+  const contextSwitch = f.all().find(node => node.props?.role === 'switch' && node.props['aria-label'] === 'contextLabel')
+  assert.ok(contextSwitch)
+  assert.equal(contextSwitch.props['aria-checked'], false)
+  assert.equal(f.inputs().length, 0)
+
+  contextSwitch.props.onClick()
+  f.refresh()
+  assert.equal(f.section.store.getSnapshot().injectContext, true)
+
+  let inputs = f.inputs()
+  assert.equal(inputs.length, 2)
+  let turns = inputs.find(node => node.props['aria-label'] === 'contextTurnsLabel')
+  let chars = inputs.find(node => node.props['aria-label'] === 'contextMaxCharsLabel')
+  assert.equal(turns.props.type, 'number')
+  assert.equal(turns.props.value, '3')
+  assert.equal(turns.props.min, 1)
+  assert.equal(turns.props.max, 20)
+  assert.equal(chars.props.value, '4000')
+  assert.equal(chars.props.min, 200)
+  assert.equal(chars.props.max, 20000)
+
+  turns.props.onChange({ target: { value: '6' } })
+  f.refresh()
+  turns = f.inputs().find(node => node.props['aria-label'] === 'contextTurnsLabel')
+  assert.equal(turns.props.value, '6')
+  turns.props.onBlur({ target: { value: '6' } })
+  f.refresh()
+  assert.equal(f.section.store.getSnapshot().contextTurns, 6)
+
+  chars = f.inputs().find(node => node.props['aria-label'] === 'contextMaxCharsLabel')
+  chars.props.onChange({ target: { value: '9000' } })
+  chars.props.onBlur({ target: { value: '9000' } })
+  f.refresh()
+  assert.equal(f.section.store.getSnapshot().contextMaxChars, 9000)
+
+  turns = f.inputs().find(node => node.props['aria-label'] === 'contextTurnsLabel')
+  turns.props.onChange({ target: { value: '0' } })
+  turns.props.onBlur({ target: { value: '0' } })
+  f.refresh()
+  assert.equal(f.section.store.getSnapshot().contextTurns, 6)
+  turns = f.inputs().find(node => node.props['aria-label'] === 'contextTurnsLabel')
+  assert.equal(turns.props.value, '6')
+  const saved = JSON.parse(f.storage.get('dsh.silicon-based.prompt-optimizer.preferences'))
+  assert.equal(saved.injectContext, true)
+  assert.equal(saved.contextTurns, 6)
+  assert.equal(saved.contextMaxChars, 9000)
+  f.all().find(node => node.props?.role === 'switch' && node.props['aria-label'] === 'contextLabel').props.onClick()
+  f.refresh()
+  assert.equal(f.inputs().length, 0)
   f.dispose()
 })
 
@@ -988,6 +1211,7 @@ test('桥接：默认不种子，旧值种子，Host 优先，写穿透；离线
   local = { v: 'changed' }; offline.sync(); await flush()
   assert.deepEqual(local, { v: 'changed' })
 })
+
 }
 
 // ---- 合并自 scripts/test-auto-review.mjs ----
@@ -1301,10 +1525,7 @@ function createClient({ skip = false } = {}) {
     },
   }
 
-  const mod = definition.factory(id => {
-    if (id !== 'react') throw new Error(`Unexpected runtime dependency ${id}`)
-    return runtime.React
-  })
+  const mod = definition.factory(id => clientRequire(runtime.React, id))
   mod.apply(ctx)
 
   const settingsSlot = slots.get('settings.section')?.[0]
@@ -1588,5 +1809,26 @@ test('「关闭[自动审查]确认弹窗」开启后，/permission 自动确认
   off.runtime.render(offOverlay.component, { popup: offOverlay.options.inject('s1').popup })
   assert.deepEqual(off.popupCalls, [])
   assert.equal(off.popup.state.getSnapshot().acknowledged, false)
+})
+}
+
+{
+test('字体下载对话框自带上进度条样式，进度条沿用 DSH 的轨道与填充 token', () => {
+  const source = readFileSync(new URL('../packages/settings-silicon-based/src/appearance.js', import.meta.url), 'utf8')
+  assert.equal((source.match(/h\('style', null, styles \+ '\\n' \+ previewCss\)/g) ?? []).length, 2,
+    '外观菜单与字体下载对话框都应注入外观样式')
+  assert.match(source, /sbc-font-progress-fill[^\n]*inlineSize/)
+
+  const css = readFileSync(new URL('../packages/settings-silicon-based/src/appearance.css', import.meta.url), 'utf8')
+  const track = css.slice(css.indexOf(".sbc-font-progress > [role='progressbar']"), css.indexOf('.sbc-font-progress-fill'))
+  assert.match(track, /height: 4px/)
+  assert.match(track, /border-radius: 999px/)
+  assert.match(track, /corner-shape: round/)
+  assert.match(track, /background: var\(--dsw-alias-border-l3\)/)
+
+  const fill = css.slice(css.indexOf('.sbc-font-progress-fill'), css.indexOf('.sbc-font-progress-text'))
+  assert.match(fill, /background: var\(--dsw-alias-state-business-primary\)/)
+  assert.match(fill, /transition: inline-size/)
+  assert.match(fill, /corner-shape: round/)
 })
 }

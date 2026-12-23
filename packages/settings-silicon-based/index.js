@@ -10,6 +10,7 @@
  */
 
 import { createConfigStore, configRoute } from './host/store.js'
+import { fontRoute } from './host/fonts.js'
 
 export const inject = ['connection']
 
@@ -20,5 +21,6 @@ export function apply(ctx) {
   const store = createConfigStore()
   ctx.effect(() => () => store.dispose(), 'settings-silicon-based: config store')
   ctx.effect(() => ctx.connection.fetch.register(configRoute(store)), 'settings-silicon-based: config API')
+  ctx.effect(() => ctx.connection.fetch.register(fontRoute()), 'settings-silicon-based: font API')
   ctx.provide('siliconConfigStore', store)
 }

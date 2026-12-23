@@ -68,3 +68,42 @@
   background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));
   backdrop-filter: var(--dsw-menu-backdrop-filter, none);
 }
+
+.sbc-font-download-error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dsw-alias-state-error-primary);
+}
+.sbc-font-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sbc-font-progress > [role='progressbar'] {
+  position: relative;
+  height: 4px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--dsw-alias-border-l3);
+}
+.sbc-font-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--dsw-alias-state-business-primary);
+  transition: inline-size 0.2s ease-out;
+}
+.sbc-font-progress-text {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sbc-font-progress-fill { transition: none; }
+}

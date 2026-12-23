@@ -1,0 +1,329 @@
+.sbo-action {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md, 8px);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  font: 500 13px/18px var(--dsw-font-family, system-ui, sans-serif);
+  cursor: pointer;
+}
+.sbo-action:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+.sbo-media {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+}
+.sbo-media-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-lg, 12px);
+  background: var(--dsw-alias-bg-module-platform);
+}
+.sbo-round { corner-shape: round; }
+.sbo-media-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sbo-media-fit-contain { object-fit: contain; }
+.sbo-media-placeholder {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  text-align: center;
+}
+.sbo-media-title {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sbo-media-desc {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.sbo-media-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.sbo-media-link {
+  color: var(--dsw-alias-link);
+  font-size: 12px;
+  line-height: 18px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+.sbo-media-link:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.sbo-media-caption {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.sbo-media-blocked {
+  padding: 14px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-lg, 12px);
+  background: var(--dsw-alias-bg-module-platform);
+}
+.sbo-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: var(--dsw-alias-label-primary);
+  vertical-align: middle;
+}
+.sbo-icon-empty {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.sbo-table-wrap {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md, 8px);
+  background: var(--dsw-alias-bg-layer-1);
+}
+.sbo-table-wrap:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+.sbo-table {
+  width: 100%;
+  min-width: calc(var(--sbo-table-columns, 1) * 110px);
+  border-collapse: collapse;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 20px;
+}
+.sbo-table th,
+.sbo-table td {
+  box-sizing: border-box;
+  max-width: 280px;
+  padding: 8px 10px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  text-align: left;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.sbo-table th {
+  background: var(--dsw-alias-bg-module-platform);
+  color: var(--dsw-alias-label-secondary);
+  font-weight: 600;
+}
+.sbo-table tbody tr:last-child td { border-bottom: 0; }
+.sbo-table .sbo-table-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sbo-table-empty {
+  padding: 14px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md, 8px);
+  background: var(--dsw-alias-bg-module-platform);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+.sbo-chart {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+}
+.sbo-chart-plot-wrap {
+  width: 100%;
+  min-width: 0;
+}
+.sbo-chart-plot {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+/*
+ * G2 的 Tooltip 默认用 `transition: left 0.4s, top 0.4s` 跟随鼠标。
+ * pointermove 每 50ms 触发一次更新，每次都会重启这个 transition，
+ * 导致每一帧都要对整棵消息 DOM 重新布局、重绘，长会话里只有 25~30fps。
+ * 只保留显隐过渡，位置直接落到目标点，避免用布局属性做逐帧动画。
+ */
+.sbo-chart-plot .g2-tooltip {
+  transition: visibility 0.2s cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+.sbo-chart-caption {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+.sbo-chart-status {
+  margin: 0;
+  color: var(--dsw-alias-state-warn-primary);
+  font-size: 12px;
+  line-height: 18px;
+}
+.sbo-chart-empty-state,
+.sbo-chart-fallback {
+  padding: 14px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md, 8px);
+  background: var(--dsw-alias-bg-module-platform);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+.sbo-chart-data {
+  min-width: 0;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+  padding-top: 8px;
+}
+.sbo-chart-data > summary {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.sbo-chart-data > summary:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+.sbo-chart-data .sbo-table-wrap {
+  margin-top: 8px;
+  max-height: 320px;
+  overflow: auto;
+}
+.sbo-table.sbo-chart-table { min-width: 100%; }
+.sbo-drawing-fallback {
+  padding: 12px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-lg, 12px);
+  background: var(--dsw-alias-bg-module-platform);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+.sbo-svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  overflow: visible;
+  font-family: var(--dsw-font-family, system-ui, sans-serif);
+}
+.sbo-htmlview {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+}
+.sbo-html-frame {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-lg, 12px);
+  background: var(--dsw-alias-bg-layer-1);
+}
+.sbo-html-note {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+.sbo-html-fallback {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-lg, 12px);
+  background: var(--dsw-alias-bg-module-platform);
+}
+.sbo-render .sbo-html-fallback-title {
+  margin: 0;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.sbo-render .sbo-html-source {
+  margin: 0;
+  padding: 10px;
+  max-height: 280px;
+  overflow: auto;
+  border-radius: var(--dsw-radius-md, 8px);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-secondary);
+  font-family: var(--ds-font-family-code, monospace);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .sbo-action:hover { background: var(--dsw-alias-bg-module-platform); }
+  .sbo-media-link:hover { color: var(--dsw-alias-state-business-primary); }
+  .sbo-chart-data > summary:hover { color: var(--dsw-alias-label-primary); }
+}
+@container (max-width: 520px) {
+  .sbo-media-actions { justify-content: flex-start; }
+  .sbo-table th,
+  .sbo-table td { padding: 7px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sbo-action,
+  .sbo-media,
+  .sbo-htmlview,
+  .sbo-chart,
+  .sbo-svg {
+    transition: none !important;
+    animation: none !important;
+  }
+}

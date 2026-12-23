@@ -47,6 +47,12 @@ import { Button, Switch, SegmentedTabs } from '@deepseek-ai/dsh-client-ui-primit
 - **禁止**：导入其他功能插件的私有组件；复制官方已有控件；依赖构建生成的类名；覆盖官方控件的材质/几何。
 - 设置页仍由 `settings-silicon-based` 集中绘制，见 [配置接入指南](settings.md)。
 
+### 共享层边界
+
+- 不维护跨插件的全局样式文件或第二套 token；`--dsw-*` 与 ui-theme 的样式表就是全局样式层。
+- 不给官方控件再加统一的仓库封装（如 `SbcSwitch`）：直接按包名导入官方控件。
+- 共享源码包只承载“官方没有、且至少两个插件需要”的自定义复合组件；只有一个插件用时留在插件内。共享组件由 props/label 驱动，不依赖 `ctx` 或 locale，样式局部作用域，不持有模块级共享状态。
+
 ## 样式规范（自绘部分）
 
 摘要自官方 [Web 样式参考](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/web-styling.zh.md)，token 值以 `ui-theme` 为准：
@@ -62,9 +68,10 @@ import { Button, Switch, SegmentedTabs } from '@deepseek-ai/dsh-client-ui-primit
 
 ## 当前迁移状态与后续
 
-已迁移控件（行为安全，无浮层语义）：
+已迁移控件：
 
 - subagents 试点：`Switch`（模型开关）、`SegmentedTabs`（设置/模板分页）、页面级 `Button`（保存/丢弃/新建/编辑/删除/重试）。
+- settings 配置页：`Switch`、`SegmentedTabs`、选项行 `Menu`（[menu.js](../packages/settings-silicon-based/src/menu.js) 只负责受控开关）；数字输入沿用 `Input`。分组/行布局对照 `GeneralSection`、`DeveloperToolsRow`、`DesktopChannelRow` 对齐了标题节奏、间距和行样式。
 
 已修正的样式违规（全插件审计）：
 
@@ -77,8 +84,7 @@ import { Button, Switch, SegmentedTabs } from '@deepseek-ai/dsh-client-ui-primit
 保留自绘、列为后续项：
 
 - 各插件原生 `<dialog>`/`role=dialog` 弹框（subagents 编辑/确认、rewind、delete-session、mermaid 预览）→ 官方 `Modal`。阻塞点：弹框内嵌套的自绘 `ModelPicker` 浮层用冒泡 Escape 监听，与 `Modal` 的 `useModalLayer` 冲突；需先把 `ModelPicker` 浮层改为官方 `Menu`/`MenuSurface` 或接入模态层，并浏览器实测焦点/Escape。
-- 各自绘菜单（subagents `ChoiceMenu`、settings `menu.js`/`permission-select.js`/`appearance.js`）→ 官方 `Menu`/`MenuSurface`。
-- settings 页的开关/分页：已用 token + corner-shape 镜像官方且样式合规，但其控件被 `scripts/settings.test.mjs` 深度断言（`className==='sbc-switch'`、`role`、`aria-checked`、`onClick`），迁移需同步重写测试，单独成项。
+- 各自绘菜单（subagents `ChoiceMenu`、settings `permission-select.js`/`appearance.js`）→ 官方 `Menu`/`MenuSurface`。
 - 其余插件页面级按钮（rewind/delete-session/mermaid 工具栏）按 subagents 同样方式逐步换官方 `Button`。
 
 ## 来源

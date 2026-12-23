@@ -9,7 +9,7 @@
 
 **简体中文** · [English](./README.en.md)
 
-![版本](https://img.shields.io/badge/version-1.7.1-4c6ef5?style=flat-square)
+![版本](https://img.shields.io/badge/version-1.10.0-4c6ef5?style=flat-square)
 ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.4-5f3dc4?style=flat-square)
 
 </div>
@@ -20,14 +20,17 @@
 
 | 插件 | 功能 |
 | --- | --- |
-| ⏪ [回溯](./packages/rewind-silicon-based/) | 从指定消息回溯对话，可同时恢复文件。**撤销的消息将永久删除。** |
-| 📊 [Mermaid](./packages/mermaid-silicon-based/) | 离线渲染 AI 回复中的图表，支持缩放、查看源码和导出 SVG、PNG。 |
-| 🎛️ [模型选择器](./packages/model-picker-silicon-based/) | 跨供应商搜索和切换模型，自动匹配模型图标。 |
-| 🐳 [更好的子智能体](./packages/subagents-silicon-based/) | 在侧栏「子智能体」中管理运行限制、默认模型和授权清单，创建可重复委派的自定义子智能体。 |
-| ✨ [提示词优化](./packages/prompt-optimizer-silicon-based/) | 点击发送按钮左侧的魔法棒，把输入框里的提示词改写得更清晰。 |
-| ❄️ [氛围](./packages/composer-effects-silicon-based/) | 为输入框添加落雪、冰霜等动效。 |
-| ⚙️ [DSH 硅基配置](./packages/settings-silicon-based/) | 在一个页面管理各插件的设置。 |
-| 🗑️ [删除会话](./packages/delete-session-silicon-based/) | 永久删除本地会话记录，**无法撤销**。 |
+| <img src="./packages/rewind-silicon-based/icon.svg" width="20" height="20" alt="" /> [回溯](./packages/rewind-silicon-based/) | 从指定消息回溯对话，可同时恢复文件。**撤销的消息将永久删除。** |
+| <img src="./packages/gen-ui-silicon-based/icon.svg" width="20" height="20" alt="" /> [\[硅基\]生成式 UI](./packages/gen-ui-silicon-based/) | 以结构化排版、数据图表与 Mermaid 呈现模型回复，支持源码查看、放大预览和 SVG、PNG 导出。 |
+| <img src="./packages/model-picker-silicon-based/icon.svg" width="20" height="20" alt="" /> [模型选择器](./packages/model-picker-silicon-based/) | 跨供应商搜索和切换模型，自动匹配模型图标。 |
+| <img src="./packages/subagents-silicon-based/icon.svg" width="20" height="20" alt="" /> [更好的子智能体](./packages/subagents-silicon-based/) | 在侧栏「子智能体」中管理运行限制、默认模型和授权清单，创建可重复委派的自定义子智能体。 |
+| <img src="./packages/prompt-optimizer-silicon-based/icon.svg" width="20" height="20" alt="" /> [提示词优化](./packages/prompt-optimizer-silicon-based/) | 点击发送按钮左侧的魔法棒，把输入框里的提示词改写得更清晰。 |
+| <img src="./packages/wake-lock-silicon-based/icon.svg" width="20" height="20" alt="" /> [\[硅基\]保持唤醒](./packages/wake-lock-silicon-based/) | 按需防止电脑或屏幕休眠。 |
+| <img src="./packages/composer-predict-silicon-based/icon.svg" width="20" height="20" alt="" /> [输入预测](./packages/composer-predict-silicon-based/) | 助手回复后，在空输入框预览下一条消息。按 `Tab` 填入可编辑草稿。 |
+| <img src="./packages/composer-effects-silicon-based/icon.svg" width="20" height="20" alt="" /> [氛围](./packages/composer-effects-silicon-based/) | 为输入框添加落雪、冰霜等动效。 |
+| <img src="./packages/settings-silicon-based/icon.svg" width="20" height="20" alt="" /> [DSH 硅基配置](./packages/settings-silicon-based/) | 在一个页面管理各插件的设置；可从设置对话框或主界面侧栏「DSH 硅基配置」打开。 |
+| <img src="./packages/delete-session-silicon-based/icon.svg" width="20" height="20" alt="" /> [删除会话](./packages/delete-session-silicon-based/) | 永久删除本地会话记录，**无法撤销**。 |
+| <img src="./packages/notifications-silicon-based/icon.svg" width="20" height="20" alt="" /> [系统通知](./packages/notifications-silicon-based/) | 智能体需要输入、任务完成或出错时发送系统通知，可配置开关与提示音。 |
 
 <details>
 <summary>回溯范围与文件恢复</summary>
@@ -46,9 +49,20 @@
 
 </details>
 
+<details>
+<summary>系统通知的行为与限制</summary>
+
+- 智能体需要输入（审批或提问请求）发出约半秒后仍未被应答时才提醒；任务完成指顶层会话的一轮正常结束，出错提醒使用单独的开关。
+- 可在「DSH 硅基配置」顶部的独立「通知」标签页依次配置：启用通知、智能体任务完成、智能体需要输入、任务出错、聚焦时通知，以及播放提示音（关闭 / 系统默认值 / 硅基）。通知不写入会话，也不会发给模型。
+- 默认只在 DSH 窗口未聚焦时提醒；打开「聚焦时通知」后，窗口在前台也会提醒。页面只在本机向 Host 报告聚焦状态，不联网。
+- 通知由系统命令发出：macOS 优先使用可选的 `terminal-notifier`（`brew install terminal-notifier`，首次还需在系统设置 → 通知中允许；点击通知会回到 DSH），未安装或没有通知权限时回退 `osascript`（系统可能显示为「脚本编辑器」，点击会打开它）。Windows 使用 PowerShell，Linux 使用 `notify-send`。请允许对应应用的系统通知。系统默认值使用系统通知音；硅基使用插件内置短音效（macOS 用 `afplay`，Windows 用 SoundPlayer，Linux 需要 `paplay`）。
+- 只观察通知，不改变审批与提问的结果；子智能体的完成不单独提醒。
+
+</details>
+
 ## 界面预览
 
-| Mermaid · 对话内图表 |
+| 生成式 UI · 对话内图表 |
 | :---: |
 | <img src="./assets/mermaid.png" alt="浅色主题下，对话与本地绘图线程的 Mermaid 时序图，上方可切换源码、复制、导出和放大预览" width="800" /> |
 
@@ -63,7 +77,7 @@
 ## 兼容性
 
 - 回溯仅适配 DSH `0.3.0-rc.4`，依赖该版本内部的会话释放机制。无法确认写锁或会话状态时会阻止回溯对话。
-- Mermaid、提示词优化和更好的子智能体需要 DeepSeek Harness `^0.3.0-rc.4`，配置插件需要 `^0.3.0-rc.3`，其余插件支持 `^0.3.0-rc.2`。
+- 生成式 UI、提示词优化、保持唤醒、输入预测、更好的子智能体和系统通知需要 DeepSeek Harness `^0.3.0-rc.4`，配置插件需要 `^0.3.0-rc.3`，其余插件支持 `^0.3.0-rc.2`。
 - 仅面向 DSH 的 Web 界面（包括桌面应用中的 Web 界面）。
 
 ## 安装
@@ -76,36 +90,34 @@
    - `packages/model-picker-silicon-based`
    - `packages/subagents-silicon-based`
    - `packages/prompt-optimizer-silicon-based`
+   - `packages/wake-lock-silicon-based`
+   - `packages/composer-predict-silicon-based`
    - `packages/composer-effects-silicon-based`
    - `packages/settings-silicon-based`
-   - `packages/mermaid-silicon-based`
+   - `packages/gen-ui-silicon-based`
+   - `packages/notifications-silicon-based`
 2. **插件安装后默认关闭**，不会立即生效。到 **Plugins** 页按需开启要用的插件即可——每个包都有独立的开关。先装好、再按需逐个开启，就不会一安装就与其他插件起冲突。
 3. 刷新界面，即可看到各包独立的名称和说明。
 
 如果从 Git 地址直接安装，每个包要指向仓库内的对应子目录，并固定到完整提交；安装仓库根目录不会得到任何插件。
 
-## 使用子智能体
-
-1. 在侧栏打开「子智能体」→「自定义子智能体」，点击「新建」。在弹框里填写名称、说明和系统提示词，按需选择头像、模型与权限后保存。
-2. 「默认子智能体」始终置顶，可以编辑名称、头像、提示词、模型和权限，不能删除或修改说明。原有的默认模型在这里设置，改名后仍可通过固定 ID `default` 选用它。
-3. 主会话可用 `list_subagent_templates` 查看模板 ID、名称和说明。调用 `subagent` 或 `subagent_fork` 时，传入模板 ID 或唯一名称。没有合适的专用模板时，传 `template: "default"` 或省略 `template`。指定不存在的模板会报错。修改或删除模板不会改写已有会话的提示词。
-4. 新建会话依次尝试显式指定的模型、专用模板模型、默认子智能体的模型和父模型。继承对话时使用专用模板模型或父模型。关闭「模型授权」时，主会话只能显式指定父模型。开启后，显式选择和专用模板指定的模型都须在授权清单内。默认模型独立生效。
-5. 模板可以继承或收紧父会话权限，超出父权限的委派会被拒绝。子会话保留 DSH 的非交互审批策略。
-6. `send_message` 可继续已结束的子会话。`wait_agent` 等待下一步的收件箱输入，收到消息或超时就返回。`@` 引用只提供上下文。
+从旧版 Mermaid 插件升级时，请先停用 `mermaid-silicon-based`，再安装并启用「[硅基]生成式 UI」，避免两个插件同时接管 `mermaid` 代码块；新插件不会自动修改旧插件实例。新插件不读取旧插件的显示偏好和 Host 配置（旧存储键和旧配置文件保留不删除），首次加载使用默认值，需要重新选择图表显示偏好。
 
 ## 数据与边界
 
-- 插件不增加第三方服务、账号或遥测。模型选择器沿用 DSH 已有的模型目录和 `/model` 状态。回溯插件在本地运行，无需调用模型。
-- 提示词优化会把你点击时的草稿文本发送给当前模型，或在「DSH 硅基配置 → 通用 → 提示词优化」中指定的模型。结果只写回输入框，不会自动发送，也不会新建对话。优化偏好由「DSH 硅基配置」统一持久化到 `~/.dsh/silicon-based/settings-silicon-based/config-prompt-optimizer-silicon-based.json`，浏览器 `localStorage` 仅作缓存。暂只支持纯文本草稿，结果返回前草稿若被修改则不会覆盖。
-- 回溯插件从启用检查点起，在当前 DSH 配置目录下的 `rewind-silicon-based` 中保存本地 SQLite 快照。快照可能包含敏感文本。仅支持当前工作区内通过 DSH 文件工具写入、编辑、移动或删除的普通 UTF-8 文件，单文件不超过 4 MiB。命令行、外部编辑、符号链接、远程文件和二进制文件不在恢复范围内。检查点过期或记录不完整时无法恢复相应区间。
-- 删除仅支持使用绝对路径的本地 JSONL 存储（含 Zstd 压缩）。插件逐个移除会话日志，并尝试清理锁文件和空目录。遇到未知文件、符号链接、其他实例的写锁或无法确认活动状态时会停止。
-- DSH 尚未提供正式删除接口。其他窗口、内存中的会话和搜索索引可能暂时保留旧内容。若删除结果未知，请先刷新列表核对。
-- 模型选择器的供应商栏宽度和图标开关、环境氛围的选择、左下角菜单的「DSH 硅基菜单 / 原版菜单」选择和 Mermaid 显示偏好保存在浏览器 `localStorage`。
-- 「DSH 硅基配置 → 通用 → 自动审查」中的「关闭[自动审查]确认弹窗」开关默认关闭，偏好由「DSH 硅基配置」统一持久化。启用后，从访问模式菜单或 `/permission` 切换到自动审查会直接生效，不再显示实验风险确认；完全权限的确认不受影响。
-- Mermaid 13 在本地 Web Worker 中生成静态 SVG，禁用交互链接与外部图片。单图上限为 50,000 个 UTF-16 代码单元、500 个节点、600 条边，超限或绘制超过 10 秒时回退至源码。图表主题以插件设置为准。
-- 模型选择器会替换 DSH 自带的模型菜单。需要使用原生菜单中的 Agent Team 设置或其他插件添加的菜单项时，请先停用模型选择器。
-- 更好的子智能体替换官方设置页，沿用 `subagent` 和 `subagent-model-selection-settings` 配置。模板独立持久化到 `~/.dsh/silicon-based/config-subagents-silicon-based.json`，不依赖「DSH 硅基配置」是否启用；旧版 `storages/silicon_subagents.json` 会在首次加载时一次性迁入。停用后如官方页面未恢复，请刷新或重启 DSH。
-- 插件接管内置 Standard、Cordis 和 PTC 预设已开放的委派、模型发现和控制工具。Chat、Minimal 和第三方预设保持原样。会话内的浏览、停止、续聊和后台执行仍由 DSH 提供。PTC 工具查询依赖 DSH 0.3.0-rc.4 的内部接口，升级时需复验。
+插件不增加第三方服务、账号或遥测。各插件各一条：
+
+- **回溯**：快照只存在本地的 `rewind-silicon-based`（可能含敏感文本），覆盖当前工作区内由 DSH 文件工具改动的普通 UTF-8 文件，单文件上限 4 MiB。
+- **生成式 UI**：Mermaid 与 OpenUI 均在本地渲染，超限或无法解析时回退源码；图片和链接在点击前不发起请求，手动排版只发送该条回复。
+- **删除会话**：只删除本地 JSONL 日志；DSH 尚无正式删除接口，其他窗口、内存会话和搜索索引可能暂时保留旧内容。
+- **模型选择器**：沿用 DSH 的模型目录和 `/model` 状态，并替换原生模型菜单。
+- **更好的子智能体**：模板独立存到 `~/.dsh/silicon-based/config-subagents-silicon-based.json`，替换官方设置页并接管 Standard、Cordis、PTC 预设的委派工具。
+- **提示词优化**：点击时把草稿发给所选模型，开启「参考当前对话」后另附本地截取的最近几轮纯文本；结果只回填输入框。
+- **保持唤醒**：只在本机用 macOS `caffeinate` 阻止空闲休眠或关闭屏幕，仅 macOS 可用。
+- **输入预测**：每次预测额外调用一次模型，发送近期用户和助手的对话文本。默认跟随会话，可在「DSH 硅基配置 → 通用 → 输入预测」单独指定模型和作为上下文的最近对话条数。调用失败时跳过预测，建议不会自动发送。与独立版 0.2.0 同时启用时由合集版接管，旧版请先停用。
+- **氛围**：只做本地动效，不联网。
+- **DSH 硅基配置**：各插件偏好统一存到 `~/.dsh/silicon-based/settings-silicon-based/`，`localStorage` 仅作缓存；「关闭自动审查确认弹窗」默认关闭。
+- **系统通知**：只在本机读取 DSH 事件和窗口聚焦状态，并调用系统命令发出通知；正文只含会话标题、工具、问题或错误摘要，不包含智能体的具体回复，不写入日志、不发给模型、不联网。
 
 ## 项目结构
 
@@ -119,9 +131,12 @@ dsh-enhance-silicon-based/
 │   ├── model-picker-silicon-based/     [硅基]模型选择器
 │   ├── subagents-silicon-based/        [硅基]更好的子智能体
 │   ├── prompt-optimizer-silicon-based/ [硅基]提示词优化
+│   ├── wake-lock-silicon-based/        [硅基]保持唤醒
+│   ├── composer-predict-silicon-based/ [硅基]输入预测
 │   ├── settings-silicon-based/         DSH 硅基配置
-│   ├── mermaid-silicon-based/          [硅基]Mermaid
-│   └── composer-effects-silicon-based/ [硅基]氛围
+│   ├── gen-ui-silicon-based/           生成式 UI
+│   ├── composer-effects-silicon-based/ [硅基]氛围
+│   └── notifications-silicon-based/    [硅基]系统通知
 └── scripts/              客户端构建与各插件的测试
 ```
 
@@ -129,7 +144,7 @@ dsh-enhance-silicon-based/
 
 ## 开发
 
-构建 Mermaid 需要 Node.js 20 或更高版本。客户端已内置绘图引擎，安装构建好的插件无需单独安装 Mermaid。回溯测试使用内置 `node:sqlite`，建议使用 Node.js 24。在 DSH 桌面版提供的环境中可额外运行 `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/rewind.test.mjs scripts/subagents.test.mjs`，用临时目录验证实际宿主模块。
+需要 Node.js 20 或更高版本：
 
 ```sh
 npm ci
@@ -137,11 +152,13 @@ npm run build
 npm test
 ```
 
-修改各插件 `src/` 下的客户端源码时，可用 `npm run dev` 自动构建。提交时请带上生成的 `client.js`。
+修改各插件 `src/` 下的客户端源码时可用 `npm run dev` 自动构建，提交时带上生成的 `client.js`。
+
+提示词优化带一组 28 条草稿的评测，子命令为 `list`、`dump` 和 `score`（`node scripts/prompt-optimizer-eval.mjs <list|dump|score>`）。脚本不调用模型：`dump` 导出草稿，真实模型改写后填入 `output` 再 `score`。
 
 ### 注册插件设置
 
-「DSH 硅基配置」统一渲染设置行、开关和菜单。业务插件在 `apply(ctx)` 中接入自己的状态和写入方法，详见[配置接入指南](docs/settings.md)。
+业务插件在 `apply(ctx)` 中通过可选的 `siliconSettings` 服务注册状态和写入方法，设置页由「DSH 硅基配置」统一绘制，详见[配置接入指南](docs/settings.md)。
 
 ```js
 ctx.inject(['siliconSettings'], child => {
@@ -153,7 +170,22 @@ ctx.inject(['siliconSettings'], child => {
 })
 ```
 
-独立标签页使用 `registerTab`，宿主开关可用 `form` 配合 `switches`。`child.effect` 在卸载时移除注册。整个页面由配置插件绘制，旧的 `Content` 自绘入口已移除。请一并更新配置插件和接入插件。
+独立标签页用 `registerTab`，宿主开关用 `form` 配合 `switches`；`child.effect` 在卸载时移除注册。
+
+## 鸣谢·开源项目
+
+本项目使用或分发以下开源项目：
+
+- [Mermaid](https://github.com/mermaid-js/mermaid)（含 [@mermaid-js/diagram-sankey](https://github.com/mermaid-js/mermaid/tree/develop/packages/diagram-sankey)）：对话图表渲染
+- [DOMPurify](https://github.com/cure53/DOMPurify)：渲染内容清理
+- [思源宋体 Source Han Serif](https://github.com/adobe-fonts/source-han-serif)：按需下载的字体风格（SIL OFL 1.1）
+- [霞鹜文楷 LXGW WenKai](https://github.com/lxgw/LxgwWenKai)：按需下载的字体风格（SIL OFL 1.1）
+
+字体许可证见 [Source Han Serif](./packages/settings-silicon-based/assets/SourceHanSerif-LICENSE.txt) 与 [LXGW WenKai](./packages/settings-silicon-based/assets/LXGWWenKai-LICENSE.txt)；其他项目适用各自仓库中的许可证。
+
+## 特别鸣谢
+
+- [Y1X1n](https://github.com/Y1X1n)：提供大量 Token 支持本项目开发。
 
 ## 许可证
 

@@ -45,92 +45,38 @@ var client = (() => {
   var import_react17 = __toESM(__require("react"), 1);
 
   // icon.svg
-  var icon_default = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="256" height="189" viewBox="0 0 256 189">%0A  <title>Better DSH</title>%0A  <defs>%0A%0A    <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="228" y2="189">%0A      <stop offset="0" stop-color="%23f8fcff"/>%0A      <stop offset=".12" stop-color="%23ccdbea"/>%0A      <stop offset=".27" stop-color="%237f95ad"/>%0A      <stop offset=".43" stop-color="%23eaf3fb"/>%0A      <stop offset=".54" stop-color="%238ea4bc"/>%0A      <stop offset=".67" stop-color="%23536b85"/>%0A      <stop offset=".79" stop-color="%23c5d6e7"/>%0A      <stop offset=".91" stop-color="%236c849e"/>%0A      <stop offset="1" stop-color="%2334495f"/>%0A    </linearGradient>%0A    <linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="256" y2="140">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".12" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".2" stop-color="%23ffffff" stop-opacity=".92"/>%0A      <stop offset=".245" stop-color="%23ffffff" stop-opacity=".55"/>%0A      <stop offset=".31" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".44" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".485" stop-color="%23ffffff" stop-opacity=".6"/>%0A      <stop offset=".515" stop-color="%23ffffff" stop-opacity=".1"/>%0A      <stop offset=".55" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".66" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".715" stop-color="%23b7e4ff" stop-opacity=".38"/>%0A      <stop offset=".76" stop-color="%236fb9fa" stop-opacity=".12"/>%0A      <stop offset=".85" stop-color="%236fb9fa" stop-opacity="0"/>%0A      <stop offset="1" stop-color="%23ffffff" stop-opacity="0"/>%0A    </linearGradient>%0A    <linearGradient id="horizon" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="189">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity=".26"/>%0A      <stop offset=".32" stop-color="%23ffffff" stop-opacity="0"/>%0A      <stop offset=".53" stop-color="%230a1b2d" stop-opacity="0"/>%0A      <stop offset=".63" stop-color="%230a1b2d" stop-opacity=".34"/>%0A      <stop offset=".69" stop-color="%230a1b2d" stop-opacity=".06"/>%0A      <stop offset=".78" stop-color="%230a1b2d" stop-opacity="0"/>%0A      <stop offset="1" stop-color="%2306111d" stop-opacity=".42"/>%0A    </linearGradient>%0A    <radialGradient id="hot" gradientUnits="userSpaceOnUse" cx="77" cy="48" r="92">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity=".55"/>%0A      <stop offset=".38" stop-color="%23ffffff" stop-opacity=".12"/>%0A      <stop offset="1" stop-color="%23ffffff" stop-opacity="0"/>%0A    </radialGradient>%0A    <radialGradient id="bounce" gradientUnits="userSpaceOnUse" cx="190" cy="162" r="88">%0A      <stop offset="0" stop-color="%23b7e4ff" stop-opacity=".28"/>%0A      <stop offset=".52" stop-color="%2376bdf2" stop-opacity=".1"/>%0A      <stop offset="1" stop-color="%2376bdf2" stop-opacity="0"/>%0A    </radialGradient>%0A    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="36" y1="8" x2="216" y2="180">%0A      <stop offset="0" stop-color="%23ffffff" stop-opacity=".9"/>%0A      <stop offset=".36" stop-color="%23d9e7f4" stop-opacity=".55"/>%0A      <stop offset=".6" stop-color="%233e566f" stop-opacity=".5"/>%0A      <stop offset="1" stop-color="%23091725" stop-opacity=".72"/>%0A    </linearGradient>%0A  </defs>%0A<path fill="url(%23base)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23horizon)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23sheen)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23hot)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="url(%23bounce)" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A<path fill="none" stroke="url(%23edge)" stroke-width="1.4" stroke-linejoin="round" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A</svg>%0A';
+  var icon_default = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">%0A  <title>DSH 硅基配置</title>%0A  <defs>%0A    <linearGradient id="side" gradientUnits="userSpaceOnUse" x1="10" y1="59" x2="84" y2="55">%0A      <stop offset="0" stop-color="%23b7c3c9"/>%0A      <stop offset="0.18" stop-color="%23778a97"/>%0A      <stop offset="0.5" stop-color="%23425460"/>%0A      <stop offset="0.76" stop-color="%23637784"/>%0A      <stop offset="1" stop-color="%23aab8bf"/>%0A    </linearGradient>%0A    <radialGradient id="plate" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"%0A        gradientTransform="matrix(83 28 -13 61 22 -8)">%0A      <stop offset="0" stop-color="%238796a0"/>%0A      <stop offset="0.27" stop-color="%23d8dddc"/>%0A      <stop offset="0.4" stop-color="%23eeeee7"/>%0A      <stop offset="0.61" stop-color="%23b6c1c7"/>%0A      <stop offset="0.83" stop-color="%238496a2"/>%0A      <stop offset="1" stop-color="%23637481"/>%0A    </radialGradient>%0A    <linearGradient id="bevel" gradientUnits="userSpaceOnUse" x1="15" y1="10" x2="70" y2="87">%0A      <stop offset="0" stop-color="%235e707e"/>%0A      <stop offset="0.23" stop-color="%23dfe2df"/>%0A      <stop offset="0.42" stop-color="%23acb9c0"/>%0A      <stop offset="0.65" stop-color="%234d606f"/>%0A      <stop offset="0.84" stop-color="%23687b88"/>%0A      <stop offset="1" stop-color="%23b8c3c9"/>%0A    </linearGradient>%0A    <linearGradient id="bore" gradientUnits="userSpaceOnUse" x1="44" y1="31" x2="52" y2="63">%0A      <stop offset="0" stop-color="%233f515e"/>%0A      <stop offset="0.27" stop-color="%23637783"/>%0A      <stop offset="0.53" stop-color="%238799a4"/>%0A      <stop offset="0.83" stop-color="%23e2e6e3"/>%0A      <stop offset="1" stop-color="%23abb8bf"/>%0A    </linearGradient>%0A    <path id="gear" fill-rule="evenodd" d="M34.86 19.28Q36.76 18.18 37.8 17.83L38.69 17.52Q39.73 17.16 39.77 14.96L39.85 10.05Q39.89 7.85 42.09 7.85L53.91 7.85Q56.11 7.85 56.15 10.05L56.23 14.96Q56.27 17.16 57.31 17.52L58.2 17.83Q59.24 18.18 61.14 19.28%0A      L64.56 21.26Q66.47 22.36 67.3 23.08L68.01 23.7Q68.84 24.42 70.76 23.35L75.06 20.97Q76.98 19.9 78.08 21.81L83.99 32.04Q85.09 33.95 83.21 35.08L78.99 37.61Q77.11 38.74 77.32 39.82L77.5 40.75Q77.71 41.82 77.71 44.02%0A      L77.71 47.98Q77.71 50.18 77.5 51.25L77.32 52.18Q77.11 53.26 78.99 54.39L83.21 56.92Q85.09 58.05 83.99 59.96L78.08 70.19Q76.98 72.1 75.06 71.03L70.76 68.65Q68.84 67.58 68.01 68.3L67.3 68.92Q66.47 69.64 64.56 70.74%0A      L61.14 72.72Q59.24 73.82 58.2 74.17L57.31 74.48Q56.27 74.84 56.23 77.04L56.15 81.95Q56.11 84.15 53.91 84.15L42.09 84.15Q39.89 84.15 39.85 81.95L39.77 77.04Q39.73 74.84 38.69 74.48L37.8 74.17Q36.76 73.82 34.86 72.72%0A      L31.44 70.74Q29.53 69.64 28.7 68.92L27.99 68.3Q27.16 67.58 25.24 68.65L20.94 71.03Q19.02 72.1 17.92 70.19L12.01 59.96Q10.91 58.05 12.79 56.92L17.01 54.39Q18.89 53.26 18.68 52.18L18.5 51.25Q18.29 50.18 18.29 47.98%0A      L18.29 44.02Q18.29 41.82 18.5 40.75L18.68 39.82Q18.89 38.74 17.01 37.61L12.79 35.08Q10.91 33.95 12.01 32.04L17.92 21.81Q19.02 19.9 20.94 20.97L25.24 23.35Q27.16 24.42 27.99 23.7L28.7 23.08Q29.53 22.36 31.44 21.26Z%0A      M48 32a14 14 0 1 0 0 28a14 14 0 1 0 0-28Z"/>%0A  </defs>%0A  <g transform="rotate(9 48 48)">%0A    <use href="%23gear" transform="translate(.6 3.1)" fill="url(%23side)" stroke="%234d606d" stroke-width=".9"/>%0A    <use href="%23gear" fill="url(%23plate)" stroke="url(%23bevel)" stroke-width="1.4" stroke-linejoin="round"/>%0A    <circle cx="48" cy="46" r="16.2" fill="none" stroke="url(%23bore)" stroke-width="4.5"/>%0A    <circle cx="48" cy="46" r="19" fill="none" stroke="url(%23bevel)" stroke-width=".8"/>%0A  </g>%0A</svg>%0A';
 
   // src/page.js
   var import_react13 = __toESM(__require("react"), 1);
+  var import_client2 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
 
   // src/page.css
-  var page_default = ".sbc-page {\n  min-width: 0;\n  width: 100%;\n  padding: 8px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-page h2 {\n  margin: 0 0 24px;\n  font-size: 18px;\n  line-height: 28px;\n  font-weight: 500;\n}\n\n.sbc-plugins {\n  display: inline-grid;\n  grid-auto-flow: column;\n  grid-auto-columns: 1fr;\n  box-sizing: border-box;\n  max-width: 100%;\n  overflow-x: auto;\n  margin-bottom: 28px;\n  padding: 4px;\n  border-radius: var(--dsw-radius-lg);\n  background: var(--dsw-alias-bg-module-platform);\n}\n\n.sbc-plugins button {\n  height: 34px;\n  white-space: nowrap;\n  padding: 0 12px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font: inherit;\n  font-size: 14px;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n@media (hover: hover) {\n  .sbc-plugins button:hover { color: var(--dsw-alias-label-primary); }\n}\n.sbc-plugins button[aria-selected='true'] {\n  color: var(--dsw-alias-label-primary);\n  background: var(--dsw-alias-bg-layer-3);\n  box-shadow: inset 0 0 0 0.5px var(--dsw-alias-border-l3);\n  font-weight: 500;\n}\n\n.sbc-section + .sbc-section { margin-top: 28px; }\n.sbc-section h3 {\n  margin: 0 0 10px;\n  font-size: 13px;\n  line-height: 22px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-empty {\n  margin: 0;\n  padding: 16px 0;\n  font-size: 14px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-card {\n  padding: 0 16px;\n  border: 0.5px solid var(--dsw-alias-settings-card-stroke);\n  border-radius: var(--dsw-radius-xl);\n  background: var(--dsw-alias-settings-card-fill);\n}\n\n.sbc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 24px;\n  padding: 16px 0;\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 400;\n}\n\n.sbc-row[data-control='choice'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-row[data-control='model'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-text { min-width: 0; overflow-wrap: anywhere; }\n.sbc-text [role='alert'] { margin-top: 4px; font-size: 12px; color: var(--dsw-alias-state-error-primary); }\n.sbc-row[data-control='choice'] .sbc-text { flex: 1 1 120px; padding-inline-end: 48px; }\n.sbc-row[data-control='model'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-model-field { flex: 1 1 220px; min-width: 0; max-width: 100%; display: flex; justify-content: flex-end; }\n@media (max-width: 767px) {\n  .sbc-row[data-control='choice'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='model'] .sbc-text { padding-inline-end: 16px; }\n}\n.sbc-card > * + .sbc-row { border-top: 0.5px solid var(--dsw-alias-border-l2); }\n.sbc-row[data-control='switch'] small { color: var(--dsw-alias-label-secondary); }\n\n.sbc-row small {\n  display: block;\n  margin-top: 4px;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-switch {\n  display: flex;\n  justify-content: flex-start;\n  align-items: center;\n  flex: none;\n  box-sizing: border-box;\n  width: 36px;\n  height: 20px;\n  padding: 2px;\n  border: 0;\n  border-radius: 999px;\n  corner-shape: round;\n  background: var(--dsw-alias-border-l3);\n  cursor: pointer;\n}\n\n.sbc-switch::before {\n  content: '';\n  display: block;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--dsw-alias-switch-thumb);\n}\n\n.sbc-switch[aria-checked='true'] { background: var(--dsw-alias-brand-primary); }\n.sbc-switch[aria-checked='true']::before {\n  background: var(--dsw-alias-label-primary-foreground);\n  transform: translateX(16px);\n}\n.sbc-switch:disabled { opacity: 0.5; cursor: default; }\n.sbc-page :is(.sbc-switch, .sbc-select, [role='tab']):focus-visible,\n.sbc-page [role='tabpanel']:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n.sbc-page .sbc-plugins button:focus-visible { outline-offset: -2px; }\n@media (prefers-reduced-motion: no-preference) {\n  .sbc-switch::before { transition: transform 120ms ease; }\n}\n";
+  var page_default = ".sbc-page {\n  display: flex;\n  flex-direction: column;\n  gap: 28px;\n  min-width: 0;\n  width: 100%;\n  padding: 8px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n/* Same title rhythm as GeneralSection: 24px to the first child. */\n.sbc-page h2 {\n  margin: 0 0 -4px;\n  font-size: 18px;\n  line-height: 28px;\n  font-weight: 500;\n}\n\n/* SegmentedTabs owns its surface and geometry; only constrain its width here. */\n.sbc-plugins {\n  width: fit-content;\n  max-width: 100%;\n}\n\n.sbc-panel {\n  display: flex;\n  flex-direction: column;\n  gap: 28px;\n  min-width: 0;\n}\n.sbc-panel[hidden] { display: none; }\n\n.sbc-section {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  min-width: 0;\n}\n\n.sbc-section h3 {\n  margin: 0;\n  font-size: 13px;\n  line-height: 22px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-empty {\n  margin: 0;\n  padding: 16px 0;\n  font-size: 14px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-card {\n  min-width: 0;\n  padding: 0 16px;\n  border: 0.5px solid var(--dsw-alias-settings-card-stroke);\n  border-radius: var(--dsw-radius-xl);\n  background: var(--dsw-alias-settings-card-fill);\n}\n\n.sbc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 24px;\n  padding: 16px 0;\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 400;\n}\n\n.sbc-row[data-control='choice'] { gap: 8px; line-height: 22px; }\n.sbc-row[data-control='model'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-row[data-control='number'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-text { min-width: 0; overflow-wrap: anywhere; }\n.sbc-text [role='alert'] { margin-top: 4px; font-size: 12px; color: var(--dsw-alias-state-error-primary); }\n.sbc-row[data-control='choice'] .sbc-text { flex: 1; min-width: 0; padding-inline-end: 48px; }\n.sbc-row[data-control='model'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-row[data-control='number'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-model-field { flex: 1 1 220px; min-width: 0; max-width: 100%; display: flex; justify-content: flex-end; }\n.sbc-number-field { flex: 1 1 120px; min-width: 0; display: flex; justify-content: flex-end; }\n.sbc-number-input { width: 112px; }\n@media (max-width: 767px) {\n  html:not([data-windows-titlebar]):not([data-platform='darwin']) .sbc-row[data-control='choice'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='model'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='number'] .sbc-text { padding-inline-end: 16px; }\n}\n.sbc-card > * + .sbc-row { border-top: 0.5px solid var(--dsw-alias-border-l2); }\n.sbc-row[data-control='switch'] small { color: var(--dsw-alias-label-secondary); }\n\n.sbc-row small {\n  display: block;\n  margin-top: 4px;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-page :is(.sbc-select, [role='tabpanel']):focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n\n/* Main-column host for the same page, opened from the sidebar entry below Subagents. */\n.sbc-main {\n  box-sizing: border-box;\n  height: 100%;\n  min-width: 0;\n  overflow-y: auto;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-main-body {\n  padding-top: calc(20px + var(--dsh-frame-top-clearance, 0px));\n  padding-bottom: 40px;\n  container-type: inline-size;\n}\n";
 
   // src/menu.css
-  var menu_default = ".sbc-control {\n  position: relative;\n  anchor-scope: --sbc-anchor;\n  max-width: 100%;\n  margin-inline-start: auto;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n}\n\n.sbc-select {\n  anchor-name: --sbc-anchor;\n  min-width: 0;\n  overflow-wrap: anywhere;\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 36px;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  cursor: pointer;\n}\n\n.sbc-select:disabled { opacity: 0.5; cursor: default; }\n.sbc-control svg { flex: none; }\n\n.sbc-menu {\n  position: absolute;\n  inset: calc(100% + 4px) 0 auto auto;\n  z-index: 100;\n  box-sizing: border-box;\n  width: max-content;\n  min-width: min(144px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow: auto;\n  margin: 0;\n  padding: 4px;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-menu[popover] {\n  position: fixed;\n  position-anchor: --sbc-anchor;\n  --sbc-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));\n  inset: max(var(--sbc-window-top), anchor(bottom) + 4px) max(12px, anchor(right)) 12px 12px;\n  justify-self: end;\n  align-self: start;\n  height: fit-content;\n  position-try-fallbacks: --sbc-above, --sbc-window;\n}\n\n@position-try --sbc-above {\n  top: var(--sbc-window-top);\n  bottom: max(12px, anchor(top) + 4px);\n  align-self: end;\n}\n@position-try --sbc-window {\n  inset: var(--sbc-window-top) 12px 12px;\n  align-self: center;\n}\n\n.sbc-menu button {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  text-align: start;\n  overflow-wrap: anywhere;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n.sbc-menu button:focus-visible {\n  background: var(--dsw-alias-interactive-bg-hover);\n  outline: none;\n}\n\n@media (hover: hover) {\n  .sbc-select:enabled:hover, .sbc-menu button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n";
+  var menu_default = ".sbc-select {\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  height: 36px;\n  max-width: 100%;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-module-platform);\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n}\n\n.sbc-select:disabled { opacity: 0.5; cursor: default; }\n.sbc-select svg { flex: none; }\n\n@media (hover: hover) {\n  .sbc-select:enabled:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n";
 
   // src/menu.js
   var import_react = __toESM(__require("react"), 1);
+  var import_client = __require("@deepseek-ai/dsh-client-ui-primitives/client");
   var h = import_react.default.createElement;
-  function icon(path) {
-    return h("svg", {
-      width: 14,
-      height: 14,
-      viewBox: "0 0 16 16",
-      "aria-hidden": true,
-      fill: "none",
-      stroke: "currentColor",
-      strokeWidth: 1.2,
-      strokeLinecap: "round",
-      strokeLinejoin: "round"
-    }, h("path", { d: path }));
-  }
   function ChoiceMenu({ label, hintId, options, value, onChange, disabled }) {
     const [open, setOpen] = import_react.default.useState(false);
-    const trigger = import_react.default.useRef(null);
-    const menu = import_react.default.useRef(null);
-    const menuId = import_react.default.useId();
+    const close = import_react.default.useCallback(() => setOpen(false), []);
     const selected = options.find((item) => item.id === value);
-    import_react.default.useLayoutEffect(() => {
-      if (!open) return;
-      const popup = menu.current;
-      const doc = popup.ownerDocument;
-      const topLayer = popup.showPopover && doc.defaultView.CSS.supports("anchor-scope: --sbc-anchor");
-      if (topLayer) {
-        popup.setAttribute("popover", "manual");
-        popup.showPopover();
-      }
-      const focused = popup.querySelector('[aria-checked="true"]') ?? popup.querySelector('[role="menuitemradio"]');
-      focused?.focus({ preventScroll: true });
-      if (focused && popup.scrollHeight > popup.clientHeight) {
-        popup.scrollTop = focused.offsetTop - (popup.clientHeight - focused.offsetHeight) / 2;
-      }
-      function dismiss(event) {
-        if (!popup.contains(event.target) && !trigger.current.contains(event.target)) setOpen(false);
-      }
-      doc.addEventListener("pointerdown", dismiss, true);
-      doc.addEventListener("focusin", dismiss, true);
-      return () => {
-        doc.removeEventListener("pointerdown", dismiss, true);
-        doc.removeEventListener("focusin", dismiss, true);
-        if (topLayer && popup.matches(":popover-open")) popup.hidePopover();
-      };
-    }, [open]);
-    function close() {
-      setOpen(false);
-      trigger.current.focus({ preventScroll: true });
-    }
-    function onKeyDown(event) {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing) return;
-      const { key: key4 } = event;
-      if (key4 === "Escape" || key4 === "Tab") {
-        event.preventDefault();
-        event.stopPropagation();
-        if (key4 === "Tab" && !event.shiftKey) event.target.click();
-        else close();
-        return;
-      }
-      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(key4)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      const rows = Array.from(event.currentTarget.children);
-      const offset = key4 === "ArrowDown" ? 1 : -1;
-      const index = (rows.indexOf(event.target) + offset + rows.length) % rows.length;
-      rows[key4 === "Home" ? 0 : key4 === "End" ? rows.length - 1 : index].focus();
-    }
-    return h(
-      "div",
-      { className: "sbc-control" },
-      h("button", {
-        // Keep the menu operable while choices exist even when the stored value is no longer listed (shows "—").
-        ref: trigger,
+    return h(import_client.Menu, {
+      open,
+      onClose: close,
+      onSelect: (id) => {
+        setOpen(false);
+        if (!disabled) onChange(id);
+      },
+      portal: true,
+      align: "end",
+      selectedId: value,
+      items: options.map((item) => ({ id: item.id, label: item.label })),
+      anchor: h("button", {
         type: "button",
         className: "sbc-select",
         disabled: disabled || !options.length,
@@ -138,34 +84,9 @@ var client = (() => {
         "aria-describedby": hintId,
         "aria-haspopup": "menu",
         "aria-expanded": open,
-        "aria-controls": open ? menuId : void 0,
-        onClick: () => setOpen(!open),
-        onKeyDown(event) {
-          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-            event.preventDefault();
-            setOpen(true);
-          }
-        }
-      }, selected?.label ?? "—", icon("M4 6.25 8 10.25 12 6.25")),
-      open && h(
-        "div",
-        { ref: menu, id: menuId, role: "menu", "aria-label": label, className: "sbc-menu", onKeyDown },
-        options.map(({ id, label: label2 }) => h("button", {
-          key: id,
-          type: "button",
-          role: "menuitemradio",
-          tabIndex: -1,
-          "aria-checked": id === value,
-          onPointerMove(event) {
-            if (event.pointerType === "mouse") event.currentTarget.focus({ preventScroll: true });
-          },
-          onClick() {
-            if (!disabled) onChange(id);
-            close();
-          }
-        }, label2, id === value && icon("M3 8.5 6.5 12 13 4.5")))
-      )
-    );
+        onClick: () => setOpen((open2) => !open2)
+      }, selected?.label ?? "—", h(import_client.IconChevronDownOutlineRegular, { size: 14 }))
+    });
   }
 
   // src/model-choice.js
@@ -421,21 +342,21 @@ var client = (() => {
     if (event.key !== key && event.key !== null) return;
     const previous = snapshot;
     restore();
-    if (snapshot !== previous) for (const notify3 of listeners) notify3();
+    if (snapshot !== previous) for (const notify4 of listeners) notify4();
   }
   var pickerPreferences = {
     getSnapshot() {
       if (!listeners.size && !memoryOnly) restore();
       return snapshot;
     },
-    subscribe(notify3) {
+    subscribe(notify4) {
       if (!listeners.size) {
         window.addEventListener("storage", onStorage);
         if (!memoryOnly) restore();
       }
-      listeners.add(notify3);
+      listeners.add(notify4);
       return () => {
-        listeners.delete(notify3);
+        listeners.delete(notify4);
         if (!listeners.size) window.removeEventListener("storage", onStorage);
       };
     }
@@ -459,7 +380,7 @@ var client = (() => {
       } catch {
         memoryOnly = true;
       }
-      for (const notify3 of listeners) notify3();
+      for (const notify4 of listeners) notify4();
     }
     if (typeof data.railWidth === "number" && Number.isFinite(data.railWidth)) {
       try {
@@ -657,13 +578,13 @@ var client = (() => {
     const [railW, setRailW] = import_react6.default.useState(readRailWidth2);
     const resize = import_react6.default.useRef(null);
     import_react6.default.useEffect(() => {
-      const onStorage4 = (event) => {
+      const onStorage5 = (event) => {
         if (event.key !== RAIL_WIDTH_KEY2) return;
         const next = event.newValue === null ? RAIL_WIDTH_DEFAULT : Number(event.newValue);
         if (Number.isFinite(next)) setRailW(clampRailWidth(next));
       };
-      window.addEventListener("storage", onStorage4);
-      return () => window.removeEventListener("storage", onStorage4);
+      window.addEventListener("storage", onStorage5);
+      return () => window.removeEventListener("storage", onStorage5);
     }, []);
     const panelWidth = Math.max(0, Math.min(520, viewportWidth - 24));
     const railMax = Math.round(Math.max(panelWidth * 0.35, panelWidth - 160));
@@ -1042,8 +963,8 @@ var client = (() => {
           "aria-valuetext": effortLabel,
           onChange: (event) => previewEffort(Number(event.target.value)),
           // Pointer capture keeps the gesture on the track: the browser
-          // maps every move to a fractional value (the 34px thumb gives the
-          // same 17px inset the fill and dots use), so the knob tracks the
+          // maps every move to a fractional value (the 36px thumb gives the
+          // same 18px inset the fill and dots use), so the knob tracks the
           // cursor exactly and a release outside the bar still settles.
           onPointerDown: (event) => {
             if (disabled || event.button !== 0) return;
@@ -1169,10 +1090,10 @@ var client = (() => {
   }
 
   // ../model-picker-silicon-based/src/styles/picker.css
-  var picker_default = ".lmp-trigger {\n  anchor-name: var(--lmp-anchor);\n}\n\n.lmp-pop {\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--lmp-anchor);\n  right: anchor(right, 12px);\n  bottom: calc(anchor(top, 88px) + 8px);\n  left: 12px;\n  top: max(12px, var(--dsh-frame-overlay-top,12px));\n  align-self: safe end;\n  justify-self: safe end;\n  margin: 0;\n  z-index: 1100;\n  display: flex;\n  flex-direction: column;\n  width: min(520px, calc(100vw - 24px));\n  height: min(384px, calc(100dvh - 96px));\n  overflow: hidden;\n  border: 0;\n  border-radius: var(--dsw-radius-panel,16px);\n  background: var(--dsw-alias-bg-layer-1);\n  box-shadow: var(--dsw-elevation-prominent);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2);\n  transform-origin: 100% 100%;\n  animation: lmp-in .18s cubic-bezier(.16, 1, .3, 1) both;\n}\n\n.lmp-pop[data-leaving] {\n  animation: lmp-out .14s cubic-bezier(.4, 0, 1, 1) both;\n  pointer-events: none;\n}\n\n@keyframes lmp-in {\n  from {\n    opacity: 0;\n    transform: translateY(6px) scale(.97);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n@keyframes lmp-out {\n  from {\n    opacity: 1;\n    transform: none;\n  }\n  to {\n    opacity: 0;\n    transform: translateY(4px) scale(.98);\n  }\n}\n\n.lmp-search {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px;\n  border-bottom: 1px solid var(--dsw-alias-border-l1);\n}\n\n.lmp-search-icon {\n  flex: none;\n  display: flex;\n  align-items: center;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-search-icon svg {\n  width: 15px;\n  height: 15px;\n  display: block;\n}\n\n.lmp-search input {\n  flex: 1;\n  min-width: 0;\n  border: none;\n  outline: none;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n}\n\n.lmp-body {\n  display: flex;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: hidden;\n}\n\n.lmp-rail {\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 8px;\n  min-width: 0;\n  overflow-y: auto;\n}\n\n.lmp-pnav {\n  flex: none;\n  box-sizing: border-box;\n  display: block;\n  width: 100%;\n  padding: 7px 10px;\n  border: none;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 18px;\n  text-align: left;\n  cursor: pointer;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n@media (hover: hover) {\n  .lmp-pnav:hover {\n    background: var(--dsw-alias-bg-layer-2);\n  }\n}\n\n.lmp-pnav[data-active] {\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font-weight: 600;\n}\n\n.lmp-resizer {\n  flex: 0 0 5px;\n  width: 5px;\n  cursor: col-resize;\n  border-left: 1px solid var(--dsw-alias-border-l1);\n  background: transparent;\n  touch-action: none;\n}\n\n.lmp-resizer[aria-disabled=true] {\n  cursor: default;\n}\n\n@media (hover: hover) {\n  .lmp-resizer:hover {\n    background: var(--dsw-alias-bg-layer-2);\n    border-left-color: var(--dsw-alias-border-l2);\n  }\n}\n\n.lmp-resizer:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-list {\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 8px;\n}\n\n.lmp-group {\n  padding: 12px 12px 4px;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-row {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  padding: 8px 12px;\n  border: none;\n  border-radius: 9px;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n  text-align: left;\n  cursor: pointer;\n  transition: background .12s ease;\n}\n\n@media (hover: hover) {\n  .lmp-row:hover {\n    background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n  }\n}\n\n.lmp-row:active {\n  background: var(--dsw-alias-interactive-bg-hover-solid,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-row[data-sel] {\n  background: var(--dsw-alias-bg-module-platform);\n}\n\n.lmp-row[data-sel]:hover {\n  background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-pop:has(.lmp-search input:focus) .lmp-row[data-highlight] {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-row:disabled {\n  cursor: default;\n  opacity: .6;\n}\n\n.lmp-saving {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.lmp-name {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-logo {\n  flex: 0 0 16px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 16px;\n  height: 16px;\n  margin-right: -3px;\n  color: var(--dsw-alias-label-secondary);\n  opacity: .92;\n}\n\n.lmp-logo svg {\n  width: 100%;\n  height: 100%;\n  display: block;\n}\n\n.lmp-logo[data-generic] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-check {\n  flex: 0 0 auto;\n  display: flex;\n  color: var(--dsw-alias-brand-primary);\n}\n\n.lmp-status {\n  padding: 14px 12px;\n  font-size: 13px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-error {\n  margin: 4px 8px;\n  padding: 6px 10px;\n  max-height: 64px;\n  overflow: auto;\n  overflow-wrap: anywhere;\n  border-radius: 8px;\n  background: var(--dsw-alias-interactive-bg-hover-danger);\n  color: var(--dsw-alias-state-error-primary);\n  font-size: 12px;\n  line-height: 18px;\n}\n\n.lmp-error button {\n  margin-left: 8px;\n  border: none;\n  background: none;\n  color: inherit;\n  text-decoration: underline;\n  cursor: pointer;\n}\n\n@media (pointer: coarse) {\n  .lmp-search input {\n    font-size: 16px;\n  }\n}\n\n@media (max-width: 420px) {\n  .lmp-rail,\n  .lmp-list {\n    padding: 4px;\n  }\n  .lmp-pnav,\n  .lmp-row,\n  .lmp-group {\n    padding-inline: 6px;\n  }\n  .lmp-row {\n    gap: 6px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .lmp-pop,\n  .lmp-pop[data-leaving] {\n    animation-duration: 1ms;\n  }\n}\n";
+  var picker_default = ".lmp-trigger {\n  anchor-name: var(--lmp-anchor);\n}\n\n.lmp-pop {\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--lmp-anchor);\n  right: anchor(right, 12px);\n  bottom: calc(anchor(top, 88px) + 8px);\n  left: 12px;\n  top: max(12px, var(--dsh-frame-overlay-top,12px));\n  align-self: safe end;\n  justify-self: safe end;\n  margin: 0;\n  z-index: 1100;\n  display: flex;\n  flex-direction: column;\n  width: min(520px, calc(100vw - 24px));\n  height: min(384px, calc(100dvh - 96px));\n  /* The effort halo spreads past the rounded bottom-right corner of the panel.\n     Keep it a true circle instead of letting the card clip it into a\n     rounded rectangle; the scrolling panes clip their own content. */\n  overflow: visible;\n  border: 0;\n  border-radius: var(--dsw-radius-panel,16px);\n  background: var(--dsw-alias-bg-layer-1);\n  box-shadow: var(--dsw-elevation-prominent);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2);\n  transform-origin: 100% 100%;\n  animation: lmp-in .18s cubic-bezier(.16, 1, .3, 1) both;\n}\n\n.lmp-pop[data-leaving] {\n  animation: lmp-out .14s cubic-bezier(.4, 0, 1, 1) both;\n  pointer-events: none;\n}\n\n@keyframes lmp-in {\n  from {\n    opacity: 0;\n    transform: translateY(6px) scale(.97);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n@keyframes lmp-out {\n  from {\n    opacity: 1;\n    transform: none;\n  }\n  to {\n    opacity: 0;\n    transform: translateY(4px) scale(.98);\n  }\n}\n\n.lmp-search {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px;\n  border-bottom: 1px solid var(--dsw-alias-border-l1);\n}\n\n.lmp-search-icon {\n  flex: none;\n  display: flex;\n  align-items: center;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-search-icon svg {\n  width: 15px;\n  height: 15px;\n  display: block;\n}\n\n.lmp-search input {\n  flex: 1;\n  min-width: 0;\n  border: none;\n  outline: none;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n}\n\n.lmp-body {\n  display: flex;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: hidden;\n}\n\n.lmp-rail {\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 8px;\n  min-width: 0;\n  overflow-y: auto;\n}\n\n.lmp-pnav {\n  flex: none;\n  box-sizing: border-box;\n  display: block;\n  width: 100%;\n  padding: 7px 10px;\n  border: none;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 18px;\n  text-align: left;\n  cursor: pointer;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n@media (hover: hover) {\n  .lmp-pnav:hover {\n    background: var(--dsw-alias-bg-layer-2);\n  }\n}\n\n.lmp-pnav[data-active] {\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font-weight: 600;\n}\n\n.lmp-resizer {\n  flex: 0 0 5px;\n  width: 5px;\n  cursor: col-resize;\n  border-left: 1px solid var(--dsw-alias-border-l1);\n  background: transparent;\n  touch-action: none;\n}\n\n.lmp-resizer[aria-disabled=true] {\n  cursor: default;\n}\n\n@media (hover: hover) {\n  .lmp-resizer:hover {\n    background: var(--dsw-alias-bg-layer-2);\n    border-left-color: var(--dsw-alias-border-l2);\n  }\n}\n\n.lmp-resizer:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-list {\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 8px;\n}\n\n.lmp-group {\n  padding: 12px 12px 4px;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-row {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  padding: 8px 12px;\n  border: none;\n  border-radius: 9px;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n  text-align: left;\n  cursor: pointer;\n  transition: background .12s ease;\n}\n\n@media (hover: hover) {\n  .lmp-row:hover {\n    background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n  }\n}\n\n.lmp-row:active {\n  background: var(--dsw-alias-interactive-bg-hover-solid,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-row[data-sel] {\n  background: var(--dsw-alias-bg-module-platform);\n}\n\n.lmp-row[data-sel]:hover {\n  background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-pop:has(.lmp-search input:focus) .lmp-row[data-highlight] {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-row:disabled {\n  cursor: default;\n  opacity: .6;\n}\n\n.lmp-saving {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.lmp-name {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-logo {\n  flex: 0 0 16px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 16px;\n  height: 16px;\n  margin-right: -3px;\n  color: var(--dsw-alias-label-secondary);\n  opacity: .92;\n}\n\n.lmp-logo svg {\n  width: 100%;\n  height: 100%;\n  display: block;\n}\n\n.lmp-logo[data-generic] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-check {\n  flex: 0 0 auto;\n  display: flex;\n  color: var(--dsw-alias-brand-primary);\n}\n\n.lmp-status {\n  padding: 14px 12px;\n  font-size: 13px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-error {\n  margin: 4px 8px;\n  padding: 6px 10px;\n  max-height: 64px;\n  overflow: auto;\n  overflow-wrap: anywhere;\n  border-radius: 8px;\n  background: var(--dsw-alias-interactive-bg-hover-danger);\n  color: var(--dsw-alias-state-error-primary);\n  font-size: 12px;\n  line-height: 18px;\n}\n\n.lmp-error button {\n  margin-left: 8px;\n  border: none;\n  background: none;\n  color: inherit;\n  text-decoration: underline;\n  cursor: pointer;\n}\n\n@media (pointer: coarse) {\n  .lmp-search input {\n    font-size: 16px;\n  }\n}\n\n@media (max-width: 420px) {\n  .lmp-rail,\n  .lmp-list {\n    padding: 4px;\n  }\n  .lmp-pnav,\n  .lmp-row,\n  .lmp-group {\n    padding-inline: 6px;\n  }\n  .lmp-row {\n    gap: 6px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .lmp-pop,\n  .lmp-pop[data-leaving] {\n    animation-duration: 1ms;\n  }\n}\n";
 
   // ../model-picker-silicon-based/src/styles/effort.css
-  var effort_default = '.lmp-effort {\n  --lmp-low:var(--dsw-alias-state-success-primary);\n  --lmp-blue:oklch(from var(--dsw-alias-brand-primary) clamp(.6,l,.72) .19 258);\n  --lmp-violet:oklch(from var(--lmp-blue) l .21 298);\n  --lmp-indigo:color-mix(in oklch,var(--lmp-blue),var(--lmp-violet));\n  --lmp-light:light-dark(var(--dsw-alias-bg-layer-1),var(--dsw-alias-label-primary));\n  --lmp-sheen:color-mix(in oklab,var(--lmp-indigo) 68%,var(--lmp-light));\n  --lmp-ramp:var(--lmp-blue),var(--lmp-indigo),var(--lmp-violet);\n  --lmp-gradient:linear-gradient(90deg,var(--lmp-ramp));\n  --lmp-fade:220ms ease;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 10px 14px 12px;\n  border-top: 1px solid var(--dsw-alias-border-l1);\n}\n\n.lmp-effort-head {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n}\n\n.lmp-effort-label {\n  flex: none;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.lmp-effort-value {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  position: relative;\n  min-width: 0;\n  padding: 0 7px;\n  border-radius: 6px;\n  font-size: 13px;\n  line-height: 20px;\n  font-weight: 600;\n  color: color-mix(in oklab, var(--lmp-tone) 56%, var(--dsw-alias-label-primary));\n  background-color: color-mix(in srgb, var(--lmp-tone) 10%, transparent);\n  transition: color var(--lmp-fade), background-color var(--lmp-fade);\n}\n\n.lmp-effort-value::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  background:\n    linear-gradient(\n      90deg,\n      var(--lmp-blue),\n      transparent);\n  opacity: 0;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-value[data-max]::before {\n  opacity: .12;\n}\n\n.lmp-effort-name {\n  position: relative;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-effort-spark {\n  flex: none;\n  color: var(--lmp-violet);\n}\n\n@media (prefers-reduced-motion: no-preference) {\n  .lmp-effort-name {\n    animation: lmp-effort-enter 160ms ease-out;\n  }\n}\n\n@keyframes lmp-effort-enter {\n  from {\n    opacity: .72;\n    transform: translateY(2px);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n.lmp-effort-bar {\n  --lmp-inset:17px;\n  --lmp-slide:120ms;\n  position: relative;\n  height: 28px;\n  border-radius: 999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--dsw-alias-label-secondary) 13%, var(--dsw-alias-bg-layer-1));\n  box-shadow: inset 0 0 0 .5px var(--dsw-alias-border-l1);\n}\n\n.lmp-effort-bar:has(:focus-visible) {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-effort-bar[data-dragging] {\n  --lmp-slide:0ms;\n}\n\n.lmp-effort-fill,\n.lmp-effort-glow {\n  position: absolute;\n  inset: 0 auto 0 0;\n  border-radius: inherit;\n  width: var(--lmp-fill-width,0);\n  pointer-events: none;\n}\n\n.lmp-effort-fill {\n  overflow: hidden;\n  background-color: var(--lmp-tone);\n  transition: width var(--lmp-slide) ease, background-color var(--lmp-fade);\n}\n\n.lmp-effort-fill::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  background: var(--lmp-gradient);\n  opacity: 0;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-glow {\n  background: var(--lmp-gradient);\n  filter: blur(7px);\n  opacity: 0;\n  transition: width var(--lmp-slide) ease, opacity var(--lmp-fade);\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-fill::before {\n  opacity: 1;\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-glow {\n  opacity: .28;\n}\n\n.lmp-effort-dots {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  z-index: 2;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-dots {\n  opacity: 0;\n}\n\n.lmp-effort-dot {\n  position: absolute;\n  top: 50%;\n  width: 4px;\n  height: 4px;\n  border-radius: 50%;\n  corner-shape: round;\n  transform: translate(-50%, -50%);\n  background: var(--dsw-alias-label-secondary);\n  opacity: .5;\n  transition: background-color var(--lmp-fade), opacity var(--lmp-fade);\n}\n\n.lmp-effort-dot[data-on] {\n  background: var(--lmp-light);\n  opacity: .62;\n}\n\n.lmp-effort-thumb {\n  position: absolute;\n  top: 50%;\n  left: calc(var(--lmp-inset) + (100% - 2 * var(--lmp-inset)) * var(--lmp-frac,0));\n  width: 34px;\n  height: 34px;\n  border-radius: 50%;\n  corner-shape: round;\n  transform: translate(-50%, -50%);\n  background: var(--lmp-light);\n  box-shadow: inset 0 0 0 2px var(--lmp-tone), 0 1px 5px var(--dsw-alias-border-l2);\n  pointer-events: none;\n  z-index: 3;\n  transition: left var(--lmp-slide) ease, box-shadow var(--lmp-fade);\n}\n\n.lmp-effort-particles {\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n}\n\n.lmp-effort-particle {\n  position: absolute;\n  left: var(--lmp-x);\n  top: var(--lmp-y);\n  width: var(--lmp-size);\n  height: var(--lmp-size);\n  margin-left: calc(var(--lmp-size) / -2);\n  margin-top: calc(var(--lmp-size) / -2);\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--lmp-light);\n  opacity: var(--lmp-opacity);\n  animation: lmp-drift var(--lmp-duration) linear var(--lmp-delay) infinite;\n}\n\n@keyframes lmp-drift {\n  0% {\n    transform: translateX(30px) scale(1);\n    opacity: 0;\n  }\n  10%, 78% {\n    opacity: var(--lmp-opacity);\n  }\n  100% {\n    transform: translateX(-52px) scale(.55);\n    opacity: 0;\n  }\n}\n\n.lmp-effort-bar[data-peak] .lmp-effort-thumb::after {\n  content: "";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  opacity: 0;\n  box-shadow: 0 0 0 1.5px var(--lmp-violet), 0 0 7px 3px var(--lmp-indigo);\n  animation: lmp-ripple 640ms ease-out 80ms 1;\n}\n\n/* The outer thirds match. Move at a steady speed and fade once across both passes. */\n.lmp-effort-bar[data-peak] .lmp-effort-fill::after {\n  --lmp-pass:1200ms;\n  content: "";\n  position: absolute;\n  inset: 0 -200% 0 0;\n  opacity: 0;\n  background:\n    linear-gradient(\n      90deg,\n      var(--lmp-ramp),\n      var(--lmp-sheen),\n      var(--lmp-ramp));\n  animation: lmp-sweep var(--lmp-pass) linear 80ms 2, lmp-sheen-fade calc(2 * var(--lmp-pass)) ease-in-out 80ms;\n}\n\n@keyframes lmp-ripple {\n  0% {\n    transform: scale(.92);\n    opacity: 0;\n  }\n  15% {\n    opacity: .8;\n  }\n  100% {\n    transform: scale(1.55);\n    opacity: 0;\n  }\n}\n\n@keyframes lmp-sweep {\n  from {\n    transform: translateX(0);\n  }\n  to {\n    transform: translateX(-66.667%);\n  }\n}\n\n@keyframes lmp-sheen-fade {\n  0%, 100% {\n    opacity: 0;\n  }\n  20% {\n    opacity: .9;\n  }\n  66% {\n    opacity: .8;\n  }\n}\n\n.lmp-effort-input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  padding: 0;\n  -webkit-appearance: none;\n  appearance: none;\n  background: transparent;\n  border: 0;\n  outline: none;\n  opacity: 0;\n  cursor: pointer;\n  z-index: 5;\n}\n\n.lmp-effort-input:disabled {\n  cursor: default;\n}\n\n.lmp-effort-input::-webkit-slider-runnable-track {\n  height: 28px;\n  background: transparent;\n  border: 0;\n}\n\n.lmp-effort-input::-webkit-slider-thumb {\n  -webkit-appearance: none;\n  appearance: none;\n  width: 34px;\n  height: 34px;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round;\n  background: transparent;\n  box-shadow: none;\n}\n\n.lmp-effort-input::-moz-range-track {\n  height: 28px;\n  background: transparent;\n  border: 0;\n}\n\n.lmp-effort-input::-moz-range-thumb {\n  width: 34px;\n  height: 34px;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round;\n  background: transparent;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .lmp-effort *,\n  .lmp-effort-fill::before,\n  .lmp-effort-value::before {\n    transition: none;\n  }\n  .lmp-effort-particle {\n    animation: none;\n  }\n}\n';
+  var effort_default = '.lmp-effort {\n  --lmp-low:var(--dsw-alias-state-success-primary);\n  --lmp-blue:oklch(from var(--dsw-alias-brand-primary) clamp(.6,l,.72) .19 258);\n  --lmp-violet:oklch(from var(--lmp-blue) l .21 298);\n  --lmp-indigo:color-mix(in oklch,var(--lmp-blue),var(--lmp-violet));\n  --lmp-light:light-dark(var(--dsw-alias-bg-layer-1),var(--dsw-alias-label-primary));\n  --lmp-sheen:color-mix(in oklab,var(--lmp-indigo) 68%,var(--lmp-light));\n  --lmp-ramp:var(--lmp-blue),var(--lmp-indigo),var(--lmp-violet);\n  --lmp-gradient:linear-gradient(90deg,var(--lmp-ramp));\n  --lmp-fade:220ms ease;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 10px 14px 12px;\n  border-top: 1px solid var(--dsw-alias-border-l1);\n}\n\n.lmp-effort-head {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n}\n\n.lmp-effort-label {\n  flex: none;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.lmp-effort-value {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  position: relative;\n  min-width: 0;\n  padding: 0 7px;\n  border-radius: 6px;\n  font-size: 13px;\n  line-height: 20px;\n  font-weight: 600;\n  color: color-mix(in oklab, var(--lmp-tone) 56%, var(--dsw-alias-label-primary));\n  background-color: color-mix(in srgb, var(--lmp-tone) 10%, transparent);\n  transition: color var(--lmp-fade), background-color var(--lmp-fade);\n}\n\n.lmp-effort-value::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  background:\n    linear-gradient(\n      90deg,\n      var(--lmp-blue),\n      transparent);\n  opacity: 0;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-value[data-max]::before {\n  opacity: .12;\n}\n\n.lmp-effort-name {\n  position: relative;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-effort-spark {\n  flex: none;\n  color: var(--lmp-violet);\n}\n\n@media (prefers-reduced-motion: no-preference) {\n  .lmp-effort-name {\n    animation: lmp-effort-enter 160ms ease-out;\n  }\n}\n\n@keyframes lmp-effort-enter {\n  from {\n    opacity: .72;\n    transform: translateY(2px);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n.lmp-effort-bar {\n  --lmp-inset:18px;\n  /* The knob gets 1px of overshoot at each end so its round edge always\n     covers the rounded cap of the bar instead of exposing a hairline of track. */\n  --lmp-thumb-inset:17px;\n  --lmp-slide:120ms;\n  position: relative;\n  height: 28px;\n  border-radius: 999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--dsw-alias-label-secondary) 13%, var(--dsw-alias-bg-layer-1));\n  box-shadow: inset 0 0 0 .5px var(--dsw-alias-border-l1);\n}\n\n.lmp-effort-bar:has(:focus-visible) {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-effort-bar[data-dragging] {\n  --lmp-slide:0ms;\n}\n\n.lmp-effort-fill {\n  position: absolute;\n  inset: 0 auto 0 0;\n  border-radius: inherit;\n  width: var(--lmp-fill-width,0);\n  pointer-events: none;\n  overflow: hidden;\n  background-color: var(--lmp-tone);\n  transition: width var(--lmp-slide) ease, background-color var(--lmp-fade);\n}\n\n.lmp-effort-fill::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  background: var(--lmp-gradient);\n  opacity: 0;\n  transition: opacity var(--lmp-fade);\n}\n\n/* The max-level bloom is a round halo pinned to the thumb. A pill-shaped\n   glow along the track reads as a rounded rectangle around the round knob,\n   so this glow keeps a true circle however wide the track is. */\n.lmp-effort-glow {\n  position: absolute;\n  top: 50%;\n  left: calc(var(--lmp-thumb-inset) + (100% - 2 * var(--lmp-thumb-inset)) * var(--lmp-frac,0));\n  width: 64px;\n  height: 64px;\n  border-radius: 50%;\n  corner-shape: round;\n  transform: translate(-50%, -50%);\n  background:\n    radial-gradient(\n      circle,\n      color-mix(in oklab, var(--lmp-indigo) 55%, transparent) 0%,\n      color-mix(in oklab, var(--lmp-indigo) 26%, transparent) 46%,\n      transparent 74%);\n  filter: blur(2px);\n  opacity: 0;\n  pointer-events: none;\n  z-index: 2;\n  transition: left var(--lmp-slide) ease, opacity var(--lmp-fade);\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-fill::before {\n  opacity: 1;\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-glow {\n  opacity: .55;\n}\n\n/* One-shot bloom when the slider first reaches the top level: the circular\n   halo scales up from the knob instead of sweeping a track-shaped pill. */\n.lmp-effort-bar[data-peak] .lmp-effort-glow {\n  animation: lmp-bloom 640ms cubic-bezier(.16, 1, .3, 1) 80ms 1;\n}\n\n.lmp-effort-dots {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  z-index: 2;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-dots {\n  opacity: 0;\n}\n\n.lmp-effort-dot {\n  position: absolute;\n  top: 50%;\n  width: 4px;\n  height: 4px;\n  border-radius: 50%;\n  corner-shape: round;\n  transform: translate(-50%, -50%);\n  background: var(--dsw-alias-label-secondary);\n  opacity: .5;\n  transition: background-color var(--lmp-fade), opacity var(--lmp-fade);\n}\n\n.lmp-effort-dot[data-on] {\n  background: var(--lmp-light);\n  opacity: .62;\n}\n\n.lmp-effort-thumb {\n  position: absolute;\n  top: 50%;\n  left: calc(var(--lmp-thumb-inset) + (100% - 2 * var(--lmp-thumb-inset)) * var(--lmp-frac,0));\n  width: 36px;\n  height: 36px;\n  border-radius: 50%;\n  corner-shape: round;\n  transform: translate(-50%, -50%);\n  /* Shrink toward the track end, so a pressed knob still covers the rounded\n     cap of the bar instead of letting a sliver of the track peek out. */\n  transform-origin: calc(var(--lmp-frac,0) * 100%) 50%;\n  background: var(--lmp-light);\n  box-shadow: inset 0 0 0 2px var(--lmp-tone), 0 1px 5px var(--dsw-alias-border-l2);\n  pointer-events: none;\n  z-index: 3;\n  transition: left var(--lmp-slide) ease, box-shadow var(--lmp-fade), transform 120ms ease;\n}\n\n/* Shrink slightly while the pointer holds the slider, then return on release. */\n.lmp-effort-bar[data-dragging] .lmp-effort-thumb {\n  transform: translate(-50%, -50%) scale(.92);\n}\n\n.lmp-effort-particles {\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n}\n\n.lmp-effort-particle {\n  position: absolute;\n  left: var(--lmp-x);\n  top: var(--lmp-y);\n  width: var(--lmp-size);\n  height: var(--lmp-size);\n  margin-left: calc(var(--lmp-size) / -2);\n  margin-top: calc(var(--lmp-size) / -2);\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--lmp-light);\n  opacity: var(--lmp-opacity);\n  animation: lmp-drift var(--lmp-duration) linear var(--lmp-delay) infinite;\n}\n\n@keyframes lmp-drift {\n  0% {\n    transform: translateX(30px) scale(1);\n    opacity: 0;\n  }\n  10%, 78% {\n    opacity: var(--lmp-opacity);\n  }\n  100% {\n    transform: translateX(-52px) scale(.55);\n    opacity: 0;\n  }\n}\n\n.lmp-effort-bar[data-peak] .lmp-effort-thumb::after {\n  content: "";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  opacity: 0;\n  box-shadow: 0 0 0 1.5px var(--lmp-violet), 0 0 7px 3px var(--lmp-indigo);\n  animation: lmp-ripple 640ms ease-out 80ms 1;\n}\n\n@keyframes lmp-bloom {\n  from {\n    transform: translate(-50%, -50%) scale(.55);\n    opacity: 0;\n  }\n  35% {\n    opacity: .7;\n  }\n  to {\n    transform: translate(-50%, -50%) scale(1);\n    opacity: .55;\n  }\n}\n\n/* The outer thirds match. Move at a steady speed and fade once across both passes. */\n.lmp-effort-bar[data-peak] .lmp-effort-fill::after {\n  --lmp-pass:1200ms;\n  content: "";\n  position: absolute;\n  inset: 0 -200% 0 0;\n  opacity: 0;\n  background:\n    linear-gradient(\n      90deg,\n      var(--lmp-ramp),\n      var(--lmp-sheen),\n      var(--lmp-ramp));\n  animation: lmp-sweep var(--lmp-pass) linear 80ms 2, lmp-sheen-fade calc(2 * var(--lmp-pass)) ease-in-out 80ms;\n}\n\n@keyframes lmp-ripple {\n  0% {\n    transform: scale(.92);\n    opacity: 0;\n  }\n  15% {\n    opacity: .8;\n  }\n  100% {\n    transform: scale(1.55);\n    opacity: 0;\n  }\n}\n\n@keyframes lmp-sweep {\n  from {\n    transform: translateX(0);\n  }\n  to {\n    transform: translateX(-66.667%);\n  }\n}\n\n@keyframes lmp-sheen-fade {\n  0%, 100% {\n    opacity: 0;\n  }\n  20% {\n    opacity: .9;\n  }\n  66% {\n    opacity: .8;\n  }\n}\n\n.lmp-effort-input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  padding: 0;\n  -webkit-appearance: none;\n  appearance: none;\n  background: transparent;\n  border: 0;\n  outline: none;\n  opacity: 0;\n  cursor: pointer;\n  z-index: 5;\n}\n\n.lmp-effort-input:disabled {\n  cursor: default;\n}\n\n.lmp-effort-input::-webkit-slider-runnable-track {\n  height: 28px;\n  background: transparent;\n  border: 0;\n}\n\n.lmp-effort-input::-webkit-slider-thumb {\n  -webkit-appearance: none;\n  appearance: none;\n  width: 36px;\n  height: 36px;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round;\n  background: transparent;\n  box-shadow: none;\n}\n\n.lmp-effort-input::-moz-range-track {\n  height: 28px;\n  background: transparent;\n  border: 0;\n}\n\n.lmp-effort-input::-moz-range-thumb {\n  width: 36px;\n  height: 36px;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round;\n  background: transparent;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .lmp-effort *,\n  .lmp-effort-fill::before,\n  .lmp-effort-value::before {\n    transition: none;\n  }\n  .lmp-effort-particle {\n    animation: none;\n  }\n}\n';
 
   // ../model-picker-silicon-based/src/ModelPicker.js
   var h9 = import_react11.default.createElement;
@@ -1457,22 +1378,22 @@ var client = (() => {
 
   // src/model-catalog.js
   function createModelCatalog(getModels) {
-    let snapshot4 = { value: null, status: "idle", error: null };
+    let snapshot5 = { value: null, status: "idle", error: null };
     let inflight = null;
-    const listeners4 = /* @__PURE__ */ new Set();
+    const listeners5 = /* @__PURE__ */ new Set();
     function publish(next) {
-      snapshot4 = next;
-      for (const notify3 of listeners4) notify3();
+      snapshot5 = next;
+      for (const notify4 of listeners5) notify4();
     }
     async function refresh() {
-      publish({ value: snapshot4.value, status: "loading", error: null });
+      publish({ value: snapshot5.value, status: "loading", error: null });
       try {
         const response = await getModels()?.catalog?.();
         if (response?.ok !== true || !Array.isArray(response.value?.groups)) throw new Error("unavailable");
         publish({ value: response.value, status: "ready", error: null });
         return response.value;
       } catch {
-        publish({ value: snapshot4.value, status: "error", error: "unavailable" });
+        publish({ value: snapshot5.value, status: "error", error: "unavailable" });
         return null;
       }
     }
@@ -1483,10 +1404,10 @@ var client = (() => {
       return inflight;
     }
     return {
-      getSnapshot: () => snapshot4,
-      subscribe(notify3) {
-        listeners4.add(notify3);
-        return () => listeners4.delete(notify3);
+      getSnapshot: () => snapshot5,
+      subscribe(notify4) {
+        listeners5.add(notify4);
+        return () => listeners5.delete(notify4);
       },
       load
     };
@@ -1504,15 +1425,15 @@ var client = (() => {
     return left !== null && sameModel2(left.current, right.current) && left.groups === right.groups && left.failures === right.failures && left.status === right.status && left.error === right.error;
   }
   function createModelDirectory(catalog, { readValue, onChange, errorText }) {
-    const listeners4 = /* @__PURE__ */ new Set();
+    const listeners5 = /* @__PURE__ */ new Set();
     let cached = null;
     let groupsSource;
     let groups = [];
     let previousProp = normalizeModel(readValue());
     let current = previousProp;
     let unsubscribeCatalog = null;
-    function notify3() {
-      for (const listener of listeners4) listener();
+    function notify4() {
+      for (const listener of listeners5) listener();
     }
     function getSnapshot2() {
       const incoming = normalizeModel(readValue());
@@ -1547,17 +1468,17 @@ var client = (() => {
         return { ok: false };
       }
       current = next;
-      notify3();
+      notify4();
       return { ok: true, value: void 0 };
     }
     return {
       getSnapshot: getSnapshot2,
       subscribe(listener) {
-        listeners4.add(listener);
-        if (!unsubscribeCatalog) unsubscribeCatalog = catalog.subscribe(notify3);
+        listeners5.add(listener);
+        if (!unsubscribeCatalog) unsubscribeCatalog = catalog.subscribe(notify4);
         return () => {
-          listeners4.delete(listener);
-          if (!listeners4.size) {
+          listeners5.delete(listener);
+          if (!listeners5.size) {
             unsubscribeCatalog?.();
             unsubscribeCatalog = null;
           }
@@ -1668,33 +1589,64 @@ var client = (() => {
   function fields(rows, local) {
     if (!Array.isArray(rows)) throw new TypeError("Expected settings rows");
     const seen = /* @__PURE__ */ new Set();
-    return Array.from(rows, ({ field, label, hint, options, onChange, control, ...extra }) => {
+    return Array.from(rows, ({ field, label, hint, options, onChange, control, min, max, step, when, ...extra }) => {
       rejectExtra(extra);
       if (typeof field !== "string" || !field.trim() || seen.has(field)) throw new Error("Invalid or duplicate settings field");
       seen.add(field);
-      if (control !== void 0 && (!local || control !== "model")) throw new TypeError(`Invalid control: ${field}`);
-      if (!local) return { field, label, hint };
+      const numeric = control === "number";
+      if (control !== void 0 && (!local || control !== "model" && !numeric)) {
+        throw new TypeError(`Invalid control: ${field}`);
+      }
+      if (!local) {
+        if (when !== void 0) throw new TypeError(`Unsupported settings options: when`);
+        return { field, label, hint };
+      }
+      if (when !== void 0 && typeof when !== "function") throw new TypeError(`Invalid visibility predicate: ${field}`);
+      const visible = when === void 0 ? {} : { when };
       if (typeof onChange !== "function") throw new TypeError(`Missing settings writer: ${field}`);
-      if (control === "model" && options !== void 0) throw new TypeError(`Invalid options: ${field}`);
+      if ((control === "model" || numeric) && options !== void 0) throw new TypeError(`Invalid options: ${field}`);
       if (options !== void 0 && typeof options !== "function" && !Array.isArray(options)) {
         throw new TypeError(`Invalid options: ${field}`);
       }
       const choices = options === void 0 ? void 0 : typeof options === "function" ? () => normalizeOptions(field, options()) : normalizeOptions(field, options);
-      return { field, label, hint, options: choices, onChange, ...control === "model" ? { control } : {} };
+      if (numeric) {
+        for (const [name2, bound] of [["min", min], ["max", max], ["step", step]]) {
+          if (bound !== void 0 && (typeof bound !== "number" || !Number.isFinite(bound))) {
+            throw new TypeError(`Invalid number ${name2}: ${field}`);
+          }
+        }
+        if (min !== void 0 && max !== void 0 && min > max) throw new TypeError(`Invalid number range: ${field}`);
+        if (step !== void 0 && step <= 0) throw new TypeError(`Invalid number step: ${field}`);
+        return {
+          field,
+          label,
+          hint,
+          onChange,
+          control: "number",
+          ...visible,
+          ...min === void 0 ? {} : { min },
+          ...max === void 0 ? {} : { max },
+          ...step === void 0 ? {} : { step }
+        };
+      }
+      if (min !== void 0 || max !== void 0 || step !== void 0) {
+        throw new TypeError(`Numeric bounds require the number control: ${field}`);
+      }
+      return { field, label, hint, options: choices, onChange, ...control === "model" ? { control } : {}, ...visible };
     });
   }
   function createPanelRegistry() {
     let panels = [];
-    const listeners4 = /* @__PURE__ */ new Set();
+    const listeners5 = /* @__PURE__ */ new Set();
     function publish(next) {
       panels = next;
-      for (const notify3 of listeners4) notify3();
+      for (const notify4 of listeners5) notify4();
     }
     return {
       getSnapshot: () => panels,
-      subscribe(notify3) {
-        listeners4.add(notify3);
-        return () => listeners4.delete(notify3);
+      subscribe(notify4) {
+        listeners5.add(notify4);
+        return () => listeners5.delete(notify4);
       },
       register({ id, order, title, form, switches = [], store, rows = [], ...extra }) {
         if (typeof id !== "string" || !id.trim()) throw new Error("Missing settings panel id");
@@ -1723,32 +1675,6 @@ var client = (() => {
 
   // src/page.js
   var h11 = import_react13.default.createElement;
-  function navigateTabs(event) {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const buttons = Array.from(event.currentTarget.querySelectorAll('[role="tab"]'));
-    const index = buttons.indexOf(event.target);
-    if (index < 0) return;
-    let next;
-    switch (event.key) {
-      case "ArrowRight":
-        next = (index + 1) % buttons.length;
-        break;
-      case "ArrowLeft":
-        next = (index + buttons.length - 1) % buttons.length;
-        break;
-      case "Home":
-        next = 0;
-        break;
-      case "End":
-        next = buttons.length - 1;
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    buttons[next].focus();
-    buttons[next].click();
-  }
   function SettingsPage({
     tabs,
     sections,
@@ -1767,6 +1693,12 @@ var client = (() => {
     const items = [null, ...plugins];
     const current = plugins.includes(selected) ? selected : null;
     const id = import_react13.default.useId();
+    const tabItems = items.map((item, index) => ({
+      value: item?.id ?? "",
+      label: item ? item.title() : t("general"),
+      id: `${id}-tab-${index}`,
+      panelId: `${id}-panel-${index}`
+    }));
     async function toggle(panel, field, next) {
       const { form } = panel;
       if (pending.has(form)) return;
@@ -1819,24 +1751,18 @@ var client = (() => {
       { className: "sbc-page" },
       h11("style", null, page_default + "\n" + menu_default),
       h11("h2", null, t("title")),
-      h11(
-        "div",
-        { className: "sbc-plugins", role: "tablist", "aria-label": t("plugins"), onKeyDown: navigateTabs },
-        items.map((item, index) => h11("button", {
-          key: item?.id ?? "",
-          type: "button",
-          role: "tab",
-          id: `${id}-tab-${index}`,
-          "aria-selected": item === current,
-          tabIndex: item === current ? 0 : -1,
-          "aria-controls": `${id}-panel-${index}`,
-          onClick: () => select(item)
-        }, item ? item.title() : t("general")))
-      ),
+      h11(import_client2.SegmentedTabs, {
+        className: "sbc-plugins",
+        label: t("plugins"),
+        value: current?.id ?? "",
+        items: tabItems,
+        onChange: (value) => select(value === "" ? null : plugins.find((item) => item.id === value) ?? null)
+      }),
       items.map((item, index) => h11("section", {
         key: item?.id ?? "",
         id: `${id}-panel-${index}`,
         role: "tabpanel",
+        className: "sbc-panel",
         "aria-labelledby": `${id}-tab-${index}`,
         hidden: item !== current,
         tabIndex: 0
@@ -1852,29 +1778,98 @@ var client = (() => {
       return [];
     }
   }
+  function rowShown(field, when, snapshot5) {
+    if (typeof when !== "function") return true;
+    try {
+      return Boolean(when(snapshot5));
+    } catch (error) {
+      console.warn(`[settings-silicon-based] when() for "${field}" failed:`, error);
+      return true;
+    }
+  }
   function PreferenceRows({ panel: { store, rows }, ...runtime }) {
     const subscribe = import_react13.default.useCallback((listener) => store.subscribe(listener), [store]);
-    const snapshot4 = import_react13.default.useSyncExternalStore(subscribe, () => store.getSnapshot());
+    const snapshot5 = import_react13.default.useSyncExternalStore(subscribe, () => store.getSnapshot());
     const reducedMotion = runtime.useMediaQuery("(prefers-reduced-motion: reduce)");
-    return rows.map(({ field, label, hint, options, onChange, control }) => {
-      const value = snapshot4?.[field];
+    return rows.map((row) => {
+      if (!rowShown(row.field, row.when, snapshot5)) return null;
+      const { field, label, hint, options, onChange, control, min, max, step } = row;
+      const value = snapshot5?.[field];
       const model = control === "model";
+      const number = control === "number";
       const choices = resolveChoices(field, options);
-      const valid = model ? value === null || typeof value?.provider === "string" && typeof value?.model === "string" : choices ? typeof value === "string" : typeof value === "boolean";
+      const valid = model ? value === null || typeof value?.provider === "string" && typeof value?.model === "string" : number ? Number.isInteger(value) && (min === void 0 || value >= min) && (max === void 0 || value <= max) : choices ? typeof value === "string" : typeof value === "boolean";
       return h11(SettingRow, {
         key: field,
         label: text(label, field),
         hint: text(hint, "", { reducedMotion }),
         options: choices?.map((item) => ({ id: item.id, label: text(item.label, item.id) })),
-        control: model ? "model" : void 0,
-        value: valid ? value : model ? null : false,
+        control: model ? "model" : number ? "number" : void 0,
+        min,
+        max,
+        step,
+        value: valid ? value : model ? null : number ? min ?? 0 : false,
         disabled: !valid,
         onChange,
         runtime
       });
     });
   }
-  function SettingRow({ label, hint, options, value, onChange, disabled = false, busy = false, error, control, runtime }) {
+  function NumberChoice({ label, hintId, value, min, max, step, onChange, disabled }) {
+    const [text2, setText] = import_react13.default.useState(() => String(value ?? ""));
+    const [lastValue, setLastValue] = import_react13.default.useState(value);
+    if (lastValue !== value) {
+      setLastValue(value);
+      setText(String(value ?? ""));
+    }
+    function commit3(raw) {
+      const number = Number(raw);
+      if (raw.trim() === "" || !Number.isInteger(number) || min !== void 0 && number < min || max !== void 0 && number > max) {
+        setText(String(value ?? ""));
+        return;
+      }
+      setText(String(number));
+      if (number !== value) onChange(number);
+    }
+    return h11(
+      "div",
+      { className: "sbc-number-field" },
+      h11(import_client2.Input, {
+        type: "number",
+        inputMode: "numeric",
+        className: "sbc-number-input",
+        value: text2,
+        min,
+        max,
+        step,
+        disabled,
+        "aria-label": label,
+        "aria-describedby": hintId,
+        onChange: (event) => setText(event.target.value),
+        onBlur: (event) => commit3(event.target.value),
+        onKeyDown: (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault?.();
+            commit3(event.currentTarget.value);
+          }
+        }
+      })
+    );
+  }
+  function SettingRow({
+    label,
+    hint,
+    options,
+    value,
+    onChange,
+    disabled = false,
+    error,
+    control,
+    min,
+    max,
+    step,
+    runtime
+  }) {
     const id = import_react13.default.useId();
     const hintId = hint ? id : void 0;
     if (control === "model") {
@@ -1883,6 +1878,20 @@ var client = (() => {
         { className: "sbc-row", "data-control": "model" },
         h11("div", { className: "sbc-text" }, label, hint && h11("small", { id, role: "status" }, hint)),
         h11(ModelChoice, { label, hintId, value, onChange, disabled, catalog: runtime.modelCatalog, ...runtime })
+      );
+    }
+    if (control === "number") {
+      return h11(
+        "div",
+        { className: "sbc-row", "data-control": "number" },
+        h11(
+          "div",
+          { className: "sbc-text" },
+          label,
+          hint && h11("small", { id, role: "status" }, hint),
+          error && h11("div", { role: "alert" }, error)
+        ),
+        h11(NumberChoice, { label, hintId, value, min, max, step, onChange, disabled })
       );
     }
     return h11(
@@ -1895,17 +1904,7 @@ var client = (() => {
         hint && h11("small", { id, role: "status" }, hint),
         error && h11("div", { role: "alert" }, error)
       ),
-      options ? h11(ChoiceMenu, { label, hintId, options, value, onChange, disabled }) : h11("button", {
-        className: "sbc-switch",
-        type: "button",
-        role: "switch",
-        "aria-label": label,
-        "aria-describedby": hintId,
-        "aria-checked": value,
-        "aria-busy": busy,
-        disabled,
-        onClick: () => onChange(!value)
-      })
+      options ? h11(ChoiceMenu, { label, hintId, options, value, onChange, disabled }) : h11(import_client2.Switch, { checked: value, onChange: (next) => onChange(next), label, disabled, describedBy: hintId })
     );
   }
   function SwitchPanel({ panel, t, pending, failed, toggle }) {
@@ -1921,7 +1920,6 @@ var client = (() => {
         hint: text(hint),
         value: value[field] === true,
         error: failed === field && t("failed"),
-        busy: pending?.panel === panel && pending.field === field,
         disabled: !writable || Boolean(pending),
         onChange: (next) => toggle(panel, field, next)
       })),
@@ -1940,6 +1938,23 @@ var client = (() => {
       autoReviewSkipLabel: "关闭[自动审查]确认弹窗",
       autoReviewSkipHint: "我已知晓风险，干掉烦人的弹窗。",
       mode: "明暗模式",
+      fontStyle: "字体风格",
+      projectLabel: "DSH - 硅基",
+      fontDefault: "默认",
+      fontSourceHanSerif: "思源宋体",
+      fontLxgwWenkai: "霞鹜文楷",
+      textSize: "文字大小",
+      textSizeSmall: "小",
+      textSizeDefault: "默认",
+      textSizeLarge: "大",
+      fontDownloadTitle: "下载字体",
+      fontDownloadSize: "{name} · 约 {size} MB",
+      fontDownloadConfirm: "下载并切换",
+      fontDownloadCancel: "取消",
+      fontDownloading: "正在下载…",
+      fontDownloadFailed: "下载失败，请重试。",
+      fontDownloadRetry: "重试",
+      close: "关闭",
       plugins: "设置分类",
       general: "通用",
       empty: "暂无通用设置。",
@@ -1976,6 +1991,23 @@ var client = (() => {
       autoReviewSkipLabel: "Turn off the Auto review confirmation dialog",
       autoReviewSkipHint: "I understand the risks. Ditch that annoying dialog.",
       mode: "Color mode",
+      fontStyle: "Font style",
+      projectLabel: "DSH - Silicon-based",
+      fontDefault: "Default",
+      fontSourceHanSerif: "Source Han Serif",
+      fontLxgwWenkai: "LXGW WenKai",
+      textSize: "Text size",
+      textSizeSmall: "Small",
+      textSizeDefault: "Default",
+      textSizeLarge: "Large",
+      fontDownloadTitle: "Download font",
+      fontDownloadSize: "{name} · ~{size} MB",
+      fontDownloadConfirm: "Download and switch",
+      fontDownloadCancel: "Cancel",
+      fontDownloading: "Downloading…",
+      fontDownloadFailed: "Download failed. Try again.",
+      fontDownloadRetry: "Retry",
+      close: "Close",
       plugins: "Settings categories",
       general: "General",
       empty: "No general settings yet.",
@@ -2013,6 +2045,10 @@ var client = (() => {
 
   // src/appearance.js
   var import_react14 = __toESM(__require("react"), 1);
+  var import_client3 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+  // ../../assets/icon.svg
+  var icon_default2 = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="256" height="189" viewBox="0 0 256 189">%0A  <title>Better DSH</title>%0A  <defs>%0A    <path id="whale" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A    <clipPath id="cut"><use href="%23whale"/></clipPath>%0A%0A    <!-- A broad studio reflection rolls off the convex back into the darker flank. -->%0A    <radialGradient id="back" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"%0A        gradientTransform="matrix(273 129 -91.5 174 20 -17)">%0A      <stop stop-color="%2347535f"/>%0A      <stop offset=".153" stop-color="%2387939d"/>%0A      <stop offset=".273" stop-color="%23c6cdd0"/>%0A      <stop offset=".327" stop-color="%23f4f0e8"/>%0A      <stop offset=".367" stop-color="%23c9cdce"/>%0A      <stop offset=".397" stop-color="%2380909b"/>%0A      <stop offset=".413" stop-color="%233b4b58"/>%0A      <stop offset=".46" stop-color="%23202d3b"/>%0A      <stop offset=".553" stop-color="%235a6c7b"/>%0A      <stop offset=".627" stop-color="%23c3cdd1"/>%0A      <stop offset=".667" stop-color="%238999a4"/>%0A      <stop offset=".78" stop-color="%23516272"/>%0A      <stop offset=".85" stop-color="%23697a87"/>%0A      <stop offset="1" stop-color="%23aeb8be"/>%0A    </radialGradient>%0A    <radialGradient id="belly" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"%0A        gradientTransform="matrix(122 91 -54 73 89 93)">%0A      <stop offset=".48" stop-color="%2327343f"/>%0A      <stop offset=".68" stop-color="%233e4b58"/>%0A      <stop offset=".78" stop-color="%238a99a5"/>%0A      <stop offset=".83" stop-color="%23d6dde0"/>%0A      <stop offset=".87" stop-color="%23f1efea"/>%0A      <stop offset=".93" stop-color="%23a3adb2"/>%0A      <stop offset="1" stop-color="%23586674"/>%0A    </radialGradient>%0A    <linearGradient id="tail" gradientUnits="userSpaceOnUse" x1="181" y1="24" x2="233" y2="62">%0A      <stop stop-color="%23747f88"/>%0A      <stop offset=".25" stop-color="%23d6d9d9"/>%0A      <stop offset=".4" stop-color="%23f7f5ef"/>%0A      <stop offset=".6" stop-color="%23818d97"/>%0A      <stop offset=".77" stop-color="%2343515e"/>%0A      <stop offset="1" stop-color="%23778895"/>%0A    </linearGradient>%0A    <linearGradient id="fin" gradientUnits="userSpaceOnUse" x1="79" y1="46" x2="99" y2="3">%0A      <stop stop-color="%234c5864"/>%0A      <stop offset=".54" stop-color="%23909da6"/>%0A      <stop offset=".82" stop-color="%23d4d9da"/>%0A      <stop offset="1" stop-color="%23959ea4"/>%0A    </linearGradient>%0A    <linearGradient id="fluke" gradientUnits="userSpaceOnUse" x1="212" y1="29" x2="223" y2="75">%0A      <stop stop-color="%23b4bec4"/>%0A      <stop offset=".23" stop-color="%23dedfdd"/>%0A      <stop offset=".41" stop-color="%238c99a3"/>%0A      <stop offset=".62" stop-color="%2343515e"/>%0A      <stop offset="1" stop-color="%2325323e"/>%0A    </linearGradient>%0A    <linearGradient id="bevel" gradientUnits="userSpaceOnUse" x1="3" y1="80" x2="244" y2="104">%0A      <stop stop-color="%2335424d"/>%0A      <stop offset=".09" stop-color="%23a5b1b9"/>%0A      <stop offset=".23" stop-color="%23eff1ed"/>%0A      <stop offset=".41" stop-color="%2352606a"/>%0A      <stop offset=".54" stop-color="%23323e48"/>%0A      <stop offset=".74" stop-color="%23c1cbd2"/>%0A      <stop offset="1" stop-color="%234b5966"/>%0A    </linearGradient>%0A    <linearGradient id="glint" gradientUnits="userSpaceOnUse" x1="9" y1="0" x2="132" y2="35">%0A      <stop stop-color="%23fafaf5" stop-opacity="0"/>%0A      <stop offset=".3" stop-color="%23fafaf5" stop-opacity=".9"/>%0A      <stop offset=".64" stop-color="%23fafaf5" stop-opacity=".75"/>%0A      <stop offset="1" stop-color="%23fafaf5" stop-opacity="0"/>%0A    </linearGradient>%0A    <radialGradient id="neck-fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"%0A        gradientTransform="matrix(78 25 -32 103 221 22)">%0A      <stop offset=".57" stop-color="white"/>%0A      <stop offset="1" stop-color="black"/>%0A    </radialGradient>%0A    <mask id="neck"><rect x="130" width="126" height="145" fill="url(%23neck-fade)"/></mask>%0A    <linearGradient id="jaw-fade" gradientUnits="userSpaceOnUse" x1="10" y1="65" x2="16" y2="111">%0A      <stop stop-color="black"/>%0A      <stop offset="1" stop-color="white"/>%0A    </linearGradient>%0A    <mask id="jaw"><path fill="url(%23jaw-fade)" d="M-2 60h165v130H-2z"/></mask>%0A    <radialGradient id="breast" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"%0A        gradientTransform="matrix(46 24 -10 23 181 180)">%0A      <stop stop-color="%23526474"/>%0A      <stop offset=".45" stop-color="%238d9ba5"/>%0A      <stop offset=".63" stop-color="%23d4d8d7"/>%0A      <stop offset=".78" stop-color="%23e0e1dc" stop-opacity=".65"/>%0A      <stop offset="1" stop-color="%23ced3d4" stop-opacity="0"/>%0A    </radialGradient>%0A    <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">%0A      <feTurbulence type="fractalNoise" baseFrequency=".025 .69" numOctaves="2" seed="8"/>%0A      <feColorMatrix type="saturate" values="0"/>%0A    </filter>%0A    <filter id="tooling" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">%0A      <feGaussianBlur in="SourceAlpha" stdDeviation="2.1"/>%0A      <feSpecularLighting surfaceScale="5" specularConstant=".83" specularExponent="19" lighting-color="%23fffaf2">%0A        <feDistantLight azimuth="228" elevation="26"/>%0A      </feSpecularLighting>%0A      <feComposite in2="SourceAlpha" operator="in"/>%0A    </filter>%0A  </defs>%0A%0A  <!-- Skip subpixel texture and bevel lighting at menu sizes. -->%0A  <style>@media (max-width: 48px) { .surface-detail { display: none } }</style>%0A  <g clip-path="url(%23cut)">%0A    <rect width="256" height="189" fill="url(%23back)"/>%0A    <!-- The dorsal fin and the folded tail catch the light at different angles. -->%0A    <path fill="url(%23fin)" d="M73 9C100 12 116 21 135 33L150 3V0H73Z"/>%0A    <rect x="130" width="126" height="145" fill="url(%23tail)" mask="url(%23neck)"/>%0A    <path fill="url(%23fluke)" d="M208.5 35.5C211 46 205 57 198 66%0A        C217 57 234 52 260 22V4Z"/>%0A    <path fill="url(%23belly)" mask="url(%23jaw)" d="M-2 72C3 62 13 63 19 67%0A        C43 69 84 118 99 145Q129 170 158 167C144 188 122 194 92 195H-5Z"/>%0A    <path fill="url(%23breast)" d="M126 116H213V178H160Q137 157 126 139Z"/>%0A    <g class="surface-detail" opacity=".19" style="mix-blend-mode: soft-light">%0A      <rect x="-30" y="-30" width="320" height="250" transform="rotate(-13 128 94)" filter="url(%23grain)"/>%0A    </g>%0A    <!-- A narrow, polished cut follows the outside and the negative-space details. -->%0A    <use href="%23whale" fill="none" stroke="url(%23bevel)" stroke-width="3" stroke-linejoin="round"/>%0A    <use href="%23whale" fill="none" stroke="%2335414a" stroke-opacity=".7" stroke-width="1.1" stroke-linejoin="round"/>%0A    <use href="%23whale" class="surface-detail" filter="url(%23tooling)"/>%0A    <path fill="url(%23glint)" d="M5 65C13 30 41 11.5 74 12C95 12 113 18 128 27%0A        C111 18 94 14 74 14C42 13.5 16 31 5 65Z"/>%0A    <path fill="%23f6f7f4" opacity=".78" d="M21 65C48 59 77 72 98 96%0A        C73 73 47 63 21 65Z"/>%0A    <path fill="%23e9edef" opacity=".5" d="M206 55C218 47 237 42 252 20%0A        C241 41 224 49 206 55Z"/>%0A  </g>%0A</svg>%0A';
 
   // src/launcher.js
   var slot = "settings.launcher";
@@ -2037,7 +2073,12 @@ var client = (() => {
       remove?.();
     };
   }
-  function appearanceGroups({ theme, locale }, preference, t) {
+  var TEXT_SIZE_PRESETS = Object.freeze({ small: 13, default: 14, large: 16 });
+  function appearanceGroups({
+    theme,
+    locale
+  }, preference, t, fontStyle = "default", selectFontStyle = () => {
+  }, fontSize = TEXT_SIZE_PRESETS.default) {
     const themeText = locale.bind("settings.theme");
     const { active, locales } = locale.getLocale();
     return [
@@ -2063,6 +2104,56 @@ var client = (() => {
             if (locale.getLocale().locales.some((option) => option.id === id)) locale.setLocale(id);
           }
         }))
+      },
+      {
+        id: "fontStyle",
+        label: t("fontStyle"),
+        choices: [
+          {
+            id: "silicon.fontStyle.default",
+            label: t("fontDefault"),
+            selected: fontStyle === "default",
+            select: () => selectFontStyle("default")
+          },
+          {
+            id: "silicon.fontStyle.source-han-serif",
+            label: t("fontSourceHanSerif"),
+            selected: fontStyle === "source-han-serif",
+            preview: "source-han-serif",
+            select: () => selectFontStyle("source-han-serif")
+          },
+          {
+            id: "silicon.fontStyle.lxgw-wenkai",
+            label: t("fontLxgwWenkai"),
+            selected: fontStyle === "lxgw-wenkai",
+            preview: "lxgw-wenkai",
+            select: () => selectFontStyle("lxgw-wenkai")
+          }
+        ]
+      },
+      {
+        id: "textSize",
+        label: t("textSize"),
+        choices: [
+          {
+            id: "silicon.textSize.small",
+            label: t("textSizeSmall"),
+            selected: fontSize === TEXT_SIZE_PRESETS.small,
+            select: () => theme.setFontSize("text", TEXT_SIZE_PRESETS.small)
+          },
+          {
+            id: "silicon.textSize.default",
+            label: t("textSizeDefault"),
+            selected: fontSize === TEXT_SIZE_PRESETS.default,
+            select: () => theme.setFontSize("text", TEXT_SIZE_PRESETS.default)
+          },
+          {
+            id: "silicon.textSize.large",
+            label: t("textSizeLarge"),
+            selected: fontSize === TEXT_SIZE_PRESETS.large,
+            select: () => theme.setFontSize("text", TEXT_SIZE_PRESETS.large)
+          }
+        ]
       }
     ];
   }
@@ -2072,13 +2163,20 @@ var client = (() => {
     if (right + width <= viewportWidth - 12) return { top, left: right };
     return null;
   }
-  function extendMenu({ items, onSelect }, appearance) {
-    if (!Array.isArray(items) || typeof onSelect !== "function" || items.some((item) => item.id === appearance.id)) return;
+  function extendMenu({ items, onSelect }, appearance, extraItems = []) {
+    if (!Array.isArray(items) || typeof onSelect !== "function" || !Array.isArray(extraItems)) return;
+    if (items.some((item) => item.id === appearance.id)) return;
+    if (extraItems.some((extra) => items.some((item) => item.id === extra.id))) return;
     const index = items.findIndex((item) => item.id === "settings");
     if (index < 0 || items[index + 1]?.id !== "contact") return;
     return {
-      items: [...items.slice(0, index + 1), appearance, ...items.slice(index + 1)],
+      items: [...items.slice(0, index + 1), appearance, ...extraItems, ...items.slice(index + 1)],
       onSelect(id) {
+        const extra = extraItems.find((item) => item.id === id);
+        if (extra) {
+          if (!extra.disabled && !extra.type) extra.onSelect?.();
+          return;
+        }
         if (items.some((item) => item.id === id && !item.disabled && !item.type)) onSelect(id);
       }
     };
@@ -2113,14 +2211,14 @@ var client = (() => {
       if (!listeners2.size && !memoryOnly2) restore2();
       return snapshot2;
     },
-    subscribe(notify3) {
+    subscribe(notify4) {
       if (!listeners2.size) {
         window.addEventListener("storage", onStorage2);
         if (!memoryOnly2) restore2();
       }
-      listeners2.add(notify3);
+      listeners2.add(notify4);
       return () => {
-        listeners2.delete(notify3);
+        listeners2.delete(notify4);
         if (!listeners2.size) window.removeEventListener("storage", onStorage2);
       };
     }
@@ -2145,17 +2243,156 @@ var client = (() => {
     commit(skipAutoReviewConfirmation);
   }
 
+  // src/font-style.js
+  var FONT_STYLE_KEY = "dsh.silicon-based.settings.fontStyle";
+  var DEFAULT_FONT_STYLE = "default";
+  var FONT_STYLE_VALUES = ["default", "source-han-serif", "lxgw-wenkai"];
+  var FONT_FAMILY_ALIASES = {
+    "source-han-serif": "SBC Source Han Serif",
+    "lxgw-wenkai": "SBC LXGW WenKai"
+  };
+  var API2 = "api/settings-silicon-based/font";
+  var listeners3 = /* @__PURE__ */ new Set();
+  var snapshot3 = DEFAULT_FONT_STYLE;
+  var memoryOnly3 = false;
+  function normalizeFontStyle(value) {
+    if (value === "source-han-serif" || value === "lxgw-wenkai") return value;
+    if (value === "serif") return "source-han-serif";
+    return "default";
+  }
+  function restore3() {
+    try {
+      const stored = globalThis.window?.localStorage.getItem(FONT_STYLE_KEY);
+      const next = normalizeFontStyle(stored);
+      if (next !== snapshot3) snapshot3 = next;
+      memoryOnly3 = false;
+    } catch {
+    }
+  }
+  function notify2() {
+    for (const listener of Array.from(listeners3)) listener();
+  }
+  function onStorage3(event) {
+    if (event.key !== null && event.key !== FONT_STYLE_KEY) return;
+    const previous = snapshot3;
+    restore3();
+    if (snapshot3 !== previous) notify2();
+  }
+  var fontStylePreferences = {
+    getSnapshot() {
+      if (!listeners3.size && !memoryOnly3) restore3();
+      return snapshot3;
+    },
+    subscribe(listener) {
+      if (!listeners3.size) {
+        globalThis.window?.addEventListener("storage", onStorage3);
+        if (!memoryOnly3) restore3();
+      }
+      listeners3.add(listener);
+      return () => {
+        listeners3.delete(listener);
+        if (!listeners3.size) globalThis.window?.removeEventListener("storage", onStorage3);
+      };
+    }
+  };
+  function setFontStyle(value) {
+    if (!FONT_STYLE_VALUES.includes(value)) return false;
+    if (value === snapshot3) return true;
+    snapshot3 = value;
+    try {
+      globalThis.window?.localStorage.setItem(FONT_STYLE_KEY, value);
+      memoryOnly3 = false;
+    } catch {
+      memoryOnly3 = true;
+    }
+    notify2();
+    syncSettingsHost();
+    return true;
+  }
+  function applyFontStyleFromHost(value) {
+    const next = normalizeFontStyle(value);
+    if (next === snapshot3) return;
+    snapshot3 = next;
+    try {
+      globalThis.window?.localStorage.setItem(FONT_STYLE_KEY, next);
+      memoryOnly3 = false;
+    } catch {
+      memoryOnly3 = true;
+    }
+    notify2();
+  }
+  async function getFontState(id) {
+    const response = await globalThis.fetch(`${API2}?id=${encodeURIComponent(id)}`, { cache: "no-store" });
+    if (!response.ok) throw new Error("font status failed");
+    return await response.json();
+  }
+  async function getFontStatus(id) {
+    if (typeof globalThis.fetch !== "function") return false;
+    return (await getFontState(id))?.installed === true;
+  }
+  async function downloadFont(id) {
+    const preferProxy = typeof globalThis.navigator !== "undefined" && /^zh/i.test(globalThis.navigator.language ?? "");
+    const response = await globalThis.fetch(API2, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id, preferProxy })
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || data?.ok !== true) {
+      throw Object.assign(new Error(data?.code ?? "download-failed"), { code: data?.code ?? "download-failed" });
+    }
+    return data;
+  }
+  async function loadFontFamily(id) {
+    const alias = FONT_FAMILY_ALIASES[id];
+    if (!alias || typeof document === "undefined" || document.fonts === void 0) return;
+    try {
+      await document.fonts.load(`500 16px "${alias}"`);
+    } catch {
+    }
+  }
+  function installFontStyle(css) {
+    if (typeof document === "undefined") return () => {
+    };
+    const style = document.createElement("style");
+    style.dataset.sbcFontStyle = "";
+    style.textContent = css;
+    document.head.appendChild(style);
+    const root = document.documentElement;
+    const apply = () => {
+      const value2 = fontStylePreferences.getSnapshot();
+      if (value2 === "default") delete root.dataset.sbcFontStyle;
+      else root.dataset.sbcFontStyle = value2;
+    };
+    apply();
+    const unsubscribe = fontStylePreferences.subscribe(apply);
+    const value = fontStylePreferences.getSnapshot();
+    if (value !== "default" && typeof globalThis.fetch === "function") {
+      void getFontStatus(value).then((installed) => {
+        if (!installed) setFontStyle("default");
+      }).catch(() => {
+      });
+    }
+    return () => {
+      unsubscribe();
+      style.remove();
+      delete root.dataset.sbcFontStyle;
+    };
+  }
+
   // src/host-preferences.js
   var settingsHostConfig = createHostConfig({
     id: "settings-silicon-based",
-    defaults: { menu: true, skipAutoReviewConfirmation: false },
+    defaults: { menu: true, skipAutoReviewConfirmation: false, fontStyle: "default" },
     collect: () => ({
       menu: menuPreferences.getSnapshot().menu,
-      skipAutoReviewConfirmation: autoReviewPreferences.getSnapshot().skipAutoReviewConfirmation
+      skipAutoReviewConfirmation: autoReviewPreferences.getSnapshot().skipAutoReviewConfirmation,
+      fontStyle: fontStylePreferences.getSnapshot()
     }),
     apply: (data) => {
       applyMenuFromHost(data?.menu);
       applyAutoReviewFromHost(data?.skipAutoReviewConfirmation);
+      applyFontStyleFromHost(data?.fontStyle);
     }
   });
   function syncSettingsHost() {
@@ -2165,69 +2402,76 @@ var client = (() => {
   // src/preferences.js
   var key3 = "dsh.silicon-based.settings.menu";
   var DEFAULT_MENU = true;
-  var listeners3 = /* @__PURE__ */ new Set();
-  var snapshot3 = { menu: DEFAULT_MENU };
-  var memoryOnly3 = false;
-  function restore3() {
+  var listeners4 = /* @__PURE__ */ new Set();
+  var snapshot4 = { menu: DEFAULT_MENU };
+  var memoryOnly4 = false;
+  function restore4() {
     try {
       const stored = window.localStorage.getItem(key3);
       const menu = stored === null ? DEFAULT_MENU : stored !== "false";
-      if (menu !== snapshot3.menu) snapshot3 = { menu };
-      memoryOnly3 = false;
+      if (menu !== snapshot4.menu) snapshot4 = { menu };
+      memoryOnly4 = false;
     } catch {
     }
   }
-  function notify2() {
-    for (const listener of Array.from(listeners3)) listener();
+  function notify3() {
+    for (const listener of Array.from(listeners4)) listener();
   }
-  function onStorage3(event) {
+  function onStorage4(event) {
     if (event.key !== null && event.key !== key3) return;
-    const previous = snapshot3;
-    restore3();
-    if (snapshot3 !== previous) notify2();
+    const previous = snapshot4;
+    restore4();
+    if (snapshot4 !== previous) notify3();
   }
   var menuPreferences = {
     getSnapshot() {
-      if (!listeners3.size && !memoryOnly3) restore3();
-      return snapshot3;
+      if (!listeners4.size && !memoryOnly4) restore4();
+      return snapshot4;
     },
-    subscribe(notify3) {
-      if (!listeners3.size) {
-        window.addEventListener("storage", onStorage3);
-        if (!memoryOnly3) restore3();
+    subscribe(notify4) {
+      if (!listeners4.size) {
+        window.addEventListener("storage", onStorage4);
+        if (!memoryOnly4) restore4();
       }
-      listeners3.add(notify3);
+      listeners4.add(notify4);
       return () => {
-        listeners3.delete(notify3);
-        if (!listeners3.size) window.removeEventListener("storage", onStorage3);
+        listeners4.delete(notify4);
+        if (!listeners4.size) window.removeEventListener("storage", onStorage4);
       };
     }
   };
   function setSiliconMenu(menu) {
-    if (menu === snapshot3.menu) return;
+    if (menu === snapshot4.menu) return;
     commit2(menu);
     syncSettingsHost();
   }
   function commit2(menu) {
-    snapshot3 = { menu };
+    snapshot4 = { menu };
     try {
       window.localStorage.setItem(key3, String(menu));
-      memoryOnly3 = false;
+      memoryOnly4 = false;
     } catch {
-      memoryOnly3 = true;
+      memoryOnly4 = true;
     }
-    notify2();
+    notify3();
   }
   function applyMenuFromHost(menu) {
-    if (typeof menu !== "boolean" || menu === snapshot3.menu) return;
+    if (typeof menu !== "boolean" || menu === snapshot4.menu) return;
     commit2(menu);
   }
 
+  // src/font-style.css
+  var font_style_default = "/* Downloaded on demand from the projects' GitHub latest releases by the Host\n   plugin and served by /api/settings-silicon-based/font. The font-family aliases\n   are referenced only by the conversation prose rules below. */\n@font-face {\n  font-family: 'SBC Source Han Serif';\n  src: url('/api/settings-silicon-based/font?id=source-han-serif&file=1') format('opentype');\n  font-weight: 500;\n  font-style: normal;\n  font-display: swap;\n}\n\n@font-face {\n  font-family: 'SBC LXGW WenKai';\n  src: url('/api/settings-silicon-based/font?id=lxgw-wenkai&file=1') format('truetype');\n  font-weight: 500;\n  font-style: normal;\n  font-display: swap;\n}\n\nhtml[data-sbc-font-style='source-han-serif'] {\n  --sbc-font-serif: 'SBC Source Han Serif', 'Source Han Serif SC', 'Source Han Serif CN',\n    'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;\n}\n\nhtml[data-sbc-font-style='lxgw-wenkai'] {\n  --sbc-font-serif: 'SBC LXGW WenKai', 'LXGW WenKai', 'LXGW WenKai Screen',\n    'Songti SC', 'SimSun', serif;\n}\n\n/* Only prose in conversation messages follows the chosen font. The selectors\n   use the chat surface's stable data attributes; code, tool rows and other\n   conversation chrome keep the host font stack. */\nhtml[data-sbc-font-style] [data-chat-flow] [data-message-bubble],\nhtml[data-sbc-font-style] [data-chat-flow]\n  :is([data-chat-group-part='response'], [data-chat-group-part='reasoning'])\n  :where(p, li, blockquote, td, dt, dd, summary, figcaption) {\n  font-family: var(--sbc-font-serif);\n  font-weight: 500;\n}\n\nhtml[data-sbc-font-style] [data-chat-flow]\n  :is([data-chat-group-part='response'], [data-chat-group-part='reasoning'])\n  :where(h1, h2, h3, h4, h5, h6, th) {\n  font-family: var(--sbc-font-serif);\n}\n";
+
+  // src/font-preview.css
+  var font_preview_default = "/* Four-glyph preview subsets (思源宋体 / 霞鹜文楷) embedded only for the font\n   style menu labels. Full fonts are downloaded on demand by the Host route.\n   Source Han Serif and LXGW WenKai are licensed under SIL OFL 1.1; see assets/. */\n@font-face {\n  font-family: 'SBC Preview Song';\n  src: url(data:font/woff2;base64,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) format('woff2');\n  font-style: normal;\n  font-weight: 500;\n  font-display: swap;\n}\n\n@font-face {\n  font-family: 'SBC Preview Kai';\n  src: url(data:font/woff2;base64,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) format('woff2');\n  font-style: normal;\n  font-weight: 500;\n  font-display: swap;\n}\n\n.sbc-font-preview-source-han-serif { font-family: 'SBC Preview Song', var(--dsw-font-family); }\n.sbc-font-preview-lxgw-wenkai { font-family: 'SBC Preview Kai', var(--dsw-font-family); }\n";
+
   // src/appearance.css
-  var appearance_default = ".sbc-appearance {\n  /* Cancel the host's heading inset so these rows align with native rows. */\n  margin: -6px -8px;\n}\n\n.sbc-appearance button {\n  display: flex;\n  align-items: center;\n  box-sizing: border-box;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: 0;\n  border-radius: var(--dsw-radius-md);\n  color: var(--dsw-alias-label-primary);\n  background: transparent;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  text-align: start;\n  cursor: pointer;\n}\n\n.sbc-appearance button span {\n  flex: 1 1 auto;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-appearance svg { flex: none; }\n.sbc-appearance svg:first-child { color: var(--dsw-alias-menu-icon); }\n.sbc-choices [aria-checked='false']::after {\n  content: '';\n  flex: 0 0 14px;\n}\n\n/* Only one back action on the stacked, narrow-screen page. */\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > :has([data-menu-back]),\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > [role='separator'] {\n  display: none;\n}\n\n.sbc-appearance button:is(:focus-visible, [aria-expanded='true']) {\n  outline: none;\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n@media (hover: hover) {\n  .sbc-appearance button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n\n.sbc-choices[popover] {\n  position: fixed;\n  inset: auto;\n  box-sizing: border-box;\n  margin: 0;\n  padding: 4px;\n  width: max-content;\n  min-width: min(163px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow: auto;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n}\n";
+  var appearance_default = ".sbc-appearance {\n  /* Cancel the host's heading inset so these rows align with native rows. */\n  margin: -6px -8px;\n}\n\n.sbc-appearance button {\n  display: flex;\n  align-items: center;\n  box-sizing: border-box;\n  gap: 6px;\n  width: 100%;\n  min-height: 34px;\n  padding: 6px 8px;\n  border: 0;\n  border-radius: var(--dsw-radius-md);\n  color: var(--dsw-alias-label-primary);\n  background: transparent;\n  font: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  text-align: start;\n  cursor: pointer;\n}\n\n.sbc-appearance button span {\n  flex: 1 1 auto;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-appearance svg { flex: none; }\n.sbc-appearance svg:first-child { color: var(--dsw-alias-menu-icon); }\n.sbc-choices [aria-checked='false']::after {\n  content: '';\n  flex: 0 0 14px;\n}\n\n/* Only one back action on the stacked, narrow-screen page. */\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > :has([data-menu-back]),\n[data-submenu-layout='page']:has(.sbc-choices:not([popover])) > [role='separator'] {\n  display: none;\n}\n\n.sbc-appearance button:is(:focus-visible, [aria-expanded='true']) {\n  outline: none;\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n@media (hover: hover) {\n  .sbc-appearance button:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n\n.sbc-choices[popover] {\n  position: fixed;\n  inset: auto;\n  box-sizing: border-box;\n  margin: 0;\n  padding: 4px;\n  width: max-content;\n  min-width: min(163px, 100vw - 24px);\n  max-width: min(360px, 100vw - 24px);\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow: auto;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-3));\n  backdrop-filter: var(--dsw-menu-backdrop-filter, none);\n}\n\n.sbc-font-download-error {\n  margin: 0;\n  font-size: 13px;\n  line-height: 20px;\n  color: var(--dsw-alias-state-error-primary);\n}\n.sbc-font-progress {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n.sbc-font-progress > [role='progressbar'] {\n  position: relative;\n  height: 4px;\n  width: 100%;\n  overflow: hidden;\n  border-radius: 999px;\n  corner-shape: round;\n  background: var(--dsw-alias-border-l3);\n}\n.sbc-font-progress-fill {\n  display: block;\n  height: 100%;\n  border-radius: 999px;\n  corner-shape: round;\n  background: var(--dsw-alias-state-business-primary);\n  transition: inline-size 0.2s ease-out;\n}\n.sbc-font-progress-text {\n  margin: 0;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 20px;\n  font-variant-numeric: tabular-nums;\n}\n@media (prefers-reduced-motion: reduce) {\n  .sbc-font-progress-fill { transition: none; }\n}\n";
 
   // src/appearance.js
   var h12 = import_react14.default.createElement;
+  var PROJECT_URL = "https://github.com/Silicon-Based-Latent-Space/dsh-enhance-silicon-based";
   var icons = {
     appearance: "M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1v12a6 6 0 0 1 0-12Z",
     light: "M11.5 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1m8 8 1 1M3 13l1-1m8-8 1-1",
@@ -2235,10 +2479,12 @@ var client = (() => {
     system: "M3 2h10q1.5 0 1.5 1.5v6Q14.5 11 13 11H3q-1.5 0-1.5-1.5v-6Q1.5 2 3 2ZM8 11v3m-3 0h6",
     check: "M2.5 8.2 6 11.7 13.5 4",
     language: "M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0ZM1 8h14M8 1C4 4 4 12 8 15c4-3 4-11 0-14Z",
+    font: "M3 3h10M8 3v10M5.5 13h5",
+    textSize: "M2 4h6M5 4v9M8.5 8 10.5 6 12.5 8M10.5 6v7",
     next: "m6 3 5 5-5 5",
     back: "m10 3-5 5 5 5"
   };
-  function icon2(name2) {
+  function icon(name2) {
     const filled = name2 === "appearance";
     return h12("svg", {
       width: 14,
@@ -2264,11 +2510,56 @@ var client = (() => {
     rows[next].focus();
     return true;
   }
+  var FONT_DOWNLOAD_MB = { "source-han-serif": 66, "lxgw-wenkai": 25 };
+  function FontDownloadDialog({ download, t, onConfirm, onCancel }) {
+    const name2 = download.id === "source-han-serif" ? t("fontSourceHanSerif") : t("fontLxgwWenkai");
+    const busy = download.phase === "downloading";
+    const failed = download.phase === "error";
+    const cancel = busy ? () => {
+    } : onCancel;
+    const received = Math.max(0, Number(download.progress?.received) || 0);
+    const total = Math.max(0, Number(download.progress?.total) || 0);
+    const percent = total > 0 ? Math.min(100, Math.round(received / total * 100)) : 0;
+    const footer = failed ? [
+      h12(import_client3.Button, { key: "cancel", onClick: cancel }, t("fontDownloadCancel")),
+      h12(import_client3.Button, { key: "retry", variant: "primary", "data-modal-autofocus": "", onClick: onConfirm }, t("fontDownloadRetry"))
+    ] : busy ? void 0 : [
+      h12(import_client3.Button, { key: "cancel", onClick: cancel }, t("fontDownloadCancel")),
+      h12(import_client3.Button, { key: "confirm", variant: "primary", "data-modal-autofocus": "", onClick: onConfirm }, t("fontDownloadConfirm"))
+    ];
+    return h12(
+      import_client3.Modal,
+      {
+        open: true,
+        onClose: cancel,
+        title: t("fontDownloadTitle"),
+        closeLabel: t("close"),
+        footer,
+        description: t("fontDownloadSize", { name: name2, size: FONT_DOWNLOAD_MB[download.id] ?? "" })
+      },
+      // The dialog can outlive the account menu whose submenu owns these styles.
+      h12("style", null, appearance_default + "\n" + font_preview_default),
+      busy && h12(
+        "div",
+        { className: "sbc-font-progress" },
+        h12("p", { role: "status", className: "sbc-font-progress-text" }, `${t("fontDownloading")} ${percent}%`),
+        h12("div", {
+          role: "progressbar",
+          "aria-label": t("fontDownloadTitle"),
+          "aria-valuemin": 0,
+          "aria-valuemax": 100,
+          "aria-valuenow": percent,
+          "aria-valuetext": `${percent}%`
+        }, h12("div", { className: "sbc-font-progress-fill", style: { inlineSize: `${percent}%` } }))
+      ),
+      failed && h12("p", { role: "alert", className: "sbc-font-download-error" }, t("fontDownloadFailed"))
+    );
+  }
   function AppearanceGroups({ groups }) {
     const id = import_react14.default.useId();
     const triggers = import_react14.default.useRef([]);
     const panel = import_react14.default.useRef(null);
-    const restore4 = import_react14.default.useRef(null);
+    const restore5 = import_react14.default.useRef(null);
     const hoverTimer = import_react14.default.useRef(null);
     const [open, setOpen] = import_react14.default.useState(null);
     const group = groups[open?.index];
@@ -2288,13 +2579,13 @@ var client = (() => {
     }
     function back() {
       cancelHover();
-      restore4.current = open.index;
+      restore5.current = open.index;
       setOpen(null);
     }
     import_react14.default.useLayoutEffect(() => {
       if (!open) {
-        if (restore4.current !== null) triggers.current[restore4.current]?.focus();
-        restore4.current = null;
+        if (restore5.current !== null) triggers.current[restore5.current]?.focus();
+        restore5.current = null;
         return;
       }
       const list = panel.current;
@@ -2353,32 +2644,38 @@ var client = (() => {
     return h12(
       "div",
       { className: "sbc-appearance" },
-      h12("style", null, appearance_default),
-      !open?.page && groups.map(({ id: key4, label }, index) => h12("button", {
-        key: key4,
-        type: "button",
-        role: "menuitem",
-        ref: (node) => {
-          triggers.current[index] = node;
+      h12("style", null, appearance_default + "\n" + font_preview_default),
+      !open?.page && groups.map(({ id: key4, label }, index) => h12(
+        "button",
+        {
+          key: key4,
+          type: "button",
+          role: "menuitem",
+          ref: (node) => {
+            triggers.current[index] = node;
+          },
+          "aria-haspopup": "menu",
+          "aria-expanded": open?.index === index,
+          "aria-controls": open?.index === index ? id : void 0,
+          onPointerEnter(event) {
+            if (event.pointerType === "mouse") hover(index);
+          },
+          onKeyDown(event) {
+            cancelHover();
+            if (open && event.key === "ArrowLeft") {
+              event.preventDefault();
+              back();
+            } else if (walk(event, triggers.current)) setOpen(null);
+          },
+          onClick() {
+            cancelHover();
+            setOpen({ index, enter: true });
+          }
         },
-        "aria-haspopup": "menu",
-        "aria-expanded": open?.index === index,
-        "aria-controls": open?.index === index ? id : void 0,
-        onPointerEnter(event) {
-          if (event.pointerType === "mouse") hover(index);
-        },
-        onKeyDown(event) {
-          cancelHover();
-          if (open && event.key === "ArrowLeft") {
-            event.preventDefault();
-            back();
-          } else if (walk(event, triggers.current)) setOpen(null);
-        },
-        onClick() {
-          cancelHover();
-          setOpen({ index, enter: true });
-        }
-      }, icon2(key4 === "mode" ? "appearance" : "language"), h12("span", null, label), icon2("next"))),
+        icon(key4 === "mode" ? "appearance" : key4 === "fontStyle" ? "font" : key4 === "textSize" ? "textSize" : "language"),
+        h12("span", null, label),
+        icon("next")
+      )),
       group && h12(
         "div",
         {
@@ -2392,48 +2689,123 @@ var client = (() => {
           onKeyDown: navigate,
           onPointerEnter: cancelHover
         },
-        open.page && h12("button", { type: "button", role: "menuitem", onClick: back }, icon2("back"), group.label),
-        group.choices.map((choice) => h12("button", {
-          key: choice.id,
-          type: "button",
-          role: "menuitemradio",
-          "aria-checked": choice.selected,
-          onClick: choice.select
-        }, choice.icon && icon2(choice.icon), h12("span", null, choice.label), choice.selected && icon2("check")))
+        open.page && h12("button", { type: "button", role: "menuitem", onClick: back }, icon("back"), group.label),
+        group.choices.map((choice) => h12(
+          "button",
+          {
+            key: choice.id,
+            type: "button",
+            role: "menuitemradio",
+            "aria-checked": choice.selected,
+            onClick() {
+              choice.select();
+              if (group.id === "fontStyle") setOpen(null);
+            }
+          },
+          choice.icon && icon(choice.icon),
+          h12("span", { className: choice.preview ? `sbc-font-preview-${choice.preview}` : void 0 }, choice.label),
+          choice.selected && icon("check")
+        ))
       )
     );
   }
-  function appearanceMenu(ctx, t, preference, menu) {
+  function appearanceMenu(ctx, t, preference, fontStyle, selectFontStyle, fontSize, menu) {
     const appearance = {
       id: "silicon.appearance",
       label: ctx.locale.bind("settings.theme")("appearance.title"),
-      icon: icon2("appearance"),
+      icon: h12(import_client3.IconSlidersTwoOutlineRegular, { size: 14 }),
       // Stock submenu entries are leaf buttons. Use its presentation container
       // to host both triggers and the next level without nesting buttons.
       submenu: [{ type: "label", id: "groups", text: h12(AppearanceGroups, {
-        groups: appearanceGroups(ctx, preference, t)
+        groups: appearanceGroups(ctx, preference, t, fontStyle, selectFontStyle, fontSize)
       }) }]
     };
-    return extendMenu(menu, appearance);
+    const project = {
+      id: "silicon.project",
+      label: t("projectLabel"),
+      icon: h12("img", {
+        src: icon_default2,
+        width: 14,
+        height: 14,
+        alt: "",
+        draggable: false,
+        style: { display: "block", objectFit: "contain" }
+      }),
+      onSelect: () => window.open(PROJECT_URL, "_blank", "noopener,noreferrer")
+    };
+    return extendMenu(menu, appearance, [project]);
   }
   function installAppearance(ctx, t) {
     const { slots } = ctx;
-    if (!slots.entries || !slots.subscribe) return;
+    const stopFontStyle = installFontStyle(font_style_default);
+    if (!slots.entries || !slots.subscribe) return stopFontStyle;
     let remove;
     function sync() {
       const enabled = menuPreferences.getSnapshot().menu;
       if (enabled && !remove) {
         remove = slots.inject("settings.launcher", () => followAccountLauncher(slots, (useLauncher) => {
           return function AppearanceLauncher(props) {
-            const preference = props.useTheme((snapshot4) => snapshot4.preference);
+            const theme = props.useTheme((snapshot5) => snapshot5);
+            const preference = theme.preference;
+            const fontSize = theme.fontSizes?.text ?? 14;
+            const fontStyle = import_react14.default.useSyncExternalStore(
+              fontStylePreferences.subscribe,
+              fontStylePreferences.getSnapshot
+            );
+            const [download, setDownload] = import_react14.default.useState(null);
             const root = useLauncher(props);
+            const withDialog = (content) => download ? h12(import_react14.default.Fragment, null, content, h12(FontDownloadDialog, {
+              download,
+              t,
+              onConfirm: confirmDownload,
+              onCancel: () => setDownload(null)
+            })) : content;
+            function chooseFontStyle(value) {
+              if (value === "default") {
+                setFontStyle("default");
+                return;
+              }
+              void (async () => {
+                try {
+                  if (await getFontStatus(value)) {
+                    await loadFontFamily(value);
+                    setFontStyle(value);
+                    return;
+                  }
+                } catch {
+                }
+                setDownload({ id: value, phase: "confirm" });
+              })();
+            }
+            async function confirmDownload() {
+              if (!download) return;
+              const id = download.id;
+              setDownload((current) => current?.id === id ? { ...current, phase: "downloading", progress: { received: 0, total: 0 } } : current);
+              const timer = setInterval(() => {
+                void getFontState(id).then((state) => {
+                  if (!state?.progress) return;
+                  setDownload((current) => current?.id === id && current.phase === "downloading" ? { ...current, progress: state.progress } : current);
+                }).catch(() => {
+                });
+              }, 500);
+              try {
+                await downloadFont(id);
+                await loadFontFamily(id);
+                setFontStyle(id);
+                setDownload((current) => current?.id === id ? null : current);
+              } catch {
+                setDownload((current) => current?.id === id ? { ...current, phase: "error" } : current);
+              } finally {
+                clearInterval(timer);
+              }
+            }
             const children = root?.props?.children;
-            if (!Array.isArray(children)) return root;
+            if (!Array.isArray(children)) return withDialog(root);
             const menu = children.find((child) => child?.props?.open && Array.isArray(child.props.items));
-            if (!menu) return root;
-            const extra = appearanceMenu(ctx, t, preference, menu.props);
-            if (!extra) return root;
-            return import_react14.default.cloneElement(root, { children: children.map((child) => child === menu ? import_react14.default.cloneElement(menu, extra) : child) });
+            if (!menu) return withDialog(root);
+            const extra = appearanceMenu(ctx, t, preference, fontStyle, chooseFontStyle, fontSize, menu.props);
+            if (!extra) return withDialog(root);
+            return withDialog(import_react14.default.cloneElement(root, { children: children.map((child) => child === menu ? import_react14.default.cloneElement(menu, extra) : child) }));
           };
         }));
       } else if (!enabled && remove) {
@@ -2446,6 +2818,7 @@ var client = (() => {
     return () => {
       unsubscribe();
       remove?.();
+      stopFontStyle();
     };
   }
 
@@ -2861,7 +3234,7 @@ var client = (() => {
       items2[next]?.focus?.();
     };
     const items = catalog.options.map((option, index) => {
-      const icon3 = h13(PermissionIcon, { value: option.value });
+      const icon2 = h13(PermissionIcon, { value: option.value });
       const label = permissionLabel(option.value, option.name, t);
       const badge = option.value === AUTO_REVIEW_PRESET ? t("auto.badge") : void 0;
       const checked = option.value === currentValue;
@@ -2881,7 +3254,7 @@ var client = (() => {
             choose(option.value);
           }
         },
-        h13("span", { className: "sbc-perm-item-icon", "aria-hidden": "true" }, icon3),
+        h13("span", { className: "sbc-perm-item-icon", "aria-hidden": "true" }, icon2),
         h13(
           "span",
           { className: "sbc-perm-item-label" },
@@ -2981,21 +3354,21 @@ var client = (() => {
 
   // src/shared-store.js
   function createSharedStore(initial) {
-    let snapshot4 = initial;
-    const listeners4 = /* @__PURE__ */ new Set();
+    let snapshot5 = initial;
+    const listeners5 = /* @__PURE__ */ new Set();
     return {
       getSnapshot() {
-        return snapshot4;
+        return snapshot5;
       },
       set(next) {
-        if (Object.is(next, snapshot4)) return;
-        snapshot4 = next;
-        for (const listener of Array.from(listeners4)) listener();
+        if (Object.is(next, snapshot5)) return;
+        snapshot5 = next;
+        for (const listener of Array.from(listeners5)) listener();
       },
       subscribe(listener) {
-        listeners4.add(listener);
+        listeners5.add(listener);
         return () => {
-          listeners4.delete(listener);
+          listeners5.delete(listener);
         };
       }
     };
@@ -3146,6 +3519,27 @@ var client = (() => {
       style: { display: "block", objectFit: "contain" }
     });
   }
+  function SettingsMain({ tabs, sections, modelCatalog, ...props }) {
+    const inset = props.useMobile() ? 20 : "max(clamp(24px, 4vw, 48px), (100% - 960px) / 2)";
+    return h14(
+      "div",
+      { className: "sbc-main" },
+      h14(
+        "div",
+        { className: "sbc-main-body", style: { paddingInline: inset } },
+        h14(SettingsPage, {
+          tabs,
+          sections,
+          modelCatalog,
+          t: props.t,
+          useMediaQuery: props.useMediaQuery,
+          useDocumentPortal: props.useDocumentPortal,
+          useDocumentViewport: props.useDocumentViewport,
+          useMobile: props.useMobile
+        })
+      )
+    );
+  }
   var main_default = {
     name,
     inject: ["slots", "locale"],
@@ -3184,6 +3578,18 @@ var client = (() => {
         useDocumentViewport: props.useDocumentViewport,
         useMobile: props.useMobile
       })));
+      ctx.slots.inject("main", () => ctx.slots.register({
+        name: "main",
+        key: name,
+        locale: name
+      }, (props) => h14(SettingsMain, { tabs, sections, modelCatalog, ...props })));
+      ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({
+        name: "sidebar.panellist",
+        id: name,
+        order: 6,
+        label: () => t("title"),
+        locale: name
+      }, SettingsIcon));
       ctx.slots.inject("settings.section.icon", () => ctx.slots.register({
         name: "settings.section.icon",
         id: name

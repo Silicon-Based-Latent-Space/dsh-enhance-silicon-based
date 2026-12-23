@@ -19,6 +19,18 @@ function SettingsIcon({ size }) {
   })
 }
 
+// The same page is available from the main sidebar, below Subagents.
+function SettingsMain({ tabs, sections, modelCatalog, ...props }) {
+  const inset = props.useMobile() ? 20 : 'max(clamp(24px, 4vw, 48px), (100% - 960px) / 2)'
+  return h('div', { className: 'sbc-main' },
+    h('div', { className: 'sbc-main-body', style: { paddingInline: inset } },
+      h(SettingsPage, {
+        tabs, sections, modelCatalog, t: props.t,
+        useMediaQuery: props.useMediaQuery, useDocumentPortal: props.useDocumentPortal,
+        useDocumentViewport: props.useDocumentViewport, useMobile: props.useMobile,
+      })))
+}
+
 export default {
   name,
   inject: ['slots', 'locale'],
@@ -48,6 +60,12 @@ export default {
       useMediaQuery: props.useMediaQuery, useDocumentPortal: props.useDocumentPortal,
       useDocumentViewport: props.useDocumentViewport, useMobile: props.useMobile,
     })))
+    ctx.slots.inject('main', () => ctx.slots.register({
+      name: 'main', key: name, locale: name,
+    }, props => h(SettingsMain, { tabs, sections, modelCatalog, ...props })))
+    ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+      name: 'sidebar.panellist', id: name, order: 6, label: () => t('title'), locale: name,
+    }, SettingsIcon))
     ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
       name: 'settings.section.icon', id: name,
     }, SettingsIcon))

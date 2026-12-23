@@ -9,7 +9,7 @@
 
 **English** · [简体中文](./README.md)
 
-![Version](https://img.shields.io/badge/version-1.7.1-4c6ef5?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.10.0-4c6ef5?style=flat-square)
 ![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.4-5f3dc4?style=flat-square)
 
 </div>
@@ -20,14 +20,17 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 
 | Plugin | What it does |
 | --- | --- |
-| ⏪ [Rewind](./packages/rewind-silicon-based/) | Rewind to a message and optionally restore files. **Discarded messages are permanently deleted.** |
-| 📊 [Mermaid](./packages/mermaid-silicon-based/) | Render diagrams offline in AI replies, zoom in, view source, or export SVG and PNG. |
-| 🎛️ [Model picker](./packages/model-picker-silicon-based/) | Find and switch models across providers with automatically matched icons. |
-| 🐳 [Better subagents](./packages/subagents-silicon-based/) | Manage delegation limits, the default model and the allowed models in **Subagents**. Create reusable subagent templates. |
-| ✨ [Prompt optimizer](./packages/prompt-optimizer-silicon-based/) | Click the wand beside Send to rewrite the prompt in your composer more clearly. |
-| ❄️ [Atmosphere](./packages/composer-effects-silicon-based/) | Add animated snow, frost and other effects to the composer. |
-| ⚙️ [DSH Silicon-based settings](./packages/settings-silicon-based/) | Manage settings for supported plugins in one place. |
-| 🗑️ [Delete session](./packages/delete-session-silicon-based/) | Permanently delete local session logs. **This cannot be undone.** |
+| <img src="./packages/rewind-silicon-based/icon.svg" width="20" height="20" alt="" /> [Rewind](./packages/rewind-silicon-based/) | Rewind to a message and optionally restore files. **Discarded messages are permanently deleted.** |
+| <img src="./packages/gen-ui-silicon-based/icon.svg" width="20" height="20" alt="" /> [\[Silicon-based\] Generative UI](./packages/gen-ui-silicon-based/) | Present replies with structured layouts, data charts, and Mermaid diagrams, with source viewing, zoom previews, and SVG and PNG export. |
+| <img src="./packages/model-picker-silicon-based/icon.svg" width="20" height="20" alt="" /> [Model picker](./packages/model-picker-silicon-based/) | Find and switch models across providers with automatically matched icons. |
+| <img src="./packages/subagents-silicon-based/icon.svg" width="20" height="20" alt="" /> [Better subagents](./packages/subagents-silicon-based/) | Manage delegation limits, the default model and the allowed models in **Subagents**. Create reusable subagent templates. |
+| <img src="./packages/prompt-optimizer-silicon-based/icon.svg" width="20" height="20" alt="" /> [Prompt optimizer](./packages/prompt-optimizer-silicon-based/) | Click the wand beside Send to rewrite the prompt in your composer more clearly. |
+| <img src="./packages/wake-lock-silicon-based/icon.svg" width="20" height="20" alt="" /> [\[Silicon-based\] Keep awake](./packages/wake-lock-silicon-based/) | Keep the computer or display awake when needed. |
+| <img src="./packages/composer-predict-silicon-based/icon.svg" width="20" height="20" alt="" /> [Composer Predict](./packages/composer-predict-silicon-based/) | Preview a suggested follow-up in the empty composer after a reply. Press `Tab` to edit it. |
+| <img src="./packages/composer-effects-silicon-based/icon.svg" width="20" height="20" alt="" /> [Atmosphere](./packages/composer-effects-silicon-based/) | Add animated snow, frost and other effects to the composer. |
+| <img src="./packages/settings-silicon-based/icon.svg" width="20" height="20" alt="" /> [DSH Silicon-based settings](./packages/settings-silicon-based/) | Manage settings for supported plugins in one place; open it from Settings or the **DSH Silicon-based settings** entry in the main sidebar. |
+| <img src="./packages/delete-session-silicon-based/icon.svg" width="20" height="20" alt="" /> [Delete session](./packages/delete-session-silicon-based/) | Permanently delete local session logs. **This cannot be undone.** |
+| <img src="./packages/notifications-silicon-based/icon.svg" width="20" height="20" alt="" /> [System notifications](./packages/notifications-silicon-based/) | Notify when an agent needs input, completes a task or fails, with configurable switches and sound. |
 
 <details>
 <summary>Rewind behavior and file recovery</summary>
@@ -46,9 +49,20 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 
 </details>
 
+<details>
+<summary>System notification behavior and limits</summary>
+
+- Agent-needs-input (approval or question requests) notifies only if the request is still unanswered after about half a second. Task completion means one top-level session turn ended normally; failures have a separate switch.
+- The dedicated **Notifications** tab at the top of **DSH Silicon-based settings** has, in order: enable notifications, agent task completion, agent needs input, task failure, notify when focused, and notification sound (Off / System default / Silicon-based). Notifications are never written to the session log or sent to the model.
+- By default notifications are suppressed while the DSH window is focused; **Notify when focused** enables them then too. The page reports its focus state only to the local Host, with no network traffic.
+- Notifications come from system commands: on macOS the plugin prefers the optional `terminal-notifier` (`brew install terminal-notifier`, then allow it under System Settings → Notifications the first time; clicking a notification returns to DSH) and falls back to `osascript` when it is missing or not allowed (the system may show Script Editor as the sender, and clicking opens it). Windows uses PowerShell and Linux uses `notify-send`. Allow notifications for that application in your OS. System default uses the OS notification sound; Silicon-based plays a short bundled chime (`afplay` on macOS, SoundPlayer on Windows, `paplay` on Linux).
+- The plugin only observes; it never changes an approval or question result. Subagent completions are not announced separately.
+
+</details>
+
 ## Preview
 
-| Mermaid · Inline diagram |
+| Generative UI · Inline diagram |
 | :---: |
 | <img src="./assets/mermaid.png" alt="A light-theme Mermaid sequence diagram showing how the chat and local renderer interact, with source, copy, export and preview controls" width="800" /> |
 
@@ -63,7 +77,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 ## Compatibility
 
 - Rewind requires exactly DSH `0.3.0-rc.4` and relies on its internal session lifecycle. It blocks conversation deletion if the writer or session state cannot be verified.
-- Mermaid, Prompt optimizer and Better subagents require DeepSeek Harness `^0.3.0-rc.4`. DSH Silicon-based settings requires `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
+- Generative UI, Prompt optimizer, Keep awake, Composer Predict, Better subagents and System notifications require DeepSeek Harness `^0.3.0-rc.4`. DSH Silicon-based settings requires `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
 - For DSH's Web interface, including the Web interface inside the desktop app.
 
 ## Installation
@@ -76,36 +90,34 @@ Each plugin is a standalone package; install the ones you need. The repository r
    - `packages/model-picker-silicon-based`
    - `packages/subagents-silicon-based`
    - `packages/prompt-optimizer-silicon-based`
+   - `packages/wake-lock-silicon-based`
+   - `packages/composer-predict-silicon-based`
    - `packages/composer-effects-silicon-based`
    - `packages/settings-silicon-based`
-   - `packages/mermaid-silicon-based`
+   - `packages/gen-ui-silicon-based`
+   - `packages/notifications-silicon-based`
 2. **Plugins are disabled after installation** and do nothing until you opt in. Enable only what you need on the **Plugins** page; each package has its own switch. Install everything first and turn plugins on one at a time, so a new install never conflicts with your existing plugins.
 3. Refresh the interface to see each package's name and description.
 
 When installing directly from Git, point each package at its own subdirectory in this repository and pin a full commit. Installing the repository root gives you no plugin.
 
-## Using subagents
-
-1. Open **Subagents → Custom subagents** in the sidebar and click **New**. Enter a name, description and system prompt in the dialog. Choose an avatar, model and permissions as needed, then save.
-2. **Default subagent** stays at the top. You can edit its name, avatar, prompt, model and permissions, including the existing default model. Its description is fixed and it cannot be deleted. Its ID remains `default` after renaming.
-3. Agents can call `list_subagent_templates` for template IDs, names and descriptions. Pass an ID or unique name as `template` to `subagent` or `subagent_fork`. If no specialist fits, use `template: "default"` or omit `template`. Unknown names fail. Existing child sessions keep their original prompt after template edits or deletion.
-4. A fresh session uses the explicit model, specialist model, default subagent’s model or parent model, in that order. A fork uses the specialist model or parent model. With model permissions off, agents can explicitly request only the parent model. With permissions on, explicit choices and specialist models must be on the saved allowlist. The default model is independent of the list.
-5. A template can inherit or narrow the parent’s permissions. Delegation fails if the template requires more access. Children retain DSH’s noninteractive approval policy.
-6. Use `send_message` to continue an idle child conversation. `wait_agent` returns when input is pending for the next step or the timeout expires. An `@` mention only adds context.
+When upgrading from the former Mermaid plugin, disable `mermaid-silicon-based` first, then install and enable **[Silicon-based] Generative UI**, so both plugins do not claim `mermaid` code blocks at the same time; the new plugin does not modify the old plugin instance automatically. The plugin does not read the old plugin's display preferences or Host config (old storage keys and config files are kept), so diagram display preferences start from defaults and must be chosen again.
 
 ## Data and boundaries
 
-- The plugins add no third-party service, account or telemetry. The model picker uses DSH's existing model directory and `/model` state. Rewind runs locally without calling a model.
-- Prompt optimizer sends the draft text at the moment you click to the current model, or the model specified in **DSH Silicon-based settings → General → Prompt optimizer**. It only writes the result back to the composer: it does not send the message or start a conversation. The preference is persisted by DSH Silicon-based settings to `~/.dsh/silicon-based/settings-silicon-based/config-prompt-optimizer-silicon-based.json`; browser `localStorage` is only a cache. Only plain-text drafts are supported, and an edited draft is not overwritten when a result returns.
-- Rewind stores local SQLite snapshots under `rewind-silicon-based` in the active DSH profile directory. Snapshots may contain sensitive text. Recording starts when checkpoints are enabled and covers regular UTF-8 files up to 4 MiB in the current workspace written, edited, moved or deleted by DSH file tools. Shell changes, external edits, symbolic links, remote files and binary files are excluded. Expired or incomplete checkpoints prevent file recovery across that range.
-- Deletion supports local JSONL storage with an absolute root path, including Zstd compression. It removes individual logs and attempts to clean up the lock file and empty directory. Unknown files, symbolic links, another instance’s write lock, or an inconclusive activity check stop deletion.
-- DSH has no official deletion API. Other windows, in-memory sessions and search indexes may temporarily retain old content. If the outcome is unknown, refresh the list to check it first.
-- The model picker's provider-rail width and icon preference, atmosphere selection, the bottom-left menu choice (DSH Silicon-based menu or the original one) and Mermaid display preferences are stored in browser `localStorage`.
-- The **Turn off the Auto review confirmation dialog** switch in **DSH Silicon-based settings → General → Auto review** is off by default and persisted by DSH Silicon-based settings. With it on, switching to Auto review from the access mode menu or `/permission` takes effect directly without the experimental-risk dialog; Full access confirmations are unchanged.
-- Mermaid 13 generates static SVGs in a local Web Worker with interactive links and external images disabled. Each diagram is limited to 50,000 UTF-16 code units, 500 nodes and 600 edges. Exceeding a limit or a 10-second timeout restores the source. The plugin controls the diagram theme.
-- The model picker replaces DSH’s built-in model menu. Disable it to access Agent Team settings or menu items added by other plugins.
-- Better subagents replaces the built-in settings page and writes to `subagent` and `subagent-model-selection-settings`. Templates persist independently to `~/.dsh/silicon-based/config-subagents-silicon-based.json`, without depending on DSH Silicon-based settings being enabled; the legacy `storages/silicon_subagents.json` is migrated once on first load. If the built-in page does not return after disabling the plugin, refresh or restart DSH.
-- The plugin replaces delegation, model discovery and control tools exposed by the built-in Standard, Cordis and PTC presets. Chat, Minimal and third-party presets keep their own tools. DSH still runs child sessions and provides the in-session controls for browsing, stopping and continuing them. PTC lookup uses an internal interface verified on DSH 0.3.0-rc.4 and needs retesting on upgrade.
+The plugins add no third-party service, account or telemetry. One line per plugin:
+
+- **Rewind**: snapshots stay local under `rewind-silicon-based` and may contain sensitive text, covering regular UTF-8 files up to 4 MiB that DSH file tools changed in the current workspace.
+- **Generative UI**: Mermaid and OpenUI render locally and fall back to the source when a limit is exceeded or parsing fails; images and links make no request before you click, and manual layout sends only that reply.
+- **Delete session**: removes local JSONL logs only; DSH has no official deletion API, so other windows, in-memory sessions and search indexes may briefly retain old content.
+- **Model picker**: reuses DSH’s model directory and `/model` state, and replaces the built-in model menu.
+- **Better subagents**: templates persist to `~/.dsh/silicon-based/config-subagents-silicon-based.json`; the plugin replaces the built-in settings page and takes over delegation tools of the Standard, Cordis and PTC presets.
+- **Prompt optimizer**: sends the draft to the chosen model on click, plus the last few turns of plain text when **Use conversation context** is on; the result only fills the composer.
+- **Keep awake**: blocks idle sleep or display sleep locally with macOS `caffeinate`. macOS only.
+- **Composer Predict**: each prediction sends recent user and assistant text in one extra model call. It follows the session model unless you choose another model and how many recent messages to use as context under **DSH Silicon-based settings → General → Composer Predict**. Failed predictions are skipped and suggestions are never sent automatically. The collection takes over when standalone 0.2.0 is also enabled. Disable older standalone versions first.
+- **Atmosphere**: local animation only, no network.
+- **DSH Silicon-based settings**: plugin preferences live under `~/.dsh/silicon-based/settings-silicon-based/` with `localStorage` as a cache; **Turn off the Auto review confirmation dialog** is off by default.
+- **System notifications**: reads DSH events and the window focus state locally, then raises notifications through system commands; the body only carries the session title, tool, question or error summary, never the agent's reply text, and is not written to the log, sent to the model, or sent over the network.
 
 ## Project structure
 
@@ -119,9 +131,12 @@ dsh-enhance-silicon-based/
 │   ├── model-picker-silicon-based/     [Silicon-based] Model picker
 │   ├── subagents-silicon-based/        [Silicon-based] Better subagents
 │   ├── prompt-optimizer-silicon-based/ [Silicon-based] Prompt optimizer
+│   ├── wake-lock-silicon-based/        [Silicon-based] Keep awake
+│   ├── composer-predict-silicon-based/ [Silicon-based] Composer Predict
 │   ├── settings-silicon-based/         DSH Silicon-based settings
-│   ├── mermaid-silicon-based/          [Silicon-based] Mermaid
-│   └── composer-effects-silicon-based/ [Silicon-based] Atmosphere
+│   ├── gen-ui-silicon-based/           Generative UI
+│   ├── composer-effects-silicon-based/ [Silicon-based] Atmosphere
+│   └── notifications-silicon-based/    [Silicon-based] System notifications
 └── scripts/              client build and plugin tests
 ```
 
@@ -129,7 +144,7 @@ Each `packages/<name>/` directory is a complete DSH bundle with its own `package
 
 ## Development
 
-Building Mermaid requires Node.js 20 or newer. The prebuilt client includes the rendering engine and needs no separate Mermaid installation. Use Node.js 24 for Rewind tests with built-in `node:sqlite`. In the DSH desktop environment, run `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/rewind.test.mjs scripts/subagents.test.mjs` to exercise installed host modules in temporary directories.
+Node.js 20 or newer is required:
 
 ```sh
 npm ci
@@ -137,11 +152,13 @@ npm run build
 npm test
 ```
 
-Run `npm run dev` to rebuild clients as you edit each plugin’s `src/` directory. Commit the generated `client.js` with your changes.
+Use `npm run dev` to rebuild clients as you edit each plugin’s `src/` directory, and include the generated `client.js` in the commit.
+
+The prompt optimizer ships a 28-draft evaluation set with `list`, `dump` and `score` subcommands (`node scripts/prompt-optimizer-eval.mjs <list|dump|score>`). The script does not call a model: `dump` exports the drafts, fill `output` with the real model’s rewrites, then run `score`.
 
 ### Register plugin settings
 
-DSH Silicon-based settings renders the entire page. In `apply(ctx)`, register your preference store and setters through the optional service. See the [integration guide](docs/settings.md) for examples.
+In `apply(ctx)`, register your preference store and setters through the optional `siliconSettings` service; DSH Silicon-based settings renders the whole page. See the [integration guide](docs/settings.md).
 
 ```js
 ctx.inject(['siliconSettings'], child => {
@@ -153,7 +170,22 @@ ctx.inject(['siliconSettings'], child => {
 })
 ```
 
-Use `registerTab` for a dedicated tab and `form` with `switches` for host settings. `child.effect` removes registrations on unload. The settings plugin now rejects custom `Content` components. Update the settings plugin and its contributors together.
+Use `registerTab` for a dedicated tab and `form` with `switches` for host settings; `child.effect` removes registrations on unload.
+
+## Acknowledgements · Open-source projects
+
+This project uses or redistributes the following open-source projects:
+
+- [Mermaid](https://github.com/mermaid-js/mermaid) (including [@mermaid-js/diagram-sankey](https://github.com/mermaid-js/mermaid/tree/develop/packages/diagram-sankey)): conversation diagram rendering
+- [DOMPurify](https://github.com/cure53/DOMPurify): rendered-content sanitization
+- [Source Han Serif](https://github.com/adobe-fonts/source-han-serif): on-demand font style (SIL OFL 1.1)
+- [LXGW WenKai](https://github.com/lxgw/LxgwWenKai): on-demand font style (SIL OFL 1.1)
+
+Font licenses: [Source Han Serif](./packages/settings-silicon-based/assets/SourceHanSerif-LICENSE.txt) and [LXGW WenKai](./packages/settings-silicon-based/assets/LXGWWenKai-LICENSE.txt). Other projects use the licenses in their repositories.
+
+## Special thanks
+
+- [Y1X1n](https://github.com/Y1X1n): provided a large amount of token support for this project’s development.
 
 ## License
 

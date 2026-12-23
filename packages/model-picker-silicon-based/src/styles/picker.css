@@ -18,7 +18,10 @@
   flex-direction: column;
   width: min(520px, calc(100vw - 24px));
   height: min(384px, calc(100dvh - 96px));
-  overflow: hidden;
+  /* The effort halo spreads past the rounded bottom-right corner of the panel.
+     Keep it a true circle instead of letting the card clip it into a
+     rounded rectangle; the scrolling panes clip their own content. */
+  overflow: visible;
   border: 0;
   border-radius: var(--dsw-radius-panel,16px);
   background: var(--dsw-alias-bg-layer-1);

@@ -1,0 +1,193 @@
+/* The Menu wraps its trigger in this anchor span; that span is the flex item
+   of the host's control row. Reordering only our own item puts the coffee
+   after the model selector, directly before the prompt-optimizer activity.
+   Without a flex parent this is ignored and the control stays in the
+   right-side control cluster. */
+.wl-seat {
+  order: 1;
+  /* Pull the coffee toward the wand so the two read as one pair. The host's
+     12px control gap remains between the model selector and the coffee. */
+  margin-inline-end: -6px;
+}
+
+/* Trigger: a compact icon button that matches the composer tool row. */
+.wl-trigger {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  gap: 0;
+  border-radius: 50%;
+  corner-shape: round;
+  color: var(--dsw-alias-label-secondary);
+  position: relative;
+}
+
+@media (hover: hover) {
+  .wl-trigger:not(:disabled):hover {
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+/* A live assertion shows a small status dot in the corner. */
+.wl-trigger::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  inset-inline-end: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--dsw-alias-state-business-primary);
+  opacity: 0;
+}
+
+.wl-trigger[data-lit='true'] {
+  color: var(--dsw-alias-state-business-primary);
+}
+
+.wl-trigger[data-active='true']::after {
+  opacity: 1;
+}
+
+/* 「开启」or the display-only switch: the two steam strokes rise, fade and
+   loop. Agent mode alone only takes the active color, with the steam still. */
+.wl-steam-puff {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.wl-trigger[data-wake-steam='true'] .wl-steam-puff {
+  animation: wl-steam 1.9s ease-in-out infinite;
+}
+
+.wl-trigger[data-wake-steam='true'] .wl-steam-puff:nth-child(2) {
+  animation-delay: 0.65s;
+}
+
+@keyframes wl-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.85;
+    transform: translateY(-1px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-trigger[data-wake-steam='true'] .wl-steam-puff {
+    animation: none;
+  }
+}
+
+/* Menu content: described option rows plus the display switch row. */
+.wl-menu {
+  min-width: 216px;
+}
+
+.wl-header {
+  order: -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+}
+
+.wl-header-title {
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.wl-status {
+  font-size: 11px;
+  line-height: 15px;
+  font-weight: 500;
+}
+
+.wl-status--active {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.wl-status--standby {
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.wl-status--inactive {
+  color: var(--dsw-alias-state-idle-primary);
+}
+
+.wl-status--unsupported {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.wl-option {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  white-space: normal;
+}
+
+.wl-option-title {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+}
+
+.wl-option-desc {
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.wl-display {
+  display: flex;
+  flex-direction: column;
+}
+
+.wl-sep {
+  height: 0.5px;
+  margin: 3px 8px;
+  background: var(--dsw-alias-border-l2);
+}
+
+.wl-display-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px;
+  border-radius: var(--dsw-radius-md);
+}
+
+.wl-display-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.wl-display-title {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+}
+
+.wl-display-desc {
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--dsw-alias-label-tertiary);
+}
