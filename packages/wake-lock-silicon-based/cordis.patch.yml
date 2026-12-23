@@ -1,0 +1,4 @@
+- insert:
+    - id: wake-lock-silicon-based
+      name: 'wake-lock-silicon-based'
+      disabled: true

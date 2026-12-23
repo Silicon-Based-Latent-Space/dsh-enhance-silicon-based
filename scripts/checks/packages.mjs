@@ -27,6 +27,11 @@ const expected = [
     forbidden: ['ModelPicker', 'ComposerEffects', 'DeleteSession'],
   },
   {
+    dir: 'wake-lock-silicon-based', name: 'wake-lock-silicon-based',
+    zh: '[硅基]保持唤醒', en: '[Silicon-based] Keep awake',
+    forbidden: ['ModelPicker', 'ComposerEffects', 'DeleteSession', 'PromptOptimizer'],
+  },
+  {
     dir: 'composer-predict-silicon-based', name: 'composer-predict-silicon-based',
     zh: '[硅基]输入预测', en: '[Silicon-based] Composer Predict',
     forbidden: ['ModelPicker', 'ComposerEffects', 'DeleteSession'],
