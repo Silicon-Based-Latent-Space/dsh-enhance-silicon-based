@@ -452,6 +452,10 @@ var client = (() => {
 .sce-xmas-santa {
   position: absolute;
   inset: 0;
+  /* Wait off the right edge until the first run: with only the animation's
+     delay, the sleigh would sit parked in view for 13 seconds. This matches
+     the 0% keyframe, so nothing jumps when the run starts. */
+  transform: translate3d(100%, -6px, 0);
   animation: sce-xmas-santa-run 60s linear 13s infinite;
 }
 

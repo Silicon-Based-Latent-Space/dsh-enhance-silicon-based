@@ -326,6 +326,7 @@ test('节日天空按需创建并复用', () => {
   assert.equal(flakes.length, 14)
   assert.ok(flakes.every(node => node.type === 'i'))
   assert.equal(of('sce-xmas-santa').length, 1)
+  assert.match(sky.children[0].children[0], /\.sce-xmas-santa\s*\{[^}]*transform: translate3d\(100%/, '首跑前雪橇停在右缘外')
   assert.equal(new Set(content.map(node => node.props.key)).size, content.length, '同级 key 不重复')
   assert.equal(f.nodes.length, 14)
   assert.match(sky.children[0].children[0], /@keyframes sce-xmas-flake-fall/)
