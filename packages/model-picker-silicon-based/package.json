@@ -1,6 +1,6 @@
 {
   "name": "model-picker-silicon-based",
-  "version": "1.11.0",
+  "version": "1.11.1",
   "description": "[硅基]模型选择器，快速查找和切换不同供应商的模型。",
   "license": "MIT",
   "repository": {
