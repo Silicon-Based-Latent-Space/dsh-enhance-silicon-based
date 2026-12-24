@@ -402,7 +402,7 @@ async function createButtonEnv({ saved = { mode: 'always', display: false } } = 
   vm.runInNewContext(readFileSync(new URL('../packages/wake-lock-silicon-based/client.js', import.meta.url), 'utf8'), sandbox)
   const mod = definition.factory(id => {
     if (id === 'react') return React
-    return { Button: 'Button', Menu: 'Menu', Switch: 'Switch' }
+    return { Button: 'Button', Menu: 'Menu', Switch: 'Switch', Tooltip: 'Tooltip' }
   })
   const dict = (await import('../packages/wake-lock-silicon-based/src/locale.js')).dictionaries.zh
   const toasts = []
@@ -422,9 +422,10 @@ async function createButtonEnv({ saved = { mode: 'always', display: false } } = 
       const t = key => dict[key] ?? key
       const inst = mount(component, { sessionId: 's1', t, notify: (level, text) => toasts.push({ level, text }), ...props })
       const menu = () => findNode(inst.tree, node => node.type === 'Menu')
-      const trigger = () => menu()?.props.anchor
+      const tooltip = () => menu()?.props.anchor
+      const trigger = () => { const tip = tooltip(); return tip?.type === 'Tooltip' ? tip.props.children : tip }
       const displaySwitch = () => findNode(inst.tree, node => node.type === 'Switch')
-      return { inst, menu, trigger, displaySwitch, update: inst.update, unmount: inst.unmount }
+      return { inst, menu, tooltip, trigger, displaySwitch, update: inst.update, unmount: inst.unmount }
     },
   }
 }
@@ -444,9 +445,17 @@ test('按钮挂载只向 Host 拉取 get 不推 localStorage；请求失败保�
   assert.ok(view.menu().props.items.every(item => item.disabled === false), '失败后菜单项不禁用')
   assert.equal(view.displaySwitch().props.disabled, false, '失败后 Switch 不禁用')
 
+  assert.equal(view.tooltip().type, 'Tooltip')
+  assert.equal(view.tooltip().props.label, view.trigger().props['aria-label'], '咖啡杯使用官方 Tooltip 文案')
+  assert.equal(view.tooltip().props.side, 'top')
+  assert.equal(view.tooltip().props.portal, true)
+  assert.equal(view.tooltip().props.disabled, false)
+  assert.equal(view.trigger().props.title, undefined, '不再叠加浏览器原生 title')
+
   // Host authoritative get on menu open succeeds and overrides localStorage cache.
   view.trigger().props.onClick()
   await tick()
+  assert.equal(view.tooltip().props.disabled, true, '菜单展开期间抑制 Tooltip 避免重叠')
   assert.equal(env.requests.at(-1).body.action, 'get')
   env.requests.at(-1).resolve(env.hostReply({ mode: 'agent', display: false }))
   await tick()

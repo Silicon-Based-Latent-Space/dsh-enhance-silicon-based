@@ -113,6 +113,7 @@ var client = (() => {
 
   // src/PromptOptimizerButton.js
   var import_react = __toESM(__require("react"), 1);
+  var import_client = __require("@deepseek-ai/dsh-client-ui-primitives/client");
 
   // src/style.css
   var style_default = "/* `.standardControls` is a flex row ordered [input.right, model]; giving only\n   our own item `order: 1` places the wand right after the model selector while\n   staying in the non-exclusive list slot (voice/activity entries untouched). */\n.spo-button {\n  order: 1;\n  display: inline-grid;\n  place-items: center;\n  flex: none;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n}\n\n@media (hover: hover) {\n  .spo-button:enabled:hover {\n    background: var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-2));\n    color: var(--dsw-alias-label-primary);\n  }\n}\n\n.spo-button:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 1px;\n}\n\n.spo-button:disabled {\n  opacity: 0.4;\n  cursor: default;\n}\n\n.spo-button[aria-busy='true']:disabled {\n  opacity: 1;\n  cursor: progress;\n}\n\n.spo-spinner {\n  display: block;\n  flex: none;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.spo-spinner-arc {\n  transform-origin: center;\n  transform-box: fill-box;\n  animation: spo-spin 0.8s linear infinite;\n}\n\n@keyframes spo-spin {\n  to { transform: rotate(360deg); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .spo-spinner-arc { animation-duration: 2.4s; }\n}\n";
@@ -760,17 +761,20 @@ var client = (() => {
       import_react.default.Fragment,
       null,
       h("style", { key: "styles" }, style_default),
-      h("button", {
-        type: "button",
-        className: "spo-button",
-        disabled: busy || !available || locked,
-        title: label,
-        "aria-label": label,
-        "aria-busy": busy || void 0,
-        onClick: optimize,
-        // Keep the editor's caret: native toolbar buttons prevent the focus steal.
-        onMouseDown: (event) => event.preventDefault()
-      }, busy ? h(BusySpinner) : h(WandIcon))
+      h(
+        import_client.Tooltip,
+        { label, side: "top", delayMs: 500, portal: true },
+        h("button", {
+          type: "button",
+          className: "spo-button",
+          disabled: busy || !available || locked,
+          "aria-label": label,
+          "aria-busy": busy || void 0,
+          onClick: optimize,
+          // Keep the editor's caret: native toolbar buttons prevent the focus steal.
+          onMouseDown: (event) => event.preventDefault()
+        }, busy ? h(BusySpinner) : h(WandIcon))
+      )
     );
   }
 

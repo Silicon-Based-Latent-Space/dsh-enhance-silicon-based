@@ -1,4 +1,5 @@
 import React from 'react'
+import { Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import css from './style.css'
 import { canOptimize, failureLabelKey, idleLabelKey, implausibleResult, requestOptimization, resolveModel } from './flow.js'
 import { failureMessage } from './locale.js'
@@ -104,10 +105,11 @@ export function PromptOptimizerButton({
 
   return h(React.Fragment, null,
     h('style', { key: 'styles' }, css),
-    h('button', {
-      type: 'button', className: 'spo-button', disabled: busy || !available || locked,
-      title: label, 'aria-label': label, 'aria-busy': busy || undefined, onClick: optimize,
-      // Keep the editor's caret: native toolbar buttons prevent the focus steal.
-      onMouseDown: event => event.preventDefault(),
-    }, busy ? h(BusySpinner) : h(WandIcon)))
+    h(Tooltip, { label, side: 'top', delayMs: 500, portal: true },
+      h('button', {
+        type: 'button', className: 'spo-button', disabled: busy || !available || locked,
+        'aria-label': label, 'aria-busy': busy || undefined, onClick: optimize,
+        // Keep the editor's caret: native toolbar buttons prevent the focus steal.
+        onMouseDown: event => event.preventDefault(),
+      }, busy ? h(BusySpinner) : h(WandIcon))))
 }

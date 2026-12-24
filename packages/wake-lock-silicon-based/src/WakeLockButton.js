@@ -1,5 +1,5 @@
 import React from 'react'
-import { Button, Menu, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Button, Menu, Switch, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import css from './style.css'
 import { normalizeMode, readSaved, requestState, writeSaved } from './transport.js'
 
@@ -166,9 +166,15 @@ export function WakeLockButton({ t, notify }) {
     'aria-label': label,
     'aria-haspopup': 'menu',
     'aria-expanded': open ? 'true' : 'false',
-    title: label,
     onClick: () => setOpen(value => !value),
   }, h(CoffeeIcon))
+
+  // Tooltip clones the official Button and forwards its ref, so the Menu
+  // wrapper span (.wl-seat) stays the flex item with `order: 2`. Suppress the
+  // bubble while the menu is open so the two surfaces never overlap.
+  const anchoredTrigger = h(Tooltip, {
+    label, side: 'top', delayMs: 500, portal: true, disabled: open,
+  }, trigger)
 
   // The menu's own heading label takes plain text only, so the state-colored
   // header rides the children area and is ordered back to the top.
@@ -193,7 +199,7 @@ export function WakeLockButton({ t, notify }) {
     h('style', { key: 'style' }, css),
     h(Menu, {
       open,
-      anchor: trigger,
+      anchor: anchoredTrigger,
       className: 'wl-seat',
       onClose: () => setOpen(false),
       onSelect: chooseMode,

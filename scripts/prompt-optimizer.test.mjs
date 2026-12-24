@@ -47,6 +47,7 @@ import {
 } from '../packages/prompt-optimizer-silicon-based/src/context.js'
 import { normalizeOptimizedText, hasOuterFence } from '../packages/prompt-optimizer-silicon-based/host/normalize.js'
 import * as optimizerPlugin from '../packages/prompt-optimizer-silicon-based/index.js'
+import { PRIMITIVES_ID, primitivesStub } from './primitives-stub.mjs'
 import {
   CONTEXT_MAX_CHARS_MAX, CONTEXT_MAX_CHARS_MIN, CONTEXT_TURNS_MAX, CONTEXT_TURNS_MIN,
 } from '../packages/prompt-optimizer-silicon-based/src/context-limits.js'
@@ -660,7 +661,7 @@ test('客户端注册按钮、模型配置行和当前会话模型访问权，�
   let definition
   vm.runInNewContext(source, { window: { __ModuleLoader__: { load(value) { definition = value } } } })
   const react = { createElement: (type, props, ...children) => ({ type, props, children }) }
-  const plugin = definition.factory(() => react)
+  const plugin = definition.factory(id => (id === PRIMITIVES_ID ? primitivesStub : react))
   const registered = []
   const settings = []
   const notices = []
@@ -744,7 +745,7 @@ test('按钮尊重锁定态、保留编辑器焦点，成功仅写回草稿', as
     useRef: initial => ({ current: initial }),
     useLayoutEffect: effect => { dispose = effect() },
   }
-  const plugin = definition.factory(() => react)
+  const plugin = definition.factory(id => (id === PRIMITIVES_ID ? primitivesStub : react))
   const registered = []
   let plain = draft({ draft: '原文', draftRev: 1 })
   const shell = { state: { getSnapshot: () => plain }, draftSnapshot: {} }
@@ -764,7 +765,11 @@ test('按钮尊重锁定态、保留编辑器焦点，成功仅写回草稿', as
   const injected = registered[0].options.inject('s1')
   const render = extra => {
     const wrapper = registered[0].component({ sessionId: 's1', t: key => key, useInput: fn => fn(plain), ...injected, ...extra })
-    return wrapper.type(wrapper.props).children.find(child => child.type === 'button')
+    const tip = wrapper.type(wrapper.props).children.find(child => child.type === primitivesStub.Tooltip)
+    assert.ok(tip, '魔法棒外层包裹官方 Tooltip')
+    assert.equal(tip.props.side, 'top')
+    assert.equal(tip.props.portal, true)
+    return tip.children[0]
   }
   assert.equal(render({ locked: true }).props.disabled, true)
   shell.draftSnapshot.quotes = [{ text: '不应传给模型的引文' }]
@@ -781,6 +786,8 @@ test('按钮尊重锁定态、保留编辑器焦点，成功仅写回草稿', as
   const modelDirectory = { getSnapshot: () => ({ current: { provider: 'p', model: 'm' } }), load: async () => {} }
   const button = render({ locked: false, inputActions, modelDirectory, notify: (...args) => calls.push(['notify', ...args]) })
   assert.equal(button.props.disabled, false)
+  assert.equal(button.props.title, undefined, '不再使用原生 title')
+  assert.equal(button.props['aria-label'], 'button', 'aria-label 保留无障碍名称')
   let prevented = false
   button.props.onMouseDown({ preventDefault() { prevented = true } })
   assert.equal(prevented, true)

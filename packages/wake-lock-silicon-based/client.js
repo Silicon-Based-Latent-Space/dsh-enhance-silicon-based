@@ -319,9 +319,15 @@ var client = (() => {
       "aria-label": label,
       "aria-haspopup": "menu",
       "aria-expanded": open ? "true" : "false",
-      title: label,
       onClick: () => setOpen((value) => !value)
     }, h(CoffeeIcon));
+    const anchoredTrigger = h(import_client.Tooltip, {
+      label,
+      side: "top",
+      delayMs: 500,
+      portal: true,
+      disabled: open
+    }, trigger);
     const header = h(
       "div",
       { className: "wl-header" },
@@ -355,7 +361,7 @@ var client = (() => {
       h("style", { key: "style" }, style_default),
       h(import_client.Menu, {
         open,
-        anchor: trigger,
+        anchor: anchoredTrigger,
         className: "wl-seat",
         onClose: () => setOpen(false),
         onSelect: chooseMode,
