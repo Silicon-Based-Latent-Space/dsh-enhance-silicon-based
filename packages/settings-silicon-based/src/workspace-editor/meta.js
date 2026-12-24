@@ -1,9 +1,8 @@
 /**
  * Per-workspace appearance keyed by the stable Workspace id. localStorage is
  * the synchronous cache; the settings plugin's unified Host config bridge
- * (`config-workspace-editor.json`) is the durable authority. The Workspace
- * record itself is never modified: DSH's Edit workspace dialog owns the name
- * and folders.
+ * (`config-workspace-editor.json`) is the durable authority. Name and folders
+ * are written through the official Workspace service in the same dialog.
  *
  * Shape:
  *   { version: 1, workspaces: { [workspaceId]: { icon, color } } }

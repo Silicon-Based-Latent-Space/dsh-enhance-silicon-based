@@ -1,9 +1,9 @@
 import React from 'react'
-import { IconEditOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { createHostConfig } from '../../../../shared/host-config.js'
 import { META_VERSION, createMetaStore } from './meta.js'
-import { createRequestStore } from './request-store.js'
-import { WorkspaceEditorOverlay } from './overlay.js'
+import { WorkspaceEditorDialog } from './dialog.js'
+import { WorkspaceDecoratorOverlay } from './overlay.js'
+import { EDIT_PROJECT_SLOT_ID, followEditProjectDialog } from './takeover.js'
 
 const h = React.createElement
 
@@ -28,11 +28,8 @@ function withHostSync(local, hostConfig) {
 }
 
 /**
- * Mount workspace appearance into the settings plugin's client context.
- *
- * DSH's own Edit workspace dialog owns the name and folders; this feature only
- * paints and edits the icon and accent color. The appearance lives in the
- * plugin's unified Host persistence (`config-workspace-editor.json`).
+ * Take over the shipped "Edit workspace…" dialog (and keep sidebar appearance
+ * decorations). The combined dialog edits name, folders, icon and color.
  */
 export function installWorkspaceEditor(ctx, { t, name }) {
   const local = createMetaStore()
@@ -52,38 +49,24 @@ export function installWorkspaceEditor(ctx, { t, name }) {
   }, `${name}: workspace-editor metadata store`)
 
   const wt = (key, values) => t(`workspaceEditor.${key}`, values)
-  const requests = createRequestStore()
   const workspaces = ctx.get('workspaces')
 
-  ctx.slots.inject('contextMenu.icon', () => ctx.slots.register({
-    name: 'contextMenu.icon', key: `${name}.workspace-editor.edit`,
-  }, IconEditOutlineRegular))
-
   ctx.slots.inject('shell.overlay', () => ctx.slots.register({
-    name: 'shell.overlay', id: `${name}-workspace-editor`, order: 80,
-  }, () => h(WorkspaceEditorOverlay, {
-    t: wt,
-    requests,
-    metaStore,
-    workspaces,
-  })))
+    name: 'shell.overlay', id: `${name}-workspace-decorator`, order: 80,
+  }, () => h(WorkspaceDecoratorOverlay, { metaStore, workspaces })))
 
-  // Sits after the official Edit workspace action (order 100) and before
-  // Delete (300): DSH owns the name and folders, this action adds the
-  // plugin-provided appearance controls.
-  ctx.effect(() => ctx.contextMenus.register({
-    id: `${name}.workspace-editor`,
-    target: 'workspace',
-    order: 110,
-    observe: () => [ctx.locale],
-    resolve: (target) => {
-      if (!target?.workspaceId) return []
-      return [{
-        id: 'edit-workspace-appearance',
-        label: wt('action'),
-        icon: { key: `${name}.workspace-editor.edit` },
-        run: () => requests.open({ workspaceId: target.workspaceId }),
-      }]
-    },
-  }), `${name}: workspace appearance menu`)
+  // Shadow the shipped `workspace.edit-project` entry (priority 0) with our
+  // combined editor at priority -10. Official menu and `uiWorkspace.editProject`
+  // callers keep raising the official request store, which our `inject` reuses.
+  ctx.slots.inject('shell.overlay', () => followEditProjectDialog(ctx.slots, official => ({
+    name: 'shell.overlay',
+    id: EDIT_PROJECT_SLOT_ID,
+    priority: -10,
+    locale: official.locale,
+    inject: () => ({
+      ...official.inject(),
+      metaStore,
+      appearanceT: wt,
+    }),
+  }), props => h(WorkspaceEditorDialog, props)))
 }

@@ -99,7 +99,7 @@ ctx.inject(['siliconSettings'], child => {
 桥接契约（破坏性更新，旧 `legacyId` 参数已移除、不再支持）：
 
 - 返回值 `{ sync, ready, reload, dispose }`：`ready` 是初始读取完成（或离线失败）后 resolve 的 Promise；`dispose()` 释放跨窗口广播通道。
-- `sync()` 返回 **Promise**：Host 落盘成功后 resolve `{ ok: true, data }`；Host 不可达、配置损坏或冲突重试耗尽时 **reject**。需要向用户确认保存结果的弹窗必须 `await` 它并在失败时保留弹窗显示错误（如工作区外观编辑）；普通开关类 fire-and-forget 调用必须自行 `.catch(...)` 处理，避免未处理的拒绝。
+- `sync()` 返回 **Promise**：Host 落盘成功后 resolve `{ ok: true, data }`；Host 不可达、配置损坏或冲突重试耗尽时 **reject**。需要向用户确认保存结果的弹窗必须 `await` 它并在失败时保留弹窗显示错误（如接管后的「编辑工作区」弹框保存图标与颜色）；普通开关类 fire-and-forget 调用必须自行 `.catch(...)` 处理，避免未处理的拒绝。
 - 初始 `GET` 与所有 `POST` 在同一条串行队列上执行。初始 `GET` 在途期间发生的本地修改不会被过期响应覆盖，而是基于最新 `revision` 推送落盘。
 - `409 conflict` 不再用远端旧值回滚本地：桥接会把自上次同步以来本地改动的字段合并到最新远端数据上并重试（最多 5 次）；只有未改动的字段采纳远端新值。
 - 同一 Host 配置在多个窗口写入时通过 `BroadcastChannel` 同步最新 `revision` 与数据；没有未提交本地修改的窗口自动应用其他窗口写入的结果。

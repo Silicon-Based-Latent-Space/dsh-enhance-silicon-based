@@ -28,7 +28,7 @@
 | <img src="./packages/wake-lock-silicon-based/icon.svg" width="20" height="20" alt="" /> [\[硅基\]保持唤醒](./packages/wake-lock-silicon-based/) | 按需防止电脑或屏幕休眠。 |
 | <img src="./packages/composer-predict-silicon-based/icon.svg" width="20" height="20" alt="" /> [输入预测](./packages/composer-predict-silicon-based/) | 助手回复且在空草稿（无附件）下预览下一条消息。按 `Tab` 填入可编辑草稿。 |
 | <img src="./packages/composer-effects-silicon-based/icon.svg" width="20" height="20" alt="" /> [氛围](./packages/composer-effects-silicon-based/) | 为输入框添加落雪、冰霜等动效。 |
-| <img src="./packages/settings-silicon-based/icon.svg" width="20" height="20" alt="" /> [DSH 硅基配置](./packages/settings-silicon-based/) | 提供通用设置与工作区外观编辑；各功能插件的设置在自己的插件页管理。可从设置对话框或主界面侧栏「DSH 硅基配置」打开。 |
+| <img src="./packages/settings-silicon-based/icon.svg" width="20" height="20" alt="" /> [DSH 硅基配置](./packages/settings-silicon-based/) | 提供通用设置，并接管官方「编辑工作区…」编辑名称、目录、图标和颜色；各功能插件的设置在自己的插件页管理。可从设置对话框或主界面侧栏「DSH 硅基配置」打开。 |
 | <img src="./packages/delete-session-silicon-based/icon.svg" width="20" height="20" alt="" /> [删除会话](./packages/delete-session-silicon-based/) | 永久删除本地会话记录，**无法撤销**。 |
 | <img src="./packages/notifications-silicon-based/icon.svg" width="20" height="20" alt="" /> [系统通知](./packages/notifications-silicon-based/) | 智能体需要输入、任务完成或出错时发送系统通知，可配置开关与提示音。 |
 
@@ -70,9 +70,9 @@
 | :---: | :---: |
 | <img src="./assets/model-picker.png" alt="模型选择器" width="400" /> | <img src="./assets/delete-session.png" alt="删除会话" width="180" /> |
 
-| 工作区外观（DSH 硅基配置） |
+| 工作区编辑 · 图标与颜色 |
 | :---: |
-| <img src="./assets/workspace-editor.png" alt="浅色主题下的工作区外观对话框：十五个工作区图标和十五个工作区颜色，底部为取消和保存" width="650" /> |
+| <img src="./assets/workspace-editor.png" alt="浅色主题下的工作区图标与颜色选择面板" width="650" /> |
 
 ## 兼容性
 
@@ -116,7 +116,8 @@
 - **保持唤醒**：只在本机用 macOS `caffeinate` 阻止空闲休眠或关闭屏幕，仅 macOS 可用。`caffeinate` 异常退出后按退避间隔有限重试，连续快速崩溃会停止自动重试并显示开启失败，切换选项即可重试；网络/请求失败只提示可重试的同步失败，不误标为系统不支持；模式以 Host 状态为准，切会话不会强推本地缓存。
 - **输入预测**：每次预测额外调用一次模型，发送近期用户和助手的对话文本。默认跟随会话，可在「插件 → [硅基]输入预测 → 设置」单独指定模型和作为上下文的最近对话条数。会话运行中、有待处理输入或草稿已含附件时不预测；多窗口对同一进度同一参数的并发预测在 Host 合并为一次模型调用；会话有新进展后切回不再显示旧缓存建议。调用失败时跳过预测，建议不会自动发送。与独立版 0.2.0 同时启用时由合集版接管，旧版请先停用。
 - **氛围**：只做本地动效，不联网。节日氛围与环境氛围在「插件 → [硅基]氛围 → 设置」中调整。
-- **DSH 硅基配置**：各插件偏好统一存到 `~/.dsh/silicon-based/settings-silicon-based/`，`localStorage` 仅作缓存；「关闭自动审查确认弹窗」默认关闭。字体风格（思源宋体 / 霞鹜文楷）按需下载时优先直连 GitHub 固定 Release（`2.003R` / `v1.530`），失败会回退经第三方代理 `gh-proxy.com` 中转下载；两条链路都强制校验固定 SHA-256 与字体文件头后才落盘。设置里的权限确认弹窗与权限图标复用官方组件，保留全局快捷键屏蔽与焦点管理。工作区外观的图标与颜色写入同一统一存储的 `config-workspace-editor.json`，按工作区 id 关联；工作区名称和文件夹由 DSH 官方的「编辑工作区…」管理。
+- **工作区编辑**：直接接管右键菜单中的官方「编辑工作区…」（会话环境行上的「编辑工作区」按钮也走同一弹框），没有额外的「编辑工作区外观」菜单项。弹框保留官方全部能力：修改名称、添加/移除目录、设为主目录、不可用目录提示、目录选择器、权限判断与保存后新建页对齐；并额外提供 15 个图标、14 种颜色及系统默认项。名称与目录通过官方 Workspace 服务保存，图标与颜色写入统一存储的 `config-workspace-editor.json`。
+- **DSH 硅基配置**：各插件偏好统一存到 `~/.dsh/silicon-based/settings-silicon-based/`，`localStorage` 仅作缓存；「关闭自动审查确认弹窗」默认关闭。字体风格（思源宋体 / 霞鹜文楷）按需下载时优先直连 GitHub 固定 Release（`2.003R` / `v1.530`），失败会回退经第三方代理 `gh-proxy.com` 中转下载；两条链路都强制校验固定 SHA-256 与字体文件头后才落盘。设置里的权限确认弹窗与权限图标复用官方组件，保留全局快捷键屏蔽与焦点管理。
 - **系统通知**：只在本机读取 DSH 事件和窗口聚焦状态，并调用系统命令发出通知；正文只含会话标题、工具、问题或错误摘要，不包含智能体的具体回复，不写入日志、不发给模型、不联网。
 
 ## 项目结构

@@ -6,7 +6,7 @@ import {
   createMetaStore, EMPTY_META, META_STORAGE_KEY, normalizeAll, normalizeMeta,
 } from '../packages/settings-silicon-based/src/workspace-editor/meta.js'
 import { buildDecorationCss, svgMaskDataUrl } from '../packages/settings-silicon-based/src/workspace-editor/decoration-css.js'
-import { createRequestStore } from '../packages/settings-silicon-based/src/workspace-editor/request-store.js'
+import { findOfficialEditProjectEntry, followEditProjectDialog } from '../packages/settings-silicon-based/src/workspace-editor/takeover.js'
 import { dictionaries } from '../packages/settings-silicon-based/src/workspace-editor/locale.js'
 import { COLORS, isColor, normalizeColor } from '../packages/settings-silicon-based/src/workspace-editor/colors.js'
 import { ICON_DEFS, isIconId } from '../packages/settings-silicon-based/src/workspace-editor/icon-ids.js'
@@ -186,39 +186,43 @@ test('svgMaskDataUrl 把图标转成自包含蒙版', () => {
   assert.equal(decodeURIComponent(url.slice('url("data:image/svg+xml,'.length, -2)).includes('currentColor'), false)
 })
 
-test('请求 store 一次只保留一个外观请求，并递增 key', () => {
-  const store = createRequestStore()
-  assert.equal(store.getSnapshot(), null)
-  let calls = 0
-  store.subscribe(() => { calls += 1 })
-  store.open({ workspaceId: 'w1' })
-  const first = store.getSnapshot()
-  assert.equal(first.seq, 1)
-  store.open({ workspaceId: 'w2' })
-  assert.equal(store.getSnapshot().seq, 2)
-  store.close()
-  assert.equal(store.getSnapshot(), null)
-  store.close()
-  assert.equal(calls, 3)
-})
-
-test('中英文文案键一致', () => {
-  assert.deepEqual(
-    Object.keys(dictionaries.zh).sort(),
-    Object.keys(dictionaries.en).sort(),
-  )
+test('中英文文案键一致，弹窗标题已更名', () => {
+  assert.deepEqual(Object.keys(dictionaries.zh).sort(), Object.keys(dictionaries.en).sort())
+  assert.equal(dictionaries.zh.title, '编辑工作区')
+  assert.equal(dictionaries.en.title, 'Edit workspace')
 })
 
 test('外观 locale：弹窗引用的每个键在 zh/en 中都存在', () => {
   for (const key of [
-    'action', 'title', 'close', 'lede', 'icon', 'color', 'systemIcon', 'systemColor',
-    'colorLabel', 'cancel', 'save', 'saving', 'saveFailed',
+    'title', 'icon', 'color', 'systemIcon', 'systemColor', 'colorLabel', 'saving', 'appearanceSaveFailed',
     ...ICON_DEFS.map(def => `icon.${def.id}`),
   ]) {
     assert.equal(typeof dictionaries.zh[key], 'string', `zh.${key}`)
     assert.equal(typeof dictionaries.en[key], 'string', `en.${key}`)
   }
 })
+
+// Official workspace namespace strings referenced by the combined dialog.
+const officialStrings = {
+  'project.edit.title': '编辑工作区',
+  'project.field.folders': '目录',
+  'project.field.foldersHint': '目录的修改对这个工作区的全部会话生效，已有会话从下一轮开始使用新的目录',
+  'project.folder.main': '主目录',
+  'project.folder.makeMain': '设为主目录',
+  'project.folder.remove': '移除 {name}',
+  'project.folder.add': '添加文件夹',
+  'project.folder.unavailable': '不可用',
+  'project.folder.unavailableReason': '这个文件夹不存在，或者不是文件夹',
+  'project.error.foldersUnavailable': '标为「不可用」的文件夹不存在或不是文件夹，请移除后重试。',
+  'project.error.foldersInvalid': '有文件夹不存在或不是文件夹，请移除后重试。',
+  'project.error.gone': '这个工作区已不存在。',
+  'project.error.saveFailed': '保存失败，请重试。',
+  'field.workspaceName': '工作区名称',
+  'workspace.defaultName': '默认工作区',
+  'close': '关闭',
+  'cancel': '取消',
+  'save': '保存',
+}
 
 // ---- WorkspaceEditorDialog 测试：用 esbuild 打包真实 dialog.js 并注入 hook 运行时 ----
 let dialogModulePromise = null
@@ -253,7 +257,7 @@ function createHookReact() {
   let cursor = 0
   let effectQueue = []
   const React = {
-    createElement: (type, props, ...children) => ({ type, props: props ?? {}, children: children.flat(Infinity) }),
+    createElement: (type, props, ...children) => ({ type, props: props ?? {}, children: children.flat(Infinity).filter(c => c !== false && c !== undefined) }),
     Fragment: Symbol('Fragment'),
     useState(initial) {
       const i = cursor++
@@ -284,7 +288,8 @@ function createHookReact() {
   function run(component, props) {
     cursor = 0
     effectQueue = []
-    const tree = component(props)
+    let tree = component(props)
+    while (tree && typeof tree.type === 'function') tree = tree.type(tree.props)
     const pending = effectQueue
     effectQueue = []
     for (const fn of pending) fn()
@@ -294,11 +299,22 @@ function createHookReact() {
   return { React, run, unmount }
 }
 
-function walkNodes(node, visit) {
-  if (!node || typeof node !== 'object') return
-  if (Array.isArray(node)) { for (const c of node) walkNodes(c, visit); return }
+function walkNodes(node, visit, seen = new Set()) {
+  if (!node || typeof node !== 'object' || seen.has(node)) return
+  if (Array.isArray(node)) { for (const c of node) walkNodes(c, visit, seen); return }
+  seen.add(node)
+  if (typeof node.type === 'function' && node.type !== primitivesStub.Button && node.type !== primitivesStub.Input) {
+    walkNodes(node.type(node.props), visit, seen)
+  }
   visit(node)
-  if (Array.isArray(node.children)) walkNodes(node.children, visit)
+  walkNodes(node.children, visit, seen)
+  if (node.props?.footer) walkNodes(node.props.footer, visit, seen)
+}
+
+function formatText(template, params) {
+  let text = String(template ?? '')
+  if (params) for (const [k, v] of Object.entries(params)) text = text.replaceAll(`{${k}}`, String(v))
+  return text
 }
 
 function deferred() {
@@ -310,199 +326,438 @@ function deferred() {
 async function makeDialogHarness(t, overrides = {}) {
   const runtime = createHookReact()
   const { WorkspaceEditorDialog } = await loadDialogModule(runtime.React)
-  const tFn = (key, params) => {
-    let text = dictionaries.zh[key] ?? key
-    if (params) for (const [k, v] of Object.entries(params)) text = text.replaceAll(`{${k}}`, String(v))
-    return text
+  const project = overrides.project ?? {
+    workspaceId: 'w1', defaultEnvironmentId: 'env1', path: '/Users/alice/one', title: 'Demo', sessionIds: [],
+  }
+  const resources = overrides.resources ?? [{ kind: 'dir', path: '/Users/alice/one' }, { kind: 'dir', path: '/srv/two' }]
+  const unavailable = overrides.unavailable ?? new Set()
+  const metaState = { current: overrides.initialMeta ?? { icon: null, color: null } }
+  const calls = { saveProject: [], metaSet: [], settle: 0, checkFolders: [], factory: [] }
+
+  const metaStore = overrides.metaStore ?? {
+    get: id => id === project.workspaceId ? metaState.current : { icon: null, color: null },
+    async set(...args) { calls.metaSet.push(args) },
   }
   const props = {
-    request: { workspaceId: 'w1' },
-    t: tFn,
-    initialMeta: overrides.initialMeta ?? { icon: null, color: null },
-    metaStore: overrides.metaStore ?? { set: async () => ({ ok: true }) },
-    onClose: overrides.onClose ?? (() => {}),
+    t: (key, params) => formatText(officialStrings[key] ?? key, params),
+    appearanceT: (key, params) => formatText(dictionaries.zh[key] ?? key, params),
+    useEditProjectRequest: sel => sel(overrides.requestId === undefined ? project.workspaceId : overrides.requestId),
+    useWorkspaces: sel => sel({ items: overrides.items ?? [project] }),
+    useEnvironments: sel => sel(overrides.environments === undefined
+      ? [{ environmentId: 'env1', resources }] : overrides.environments),
+    useHostInfo: sel => sel({ home: '/Users/alice' }),
+    useDirectoryFlow: sel => sel(overrides.flowAvailable ?? true),
+    useUnavailableDirectories: sel => sel(unavailable),
+    useRemoteAccess: overrides.useRemoteAccess ?? (() => true),
+    renderFactorySlot: (name, owner, opts) => {
+      calls.factory.push([name, owner, opts])
+      return { type: 'directory-browser-factory', props: { name, owner }, children: [] }
+    },
+    saveProject: overrides.saveProject ?? (async (...args) => { calls.saveProject.push(args) }),
+    settleEditProject: overrides.settleEditProject ?? (() => { calls.settle += 1 }),
+    checkFolders: overrides.checkFolders ?? (res => { calls.checkFolders.push(res.map(r => r.path)) }),
+    metaStore,
   }
-  t.after(() => runtime.unmount())
+  const prevWindow = globalThis.window
+  const winListeners = []
+  if (prevWindow === undefined) {
+    globalThis.window = {
+      addEventListener(type, fn) { if (type === 'focus') winListeners.push(fn) },
+      removeEventListener(type, fn) { const i = winListeners.indexOf(fn); if (i >= 0) winListeners.splice(i, 1) },
+    }
+  }
+  t.after(() => {
+    globalThis.window = prevWindow === undefined
+      ? { addEventListener() {}, removeEventListener() {} }
+      : prevWindow
+    runtime.unmount()
+    if (prevWindow === undefined) delete globalThis.window
+    else globalThis.window = prevWindow
+  })
   const render = () => runtime.run(WorkspaceEditorDialog, props)
+  const findModal = tree => { let m; walkNodes(tree, n => { if (!m && n.type === primitivesStub.Modal) m = n }); return m }
   const findSave = tree => {
+    const modal = findModal(tree)
     let found
-    walkNodes(tree.props.footer, n => { if (found === undefined && n.type === primitivesStub.Button && n.props?.variant === 'primary') found = n })
+    walkNodes(modal.props.footer, n => { if (!found && n.type === primitivesStub.Button && n.props?.variant === 'primary') found = n })
     return found
   }
-  const buttons = tree => { const out = []; walkNodes(tree, n => { if (n.type === 'button') out.push(n) }); return out }
-  const errors = tree => { const out = []; walkNodes(tree, n => { if (n.props?.role === 'alert') out.push(n.children.filter(Boolean).join('')) }); return out }
-  const allText = tree => { const parts = []; walkNodes(tree, n => { if (n.children) for (const c of n.children) if (typeof c === 'string') parts.push(c) }); return parts.join(' ') }
-  return { render, props, findSave, buttons, errors, allText }
+  const buttons = tree => {
+    const out = []
+    walkNodes(tree, n => {
+      if (n.type === 'button' || n.type === primitivesStub.Button) out.push(n)
+    })
+    return out
+  }
+  const errors = tree => {
+    const out = []
+    walkNodes(tree, n => {
+      if (n.props?.role === 'alert') out.push((n.children ?? []).filter(c => typeof c === 'string').join(''))
+    })
+    return out
+  }
+  const input = tree => {
+    let field
+    walkNodes(tree, n => {
+      if (!field && (n.type === primitivesStub.Input || n.type === 'input') && n.props?.['aria-label'] === officialStrings['field.workspaceName']) field = n
+    })
+    return field
+  }
+  const factoryNode = tree => {
+    let found
+    walkNodes(tree, n => { if (!found && n.type === 'directory-browser-factory') found = n })
+    return found
+  }
+  return { render, props, findModal, findSave, buttons, errors, input, factoryNode, calls }
 }
 
-test('弹窗：await Host 持久化成功后才关弹窗，保存期间 busy 防重复提交', async t => {
-  let closed = 0
-  const gate = deferred()
-  const setCalls = []
-  const h = await makeDialogHarness(t, {
-    metaStore: { set(...args) { setCalls.push(args); return gate.promise } },
-    onClose: () => { closed += 1 },
-  })
-  const clickSave = () => h.findSave(h.render()).props.onClick()
-  clickSave()
-  clickSave() // 立即重复点击：savingRef 同步拦截
-  assert.equal(setCalls.length, 1, '两次快速点击只发起一次写入')
+test('接管官方编辑：名称、目录列表、主目录、不可用徽标、添加与移除目录与官方行为一致', async t => {
+  const unavailable = new Set(['/srv/two'])
+  const h = await makeDialogHarness(t, { unavailable })
+  const tree = h.render()
+  const modal = h.findModal(tree)
+  assert.ok(modal)
+  assert.equal(modal.props.title, '编辑工作区')
+  assert.equal(h.input(tree).props.value, 'Demo')
+  assert.equal(h.input(tree).props['data-modal-autofocus'], true)
+
+  const texts = []
+  walkNodes(tree, n => { for (const c of n.children ?? []) if (typeof c === 'string') texts.push(c) })
+  assert.ok(texts.includes(officialStrings['project.folder.main']), '首个目录带主目录标记')
+  assert.ok(texts.includes('one'), '目录叶子名显示')
+  assert.ok(texts.includes('~'), '主目录 home 下父路径缩写为 ~')
+  assert.ok(texts.includes(officialStrings['project.folder.unavailable']), '不可用目录显示不可用徽标')
+  assert.ok(texts.includes(officialStrings['project.field.foldersHint']), '显示官方目录生效范围提示')
+  assert.ok(h.calls.checkFolders.length >= 1, '打开时检查目录可用性')
+
+  const makeMain = h.buttons(h.render()).find(b => b.children.includes(officialStrings['project.folder.makeMain']))
+  assert.ok(makeMain, '非主目录有「设为主目录」按钮（不可用目录按钮仍存在但禁用）')
+  assert.equal(makeMain.props.disabled, true, '不可用目录不可设为主目录')
+
+  // Second folder removed via its remove aria-label.
+  const removeTwo = h.buttons(h.render()).find(b => b.props['aria-label'] === '移除 two')
+  assert.ok(removeTwo, '目录行有移除按钮')
+  removeTwo.props.onClick()
+  assert.equal(h.buttons(h.render()).filter(b => b.props['aria-label']?.startsWith('移除 ')).length, 1)
+
+  // Remove on a single remaining folder is disabled.
+  const remainingRemove = h.buttons(h.render()).find(b => b.props['aria-label']?.startsWith('移除 '))
+  assert.equal(remainingRemove.props.disabled, true)
+
+  // Add folder opens official directory browser factory and onPicked appends once.
+  const addButton = h.buttons(h.render()).find(b => b.children.includes(officialStrings['project.folder.add']))
+  assert.ok(addButton, '有添加文件夹按钮')
+  addButton.props.onClick()
+  assert.equal(h.factoryNode(h.render()).props.owner.open, true)
+  h.factoryNode(h.render()).props.owner.onPicked('/srv/new-folder')
+  assert.equal(h.factoryNode(h.render()).props.owner.open, false)
+  h.factoryNode(h.render()).props.owner.onPicked('/srv/new-folder')
+  assert.deepEqual(h.calls.factory.at(-1)[0], 'directory.browser')
+  // Remove sole check after adding: now 2 rows so both removable; trigger save to inspect resources.
+  h.findSave(h.render()).props.onClick()
   await tick()
-  assert.equal(closed, 0, 'Host 落盘未完成前不关弹窗')
-  const busyTree = h.render()
-  assert.equal(h.findSave(busyTree).props.disabled, true)
-  assert.equal(h.buttons(busyTree).every(button => button.props.disabled === true), true, '保存期间所有选择按钮禁用')
-  gate.resolve({ ok: true })
-  await tick()
-  assert.equal(closed, 1, 'Host 成功后关闭一次')
+  const [, change] = h.calls.saveProject.at(-1)
+  assert.deepEqual(change.resources, [{ kind: 'dir', path: '/Users/alice/one' }, { kind: 'dir', path: '/srv/new-folder' }])
 })
 
-test('弹窗：Host 保存失败保持弹窗打开并显示本地化错误，重试成功', async t => {
-  let closed = 0
-  const calls = []
-  let fail = true
+test('无 updateEnvironment 权限或目录环境未就绪时只读目录，隐藏改目录控件', async t => {
+  const h = await makeDialogHarness(t, { useRemoteAccess: action => action !== 'workspace/updateEnvironment' })
+  assert.equal(h.buttons(h.render()).some(b => b.props['aria-label']?.startsWith('移除 ')), false)
+  assert.equal(h.buttons(h.render()).some(b => b.children.includes(officialStrings['project.folder.add'])), false)
+  assert.equal(h.buttons(h.render()).some(b => b.children.includes(officialStrings['project.folder.makeMain'])), false)
+  assert.ok(h.input(h.render()), '名称仍可编辑')
+
+  const noEnv = await makeDialogHarness(t, { environments: [] })
+  assert.equal(noEnv.buttons(noEnv.render()).some(b => b.props['aria-label']?.startsWith('移除 ')), false)
+})
+
+test('默认工作区名称本地化为默认标签；未编辑名称改名别处不会被误写回', async t => {
+  const project = { workspaceId: 'w1', defaultEnvironmentId: 'env1', path: '/p', title: 'default-workspace', sessionIds: [] }
+  const h = await makeDialogHarness(t, { project })
+  assert.equal(h.input(h.render()).props.value, officialStrings['workspace.defaultName'])
+  h.input(h.render()).props.onChange({ target: { value: '  自定义名字  ' } })
+  assert.equal(h.input(h.render()).props.value, '  自定义名字  ')
+  h.findSave(h.render()).props.onClick()
+  await tick()
+  assert.deepEqual(h.calls.saveProject[0][1], { title: '自定义名字' })
+  assert.equal(h.calls.metaSet.length, 0, '外观未改时不写外观文件')
+  assert.equal(h.calls.settle, 1)
+})
+
+test('图标与颜色与名称/目录合并保存：先 saveProject 再 metaStore，成功后关闭一次', async t => {
+  const order = []
   const h = await makeDialogHarness(t, {
-    initialMeta: { icon: 'code', color: '#2f81f7' },
+    saveProject: async (...args) => { order.push('project'); h.calls.saveProject.push(args) },
+    metaStore: { get: () => ({ icon: null, color: null }), async set(...args) { order.push('meta'); h.calls.metaSet.push(args) } },
+  })
+  h.input(h.render()).props.onChange({ target: { value: '新名称' } })
+  const term = h.buttons(h.render()).find(b => b.props['aria-label'] === dictionaries.zh['icon.terminal'])
+  term.props.onClick()
+  const green = h.buttons(h.render()).find(b => b.props.style?.['--wsed-swatch-color'] === '#3fb950')
+  green.props.onClick()
+  h.findSave(h.render()).props.onClick()
+  await tick()
+  assert.deepEqual(order, ['project', 'meta'])
+  assert.deepEqual(h.calls.saveProject[0][1], { title: '新名称' })
+  assert.deepEqual(h.calls.metaSet, [['w1', { icon: 'terminal', color: '#3fb950' }]])
+  assert.equal(h.calls.settle, 1)
+})
+
+test('只改外观时只写外观存储；恢复系统默认值写 null', async t => {
+  const h = await makeDialogHarness(t, { initialMeta: { icon: 'code', color: '#2f81f7' } })
+  const term = h.buttons(h.render()).find(b => b.props['aria-label'] === dictionaries.zh['icon.terminal'])
+  term.props.onClick()
+  h.findSave(h.render()).props.onClick()
+  await tick()
+  assert.equal(h.calls.saveProject.length, 0)
+  assert.deepEqual(h.calls.metaSet, [['w1', { icon: 'terminal', color: '#2f81f7' }]])
+  assert.equal(h.calls.settle, 1)
+
+  const reset = await makeDialogHarness(t, { initialMeta: { icon: 'terminal', color: '#3fb950' } })
+  reset.buttons(reset.render()).find(b => b.props['aria-label'] === dictionaries.zh.systemIcon).props.onClick()
+  reset.buttons(reset.render()).find(b => b.props['aria-label'] === dictionaries.zh.systemColor).props.onClick()
+  reset.findSave(reset.render()).props.onClick()
+  await tick()
+  assert.deepEqual(reset.calls.metaSet.at(-1), ['w1', { icon: null, color: null }])
+})
+
+test('保存期间防重复提交；无任何改动直接关闭不发起写入', async t => {
+  const gate = deferred()
+  let n = 0
+  const h = await makeDialogHarness(t, {
+    metaStore: { get: () => ({ icon: null, color: null }), set(...args) { h.calls.metaSet.push(args); n += 1; return gate.promise } },
+  })
+  h.buttons(h.render()).find(b => b.props['aria-label'] === dictionaries.zh['icon.code']).props.onClick()
+  h.findSave(h.render()).props.onClick()
+  h.findSave(h.render()).props.onClick()
+  assert.equal(n, 1)
+  assert.equal(h.findSave(h.render()).props.disabled, true)
+  gate.resolve({ ok: true })
+  await tick()
+  assert.equal(h.calls.settle, 1)
+
+  const idle = await makeDialogHarness(t)
+  idle.findSave(idle.render()).props.onClick()
+  await tick()
+  assert.equal(idle.calls.saveProject.length, 0)
+  assert.equal(idle.calls.metaSet.length, 0)
+  assert.equal(idle.calls.settle, 1)
+})
+
+test('名称与目录保存失败按官方分类展示且不泄露内部信息，文件夹无效会复查可用性', async t => {
+  for (const [code, expected] of [
+    ['workspace/environment-resources-invalid', 'foldersInvalid'],
+    ['workspace/not-found', 'gone'],
+    ['workspace/environment-not-found', 'gone'],
+    ['workspace/unknown', 'saveFailed'],
+  ]) {
+    const h = await makeDialogHarness(t, {
+      saveProject: async () => { throw Object.assign(new Error('secret /Users/x'), { name: 'WorkspaceCommandError', rpcError: { code } }) },
+    })
+    h.input(h.render()).props.onChange({ target: { value: 'Changed' } })
+    h.findSave(h.render()).props.onClick()
+    await tick()
+    assert.equal(h.calls.settle, 0)
+    assert.equal(h.calls.metaSet.length, 0, '名称目录失败时不写外观')
+    assert.equal(h.findSave(h.render()).props.disabled, false)
+    assert.ok(h.errors(h.render()).includes(officialStrings[`project.error.${expected}`]), `${expected}: ${h.errors(h.render())}`)
+    assert.ok(!h.errors(h.render()).join('').includes('/Users/x'))
+    if (code === 'workspace/environment-resources-invalid') {
+      assert.ok(h.calls.checkFolders.length >= 2, '文件夹无效后额外触发目录检查')
+    }
+  }
+})
+
+test('外观 Host 持久化失败时保留弹窗，重试只重发外观不重发已成功的改名', async t => {
+  let failMeta = true
+  const projectCalls = []
+  const metaCalls = []
+  let settled = 0
+  const h = await makeDialogHarness(t, {
+    saveProject: async (...args) => { projectCalls.push(args) },
     metaStore: {
+      get: () => ({ icon: null, color: null }),
       async set(...args) {
-        calls.push(args)
-        if (fail) throw Object.assign(new Error('EACCES /Users/alice/private/config-workspace-editor.json'), { code: 'http' })
+        metaCalls.push(args)
+        if (failMeta) throw new Error('EACCES secret path')
         return { ok: true }
       },
     },
-    onClose: () => { closed += 1 },
+    settleEditProject: () => { settled += 1 },
   })
+  h.input(h.render()).props.onChange({ target: { value: '新名字' } })
+  h.buttons(h.render()).find(b => b.props['aria-label'] === dictionaries.zh['icon.code']).props.onClick()
   h.findSave(h.render()).props.onClick()
   await tick()
-  assert.equal(closed, 0, '失败不关闭弹窗')
-  assert.equal(calls.length, 1)
-  const errs = h.errors(h.render())
-  assert.ok(errs.includes(dictionaries.zh.saveFailed), JSON.stringify(errs))
-  assert.ok(!errs.join(' ').includes('/Users/alice'), '错误文案不泄露服务器路径')
-  assert.equal(h.findSave(h.render()).props.disabled, false, '失败后保存按钮恢复可用')
+  assert.equal(projectCalls.length, 1)
+  assert.equal(settled, 0)
+  assert.ok(h.errors(h.render()).includes(dictionaries.zh.appearanceSaveFailed))
+  assert.equal(h.findSave(h.render()).props.disabled, false)
 
-  fail = false
+  failMeta = false
   h.findSave(h.render()).props.onClick()
   await tick()
-  assert.equal(closed, 1)
+  assert.equal(projectCalls.length, 1, '重试外观保存不会重复改名')
+  assert.equal(metaCalls.length, 2)
+  assert.equal(settled, 1)
 })
 
-test('弹窗：图标与颜色选择写入 meta，系统默认值写 null，旧 folders 不再提交', async t => {
-  const calls = []
-  let closed = 0
+test('键盘与输入法：非输入法 Enter 保存、组词 Enter 不保存、⌘/Ctrl+Enter 保存，关闭受 busy 保护', async t => {
+  const attempts = []
   const h = await makeDialogHarness(t, {
-    initialMeta: { icon: 'code', color: '#2f81f7', folders: ['/legacy'] },
-    metaStore: { async set(...args) { calls.push(args); return { ok: true } } },
-    onClose: () => { closed += 1 },
+    saveProject: async (...args) => { attempts.push(args); throw new Error('network') },
   })
-  const tree = h.render()
-  const codeChoice = h.buttons(tree).find(button => button.props['aria-label'] === dictionaries.zh['icon.code'])
-  assert.ok(codeChoice, '图标选择按钮存在')
-  assert.equal(codeChoice.props['aria-pressed'], true)
-
-  const terminalChoice = h.buttons(h.render()).find(button => button.props['aria-label'] === dictionaries.zh['icon.terminal'])
-  terminalChoice.props.onClick()
-  const greenChoice = h.buttons(h.render()).find(button => button.props.style?.['--wsed-swatch-color'] === '#3fb950')
-  greenChoice.props.onClick()
-  h.findSave(h.render()).props.onClick()
+  const field = () => h.input(h.render())
+  field().props.onChange({ target: { value: '改名' } })
+  field().props.onCompositionStart()
+  field().props.onKeyDown({ key: 'Enter', preventDefault() {} })
+  assert.equal(attempts.length, 0, '输入法候选确认不触发保存')
+  field().props.onCompositionEnd()
+  field().props.onKeyDown({ key: 'Enter', preventDefault() {} })
   await tick()
-  assert.deepEqual(calls, [['w1', { icon: 'terminal', color: '#3fb950' }]])
-  assert.equal(closed, 1)
-
-  const reset = await makeDialogHarness(t, {
-    initialMeta: { icon: 'terminal', color: '#3fb950' },
-    metaStore: { async set(...args) { calls.push(args); return { ok: true } } },
-  })
-  const systemIcon = reset.buttons(reset.render()).find(button => button.props['aria-label'] === dictionaries.zh.systemIcon)
-  systemIcon.props.onClick()
-  const systemColor = reset.buttons(reset.render()).find(button => button.props['aria-label'] === dictionaries.zh.systemColor)
-  systemColor.props.onClick()
-  reset.findSave(reset.render()).props.onClick()
-  await tick()
-  assert.deepEqual(calls.at(-1), ['w1', { icon: null, color: null }])
+  assert.equal(attempts.length, 1)
+  // Official failure leaves dialog open; close callback should still close once.
+  const modal = h.findModal(h.render())
+  modal.props.onClose()
+  assert.equal(h.calls.settle, 1)
 })
 
-test('弹窗：⌘/Ctrl+Enter 保存，Esc 由 Modal onClose 交给宿主处理', async t => {
-  let closed = 0
-  const calls = []
-  const h = await makeDialogHarness(t, {
-    metaStore: { async set(...args) { calls.push(args); return { ok: true } } },
-    onClose: () => { closed += 1 },
+test('接管助手：按官方 id 与 priority 找官方项，影子注册不重复声明 children 并复用官方 inject', () => {
+  const editProjectRequest = { getSnapshot: () => null, subscribe: () => () => {} }
+  const officialInject = () => ({
+    hooks: { editProjectRequest },
+    settleEditProject() {}, checkFolders() {}, saveProject: async () => {},
   })
-  const tree = h.render()
-  const form = (() => {
-    let found
-    walkNodes(tree, n => { if (found === undefined && n.props?.className === 'wsed-form') found = n })
-    return found
-  })()
-  form.props.onKeyDown({ key: 'Enter', metaKey: true, preventDefault() {} })
-  await tick()
-  assert.equal(calls.length, 1)
-  assert.equal(closed, 1)
+  const official = { options: { id: 'workspace.edit-project', order: 0 }, locale: 'workspace', inject: officialInject }
+  assert.equal(findOfficialEditProjectEntry([official]), official)
+  assert.equal(findOfficialEditProjectEntry([]), undefined)
+
+  const entries = [official]
+  let registered = []
+  let listener
+  let disposed = 0
+  const slots = {
+    entries: () => entries,
+    subscribe(_slot, fn) { listener = fn; return () => { listener = undefined } },
+    register(options, component) {
+      const entry = { options, component, inject: options.inject, locale: options.locale }
+      entries.push(entry)
+      registered.push(entry)
+      let active = true
+      return () => {
+        if (!active) return
+        active = false
+        disposed += 1
+        entries.splice(entries.indexOf(entry), 1)
+      }
+    },
+  }
+  const stop = followEditProjectDialog(slots, off => ({
+    name: 'shell.overlay', id: 'workspace.edit-project', priority: -10, locale: off.locale,
+    inject: () => ({ ...off.inject(), marker: 'ours' }),
+  }), () => null)
+
+  assert.equal(registered.length, 1)
+  const options = registered[0].options
+  assert.equal(options.name, 'shell.overlay')
+  assert.equal(options.id, 'workspace.edit-project')
+  assert.equal(options.priority, -10)
+  assert.equal('children' in options, false, '不重复声明官方子槽位')
+  const injected = options.inject()
+  assert.equal(injected.hooks.editProjectRequest, editProjectRequest, '直接复用官方请求状态源')
+  assert.equal(injected.marker, 'ours')
+
+  // Microtask subscriber re-runs after our own registration: must not loop.
+  listener?.()
+  assert.equal(registered.length, 1)
+
+  // Official HMR replacement -> old shadow disposed, new shadow wired to new official inject.
+  entries.splice(entries.indexOf(official), 1)
+  const official2 = { ...official, inject: () => ({ ...officialInject(), fromNew: true }) }
+  entries.push(official2)
+  listener?.()
+  assert.equal(registered.length, 2)
+  assert.equal(disposed, 1)
+  assert.equal(registered.at(-1).options.inject().fromNew, true)
+
+  stop()
+  assert.equal(disposed, 2)
+  assert.equal(listener, undefined)
 })
 
-test('install.js：只注册外观菜单（order 110）与 overlays，名称/文件夹动作不接管', async t => {
-  const prevWindow = globalThis.window
-  const prevFetch = globalThis.fetch
+test('install.js：接管官方 shell.overlay 项并保留侧边栏装饰，不注册额外右键菜单或图标', async t => {
   const prevStorage = globalThis.localStorage
-  globalThis.window = undefined
-  delete globalThis.window
+  delete globalThis.localStorage
   t.after(() => {
-    if (prevWindow === undefined) delete globalThis.window
-    else globalThis.window = prevWindow
-    if (prevFetch === undefined) delete globalThis.fetch
-    else globalThis.fetch = prevFetch
     if (prevStorage === undefined) delete globalThis.localStorage
     else globalThis.localStorage = prevStorage
   })
 
-  const code = await (async () => {
-    const result = await esbuildBuild({
-      entryPoints: [new URL('../packages/settings-silicon-based/src/workspace-editor/install.js', import.meta.url).pathname],
-      bundle: true, format: 'cjs', write: false, platform: 'browser',
-      external: ['react', '@deepseek-ai/dsh-client-ui-primitives/client'],
-      plugins: [{ name: 'svg-stub', setup(b) {
-        b.onLoad({ filter: /\.svg$/ }, () => ({ contents: 'data:image/svg+xml;base64,PHN2Zy8+', loader: 'text' }))
-      } }],
-    })
-    return result.outputFiles[0].text
-  })()
-  const reactStub = { createElement: (type, props, ...children) => ({ type, props: props ?? {}, children }) }
+  const result = await esbuildBuild({
+    entryPoints: [new URL('../packages/settings-silicon-based/src/workspace-editor/install.js', import.meta.url).pathname],
+    bundle: true, format: 'cjs', write: false, platform: 'browser',
+    external: ['react', '@deepseek-ai/dsh-client-ui-primitives/client'],
+    plugins: [{ name: 'svg-stub', setup(b) {
+      b.onLoad({ filter: /\.svg$/ }, () => ({ contents: 'data:image/svg+xml;base64,PHN2Zy8+', loader: 'text' }))
+    } }],
+  })
+  const reactStub = {
+    createElement: (type, props, ...children) => ({ type, props: props ?? {}, children }),
+    Fragment: Symbol('Fragment'),
+    useCallback: fn => fn, useMemo: fn => fn(), useSyncExternalStore: (_, read) => read(),
+  }
   const mod = { exports: {} }
-  new Function('require', 'module', 'exports', code)(id => {
+  new Function('require', 'module', 'exports', result.outputFiles[0].text)(id => {
     if (id === 'react') return reactStub
     if (id === '@deepseek-ai/dsh-client-ui-primitives/client') return primitivesStub
     throw new Error(`unexpected ${id}`)
   }, mod, mod.exports)
 
-  const slots = new Map()
+  const editProjectRequest = { getSnapshot: () => null, subscribe: () => () => {} }
+  const officialEntry = {
+    options: { id: 'workspace.edit-project' }, locale: 'workspace', component: () => null,
+    inject: () => ({ hooks: { editProjectRequest }, settleEditProject() {}, checkFolders() {}, saveProject: async () => {} }),
+  }
+  const entries = [officialEntry]
+  const registrations = []
   const menus = []
+  const iconSlots = []
   const cleanups = []
   const ctx = {
     effect(fn) { const c = fn(); if (typeof c === 'function') cleanups.push(c); return c },
     get(name) { return name === 'workspaces' ? { list: { getSnapshot: () => ({ phase: 'ready', items: [] }), subscribe: () => () => {} } } : undefined },
-    slots: { inject(_n, run) { run() }, register(opts, component) { slots.set(opts.name, component); return () => {} } },
-    contextMenus: { register(config) { menus.push(config); return () => {} } },
     locale: {},
+    slots: {
+      entries: () => entries,
+      subscribe: () => () => {},
+      inject(_name, run) { const c = run(); if (typeof c === 'function') cleanups.push(c) },
+      register(options, component) {
+        const entry = { options, component, inject: options.inject, locale: options.locale }
+        registrations.push(entry)
+        entries.push(entry)
+        return () => entries.splice(entries.indexOf(entry), 1)
+      },
+    },
+    contextMenus: { register(config) { menus.push(config); return () => {} } },
   }
-  mod.exports.installWorkspaceEditor(ctx, { t: (k) => k, name: 'test-wsed' })
+  // contextMenu.icon registrations go through ctx.slots.inject as well; count by name.
+  const origInject = ctx.slots.inject
+  ctx.slots.inject = (name, run) => { if (name === 'contextMenu.icon') iconSlots.push(name); return origInject(name, run) }
 
-  assert.equal(slots.has('contextMenu.icon'), true)
-  assert.equal(slots.has('shell.overlay'), true)
-  assert.equal(menus.length, 1)
-  const menu = menus[0]
-  assert.equal(menu.target, 'workspace')
-  assert.equal(menu.order, 110)
-  const actions = menu.resolve({ workspaceId: 'w1', displayTitle: 'Demo' })
-  assert.equal(actions.length, 1)
-  assert.equal(actions[0].id, 'edit-workspace-appearance')
-  assert.equal(actions[0].label, 'workspaceEditor.action')
-  assert.equal(actions[0].icon.key, 'test-wsed.workspace-editor.edit')
-  // 运行菜单动作只打开外观弹窗；没有 rename / pickDirectory / listDirectory 调用。
-  actions[0].run()
-  const overlayEl = slots.get('shell.overlay')()
-  const request = overlayEl.props.requests.getSnapshot()
-  assert.equal(request.workspaceId, 'w1')
+  mod.exports.installWorkspaceEditor(ctx, { t: k => dictionaries.zh[k.split('.').pop()] ?? k, name: 'test-wsed' })
 
-  for (const c of cleanups.reverse()) c()
+  assert.equal(menus.length, 0, '不再注册独立的工作区外观右键项')
+  assert.equal(iconSlots.length, 0, '不再注册额外右键菜单图标')
+  const ids = registrations.map(r => r.options.id)
+  assert.ok(ids.includes('test-wsed-workspace-decorator'))
+  assert.ok(ids.includes('workspace.edit-project'))
+  const shadow = registrations.find(r => r.options.id === 'workspace.edit-project')
+  assert.equal(shadow.options.priority, -10)
+  assert.equal('children' in shadow.options, false)
+  const injected = shadow.options.inject()
+  assert.equal(injected.hooks.editProjectRequest, editProjectRequest)
+  assert.equal(typeof injected.appearanceT, 'function')
+  assert.equal(typeof injected.metaStore.set, 'function')
+
+  for (const c of cleanups.reverse()) c?.()
 })

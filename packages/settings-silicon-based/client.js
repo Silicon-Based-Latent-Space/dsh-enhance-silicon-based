@@ -1498,7 +1498,7 @@ var client = (() => {
   function sameSnapshot(left, right) {
     return left !== null && sameModel2(left.current, right.current) && left.groups === right.groups && left.failures === right.failures && left.status === right.status && left.error === right.error;
   }
-  function createModelDirectory(catalog, { readValue, onChange, errorText }) {
+  function createModelDirectory(catalog, { readValue, onChange, errorText: errorText2 }) {
     const listeners5 = /* @__PURE__ */ new Set();
     let cached = null;
     let groupsSource;
@@ -1530,7 +1530,7 @@ var client = (() => {
         failures: state.value?.failures ?? NO_FAILURES,
         status: state.status === "idle" ? "loading" : state.status,
         pending: null,
-        error: state.status === "error" ? errorText() : null
+        error: state.status === "error" ? errorText2() : null
       };
       if (!sameSnapshot(cached, next)) cached = next;
       return cached;
@@ -2159,19 +2159,14 @@ var client = (() => {
   // src/workspace-editor/locale.js
   var dictionaries2 = {
     zh: {
-      action: "编辑工作区外观",
-      title: "工作区外观",
-      close: "关闭",
-      lede: "选择工作区图标和颜色。名称与文件夹由 DSH 的「编辑工作区…」管理。",
+      title: "编辑工作区",
       icon: "工作区图标",
       color: "工作区颜色",
       systemIcon: "系统默认图标",
       systemColor: "跟随系统",
       colorLabel: "颜色 {color}",
-      cancel: "取消",
-      save: "保存",
       saving: "保存中…",
-      saveFailed: "未能保存到 Host，更改尚未同步，请重试。",
+      appearanceSaveFailed: "图标和颜色未能保存到 Host，请重试保存。",
       "icon.folder": "文件夹",
       "icon.code": "代码",
       "icon.terminal": "终端",
@@ -2189,19 +2184,14 @@ var client = (() => {
       "icon.personalization": "个性化"
     },
     en: {
-      action: "Edit workspace appearance",
-      title: "Workspace appearance",
-      close: "Close",
-      lede: "Choose the workspace icon and color. DSH's Edit workspace… dialog manages the name and folders.",
+      title: "Edit workspace",
       icon: "Workspace icon",
       color: "Workspace color",
       systemIcon: "System folder",
       systemColor: "Follow system",
       colorLabel: "Color {color}",
-      cancel: "Cancel",
-      save: "Save",
       saving: "Saving…",
-      saveFailed: "Could not save to the Host. Changes are not synced yet; try again.",
+      appearanceSaveFailed: "Could not save the icon and color to the Host. Try saving again.",
       "icon.folder": "Folder",
       "icon.code": "Code",
       "icon.terminal": "Terminal",
@@ -2222,7 +2212,6 @@ var client = (() => {
 
   // src/workspace-editor/install.js
   var import_react18 = __toESM(__require("react"), 1);
-  var import_client6 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
 
   // ../../shared/host-config.js
   var API = "/api/settings-silicon-based/config";
@@ -2581,44 +2570,6 @@ var client = (() => {
     return { key: key3, getAll, get, set, remove, replace, toDocument, subscribe, dispose, getSnapshot: getAll };
   }
 
-  // src/workspace-editor/request-store.js
-  function createRequestStore() {
-    let current = null;
-    let seq = 0;
-    const listeners5 = /* @__PURE__ */ new Set();
-    function emit2() {
-      for (const listener of listeners5) {
-        try {
-          listener();
-        } catch {
-        }
-      }
-    }
-    return {
-      open(target) {
-        current = { seq: ++seq, workspaceId: target.workspaceId };
-        emit2();
-      },
-      close() {
-        if (current === null) return;
-        current = null;
-        emit2();
-      },
-      getSnapshot() {
-        return current;
-      },
-      subscribe(listener) {
-        listeners5.add(listener);
-        return () => {
-          listeners5.delete(listener);
-        };
-      }
-    };
-  }
-
-  // src/workspace-editor/overlay.js
-  var import_react17 = __toESM(__require("react"), 1);
-
   // src/workspace-editor/dialog.js
   var import_react15 = __toESM(__require("react"), 1);
   var import_client4 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
@@ -2648,7 +2599,7 @@ var client = (() => {
   // src/workspace-editor/styles.js
   var styles = `
 .wsed-dialog.wsed-dialog {
-  width: min(560px, 100%);
+  width: min(480px, 100%);
   max-height: 100%;
 }
 
@@ -2658,18 +2609,152 @@ var client = (() => {
 }
 
 .wsed-form {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
   min-width: 0;
-  padding-bottom: 4px;
+  padding-bottom: 2px;
 }
 
-.wsed-lede {
+.wsed-name-input.wsed-name-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 7px 14px;
+  border-radius: var(--dsw-radius-lg);
+}
+
+.wsed-field-label {
+  margin: 16px 0 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.wsed-hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.wsed-error {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.wsed-folder-list {
+  overflow: hidden;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-lg);
+}
+
+.wsed-folders {
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wsed-folder-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 6px 0 14px;
   font-size: 13px;
   line-height: 20px;
-  color: var(--dsw-alias-label-secondary);
+  color: var(--dsw-alias-label-primary);
+}
+
+.wsed-folder-row + .wsed-folder-row,
+.wsed-folders:not(:empty) + .wsed-add-row {
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.wsed-folder-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--dsw-alias-menu-icon);
+}
+
+.wsed-folder {
+  display: flex;
+  flex: 1 1 0;
+  align-items: baseline;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.wsed-folder-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wsed-folder-parent {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--dsw-alias-label-tertiary);
+  text-overflow: ellipsis;
+}
+
+.wsed-folder-parent::before {
+  padding: 0 4px;
+  content: '·' / '';
+}
+
+.wsed-unavailable {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  height: 16px;
+  margin-inline-start: 8px;
+  padding: 0 5px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 16%, transparent);
+  color: var(--dsw-alias-state-warn-label);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.wsed-folder-row[data-unavailable] .wsed-folder-icon {
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.wsed-main-tag {
+  flex: none;
+  padding: 0 10px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.wsed-remove-folder.wsed-remove-folder {
+  flex: none;
+  padding: 0 7px;
+}
+
+.wsed-add-folder.wsed-add-folder {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  justify-content: flex-start;
+  border-radius: 0;
+}
+
+.wsed-add-folder:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+
+.wsed-appearance {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
 }
 
 .wsed-section {
@@ -2677,6 +2762,10 @@ var client = (() => {
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+}
+
+.wsed-section + .wsed-section {
+  margin-top: 16px;
 }
 
 .wsed-section-title {
@@ -2753,13 +2842,6 @@ var client = (() => {
   );
 }
 
-.wsed-error {
-  margin: 0;
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--dsw-alias-state-error-primary);
-}
-
 @media (hover: hover) {
   .wsed-icon-choice:hover {
     background: var(--dsw-alias-interactive-bg-hover);
@@ -2783,148 +2865,389 @@ var client = (() => {
   cursor: default;
 }
 
+@media (pointer: coarse) {
+  .wsed-name-input input {
+    font-size: 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wsed-icon-choice,
   .wsed-color-choice {
     transition: none;
   }
 }
-
-@media (max-width: 520px) {
-  .wsed-form {
-    gap: 20px;
-  }
-}
 `;
 
   // src/workspace-editor/dialog.js
   var h12 = import_react15.default.createElement;
-  function WorkspaceEditorDialog({ request, t, initialMeta, metaStore, onClose }) {
-    const workspaceId = request.workspaceId;
-    const baseMeta = initialMeta ?? EMPTY_META;
-    const [icon2, setIcon] = import_react15.default.useState(() => baseMeta.icon ?? DEFAULT_ICON_ID);
-    const [color, setColor] = import_react15.default.useState(() => baseMeta.color ?? null);
+  var ROOT = /^(?:[/\\]|[A-Za-z]:[/\\])$/;
+  var DEFAULT_WORKSPACE_DIRECTORY = "default-workspace";
+  function isWindowsStylePath(value) {
+    return /^[A-Za-z]:[/\\]/.test(value) || value.startsWith("\\\\");
+  }
+  function abbreviateHomePath(path, home) {
+    if (home === void 0 || home === "") return path;
+    if (isWindowsStylePath(path) || isWindowsStylePath(home)) return path;
+    const root = home.replace(/\/+$/, "");
+    if (root === "" || root === "/") return path;
+    if (path.replace(/\/+$/, "") === root) return "~";
+    if (path.startsWith(`${root}/`)) return `~${path.slice(root.length)}`;
+    return path;
+  }
+  function pathPartsOf(path) {
+    const trimmed = path.replace(/[/\\]+$/, "");
+    if (trimmed === "") return { directory: "", name: path };
+    const cut = Math.max(trimmed.lastIndexOf("/"), trimmed.lastIndexOf("\\")) + 1;
+    return { directory: trimmed.slice(0, cut), name: trimmed.slice(cut) };
+  }
+  function workspaceDisplayTitle(title, localizedDefault) {
+    return title === DEFAULT_WORKSPACE_DIRECTORY ? localizedDefault : title;
+  }
+  function failureOf(reason) {
+    const code = reason?.name === "WorkspaceCommandError" ? reason?.rpcError?.code : void 0;
+    if (code === "workspace/environment-resources-invalid") return { kind: "foldersInvalid" };
+    if (code === "workspace/not-found" || code === "workspace/environment-not-found") return { kind: "gone" };
+    return { kind: "saveFailed" };
+  }
+  function errorText(error, anyUnavailable, t, appearanceT) {
+    if (error.kind === "pick") return error.message;
+    if (error.kind === "appearanceSave") return appearanceT("appearanceSaveFailed");
+    if (error.kind === "foldersInvalid" && anyUnavailable) return t("project.error.foldersUnavailable");
+    return t(`project.error.${error.kind}`);
+  }
+  function folderParts(path, home) {
+    const { directory, name: name2 } = pathPartsOf(abbreviateHomePath(path, home));
+    return { name: name2, parent: ROOT.test(directory) ? directory : directory.replace(/[/\\]+$/, "") };
+  }
+  function resourceListKey(resources) {
+    return resources.map((resource) => `${resource.kind}\0${resource.path}`).join("\0");
+  }
+  function sameResources(left, right) {
+    return resourceListKey(left) === resourceListKey(right);
+  }
+  function folderRow({ path, home, main, sole, editable, unavailable, busy, onMakeMain, onRemove, t }) {
+    const { name: name2, parent } = folderParts(path, home);
+    return h12(
+      "li",
+      { className: "wsed-folder-row", key: path, "data-project-folder": "", "data-unavailable": unavailable ? "" : void 0 },
+      h12(
+        "span",
+        { className: "wsed-folder-icon", "aria-hidden": "true" },
+        unavailable ? h12(import_client4.IconWarningTriangleOutlineRegular, { size: 16 }) : h12(import_client4.IconFolderCloseRegular, { size: 16 })
+      ),
+      h12(
+        "span",
+        { className: "wsed-folder", title: path },
+        h12("span", { className: "wsed-folder-name" }, name2),
+        unavailable ? h12("span", { className: "wsed-unavailable", title: t("project.folder.unavailableReason") }, t("project.folder.unavailable")) : parent !== "" ? h12("span", { className: "wsed-folder-parent" }, parent) : null
+      ),
+      main && !sole && h12("span", { className: "wsed-main-tag" }, t("project.folder.main")),
+      !main && editable && h12(import_client4.Button, { size: "sm", disabled: busy || unavailable, onClick: onMakeMain }, t("project.folder.makeMain")),
+      editable && h12(
+        import_client4.Tooltip,
+        { label: t("project.folder.remove", { name: name2 }), side: "bottom", delayMs: 500, portal: true },
+        h12(import_client4.Button, {
+          size: "sm",
+          className: "wsed-remove-folder",
+          "aria-label": t("project.folder.remove", { name: name2 }),
+          disabled: busy || sole,
+          onClick: onRemove
+        }, h12(import_client4.IconCloseOutlineRegular, { size: 14 }))
+      )
+    );
+  }
+  function WorkspaceEditorDialog(props) {
+    const workspaceId = props.useEditProjectRequest((value) => value);
+    const project = props.useWorkspaces((snapshot5) => snapshot5.items.find((item) => item.workspaceId === workspaceId));
+    if (project === void 0) return null;
+    return h12(ProjectForm, { key: project.workspaceId, ...props, project });
+  }
+  function ProjectForm({
+    project,
+    useEnvironments,
+    useHostInfo,
+    useDirectoryFlow,
+    useUnavailableDirectories,
+    useRemoteAccess,
+    renderFactorySlot,
+    saveProject,
+    settleEditProject,
+    checkFolders,
+    t,
+    metaStore,
+    appearanceT
+  }) {
+    const savedResources = useEnvironments((list) => list.find((row) => row.environmentId === project.defaultEnvironmentId)?.resources);
+    const home = useHostInfo((info) => info.home);
+    const flowAvailable = useDirectoryFlow((occupied) => occupied);
+    const mayChangeFolders = useRemoteAccess("workspace/updateEnvironment");
+    const foldersEditable = mayChangeFolders && savedResources !== void 0;
+    const listedFolders = savedResources ?? [{ kind: "dir", path: project.path }];
+    const listedKey = resourceListKey(listedFolders);
+    const shownTitle = workspaceDisplayTitle(project.title, t("workspace.defaultName"));
+    const [editedName, setEditedName] = import_react15.default.useState(null);
+    const draft = editedName ?? shownTitle;
+    const [editedFolders, setEditedFolders] = import_react15.default.useState(null);
+    const folders = editedFolders ?? listedFolders;
+    const [flowOpen, setFlowOpen] = import_react15.default.useState(false);
+    const unavailable = useUnavailableDirectories((paths) => paths);
+    const mayCheckFolders = useRemoteAccess("workspace/checkResources");
     const [saving, setSaving] = import_react15.default.useState(false);
     const [error, setError] = import_react15.default.useState(null);
+    const composing = import_react15.default.useRef(false);
     const savingRef = import_react15.default.useRef(false);
-    const inputId = import_react15.default.useId();
+    const appliedTitleRef = import_react15.default.useRef(null);
+    const appliedResourcesRef = import_react15.default.useRef(null);
+    const foldersLabelId = import_react15.default.useId();
+    const initialMetaRef = import_react15.default.useRef(null);
+    if (initialMetaRef.current === null) {
+      initialMetaRef.current = metaStore.get?.(project.workspaceId) ?? EMPTY_META;
+    }
+    const baseMeta = initialMetaRef.current;
+    const [icon2, setIcon] = import_react15.default.useState(() => baseMeta.icon ?? DEFAULT_ICON_ID);
+    const [color, setColor] = import_react15.default.useState(() => baseMeta.color ?? null);
+    const appliedMetaRef = import_react15.default.useRef({ icon: baseMeta.icon ?? null, color: baseMeta.color ?? null });
+    import_react15.default.useEffect(() => {
+      if (!mayCheckFolders || typeof window === "undefined" || typeof window.addEventListener !== "function") return void 0;
+      const check = () => {
+        checkFolders(listedFolders);
+      };
+      check();
+      window.addEventListener("focus", check);
+      return () => window.removeEventListener("focus", check);
+    }, [listedKey, mayCheckFolders, checkFolders]);
+    import_react15.default.useEffect(() => {
+      if (flowOpen && !flowAvailable) setFlowOpen(false);
+    }, [flowOpen, flowAvailable]);
+    const close = () => {
+      if (!saving && !savingRef.current) settleEditProject();
+    };
     async function save() {
-      if (savingRef.current) return false;
+      if (savingRef.current || saving || draft.trim() === "") return false;
+      const trimmed = draft.trim();
+      const iconToSave = icon2 === DEFAULT_ICON_ID ? null : icon2;
+      const appliedMeta = appliedMetaRef.current;
+      const metaPending = iconToSave !== appliedMeta.icon || color !== appliedMeta.color;
+      const titlePending = trimmed !== project.title && trimmed !== shownTitle && appliedTitleRef.current !== trimmed;
+      const foldersKey = resourceListKey(folders);
+      const foldersPending = !sameResources(folders, listedFolders) && appliedResourcesRef.current !== foldersKey;
+      if (!titlePending && !foldersPending && !metaPending) {
+        settleEditProject();
+        return true;
+      }
       savingRef.current = true;
       setSaving(true);
       setError(null);
       try {
-        await metaStore.set(workspaceId, {
-          icon: icon2 === DEFAULT_ICON_ID ? null : icon2,
-          color
-        });
-        onClose();
+        if (titlePending || foldersPending) {
+          await saveProject(project, {
+            ...titlePending ? { title: trimmed } : {},
+            ...foldersPending ? { resources: folders } : {}
+          });
+          if (titlePending) appliedTitleRef.current = trimmed;
+          if (foldersPending) appliedResourcesRef.current = foldersKey;
+        }
+      } catch (reason) {
+        const failure = failureOf(reason);
+        setSaving(false);
+        setError(failure);
+        if (failure.kind === "foldersInvalid" && mayCheckFolders) checkFolders(folders);
+        savingRef.current = false;
+        return false;
+      }
+      try {
+        if (metaPending) {
+          await metaStore.set(project.workspaceId, { icon: iconToSave, color });
+          appliedMetaRef.current = { icon: iconToSave, color };
+        }
+        settleEditProject();
         return true;
       } catch {
         setSaving(false);
-        setError(t("saveFailed"));
-        return false;
-      } finally {
+        setError({ kind: "appearanceSave" });
         savingRef.current = false;
+        return false;
       }
     }
-    function onKeyDown(event) {
-      if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault();
-        void save();
-      }
-    }
+    const blocked = saving || draft.trim() === "";
     const footer = h12(
       import_react15.default.Fragment,
       null,
-      h12(import_client4.Button, {
-        variant: "outline",
-        disabled: saving,
-        onClick: onClose
-      }, t("cancel")),
-      h12(import_client4.Button, {
-        variant: "primary",
-        disabled: saving,
-        onClick: () => {
-          void save();
-        }
-      }, saving ? t("saving") : t("save"))
-    );
-    return h12(
-      import_client4.Modal,
-      {
-        open: true,
-        onClose: () => {
-          if (!saving) onClose();
-        },
-        title: t("title"),
-        closeLabel: t("close"),
-        className: "wsed-dialog",
-        contentClassName: "wsed-content",
-        footer
-      },
-      h12("style", null, styles),
+      h12(import_client4.Button, { variant: "outline", disabled: saving, onClick: close }, t("cancel")),
       h12(
-        "div",
-        { className: "wsed-form", onKeyDown },
-        h12("p", { className: "wsed-lede" }, t("lede")),
-        h12(
-          "div",
-          { className: "wsed-section" },
-          h12("h3", { className: "wsed-section-title", id: `${inputId}-icons` }, t("icon")),
-          h12("div", {
-            className: "wsed-icon-grid",
-            role: "group",
-            "aria-labelledby": `${inputId}-icons`
-          }, ICON_CHOICES.map((choice) => h12("button", {
-            key: choice.id,
-            type: "button",
-            className: "wsed-icon-choice",
-            "aria-label": choice.id === DEFAULT_ICON_ID ? t("systemIcon") : t(`icon.${choice.id}`),
-            "aria-pressed": icon2 === choice.id,
-            // The selected tile previews the workspace's chosen accent. The
-            // selection ring stays on the theme accent so it is always visible.
-            style: icon2 === choice.id && color !== null ? { "--wsed-choice-color": color } : void 0,
-            disabled: saving,
-            onClick: () => setIcon(choice.id)
-          }, h12(choice.Icon, { size: 18 }))))
-        ),
-        h12(
-          "div",
-          { className: "wsed-section" },
-          h12("h3", { className: "wsed-section-title", id: `${inputId}-colors` }, t("color")),
-          h12(
-            "div",
-            {
-              className: "wsed-color-grid",
-              role: "group",
-              "aria-labelledby": `${inputId}-colors`
-            },
-            h12("button", {
-              key: "system",
-              type: "button",
-              className: "wsed-color-choice",
-              "aria-label": t("systemColor"),
-              "aria-pressed": color === null,
-              disabled: saving,
-              onClick: () => setColor(null)
-            }, h12("span", { className: "wsed-swatch", "data-system": "true" })),
-            COLORS.map((hex) => h12("button", {
-              key: hex,
-              type: "button",
-              className: "wsed-color-choice",
-              "aria-label": t("colorLabel", { color: hex }),
-              "aria-pressed": color === hex,
-              disabled: saving,
-              style: { "--wsed-swatch-color": hex },
-              onClick: () => setColor(hex)
-            }, h12("span", { className: "wsed-swatch" })))
-          )
-        ),
-        error !== null && h12("p", { className: "wsed-error", role: "alert" }, error)
+        import_client4.Button,
+        { variant: "primary", disabled: blocked, onClick: () => {
+          void save();
+        } },
+        saving ? appearanceT("saving") : t("save")
       )
     );
+    const flowOwner = {
+      open: flowOpen,
+      busy: false,
+      onPicked: (path) => {
+        setFlowOpen(false);
+        setError(null);
+        if (!folders.some((other) => other.path === path)) setEditedFolders([...folders, { kind: "dir", path }]);
+      },
+      onCancel: () => setFlowOpen(false),
+      onError: (message) => {
+        setFlowOpen(false);
+        setError({ kind: "pick", message });
+      }
+    };
+    const isUnavailable = (path) => typeof unavailable?.has === "function" && unavailable.has(path);
+    return h12(
+      import_react15.default.Fragment,
+      null,
+      h12(
+        import_client4.Modal,
+        {
+          open: true,
+          onClose: close,
+          title: t("project.edit.title"),
+          closeLabel: t("close"),
+          className: "wsed-dialog",
+          contentClassName: "wsed-content",
+          footer
+        },
+        h12("style", null, styles),
+        h12(
+          "div",
+          {
+            className: "wsed-form",
+            onKeyDown: (event) => {
+              if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+                event.preventDefault();
+                void save();
+              }
+            }
+          },
+          h12(import_client4.Input, {
+            className: "wsed-name-input",
+            value: draft,
+            "aria-label": t("field.workspaceName"),
+            "data-modal-autofocus": true,
+            disabled: saving,
+            onFocus: (event) => event.target.select(),
+            onChange: (event) => {
+              setEditedName(event.target.value);
+              setError(null);
+            },
+            onCompositionStart: () => {
+              composing.current = true;
+            },
+            onCompositionEnd: () => {
+              composing.current = false;
+            },
+            onKeyDown: (event) => {
+              if (event.key !== "Enter" || composing.current) return;
+              event.preventDefault();
+              void save();
+            }
+          }),
+          h12("div", { className: "wsed-field-label", id: foldersLabelId }, t("project.field.folders")),
+          h12(
+            "div",
+            { className: "wsed-folder-list" },
+            h12(
+              "ul",
+              { className: "wsed-folders", "aria-labelledby": foldersLabelId },
+              folders.map(({ path }, index) => folderRow({
+                path,
+                home,
+                main: index === 0,
+                sole: folders.length === 1,
+                editable: foldersEditable,
+                unavailable: isUnavailable(path),
+                busy: saving,
+                onMakeMain: () => setEditedFolders([...folders.filter((other) => other.path === path), ...folders.filter((other) => other.path !== path)]),
+                onRemove: () => setEditedFolders(folders.filter((other) => other.path !== path)),
+                t
+              }))
+            ),
+            foldersEditable && flowAvailable && h12(
+              "div",
+              { className: "wsed-add-row" },
+              h12(import_client4.Button, {
+                variant: "ghost",
+                className: "wsed-add-folder",
+                icon: h12(import_client4.IconPlusOutlineRegular, { size: 14 }),
+                disabled: saving || flowOpen,
+                onClick: () => setFlowOpen(true)
+              }, t("project.folder.add"))
+            )
+          ),
+          foldersEditable && h12("p", { className: "wsed-hint" }, t("project.field.foldersHint")),
+          h12(
+            "div",
+            { className: "wsed-appearance" },
+            h12(
+              "div",
+              { className: "wsed-section" },
+              h12("h3", { className: "wsed-section-title", id: `${foldersLabelId}-icons` }, appearanceT("icon")),
+              h12("div", {
+                className: "wsed-icon-grid",
+                role: "group",
+                "aria-labelledby": `${foldersLabelId}-icons`
+              }, ICON_CHOICES.map((choice) => h12("button", {
+                key: choice.id,
+                type: "button",
+                className: "wsed-icon-choice",
+                "aria-label": choice.id === DEFAULT_ICON_ID ? appearanceT("systemIcon") : appearanceT(`icon.${choice.id}`),
+                "aria-pressed": icon2 === choice.id,
+                style: icon2 === choice.id && color !== null ? { "--wsed-choice-color": color } : void 0,
+                disabled: saving,
+                onClick: () => setIcon(choice.id)
+              }, h12(choice.Icon, { size: 18 }))))
+            ),
+            h12(
+              "div",
+              { className: "wsed-section" },
+              h12("h3", { className: "wsed-section-title", id: `${foldersLabelId}-colors` }, appearanceT("color")),
+              h12(
+                "div",
+                {
+                  className: "wsed-color-grid",
+                  role: "group",
+                  "aria-labelledby": `${foldersLabelId}-colors`
+                },
+                h12("button", {
+                  key: "system",
+                  type: "button",
+                  className: "wsed-color-choice",
+                  "aria-label": appearanceT("systemColor"),
+                  "aria-pressed": color === null,
+                  disabled: saving,
+                  onClick: () => setColor(null)
+                }, h12("span", { className: "wsed-swatch", "data-system": "true" })),
+                COLORS.map((hex) => h12("button", {
+                  key: hex,
+                  type: "button",
+                  className: "wsed-color-choice",
+                  "aria-label": appearanceT("colorLabel", { color: hex }),
+                  "aria-pressed": color === hex,
+                  disabled: saving,
+                  style: { "--wsed-swatch-color": hex },
+                  onClick: () => setColor(hex)
+                }, h12("span", { className: "wsed-swatch" })))
+              )
+            )
+          ),
+          error !== null && h12(
+            "p",
+            { className: "wsed-error", role: "alert" },
+            errorText(error, folders.some((folder) => isUnavailable(folder.path)), t, appearanceT)
+          )
+        )
+      ),
+      typeof renderFactorySlot === "function" ? renderFactorySlot("directory.browser", flowOwner, { fallback: null }) : null
+    );
   }
+
+  // src/workspace-editor/overlay.js
+  var import_react17 = __toESM(__require("react"), 1);
 
   // src/workspace-editor/decorator.js
   var import_react16 = __toESM(__require("react"), 1);
@@ -2996,23 +3319,39 @@ var client = (() => {
     );
     return import_react17.default.useSyncExternalStore(subscribe, getSnapshot);
   }
-  function WorkspaceEditorOverlay({ t, requests, metaStore, workspaces }) {
-    const request = import_react17.default.useSyncExternalStore(requests.subscribe, requests.getSnapshot);
+  function WorkspaceDecoratorOverlay({ metaStore, workspaces }) {
     const meta = import_react17.default.useSyncExternalStore(metaStore.subscribe, metaStore.getSnapshot);
     const list = useWorkspaceList(workspaces);
-    return import_react17.default.createElement(
-      import_react17.default.Fragment,
-      null,
-      import_react17.default.createElement(WorkspaceRowDecorator, { meta, workspaces: list }),
-      request !== null && import_react17.default.createElement(WorkspaceEditorDialog, {
-        key: request.seq,
-        request,
-        t,
-        initialMeta: metaStore.get(request.workspaceId),
-        metaStore,
-        onClose: requests.close
-      })
-    );
+    return import_react17.default.createElement(WorkspaceRowDecorator, { meta, workspaces: list });
+  }
+
+  // src/workspace-editor/takeover.js
+  var SLOT = "shell.overlay";
+  var EDIT_PROJECT_SLOT_ID = "workspace.edit-project";
+  function findOfficialEditProjectEntry(entries) {
+    if (!Array.isArray(entries)) return void 0;
+    return entries.find((entry) => entry?.options?.id === EDIT_PROJECT_SLOT_ID && (entry.options.priority ?? 0) === 0 && entry.locale === "workspace" && typeof entry.inject === "function");
+  }
+  function followEditProjectDialog(slots, createOptions, component) {
+    let currentOfficial;
+    let remove;
+    function sync() {
+      const official = findOfficialEditProjectEntry(slots.entries(SLOT));
+      if (official === currentOfficial) return;
+      remove?.();
+      remove = void 0;
+      currentOfficial = official;
+      if (official === void 0) return;
+      remove = slots.register(createOptions(official), component);
+    }
+    sync();
+    const stop = slots.subscribe(SLOT, sync);
+    return () => {
+      stop();
+      remove?.();
+      remove = void 0;
+      currentOfficial = void 0;
+    };
   }
 
   // src/workspace-editor/install.js
@@ -3051,42 +3390,28 @@ var client = (() => {
       local.dispose();
     }, `${name2}: workspace-editor metadata store`);
     const wt = (key3, values) => t(`workspaceEditor.${key3}`, values);
-    const requests = createRequestStore();
     const workspaces = ctx.get("workspaces");
-    ctx.slots.inject("contextMenu.icon", () => ctx.slots.register({
-      name: "contextMenu.icon",
-      key: `${name2}.workspace-editor.edit`
-    }, import_client6.IconEditOutlineRegular));
     ctx.slots.inject("shell.overlay", () => ctx.slots.register({
       name: "shell.overlay",
-      id: `${name2}-workspace-editor`,
+      id: `${name2}-workspace-decorator`,
       order: 80
-    }, () => h13(WorkspaceEditorOverlay, {
-      t: wt,
-      requests,
-      metaStore,
-      workspaces
-    })));
-    ctx.effect(() => ctx.contextMenus.register({
-      id: `${name2}.workspace-editor`,
-      target: "workspace",
-      order: 110,
-      observe: () => [ctx.locale],
-      resolve: (target) => {
-        if (!target?.workspaceId) return [];
-        return [{
-          id: "edit-workspace-appearance",
-          label: wt("action"),
-          icon: { key: `${name2}.workspace-editor.edit` },
-          run: () => requests.open({ workspaceId: target.workspaceId })
-        }];
-      }
-    }), `${name2}: workspace appearance menu`);
+    }, () => h13(WorkspaceDecoratorOverlay, { metaStore, workspaces })));
+    ctx.slots.inject("shell.overlay", () => followEditProjectDialog(ctx.slots, (official) => ({
+      name: "shell.overlay",
+      id: EDIT_PROJECT_SLOT_ID,
+      priority: -10,
+      locale: official.locale,
+      inject: () => ({
+        ...official.inject(),
+        metaStore,
+        appearanceT: wt
+      })
+    }), (props) => h13(WorkspaceEditorDialog, props)));
   }
 
   // src/appearance.js
   var import_react19 = __toESM(__require("react"), 1);
-  var import_client7 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
+  var import_client6 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
 
   // ../../assets/icon.svg
   var icon_default2 = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="256" height="189" viewBox="0 0 256 189">%0A  <title>Better DSH</title>%0A  <defs>%0A    <path id="whale" d="M253.314 15.812c-2.711-1.329-3.88 1.203-5.465 2.49c-.542.414-1.001.954-1.46 1.452c-3.963 4.232-8.594 7.013-14.643 6.68c-8.845-.497-16.396 2.284-23.071 9.048c-1.419-8.341-6.133-13.322-13.309-16.517c-3.754-1.66-7.55-3.32-10.179-6.931c-1.836-2.572-2.336-5.436-3.254-8.258c-.584-1.702-1.168-3.445-3.13-3.736c-2.127-.331-2.961 1.452-3.796 2.947c-3.337 6.101-4.63 12.824-4.506 19.63c.292 15.315 6.759 27.515 19.608 36.19c1.46.995 1.836 1.99 1.377 3.444c-.876 2.988-1.92 5.893-2.837 8.88c-.584 1.91-1.46 2.325-3.504 1.494c-7.051-2.945-13.142-7.304-18.524-12.574c-9.136-8.84-17.397-18.592-27.701-26.228a121 121 0 0 0-7.343-5.022c-10.513-10.209 1.377-18.593 4.13-19.588c2.879-1.038 1.002-4.607-8.302-4.565s-17.814 3.154-28.66 7.304c-1.586.623-3.255 1.079-4.966 1.452c-9.845-1.867-20.066-2.283-30.747-1.079c-20.108 2.241-36.17 11.745-47.976 27.972C.872 59.802-2.466 81.963 1.623 105.079c4.297 24.36 16.729 44.53 35.837 60.301c19.816 16.35 42.637 24.36 68.67 22.825c15.81-.913 33.416-3.029 53.275-19.837c5.005 2.49 10.262 3.486 18.982 4.233c6.717.623 13.183-.332 18.19-1.369c7.842-1.66 7.3-8.923 4.464-10.25c-22.988-10.708-17.94-6.35-22.529-9.878c11.681-13.82 29.287-28.18 36.17-74.702c.543-3.693.084-6.018 0-9.006c-.041-1.825.376-2.53 2.462-2.739c5.757-.664 11.348-2.24 16.48-5.062c14.893-8.134 20.9-21.498 22.318-37.517c.21-2.449-.041-4.98-2.628-6.266M123.526 159.985c-22.278-17.513-33.083-23.282-37.547-23.033c-4.172.25-3.42 5.022-2.503 8.135c.96 3.07 2.211 5.187 3.963 7.884c1.21 1.785 2.045 4.44-1.21 6.433c-7.175 4.44-19.65-1.494-20.234-1.784c-14.518-8.55-26.658-19.839-35.21-35.276c-8.261-14.858-13.058-30.794-13.851-47.81c-.21-4.107 1-5.56 5.09-6.307c5.38-.996 10.93-1.204 16.311-.416C61.073 71.131 80.43 81.3 96.66 97.401c9.261 9.172 16.27 20.129 23.488 30.836c7.676 11.37 15.936 22.203 26.45 31.084c3.712 3.112 6.674 5.478 9.511 7.221c-8.552.955-22.82 1.163-32.582-6.557m10.68-68.684a3.27 3.27 0 0 1 3.296-3.278c.418 0 .793.082 1.127.206c.46.167.876.416 1.21.789c.584.581.918 1.41.918 2.283a3.267 3.267 0 0 1-3.296 3.278c-1.835 0-3.254-1.452-3.254-3.278m33.167 17.016c-2.128.872-4.255 1.618-6.3 1.701c-3.17.166-6.633-1.121-8.51-2.698c-2.92-2.449-5.006-3.817-5.882-8.092c-.376-1.826-.167-4.649.167-6.267c.75-3.486-.084-5.726-2.545-7.76c-2.003-1.661-4.548-2.117-7.343-2.117c-1.043 0-2.002-.457-2.712-.83c-1.168-.581-2.127-2.034-1.21-3.818c.293-.58 1.711-1.992 2.045-2.24c3.797-2.16 8.177-1.453 12.224.165c3.755 1.535 6.592 4.358 10.68 8.341c4.172 4.814 4.923 6.143 7.3 9.753c1.879 2.822 3.59 5.727 4.757 9.048c.71 2.075-.209 3.776-2.67 4.814z"/>%0A    <clipPath id="cut"><use href="%23whale"/></clipPath>%0A%0A    <!-- A broad studio reflection rolls off the convex back into the darker flank. -->%0A    <radialGradient id="back" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"%0A        gradientTransform="matrix(273 129 -91.5 174 20 -17)">%0A      <stop stop-color="%2347535f"/>%0A      <stop offset=".153" stop-color="%2387939d"/>%0A      <stop offset=".273" stop-color="%23c6cdd0"/>%0A      <stop offset=".327" stop-color="%23f4f0e8"/>%0A      <stop offset=".367" stop-color="%23c9cdce"/>%0A      <stop offset=".397" stop-color="%2380909b"/>%0A      <stop offset=".413" stop-color="%233b4b58"/>%0A      <stop offset=".46" stop-color="%23202d3b"/>%0A      <stop offset=".553" stop-color="%235a6c7b"/>%0A      <stop offset=".627" stop-color="%23c3cdd1"/>%0A      <stop offset=".667" stop-color="%238999a4"/>%0A      <stop offset=".78" stop-color="%23516272"/>%0A      <stop offset=".85" stop-color="%23697a87"/>%0A      <stop offset="1" stop-color="%23aeb8be"/>%0A    </radialGradient>%0A    <radialGradient id="belly" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"%0A        gradientTransform="matrix(122 91 -54 73 89 93)">%0A      <stop offset=".48" stop-color="%2327343f"/>%0A      <stop offset=".68" stop-color="%233e4b58"/>%0A      <stop offset=".78" stop-color="%238a99a5"/>%0A      <stop offset=".83" stop-color="%23d6dde0"/>%0A      <stop offset=".87" stop-color="%23f1efea"/>%0A      <stop offset=".93" stop-color="%23a3adb2"/>%0A      <stop offset="1" stop-color="%23586674"/>%0A    </radialGradient>%0A    <linearGradient id="tail" gradientUnits="userSpaceOnUse" x1="181" y1="24" x2="233" y2="62">%0A      <stop stop-color="%23747f88"/>%0A      <stop offset=".25" stop-color="%23d6d9d9"/>%0A      <stop offset=".4" stop-color="%23f7f5ef"/>%0A      <stop offset=".6" stop-color="%23818d97"/>%0A      <stop offset=".77" stop-color="%2343515e"/>%0A      <stop offset="1" stop-color="%23778895"/>%0A    </linearGradient>%0A    <linearGradient id="fin" gradientUnits="userSpaceOnUse" x1="79" y1="46" x2="99" y2="3">%0A      <stop stop-color="%234c5864"/>%0A      <stop offset=".54" stop-color="%23909da6"/>%0A      <stop offset=".82" stop-color="%23d4d9da"/>%0A      <stop offset="1" stop-color="%23959ea4"/>%0A    </linearGradient>%0A    <linearGradient id="fluke" gradientUnits="userSpaceOnUse" x1="212" y1="29" x2="223" y2="75">%0A      <stop stop-color="%23b4bec4"/>%0A      <stop offset=".23" stop-color="%23dedfdd"/>%0A      <stop offset=".41" stop-color="%238c99a3"/>%0A      <stop offset=".62" stop-color="%2343515e"/>%0A      <stop offset="1" stop-color="%2325323e"/>%0A    </linearGradient>%0A    <linearGradient id="bevel" gradientUnits="userSpaceOnUse" x1="3" y1="80" x2="244" y2="104">%0A      <stop stop-color="%2335424d"/>%0A      <stop offset=".09" stop-color="%23a5b1b9"/>%0A      <stop offset=".23" stop-color="%23eff1ed"/>%0A      <stop offset=".41" stop-color="%2352606a"/>%0A      <stop offset=".54" stop-color="%23323e48"/>%0A      <stop offset=".74" stop-color="%23c1cbd2"/>%0A      <stop offset="1" stop-color="%234b5966"/>%0A    </linearGradient>%0A    <linearGradient id="glint" gradientUnits="userSpaceOnUse" x1="9" y1="0" x2="132" y2="35">%0A      <stop stop-color="%23fafaf5" stop-opacity="0"/>%0A      <stop offset=".3" stop-color="%23fafaf5" stop-opacity=".9"/>%0A      <stop offset=".64" stop-color="%23fafaf5" stop-opacity=".75"/>%0A      <stop offset="1" stop-color="%23fafaf5" stop-opacity="0"/>%0A    </linearGradient>%0A    <radialGradient id="neck-fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"%0A        gradientTransform="matrix(78 25 -32 103 221 22)">%0A      <stop offset=".57" stop-color="white"/>%0A      <stop offset="1" stop-color="black"/>%0A    </radialGradient>%0A    <mask id="neck"><rect x="130" width="126" height="145" fill="url(%23neck-fade)"/></mask>%0A    <linearGradient id="jaw-fade" gradientUnits="userSpaceOnUse" x1="10" y1="65" x2="16" y2="111">%0A      <stop stop-color="black"/>%0A      <stop offset="1" stop-color="white"/>%0A    </linearGradient>%0A    <mask id="jaw"><path fill="url(%23jaw-fade)" d="M-2 60h165v130H-2z"/></mask>%0A    <radialGradient id="breast" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"%0A        gradientTransform="matrix(46 24 -10 23 181 180)">%0A      <stop stop-color="%23526474"/>%0A      <stop offset=".45" stop-color="%238d9ba5"/>%0A      <stop offset=".63" stop-color="%23d4d8d7"/>%0A      <stop offset=".78" stop-color="%23e0e1dc" stop-opacity=".65"/>%0A      <stop offset="1" stop-color="%23ced3d4" stop-opacity="0"/>%0A    </radialGradient>%0A    <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">%0A      <feTurbulence type="fractalNoise" baseFrequency=".025 .69" numOctaves="2" seed="8"/>%0A      <feColorMatrix type="saturate" values="0"/>%0A    </filter>%0A    <filter id="tooling" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">%0A      <feGaussianBlur in="SourceAlpha" stdDeviation="2.1"/>%0A      <feSpecularLighting surfaceScale="5" specularConstant=".83" specularExponent="19" lighting-color="%23fffaf2">%0A        <feDistantLight azimuth="228" elevation="26"/>%0A      </feSpecularLighting>%0A      <feComposite in2="SourceAlpha" operator="in"/>%0A    </filter>%0A  </defs>%0A%0A  <!-- Skip subpixel texture and bevel lighting at menu sizes. -->%0A  <style>@media (max-width: 48px) { .surface-detail { display: none } }</style>%0A  <g clip-path="url(%23cut)">%0A    <rect width="256" height="189" fill="url(%23back)"/>%0A    <!-- The dorsal fin and the folded tail catch the light at different angles. -->%0A    <path fill="url(%23fin)" d="M73 9C100 12 116 21 135 33L150 3V0H73Z"/>%0A    <rect x="130" width="126" height="145" fill="url(%23tail)" mask="url(%23neck)"/>%0A    <path fill="url(%23fluke)" d="M208.5 35.5C211 46 205 57 198 66%0A        C217 57 234 52 260 22V4Z"/>%0A    <path fill="url(%23belly)" mask="url(%23jaw)" d="M-2 72C3 62 13 63 19 67%0A        C43 69 84 118 99 145Q129 170 158 167C144 188 122 194 92 195H-5Z"/>%0A    <path fill="url(%23breast)" d="M126 116H213V178H160Q137 157 126 139Z"/>%0A    <g class="surface-detail" opacity=".19" style="mix-blend-mode: soft-light">%0A      <rect x="-30" y="-30" width="320" height="250" transform="rotate(-13 128 94)" filter="url(%23grain)"/>%0A    </g>%0A    <!-- A narrow, polished cut follows the outside and the negative-space details. -->%0A    <use href="%23whale" fill="none" stroke="url(%23bevel)" stroke-width="3" stroke-linejoin="round"/>%0A    <use href="%23whale" fill="none" stroke="%2335414a" stroke-opacity=".7" stroke-width="1.1" stroke-linejoin="round"/>%0A    <use href="%23whale" class="surface-detail" filter="url(%23tooling)"/>%0A    <path fill="url(%23glint)" d="M5 65C13 30 41 11.5 74 12C95 12 113 18 128 27%0A        C111 18 94 14 74 14C42 13.5 16 31 5 65Z"/>%0A    <path fill="%23f6f7f4" opacity=".78" d="M21 65C48 59 77 72 98 96%0A        C73 73 47 63 21 65Z"/>%0A    <path fill="%23e9edef" opacity=".5" d="M206 55C218 47 237 42 252 20%0A        C241 41 224 49 206 55Z"/>%0A  </g>%0A</svg>%0A';
@@ -3608,16 +3933,16 @@ var client = (() => {
     const received = Math.max(0, Number(download.progress?.received) || 0);
     const total = Math.max(0, Number(download.progress?.total) || 0);
     const percent = total > 0 ? Math.min(100, Math.round(received / total * 100)) : 0;
-    const cancelButton = h14(import_client7.Button, { key: "cancel", onClick: cancel }, t("fontDownloadCancel"));
+    const cancelButton = h14(import_client6.Button, { key: "cancel", onClick: cancel }, t("fontDownloadCancel"));
     const footer = failed ? [
       cancelButton,
-      h14(import_client7.Button, { key: "retry", variant: "primary", "data-modal-autofocus": "", onClick: onConfirm }, t("fontDownloadRetry"))
+      h14(import_client6.Button, { key: "retry", variant: "primary", "data-modal-autofocus": "", onClick: onConfirm }, t("fontDownloadRetry"))
     ] : busy ? [cancelButton] : [
       cancelButton,
-      h14(import_client7.Button, { key: "confirm", variant: "primary", "data-modal-autofocus": "", onClick: onConfirm }, t("fontDownloadConfirm"))
+      h14(import_client6.Button, { key: "confirm", variant: "primary", "data-modal-autofocus": "", onClick: onConfirm }, t("fontDownloadConfirm"))
     ];
     return h14(
-      import_client7.Modal,
+      import_client6.Modal,
       {
         open: true,
         onClose: cancel,
@@ -3806,7 +4131,7 @@ var client = (() => {
     const appearance = {
       id: "silicon.appearance",
       label: ctx.locale.bind("settings.theme")("appearance.title"),
-      icon: h14(import_client7.IconSlidersTwoOutlineRegular, { size: 14 }),
+      icon: h14(import_client6.IconSlidersTwoOutlineRegular, { size: 14 }),
       // Stock submenu entries are leaf buttons. Use its presentation container
       // to host both triggers and the next level without nesting buttons.
       submenu: [{ type: "label", id: "groups", text: h14(AppearanceGroups, {
@@ -3943,7 +4268,7 @@ var client = (() => {
 
   // src/permission-select.js
   var import_react20 = __toESM(__require("react"), 1);
-  var import_client8 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
+  var import_client7 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
 
   // src/permission.css
   var permission_default = ".sbc-perm-root {\n  position: relative;\n  display: inline-flex;\n  min-width: 0;\n}\n\n.sbc-perm-trigger {\n  anchor-name: var(--sbc-perm-anchor);\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  min-width: 0;\n  max-width: 220px;\n  height: 28px;\n  padding: 0 4px 0 12px;\n  border: none;\n  border-radius: var(--dsw-radius-sm);\n  outline: none;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-family: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n@media (hover: hover) {\n  .sbc-perm-trigger:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-trigger:focus-visible {\n  box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n}\n\n.sbc-perm-trigger:disabled {\n  color: var(--dsw-alias-label-dimmed);\n  cursor: default;\n}\n\n.sbc-perm-trigger-icon {\n  display: inline-flex;\n  flex: 0 0 auto;\n}\n\n.sbc-perm-trigger-icon svg {\n  display: block;\n  width: 16px;\n  height: 16px;\n}\n\n.sbc-perm-trigger-label {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-perm-chevron {\n  display: inline-flex;\n  flex: 0 0 auto;\n  color: var(--dsw-alias-label-caption);\n  transition: transform 120ms ease;\n}\n\n.sbc-perm-chevron svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-chevron-open {\n  transform: rotate(180deg);\n}\n\n/* Match the composer permission chip: the narrow row keeps the icon and\n   chevron while the text label collapses. */\n@container (max-width: 460px) {\n  .sbc-perm-trigger-icon ~ .sbc-perm-trigger-label {\n    display: none;\n  }\n}\n\n.sbc-perm-menu {\n  --dsh-menu-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));\n  --dsh-menu-above-inset: max(12px, calc(anchor(top) + 4px));\n  --dsh-menu-row-height: 34px;\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--sbc-perm-anchor);\n  position-area: none;\n  top: var(--dsh-menu-window-top);\n  bottom: var(--dsh-menu-above-inset);\n  left: max(12px, anchor(left));\n  right: 12px;\n  align-self: end;\n  justify-self: start;\n  margin: 0;\n  z-index: 1100;\n  width: max-content;\n  height: fit-content;\n  min-width: min(144px, calc(100vw - 24px));\n  max-width: min(360px, calc(100vw - 24px));\n  max-height: calc(100vh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  display: flex;\n  flex-direction: column;\n  gap: 0;\n  padding: 4px;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-1));\n  box-shadow: var(--dsw-elevation-prominent);\n  backdrop-filter: var(--dsw-menu-backdrop-filter);\n  -webkit-backdrop-filter: var(--dsw-menu-backdrop-filter);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);\n  position-try-fallbacks: --sbc-perm-below, --sbc-perm-wide-above, --sbc-perm-wide-below, --sbc-perm-window, --sbc-perm-wide-window;\n}\n\n@position-try --sbc-perm-below {\n  top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));\n  bottom: 12px;\n  align-self: start;\n}\n\n@position-try --sbc-perm-wide-above {\n  top: var(--dsh-menu-window-top);\n  bottom: var(--dsh-menu-above-inset);\n  left: 12px;\n  right: 12px;\n  align-self: end;\n  justify-self: safe end;\n}\n\n@position-try --sbc-perm-wide-below {\n  top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));\n  bottom: 12px;\n  left: 12px;\n  right: 12px;\n  align-self: start;\n  justify-self: safe end;\n}\n\n@position-try --sbc-perm-window {\n  top: var(--dsh-menu-window-top);\n  bottom: 12px;\n  align-self: safe start;\n}\n\n@position-try --sbc-perm-wide-window {\n  top: var(--dsh-menu-window-top);\n  left: 12px;\n  right: 12px;\n  bottom: 12px;\n  align-self: safe start;\n  justify-self: safe end;\n}\n\n.sbc-perm-item {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  width: 100%;\n  min-height: var(--dsh-menu-row-height);\n  padding: 6px 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  cursor: pointer;\n  font-family: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  color: var(--dsw-alias-label-primary);\n  text-align: left;\n}\n\n@media (hover: hover) {\n  .sbc-perm-item:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-item:focus-visible {\n  background: var(--dsw-alias-interactive-bg-hover);\n  outline: none;\n}\n\n.sbc-perm-item:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n\n.sbc-perm-item-icon {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 14px;\n  height: 14px;\n  color: var(--dsw-alias-menu-icon);\n}\n\n.sbc-perm-item-icon svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-item-label {\n  flex: 1;\n  min-width: 0;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  overflow: hidden;\n}\n\n.sbc-perm-item-text {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-perm-badge {\n  flex: none;\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 8px;\n  line-height: 10px;\n  font-weight: 500;\n  letter-spacing: 0.2px;\n}\n\n.sbc-perm-check {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 14px;\n  height: 14px;\n  color: var(--dsw-alias-label-primary);\n  visibility: hidden;\n}\n\n.sbc-perm-check[data-checked] {\n  visibility: visible;\n}\n\n.sbc-perm-check svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .sbc-perm-chevron {\n    transition: none;\n  }\n}\n";
@@ -3977,10 +4302,10 @@ var client = (() => {
     "preset.fullAccess": "Full access"
   };
   var PERMISSION_ICONS = /* @__PURE__ */ new Map([
-    ["read-only", import_client8.PermissionIconReadOnlyRegular],
-    ["workspace-write", import_client8.PermissionIconWorkspaceWriteRegular],
-    [FULL_ACCESS_PRESET, import_client8.PermissionIconFullAccessRegular],
-    [AUTO_REVIEW_PRESET, import_client8.PermissionIconAutoReviewRegular]
+    ["read-only", import_client7.PermissionIconReadOnlyRegular],
+    ["workspace-write", import_client7.PermissionIconWorkspaceWriteRegular],
+    [FULL_ACCESS_PRESET, import_client7.PermissionIconFullAccessRegular],
+    [AUTO_REVIEW_PRESET, import_client7.PermissionIconAutoReviewRegular]
   ]);
   function permissionIcon(value, size) {
     const Icon = PERMISSION_ICONS.get(value);
@@ -4158,7 +4483,7 @@ var client = (() => {
           className: "sbc-perm-check",
           "aria-hidden": "true",
           "data-checked": checked ? "" : void 0
-        }, h15(import_client8.IconCheckOutlineRegular))
+        }, h15(import_client7.IconCheckOutlineRegular))
       );
     });
     const trigger = h15(
@@ -4192,7 +4517,7 @@ var client = (() => {
       h15("span", {
         className: "sbc-perm-chevron" + (open ? " sbc-perm-chevron-open" : ""),
         "aria-hidden": "true"
-      }, h15(import_client8.IconChevronDownOutlineRegular))
+      }, h15(import_client7.IconChevronDownOutlineRegular))
     );
     const menu = open && h15(
       Portal,
@@ -4226,7 +4551,7 @@ var client = (() => {
         { ref: rootRef, className: "sbc-perm-root" },
         trigger,
         menu,
-        confirmation !== null && h15(import_client8.RiskConfirmation, {
+        confirmation !== null && h15(import_client7.RiskConfirmation, {
           open: true,
           title: confirmationTitle,
           description: confirmationDescription,
@@ -4451,7 +4776,7 @@ var client = (() => {
     apply(ctx) {
       ctx.effect(() => ctx.locale.register(name, settingsDictionaries), `${name}: dictionaries`);
       const t = ctx.locale.bind(name);
-      ctx.inject(["slots", "locale", "contextMenus", "workspaces"], (child) => {
+      ctx.inject(["slots", "locale", "workspaces"], (child) => {
         installWorkspaceEditor(child, { name, t });
       });
       ctx.inject(["theme"], (child) => child.effect(() => installAppearance(child, t)));

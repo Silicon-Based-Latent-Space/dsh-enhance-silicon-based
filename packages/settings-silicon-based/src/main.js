@@ -50,9 +50,9 @@ export default {
   apply(ctx) {
     ctx.effect(() => ctx.locale.register(name, settingsDictionaries), `${name}: dictionaries`)
     const t = ctx.locale.bind(name)
-    // Workspace appearance is part of this plugin, but it only installs when
-    // the web client has the optional workspace/context-menu services.
-    ctx.inject(['slots', 'locale', 'contextMenus', 'workspaces'], child => {
+    // Workspace editing takes over the shipped Edit workspace dialog when the
+    // optional workspace services are present.
+    ctx.inject(['slots', 'locale', 'workspaces'], child => {
       installWorkspaceEditor(child, { name, t })
     })
     ctx.inject(['theme'], child => child.effect(() => installAppearance(child, t)))
