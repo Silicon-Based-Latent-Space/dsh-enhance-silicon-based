@@ -1,0 +1,56 @@
+/* Shares the wand's CSS `order: 1` tier; slot registration order 15 places this
+   before the prompt-optimizer (slot order 20) in DOM so equal CSS order renders
+   [model selector (0), team icon (1), wand (1), coffee cup (2), Send]. */
+.sbt-button {
+  order: 1;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  corner-shape: round;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.sbt-button:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+}
+
+.sbt-button[data-on='true']:not(:disabled) {
+  color: var(--dsw-alias-state-business-primary);
+  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 12%, transparent);
+}
+
+.sbt-dialog {
+  width: min(440px, 100%);
+  max-height: 100%;
+}
+
+.sbt-content {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sbt-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.sbt-copy p {
+  margin: 0;
+}
+
+.sbt-copy p + p {
+  margin-top: 12px;
+}
+
+.sbt-error {
+  margin: 12px 0 0;
+  color: var(--dsw-alias-state-error-primary);
+  overflow-wrap: anywhere;
+}

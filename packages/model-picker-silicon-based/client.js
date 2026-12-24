@@ -42,7 +42,7 @@ var client = (() => {
   __export(main_exports, {
     default: () => main_default
   });
-  var import_react11 = __toESM(__require("react"), 1);
+  var import_react12 = __toESM(__require("react"), 1);
 
   // ../../shared/model-picker/ModelPicker.js
   var import_react10 = __toESM(__require("react"), 1);
@@ -1044,6 +1044,21 @@ var client = (() => {
   // ../../shared/model-picker/ModelPicker.js
   var h8 = import_react10.default.createElement;
   var MP_CSS = picker_default + "\n" + effort_default;
+  function extraOptionsNodes(hasExtraSlots, optionsIds, renderSlot, menuControls, openExtraPane) {
+    if (!hasExtraSlots) return [];
+    if (optionsIds === void 0) {
+      return [h8("div", {
+        key: "extra-options",
+        className: "lmp-extra-options"
+      }, renderSlot("conversation.input.model.options", { ...menuControls, openPane: openExtraPane }))];
+    }
+    const nodes = optionsIds.map((id) => h8(
+      import_react10.default.Fragment,
+      { key: id },
+      renderSlot("conversation.input.model.options", { ...menuControls, openPane: openExtraPane }, { only: id })
+    ));
+    return nodes.length ? [h8("div", { key: "extra-options", className: "lmp-extra-options" }, ...nodes)] : [];
+  }
   function ModelPicker({
     locked,
     directory,
@@ -1063,7 +1078,8 @@ var client = (() => {
     onToggleRoute,
     multipleLabel,
     renderSlot,
-    sessionId
+    sessionId,
+    optionsIds
   }) {
     const Portal = useDocumentPortal();
     const viewport = useDocumentViewport();
@@ -1391,11 +1407,7 @@ var client = (() => {
         })
       ),
       slider ? h8(EffortSlider, { ...slider, key: "effort", t }) : null,
-      hasExtraSlots ? h8(
-        "div",
-        { key: "extra-options", className: "lmp-extra-options" },
-        renderSlot("conversation.input.model.options", { ...menuControls, openPane: openExtraPane })
-      ) : null
+      ...extraOptionsNodes(hasExtraSlots, optionsIds, renderSlot, menuControls, openExtraPane)
     ];
     const popup = h8(
       "div",
@@ -1660,9 +1672,210 @@ var client = (() => {
     void syncModelPickerHost();
   });
 
-  // src/main.js
+  // src/TeamModeButton.js
+  var import_react11 = __toESM(__require("react"), 1);
+  var import_client = __require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+  // src/team-button.css
+  var team_button_default = "/* Shares the wand's CSS `order: 1` tier; slot registration order 15 places this\n   before the prompt-optimizer (slot order 20) in DOM so equal CSS order renders\n   [model selector (0), team icon (1), wand (1), coffee cup (2), Send]. */\n.sbt-button {\n  order: 1;\n  flex: none;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border-radius: 50%;\n  corner-shape: round;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.sbt-button:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 1px;\n}\n\n.sbt-button[data-on='true']:not(:disabled) {\n  color: var(--dsw-alias-state-business-primary);\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 12%, transparent);\n}\n\n.sbt-dialog {\n  width: min(440px, 100%);\n  max-height: 100%;\n}\n\n.sbt-content {\n  min-height: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n}\n\n.sbt-copy {\n  min-width: 0;\n  overflow-wrap: anywhere;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 14px;\n  line-height: 22px;\n}\n\n.sbt-copy p {\n  margin: 0;\n}\n\n.sbt-copy p + p {\n  margin-top: 12px;\n}\n\n.sbt-error {\n  margin: 12px 0 0;\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n}\n";
+
+  // src/TeamModeButton.js
   var h9 = import_react11.default.createElement;
+  function errorText(error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+  function TeamModeButton({
+    sessionId,
+    useSession,
+    useSessions,
+    useProjection,
+    locked,
+    selectTeamMode,
+    tTeam
+  }) {
+    const [saving, setSaving] = import_react11.default.useState(false);
+    const [confirmOpen, setConfirmOpen] = import_react11.default.useState(false);
+    const [confirmError, setConfirmError] = import_react11.default.useState(null);
+    const [failure, setFailure] = import_react11.default.useState(null);
+    const failureSeq = import_react11.default.useRef(0);
+    const alive = import_react11.default.useRef(true);
+    import_react11.default.useEffect(() => {
+      alive.current = true;
+      return () => {
+        alive.current = false;
+      };
+    }, []);
+    const addressedChild = useSession((snapshot2) => snapshot2.subagent !== null);
+    const listedChild = useSessions((state) => state.byId[sessionId]?.origin === "subagent");
+    const mode = useProjection("agentTeam");
+    const modelSelection = useProjection("modelSelection");
+    if (addressedChild || listedChild || mode === void 0) return null;
+    const disabled = Boolean(locked || saving || modelSelection === void 0);
+    const label = tTeam("command.title");
+    const reportFailure = (message) => {
+      if (!alive.current) return;
+      failureSeq.current += 1;
+      setFailure({ key: failureSeq.current, text: tTeam("mode.failed", { message }) });
+    };
+    const applyMode = async (enabled, inModal = false) => {
+      setSaving(true);
+      try {
+        const message = await selectTeamMode(enabled);
+        if (!alive.current) return false;
+        if (message === null || message === void 0) {
+          if (inModal) {
+            setConfirmOpen(false);
+            setConfirmError(null);
+          }
+          return true;
+        }
+        if (inModal) setConfirmError(tTeam("mode.failed", { message: String(message) }));
+        else reportFailure(String(message));
+        return false;
+      } catch (error) {
+        const text = errorText(error);
+        if (!alive.current) return false;
+        if (inModal) setConfirmError(tTeam("mode.failed", { message: text }));
+        else reportFailure(text);
+        return false;
+      } finally {
+        if (alive.current) setSaving(false);
+      }
+    };
+    const onToggle = () => {
+      if (disabled) return;
+      if (mode.enabled && modelSelection.lastUsed !== null && modelSelection.lastUsed !== void 0) {
+        setConfirmError(null);
+        setConfirmOpen(true);
+        return;
+      }
+      void applyMode(!mode.enabled);
+    };
+    const closeConfirm = () => {
+      if (saving) return;
+      setConfirmOpen(false);
+      setConfirmError(null);
+    };
+    return h9(
+      import_react11.default.Fragment,
+      null,
+      h9("style", { key: "sbt-css" }, team_button_default),
+      h9(
+        import_client.Tooltip,
+        {
+          key: "sbt-tip",
+          label,
+          side: "top",
+          delayMs: 500,
+          portal: true,
+          disabled: confirmOpen
+        },
+        h9(import_client.Button, {
+          variant: "ghost",
+          size: "sm",
+          className: "sbt-button",
+          "data-on": mode.enabled ? "true" : void 0,
+          disabled,
+          "aria-pressed": mode.enabled,
+          "aria-busy": saving || void 0,
+          "aria-label": label,
+          // Keep the editor's caret on toolbar clicks.
+          onMouseDown: (event) => event.preventDefault(),
+          onClick: onToggle,
+          icon: h9(import_client.IconAgentsOutlineRegular, { size: 16, "aria-hidden": true })
+        })
+      ),
+      failure !== null && h9(import_client.Toast, {
+        key: `sbt-toast-${failure.key}`,
+        text: failure.text,
+        onDone: () => setFailure((current) => current?.key === failure.key ? null : current)
+      }),
+      h9(
+        import_client.Modal,
+        {
+          key: "sbt-dialog",
+          open: confirmOpen,
+          tone: "warning",
+          title: tTeam("disable.title"),
+          closeLabel: tTeam("disable.close"),
+          onClose: closeConfirm,
+          className: "sbt-dialog",
+          contentClassName: "sbt-content",
+          footer: h9(
+            import_react11.default.Fragment,
+            null,
+            h9(import_client.Button, {
+              variant: "outline",
+              disabled: saving,
+              "data-modal-autofocus": true,
+              onClick: closeConfirm
+            }, tTeam("disable.cancel")),
+            h9(import_client.Button, {
+              variant: "primary",
+              disabled: saving,
+              onClick: () => {
+                void applyMode(false, true);
+              }
+            }, tTeam("disable.confirm"))
+          )
+        },
+        h9(
+          "div",
+          { className: "sbt-copy" },
+          h9("p", null, tTeam("disable.description")),
+          h9("p", null, tTeam("disable.warning"))
+        ),
+        confirmError !== null ? h9("p", { className: "sbt-error", role: "alert" }, confirmError) : null
+      )
+    );
+  }
+
+  // src/main.js
+  var h10 = import_react12.default.createElement;
   var MODEL_NS = "model-picker-silicon-based";
+  var OPTIONS_SLOT = "conversation.input.model.options";
+  var TEAM_ID = "agent-team";
+  function optionIdsExcept(ctx, excludedId) {
+    if (typeof ctx.slots.entriesOfSlot !== "function") return void 0;
+    const ids = [];
+    const seen = /* @__PURE__ */ new Set();
+    for (const entry of ctx.slots.entriesOfSlot(OPTIONS_SLOT)) {
+      const id = entry.options?.id;
+      if (typeof id !== "string" || id === excludedId || seen.has(id)) continue;
+      seen.add(id);
+      ids.push(id);
+    }
+    return ids;
+  }
+  function createModelSeat(ctx) {
+    const subscribe = (callback) => typeof ctx.slots.subscribe === "function" ? ctx.slots.subscribe(OPTIONS_SLOT, callback) : () => {
+    };
+    const getVersion = () => typeof ctx.slots.getVersion === "function" ? ctx.slots.getVersion(OPTIONS_SLOT) : 0;
+    return function ModelSeat(props) {
+      import_react12.default.useSyncExternalStore(subscribe, getVersion);
+      const optionsIds = optionIdsExcept(ctx, TEAM_ID);
+      return props.available ? h10(ModelPicker, { ...props, optionsIds, key: props.sessionId }) : null;
+    };
+  }
+  function registerTeamToolbarButton(ctx) {
+    ctx.inject(["remote", "remote.agentTeams"], (scope) => {
+      const selectTeamMode = async (sessionId, enabled) => {
+        const response = await scope.remote.agentTeams.setEnabled(sessionId, enabled);
+        return response?.ok ? null : response?.error?.message ?? String(response?.error ?? "unknown");
+      };
+      const tTeam = scope.locale.bind("agent-team");
+      scope.effect(() => scope.slots.inject("conversation.input.right", () => scope.slots.register({
+        name: "conversation.input.right",
+        id: `${MODEL_NS}:${TEAM_ID}`,
+        order: 15,
+        locale: MODEL_NS
+      }, (props) => h10(TeamModeButton, {
+        ...props,
+        selectTeamMode: (enabled) => selectTeamMode(props.sessionId, enabled),
+        tTeam
+      }))), `${MODEL_NS}: agent-team toolbar switch`);
+    });
+  }
   var main_default = {
     name: MODEL_NS,
     inject: ["slots", "locale", "modelDirectories", "sessions"],
@@ -1693,10 +1906,8 @@ var client = (() => {
         // (the shipped one stays registered and returns if we unload).
         priority: -10,
         locale: MODEL_NS,
-        // Declare the shipped selector's child slots so registrations targeting
-        // the model menu (e.g. the agent-team toggle and pane) keep their slot
-        // tree when this picker shadows the default seat. `renderSlot` is passed
-        // to entry components via the standard slot kit and spread below.
+        // Keep the shipped selector's child slots declared so other menu
+        // contributions keep their slot tree when this picker shadows the seat.
         children: {
           "conversation.input.model.label": { kind: "single", scope: "session", inline: true },
           "conversation.input.model.options": { kind: "list", scope: "session" },
@@ -1716,7 +1927,8 @@ var client = (() => {
             select: (selection) => directory.select(selection)
           };
         }
-      }, (props) => props.available ? h9(ModelPicker, { ...props, key: props.sessionId }) : null));
+      }, createModelSeat(pctx)));
+      registerTeamToolbarButton(pctx);
     }
   };
   return __toCommonJS(main_exports);

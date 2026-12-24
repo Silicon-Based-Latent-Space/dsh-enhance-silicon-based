@@ -15,6 +15,22 @@ const h = React.createElement
 // Mounted inside the portal so closing it removes both stylesheets.
 const MP_CSS = pickerCss + '\n' + effortCss
 
+// When `optionsIds` is provided (seat filtered known menu entries out, e.g.
+// agent-team promoted to a composer icon button), render each remaining winner
+// by its cell id via `{ only: id }` and omit the wrapper entirely when none are
+// left so no empty divider box is painted.
+function extraOptionsNodes(hasExtraSlots, optionsIds, renderSlot, menuControls, openExtraPane) {
+  if (!hasExtraSlots) return []
+  if (optionsIds === undefined) {
+    return [h('div', {
+      key: 'extra-options', className: 'lmp-extra-options',
+    }, renderSlot('conversation.input.model.options', { ...menuControls, openPane: openExtraPane }))]
+  }
+  const nodes = optionsIds.map(id => h(React.Fragment, { key: id },
+    renderSlot('conversation.input.model.options', { ...menuControls, openPane: openExtraPane }, { only: id })))
+  return nodes.length ? [h('div', { key: 'extra-options', className: 'lmp-extra-options' }, ...nodes)] : []
+}
+
 /**
  * The replacement model seat. The trigger shows the current model and
  * effort; the panel is a searchable two-pane overlay with an effort slider.
@@ -23,7 +39,7 @@ export function ModelPicker({
   locked, directory, load, select, t, useDocumentPortal, useDocumentViewport, useMobile, useMediaQuery,
   unsetLabel, variant = 'composer', labelText, hintId,
   multiple = false, selectedRoutes, onToggleRoute, multipleLabel,
-  renderSlot, sessionId,
+  renderSlot, sessionId, optionsIds,
 }) {
   const Portal = useDocumentPortal()
   const viewport = useDocumentViewport()
@@ -306,8 +322,7 @@ export function ModelPicker({
             multiple, selectedKeys,
           })),
         slider ? h(EffortSlider, { ...slider, key: 'effort', t }) : null,
-        hasExtraSlots ? h('div', { key: 'extra-options', className: 'lmp-extra-options' },
-          renderSlot('conversation.input.model.options', { ...menuControls, openPane: openExtraPane })) : null,
+        ...extraOptionsNodes(hasExtraSlots, optionsIds, renderSlot, menuControls, openExtraPane),
       ]
 
   const popup = h(

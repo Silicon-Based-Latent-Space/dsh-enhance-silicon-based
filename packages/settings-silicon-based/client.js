@@ -1063,6 +1063,21 @@ var client = (() => {
   // ../../shared/model-picker/ModelPicker.js
   var h9 = import_react11.default.createElement;
   var MP_CSS = picker_default + "\n" + effort_default;
+  function extraOptionsNodes(hasExtraSlots, optionsIds, renderSlot, menuControls, openExtraPane) {
+    if (!hasExtraSlots) return [];
+    if (optionsIds === void 0) {
+      return [h9("div", {
+        key: "extra-options",
+        className: "lmp-extra-options"
+      }, renderSlot("conversation.input.model.options", { ...menuControls, openPane: openExtraPane }))];
+    }
+    const nodes = optionsIds.map((id) => h9(
+      import_react11.default.Fragment,
+      { key: id },
+      renderSlot("conversation.input.model.options", { ...menuControls, openPane: openExtraPane }, { only: id })
+    ));
+    return nodes.length ? [h9("div", { key: "extra-options", className: "lmp-extra-options" }, ...nodes)] : [];
+  }
   function ModelPicker({
     locked,
     directory,
@@ -1082,7 +1097,8 @@ var client = (() => {
     onToggleRoute,
     multipleLabel,
     renderSlot,
-    sessionId
+    sessionId,
+    optionsIds
   }) {
     const Portal = useDocumentPortal();
     const viewport = useDocumentViewport();
@@ -1410,11 +1426,7 @@ var client = (() => {
         })
       ),
       slider ? h9(EffortSlider, { ...slider, key: "effort", t }) : null,
-      hasExtraSlots ? h9(
-        "div",
-        { key: "extra-options", className: "lmp-extra-options" },
-        renderSlot("conversation.input.model.options", { ...menuControls, openPane: openExtraPane })
-      ) : null
+      ...extraOptionsNodes(hasExtraSlots, optionsIds, renderSlot, menuControls, openExtraPane)
     ];
     const popup = h9(
       "div",

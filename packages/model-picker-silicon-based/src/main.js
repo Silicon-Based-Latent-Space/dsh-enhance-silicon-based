@@ -2,6 +2,7 @@ import React from 'react'
 import { ModelPicker } from '../../../shared/model-picker/ModelPicker.js'
 import { MODEL_DICTIONARIES } from './locale.js'
 import { pickerPreferences, setShowModelIcons } from './preferences.js'
+import { TeamModeButton } from './TeamModeButton.js'
 
 const h = React.createElement
 
@@ -17,8 +18,58 @@ const h = React.createElement
  * thinking-effort slider at the bottom — reading the SAME shared
  * `modelDirectories` state as the /model popup, so a switch made here shows
  * up there and vice versa.
+ *
+ * The optional official Agent teamwork entry (`id: 'agent-team'` in
+ * `conversation.input.model.options`) is promoted to an icon switch in
+ * `conversation.input.right` directly left of the prompt-optimizer wand.
+ * When the optional team bundle is not active (`remote.agentTeams`
+ * unavailable), neither the icon nor the menu row exists.
  * ------------------------------------------------------------------ */
 const MODEL_NS = 'model-picker-silicon-based'
+const OPTIONS_SLOT = 'conversation.input.model.options'
+const TEAM_ID = 'agent-team'
+
+function optionIdsExcept(ctx, excludedId) {
+  if (typeof ctx.slots.entriesOfSlot !== 'function') return undefined
+  const ids = []
+  const seen = new Set()
+  for (const entry of ctx.slots.entriesOfSlot(OPTIONS_SLOT)) {
+    const id = entry.options?.id
+    if (typeof id !== 'string' || id === excludedId || seen.has(id)) continue
+    seen.add(id)
+    ids.push(id)
+  }
+  return ids
+}
+
+function createModelSeat(ctx) {
+  const subscribe = callback => typeof ctx.slots.subscribe === 'function'
+    ? ctx.slots.subscribe(OPTIONS_SLOT, callback) : () => {}
+  const getVersion = () => typeof ctx.slots.getVersion === 'function'
+    ? ctx.slots.getVersion(OPTIONS_SLOT) : 0
+  return function ModelSeat(props) {
+    React.useSyncExternalStore(subscribe, getVersion)
+    const optionsIds = optionIdsExcept(ctx, TEAM_ID)
+    return props.available ? h(ModelPicker, { ...props, optionsIds, key: props.sessionId }) : null
+  }
+}
+
+function registerTeamToolbarButton(ctx) {
+  ctx.inject(['remote', 'remote.agentTeams'], scope => {
+    const selectTeamMode = async (sessionId, enabled) => {
+      const response = await scope.remote.agentTeams.setEnabled(sessionId, enabled)
+      return response?.ok ? null : response?.error?.message ?? String(response?.error ?? 'unknown')
+    }
+    const tTeam = scope.locale.bind('agent-team')
+    scope.effect(() => scope.slots.inject('conversation.input.right', () => scope.slots.register({
+      name: 'conversation.input.right', id: `${MODEL_NS}:${TEAM_ID}`, order: 15, locale: MODEL_NS,
+    }, props => h(TeamModeButton, {
+      ...props,
+      selectTeamMode: enabled => selectTeamMode(props.sessionId, enabled),
+      tTeam,
+    }))), `${MODEL_NS}: agent-team toolbar switch`)
+  })
+}
 
 /** The client plugin for this package: the model seat replacement. */
 export default {
@@ -47,10 +98,8 @@ export default {
       // (the shipped one stays registered and returns if we unload).
       priority: -10,
       locale: MODEL_NS,
-      // Declare the shipped selector's child slots so registrations targeting
-      // the model menu (e.g. the agent-team toggle and pane) keep their slot
-      // tree when this picker shadows the default seat. `renderSlot` is passed
-      // to entry components via the standard slot kit and spread below.
+      // Keep the shipped selector's child slots declared so other menu
+      // contributions keep their slot tree when this picker shadows the seat.
       children: {
         'conversation.input.model.label': { kind: 'single', scope: 'session', inline: true },
         'conversation.input.model.options': { kind: 'list', scope: 'session' },
@@ -68,6 +117,7 @@ export default {
           select: (selection) => directory.select(selection),
         }
       },
-    }, props => props.available ? h(ModelPicker, { ...props, key: props.sessionId }) : null))
+    }, createModelSeat(pctx)))
+    registerTeamToolbarButton(pctx)
   },
 }

@@ -35,6 +35,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
+import { PRIMITIVES_ID, clientRequire, primitivesStub } from './primitives-stub.mjs'
 const source = readFileSync(new URL('../packages/model-picker-silicon-based/client.js', import.meta.url), 'utf8')
 const levels = ['Low', 'High', 'Max'].map(name => ({ id: name.toLowerCase(), name }))
 const route = { provider: 'deepseek-account', model: 'org/shared' }
@@ -48,7 +49,7 @@ const groups = [
   { id: 'empty', name: 'Empty', models: [] },
 ]
 
-function fixture(overrides = {}, { localStorage, withSettings = false, pickerProps = {}, hostFetch, boot = false } = {}) {
+function fixture(overrides = {}, { localStorage, withSettings = false, pickerProps = {}, hostFetch, boot = false, team, optionEntries } = {}) {
   let state = { current: route, pending: null, groups, status: 'ready', failures: [], error: null, ...overrides }
   const calls = []
   let settle, loads = 0
@@ -77,7 +78,8 @@ function fixture(overrides = {}, { localStorage, withSettings = false, pickerPro
     addEventListener(name, fn) { listeners.set(name, fn) },
     removeEventListener(name, fn) { if (listeners.get(name) === fn) listeners.delete(name) },
   }
-  let definition, registration, seat, settingsTab
+  let definition, registration, seat, settingsTab, teamRegistration, teamSeat, slotVersion = 0
+  const teamDisposers = []
   vm.runInNewContext(source, {
     window: { ...events, localStorage, __DSH_BOOT__: boot, __ModuleLoader__: { load(value) { definition = value } } },
     document: events,
@@ -108,25 +110,55 @@ function fixture(overrides = {}, { localStorage, withSettings = false, pickerPro
       const i = cursor++
       if (!(i in cells)) cells[i] = typeof initial === 'function' ? initial() : initial
       return [cells[i], value => {
-        if (!Object.is(cells[i], value)) dirty = true
-        cells[i] = value
+        const next = typeof value === 'function' ? value(cells[i]) : value
+        if (!Object.is(cells[i], next)) dirty = true
+        cells[i] = next
       }]
     },
   }
-  definition.factory(() => react).apply({
-    locale: { register() {}, bind: () => key => key }, effect: fn => fn(),
-    inject([service], run) {
-      if (!withSettings) return
-      assert.equal(service, 'siliconSettings')
-      run({
-        effect: fn => fn(),
-        siliconSettings: {
-          registerGeneralSection(section) { settingsTab = section },
-          registerTab() { assert.fail('模型选择器应注册到通用设置，而不是独立标签页') },
-        },
-      })
+  definition.factory(id => clientRequire(react, id)).apply({
+    locale: {
+      register() {},
+      bind: ns => (key, params) => ns === 'agent-team'
+        ? (params ? `${key}(${params.message})` : key)
+        : key,
     },
-    slots: { inject: (_, fn) => fn(), register(options, component) { registration = options; seat = component } },
+    effect: fn => fn(),
+    inject(services, run) {
+      if (services.includes('siliconSettings')) {
+        if (!withSettings) return
+        run({
+          effect: fn => fn(),
+          siliconSettings: {
+            registerGeneralSection(section) { settingsTab = section },
+            registerTab() { assert.fail('模型选择器应注册到通用设置，而不是独立标签页') },
+          },
+        })
+        return
+      }
+      if (services.includes('remote.agentTeams')) {
+        if (team === false) return
+        run({
+          locale: { bind: ns => (key, params) => (params ? `${key}(${params.message})` : key) },
+          effect: fn => { const dispose = fn(); teamDisposers.push(dispose); return dispose },
+          slots: {
+            inject: (_, fn) => fn(),
+            register(options, component) { teamRegistration = options; teamSeat = component; return () => {} },
+          },
+          remote: { agentTeams: { setEnabled: team?.setEnabled ?? (async () => ({ ok: true })) } },
+        })
+      }
+    },
+    slots: {
+      inject: (_, fn) => fn(),
+      register(options, component) {
+        if (options.name === 'conversation.input.model') { registration = options; seat = component }
+        return () => {}
+      },
+      subscribe: () => () => {},
+      getVersion: () => slotVersion,
+      ...(optionEntries ? { entriesOfSlot: () => optionEntries } : {}),
+    },
     sessions: { subagentAddress: id => id === 'main' ? undefined : { mode: id } },
     modelDirectories: { directoryFor: () => directory },
   })
@@ -172,6 +204,7 @@ function fixture(overrides = {}, { localStorage, withSettings = false, pickerPro
   refresh()
   return {
     calls, slot, seat, registration, props, key, all, one, search, refresh, timers, listeners, settingsTab,
+    teamRegistration, teamSeat, teamDisposers,
     css: () => nodes.find(node => node.type === 'style').children[0],
     escape(target = one('pop'), extra = {}) {
       const flags = { prevented: false, stopped: false }
@@ -884,4 +917,212 @@ test('Host 配置回写 railWidth 经共享 store 立即更新滑栏且不触发
   }
   await runCase(300, 300)
   await runCase(999, 360)
+})
+
+test('团队协作图标按钮在模型菜单中按 only 过滤，无剩余入口时不渲染空分隔区', () => {
+  const slotCalls = []
+  const renderSlot = (key, owner, opts) => {
+    slotCalls.push({ key, opts })
+    return { type: 'button', props: { className: 'custom-opt' }, children: [] }
+  }
+  const f = fixture({}, {
+    optionEntries: [{ options: { id: 'agent-team' } }, { options: { id: 'other-plugin' } }],
+    pickerProps: { renderSlot },
+  })
+  assert.deepEqual([...f.props.optionsIds], ['other-plugin'])
+  const optCalls = slotCalls.filter(call => call.key === 'conversation.input.model.options')
+  assert.equal(optCalls.length, 1)
+  assert.equal(optCalls[0].opts.only, 'other-plugin')
+  assert.ok(!optCalls.some(call => call.opts?.only === 'agent-team'))
+  assert.ok(f.one('extra-options'))
+  f.dispose()
+
+  const onlyTeam = fixture({}, {
+    optionEntries: [{ options: { id: 'agent-team' } }],
+    pickerProps: { renderSlot },
+  })
+  assert.deepEqual([...onlyTeam.props.optionsIds], [])
+  assert.equal(onlyTeam.one('extra-options'), undefined, '仅存在被提升的团队入口时不留空 options 包裹层')
+  onlyTeam.dispose()
+})
+
+test('团队协作图标开关：子会话/无投影隐藏、开启切换、已用模型关闭二次确认与失败反馈、排序与样式', async () => {
+  let definition
+  const hookCells = []
+  let cursor = 0, dirty = false, effects = []
+  const react = {
+    Fragment: Symbol('Fragment'),
+    createElement: (type, props, ...children) => ({ type, props: props ?? {}, children }),
+    useId: () => 'team-unit',
+    useMemo: fn => fn(),
+    useSyncExternalStore: (_, read) => read(),
+    useRef(initial) { return hookCells[cursor++] ??= { current: initial } },
+    useEffect: (fn, deps) => {
+      const i = cursor++, previous = hookCells[i]
+      if (previous && deps.every((value, j) => Object.is(previous.deps[j], value))) return
+      effects.push(() => {
+        previous?.dispose?.()
+        hookCells[i] = { deps, dispose: fn() }
+      })
+    },
+    useLayoutEffect(fn, deps) { this.useEffect(fn, deps) },
+    useState(initial) {
+      const i = cursor++
+      if (!(i in hookCells)) hookCells[i] = typeof initial === 'function' ? initial() : initial
+      return [hookCells[i], value => {
+        const next = typeof value === 'function' ? value(hookCells[i]) : value
+        if (!Object.is(hookCells[i], next)) dirty = true
+        hookCells[i] = next
+      }]
+    },
+  }
+  vm.runInNewContext(source, {
+    window: { __ModuleLoader__: { load(value) { definition = value } } },
+    document: { addEventListener() {}, removeEventListener() {} },
+    setTimeout, clearTimeout, localStorage: { getItem: () => null, setItem() {} },
+  })
+  const remoteCalls = []
+  const remoteResults = []
+  let teamReg, teamComp
+  const slots = {
+    inject(slot, fn) { return fn() },
+    register(options, component) {
+      if (options.name === 'conversation.input.right') { teamReg = options; teamComp = component }
+      return () => {}
+    },
+    subscribe: () => () => {}, getVersion: () => 0, entriesOfSlot: () => [],
+  }
+  const ctx = {
+    locale: { register() {}, bind: () => key => key },
+    effect: fn => { fn(); return () => {} },
+    slots,
+    inject(services, run) {
+      if (!services.includes('remote.agentTeams')) return
+      run({
+        locale: { bind: () => (key, params) => (params ? `${key}(${params.message})` : key) },
+        effect: fn => { fn(); return () => {} },
+        slots,
+        remote: {
+          agentTeams: {
+            async setEnabled(sessionId, enabled) {
+              remoteCalls.push([sessionId, enabled])
+              return remoteResults.length ? remoteResults.shift() : { ok: true }
+            },
+          },
+        },
+      })
+    },
+    sessions: { subagentAddress: () => undefined },
+    modelDirectories: { directoryFor: () => ({ store: {}, load() {} }) },
+  }
+  definition.factory(id => clientRequire(react, id)).apply(ctx)
+
+  assert.equal(teamReg.id, 'model-picker-silicon-based:agent-team')
+  assert.equal(teamReg.order, 15, '槽位 order 在咖啡杯 10 与魔法棒 20 之间，配合 CSS order 1 排在魔法棒左侧')
+
+  const baseProps = {
+    sessionId: 'main', locked: false,
+    useSession: selector => selector({ subagent: null }),
+    useSessions: selector => selector({ byId: { main: { origin: 'user' } } }),
+    useProjection: name => name === 'agentTeam' ? state.mode : state.modelSelection,
+  }
+  const state = { mode: { enabled: false }, modelSelection: { lastUsed: { provider: 'p', model: 'm' } } }
+  let nodes = []
+  function walk(node) {
+    if (Array.isArray(node)) { node.forEach(walk); return }
+    if (!node || typeof node !== 'object') return
+    nodes.push(node)
+    walk(node.children)
+    walk(node.props?.footer)
+    walk(node.props?.icon)
+  }
+  function render(patch = {}) {
+    Object.assign(state, patch)
+    let tree
+    for (let pass = 0; pass < 5; pass++) {
+      cursor = 0; dirty = false; effects = []; nodes = []
+      const element = teamComp(baseProps)
+      tree = element.type(element.props)
+      walk(tree)
+      const pending = effects.splice(0)
+      pending.forEach(run => run())
+      if (!dirty) break
+    }
+    const button = nodes.find(n => n.props?.className === 'sbt-button')?.props
+    const modal = nodes.find(n => n.type === primitivesStub.Modal)?.props
+    const modalButtons = modal ? [modal.footer.children[0], modal.footer.children[1]].map(node => ({ ...node.props, text: node.children[0] })) : []
+    return { button, modal, modalButtons, toast: nodes.find(n => n.type === primitivesStub.Toast)?.props,
+      alert: nodes.find(n => n.props?.role === 'alert'), style: nodes.find(n => n.type === 'style')?.children[0] }
+  }
+
+  // 子会话与非团队会话不渲染图标。
+  baseProps.useSession = selector => selector({ subagent: { mode: 'continuable' } })
+  assert.equal(render().button, undefined)
+  baseProps.useSession = selector => selector({ subagent: null })
+  baseProps.useSessions = selector => selector({ byId: { main: { origin: 'subagent' } } })
+  assert.equal(render().button, undefined)
+  baseProps.useSessions = selector => selector({ byId: { main: { origin: 'user' } } })
+  assert.equal(render({ mode: undefined }).button, undefined, 'agentTeam 投影未就绪时不渲染')
+
+  // 开启直接写入、图标组件与状态属性正确、样式满足 28px 圆钮与 order 1。
+  render({ mode: { enabled: false } })
+  let view = render()
+  assert.equal(view.button.disabled, false)
+  assert.equal(view.button['aria-pressed'], false)
+  assert.equal(view.button['data-on'], undefined)
+  assert.equal(view.button.icon.type.displayName, 'IconAgentsOutlineRegular')
+  assert.equal(view.modal.open, false)
+  assert.match(view.style, /\.sbt-button\s*\{[^}]*order:\s*1;[^}]*width:\s*28px;[^}]*border-radius:\s*50%;/)
+  assert.match(view.style, /@media \(hover: hover\)|--dsw-alias-state-business-primary/)
+
+  remoteResults.push({ ok: false, error: { message: 'net-down' } })
+  view.button.onClick()
+  await new Promise(resolve => setImmediate(resolve))
+  view = render()
+  assert.deepEqual(remoteCalls.at(-1), ['main', true])
+  assert.equal(view.toast.text, 'mode.failed(net-down)', '开启失败弹出官方 Toast 且不进入关闭确认框')
+  assert.equal(view.modal.open, false)
+  view.toast.onDone()
+  assert.equal(render().toast, undefined)
+
+  // 未用过模型的会话关闭无需确认。
+  remoteResults.length = 0
+  render({ mode: { enabled: true }, modelSelection: { lastUsed: null } })
+  render().button.onClick()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(remoteCalls.at(-1), ['main', false])
+  assert.equal(render().modal.open, false)
+
+  // 已用过模型的会话关闭先弹确认；取消不写入；确认失败保留弹窗报错，重试成功关闭。
+  view = render({ mode: { enabled: true }, modelSelection: { lastUsed: { provider: 'p', model: 'm' } } })
+  const callsBefore = remoteCalls.length
+  view.button.onClick()
+  view = render()
+  assert.equal(remoteCalls.length, callsBefore, '关闭确认前不调用远端写入')
+  assert.equal(view.modal.open, true)
+  assert.equal(view.modal.tone, 'warning')
+  assert.equal(view.modal.title, 'disable.title')
+  assert.deepEqual(view.modalButtons.map(item => item.text), ['disable.cancel', 'disable.confirm'])
+  view.modalButtons[0].onClick()
+  assert.equal(render().modal.open, false)
+
+  render().button.onClick()
+  remoteResults.push({ ok: false, error: { message: 'deny' } })
+  render().modalButtons[1].onClick()
+  await new Promise(resolve => setImmediate(resolve))
+  view = render()
+  assert.equal(view.modal.open, true, '关闭失败保留确认弹窗')
+  assert.equal(view.alert.children[0], 'mode.failed(deny)')
+  assert.equal(view.modalButtons[0].disabled, false, '失败后恢复可取消')
+
+  render().modalButtons[1].onClick()
+  await new Promise(resolve => setImmediate(resolve))
+  view = render()
+  assert.equal(view.modal.open, false, '确认重试成功后关闭弹窗')
+  assert.equal(remoteCalls.at(-1)[1], false)
+
+  // modelSelection 尚未就绪时禁用按钮。
+  view = render({ modelSelection: undefined })
+  assert.equal(view.button.disabled, true)
+  for (const cell of hookCells) cell?.dispose?.()
 })
