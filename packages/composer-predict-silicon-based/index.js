@@ -56,7 +56,7 @@ const SYSTEM_PROMPT = [
 /* -------------------------------------------------------------------------- */
 
 /** Collapse an LLM content value (string or text blocks) to plain text. */
-export function plainText(content) {
+function plainText(content) {
   if (typeof content === 'string') return content.trim();
   if (!Array.isArray(content)) return '';
   const pieces = [];
@@ -69,7 +69,7 @@ export function plainText(content) {
 }
 
 /** Keep the beginning and end of an over-long string, folded in the middle. */
-export function clipText(text, limit) {
+function clipText(text, limit) {
   if (text.length <= limit) return text;
   if (limit <= OMISSION.length) return text.slice(0, Math.max(0, limit));
   const room = limit - OMISSION.length;
@@ -255,6 +255,12 @@ async function predict(ctx, sessionId, signal, predictionModel, messageLimit = L
 
   const agent = ctx.agents.get(sessionId);
   if (agent === undefined || agent === null) throw httpError(409, 'Session is not live in this Host');
+  // Only an idle Agent should be predicted for; queued or running work means
+  // the transcript is about to change and any suggestion would be stale.
+  const busyStatus = agent.status !== undefined ? agent.status !== 'idle' : agent.idle === false;
+  if (busyStatus || agent.inbox?.hasPending === true) {
+    return { suggestion: null, reason: 'agent-busy' };
+  }
   const session = agent.session ?? {};
   const events = session.snapshotEvents?.() ?? session.ownEvents?.() ?? session.events ?? [];
   const transcript = buildTranscript(events, messageLimit);
@@ -298,13 +304,37 @@ async function predict(ctx, sessionId, signal, predictionModel, messageLimit = L
   const collector = createTextCollector();
   let finish;
   let usage;
-  for await (const chunk of stream) {
-    signal.throwIfAborted();
-    if (chunk?.type === 'usage') usage = chunk.usage;
-    else if (chunk?.type === 'finish') finish = chunk.reason;
-    else collector.push(chunk);
-    // A suggestion is tiny; abandon malformed or runaway output immediately.
-    if (collector.text().length > LIMITS.earlyStopChars) return { suggestion: null, reason: 'too-long' };
+  // Explicit iterator ownership: abort, early stop, or stream completion all
+  // run `return()` so a provider that ignores `signal` still closes its stream.
+  const iterator = stream[Symbol.asyncIterator]();
+  let closing = null;
+  const closeIterator = () => {
+    if (closing !== null) return closing;
+    closing = (async () => {
+      try { await iterator.return?.(); } catch { /* cleanup never masks outcome */ }
+    })();
+    return closing;
+  };
+  const onAbort = () => { void closeIterator(); };
+  signal.addEventListener('abort', onAbort, { once: true });
+  try {
+    if (signal.aborted) signal.throwIfAborted();
+    while (true) {
+      const { done, value: chunk } = await withAbort(iterator.next(), signal);
+      if (done) break;
+      signal.throwIfAborted();
+      if (chunk?.type === 'usage') usage = chunk.usage;
+      else if (chunk?.type === 'finish') finish = chunk.reason;
+      else collector.push(chunk);
+      // A suggestion is tiny; abandon malformed or runaway output immediately.
+      if (collector.text().length > LIMITS.earlyStopChars) return { suggestion: null, reason: 'too-long' };
+    }
+  } finally {
+    signal.removeEventListener('abort', onAbort);
+    // Early stop / normal completion sit at a yield point and close promptly;
+    // on abort close in parallel without delaying the abort propagation.
+    if (signal.aborted) void closeIterator();
+    else await closeIterator();
   }
 
   if (finish?.kind === 'error') throw new Error(finish.failure?.message ?? 'model call failed');
@@ -351,8 +381,65 @@ function withAbort(promise, signal) {
     const onAbort = () => reject(signal.reason ?? cancelled());
     if (signal.aborted) { onAbort(); return; }
     signal.addEventListener('abort', onAbort, { once: true });
-    Promise.resolve(promise).then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
+    const cleanup = () => signal.removeEventListener('abort', onAbort);
+    Promise.resolve(promise).then(
+      value => { cleanup(); resolve(value); },
+      error => { cleanup(); reject(error); },
+    );
   });
+}
+
+/**
+ * Per-Host single-flight pool. Concurrent windows asking for the same session
+ * cursor, route and message limit share one model stream with its own lifetime:
+ * a cancelling window only detaches its own waiter; the shared stream aborts
+ * only when all subscribers leave or its own timeout fires. Settled entries are
+ * always removed from the Map.
+ */
+function createInflightPool() {
+  const inflight = new Map();
+  return {
+    run(key, start) {
+      let entry = inflight.get(key);
+      if (entry === undefined) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(timeoutError()), LIMITS.requestMs);
+        timer.unref?.();
+        const cleanup = () => {
+          clearTimeout(timer);
+          if (inflight.get(key) === entry) inflight.delete(key);
+        };
+        entry = { controller, subscribers: 0, settled: false };
+        entry.promise = Promise.resolve().then(() => start(controller.signal)).then(
+          value => { entry.settled = true; cleanup(); return value; },
+          error => { entry.settled = true; cleanup(); throw error; },
+        );
+        entry.promise.catch(() => {}); // always handled, even if all subscribers left
+        inflight.set(key, entry);
+      }
+      entry.subscribers += 1;
+      let released = false;
+      return {
+        promise: entry.promise,
+        release() {
+          if (released) return;
+          released = true;
+          entry.subscribers -= 1;
+          if (!entry.settled && entry.subscribers === 0) entry.controller.abort(cancelled());
+        },
+      };
+    },
+  };
+}
+
+/** Session event cursor for coalescing concurrent predictions. */
+function sessionCursor(agent) {
+  const session = agent?.session;
+  if (!session) return 'missing';
+  const events = session.snapshotEvents?.() ?? session.ownEvents?.() ?? session.events ?? [];
+  if (!Array.isArray(events) || events.length === 0) return '0:';
+  const last = events[events.length - 1];
+  return `${events.length}:${last?.seq ?? last?.id ?? last?.time ?? ''}`;
 }
 
 /** Read a small JSON body, detaching every listener on completion or abort. */
@@ -402,7 +489,7 @@ function sendJson(res, statusCode, payload) {
   res.end(JSON.stringify(payload));
 }
 
-async function handlePredict(ctx, token, req, res, allowed) {
+async function handlePredict(ctx, token, req, res, allowed, pool) {
   if (!allowed) {
     sendJson(res, 403, { error: { code: 'forbidden', message: 'prediction requires Host owner access' } });
     return;
@@ -425,6 +512,7 @@ async function handlePredict(ctx, token, req, res, allowed) {
   res.on('close', onClose);
   req.on('aborted', abortFromClient);
 
+  let shared;
   try {
     const body = await readJsonBody(req, controller.signal, LIMITS.bodyBytes);
     const sessionId = typeof body?.sessionId === 'string' ? body.sessionId.trim() : '';
@@ -440,7 +528,15 @@ async function handlePredict(ctx, token, req, res, allowed) {
     if (messageLimit === undefined) {
       throw httpError(400, `messages must be an integer between ${LIMITS.messagesMin} and ${LIMITS.messagesMax}`);
     }
-    const result = await withAbort(predict(ctx, sessionId, controller.signal, predictionModel, messageLimit), controller.signal);
+    const key = JSON.stringify([
+      sessionId,
+      predictionModel?.provider ?? '',
+      predictionModel?.model ?? '',
+      messageLimit,
+      sessionCursor(ctx.agents.get(sessionId)),
+    ]);
+    shared = pool.run(key, sharedSignal => predict(ctx, sessionId, sharedSignal, predictionModel, messageLimit));
+    const result = await withAbort(shared.promise, controller.signal);
     sendJson(res, 200, result);
   } catch (error) {
     if (error?.[ABORTED] === true) {
@@ -456,6 +552,7 @@ async function handlePredict(ctx, token, req, res, allowed) {
       error: { code, message: error instanceof Error ? error.message : String(error) },
     });
   } finally {
+    shared?.release();
     clearTimeout(timer);
     res.off('close', onClose);
     req.off('aborted', abortFromClient);
@@ -475,6 +572,7 @@ async function handlePredict(ctx, token, req, res, allowed) {
  */
 export function apply(ctx) {
   const token = randomBytes(32).toString('base64url');
+  const pool = createInflightPool();
   ctx.inject(['webServer'], (scope) => {
     const webServer = scope.webServer;
     // Older single-owner Web builds have a zero-argument index collector and
@@ -487,7 +585,7 @@ export function apply(ctx) {
         kind: 'exact',
         path: ROUTE_PATH,
         auth: 'required',
-        handler: (req, res, peer) => handlePredict(ctx, token, req, res, isOwner(peer)),
+        handler: (req, res, peer) => handlePredict(ctx, token, req, res, isOwner(peer), pool),
       }),
       'composer-predict: prediction route',
     );

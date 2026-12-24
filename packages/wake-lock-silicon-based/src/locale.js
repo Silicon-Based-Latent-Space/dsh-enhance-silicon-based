@@ -14,6 +14,8 @@ export const dictionaries = {
     statusStandby: '待命',
     statusInactive: '已关闭',
     statusUnsupported: '当前系统不支持',
+    statusFailed: '开启失败，点击选项重试',
+    requestFailed: '同步失败，可重试',
     unsupportedHint: '保持唤醒目前仅在 macOS 上可用。',
   },
   en: {
@@ -31,6 +33,8 @@ export const dictionaries = {
     statusStandby: 'Standing by',
     statusInactive: 'Off',
     statusUnsupported: 'Not supported here',
+    statusFailed: 'Failed to start — choose an option to retry',
+    requestFailed: 'Sync failed — retry',
     unsupportedHint: 'Keep awake is available on macOS only.',
   },
 }

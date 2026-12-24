@@ -5,6 +5,7 @@ import holidayCss from '../holiday.css'
 import { Garland } from './garland.js'
 import santa from './santa.webp'
 import css from './christmas.css'
+import skyCss from './sky.css'
 
 const h = React.createElement
 
@@ -126,6 +127,6 @@ export default {
     return { css: holidayCss + css, edge: edge(), content: inside() }
   },
   createSky() {
-    return { css: holidayCss + css, content: sky() }
+    return { css: skyCss, content: sky() }
   },
 }

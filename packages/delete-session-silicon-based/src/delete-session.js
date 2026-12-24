@@ -1,5 +1,8 @@
 // Document-relative form of the Host route registered in index.js.
 const DELETE_ROUTE = 'api/delete-session-silicon-based'
+// Bounded wait so a hung Host cannot lock the modal forever. A timeout is
+// reported as unconfirmed; the deletion request itself is never re-sent.
+const DELETE_TIMEOUT_MS = 60_000
 
 // Only display known local messages. Host errors may contain storage paths.
 const REFUSALS = new Map([
@@ -76,17 +79,33 @@ export function createDeletionFlow(ctx, t) {
       }
     }
     let payload
+    const controller = new AbortController()
+    let timer
     try {
-      const response = await fetch(DELETE_ROUTE, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-dsh-delete-session': '1' },
-        body: JSON.stringify({ sessionId }),
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          controller.abort()
+          reject(new Error('delete timed out'))
+        }, DELETE_TIMEOUT_MS)
       })
-      payload = await response.json()
-      if (payload?.ok !== response.ok) return unconfirmed()
-      if (!response.ok) return { error: REFUSALS.get(payload.code) ?? 'failed' }
+      const exchange = (async () => {
+        const response = await fetch(DELETE_ROUTE, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-dsh-delete-session': '1' },
+          body: JSON.stringify({ sessionId }),
+          signal: controller.signal,
+        })
+        return { response, body: await response.json() }
+      })()
+      const settled = await Promise.race([exchange, timeout])
+      payload = settled.body
+      if (payload?.ok !== settled.response.ok) return unconfirmed()
+      if (!settled.response.ok) return { error: REFUSALS.get(payload.code) ?? 'failed' }
     } catch {
       return unconfirmed()
+    } finally {
+      clearTimeout(timer)
+      controller.abort()
     }
 
     // The delete is final. Refresh and cleanup problems must never offer a retry.

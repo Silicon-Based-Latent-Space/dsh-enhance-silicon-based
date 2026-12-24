@@ -13,12 +13,18 @@ export function createPendingStore(removeSession) {
       return () => { listeners.delete(listener) }
     },
     request(next) { if (value === null) set(next) },
-    dismiss(request) { if (value === request && !request.busy) set(null) },
+    dismiss(request) {
+      // Closing the local view of an unconfirmed result never touches Host state.
+      if (value === request && (!request.busy || request.result?.title === 'unconfirmed')) set(null)
+    },
     async confirm(request) {
       if (value !== request || request.busy || request.result) return
-      set({ ...request, busy: true, error: null })
+      const inflight = { ...request, busy: true, error: null }
+      set(inflight)
       const next = await removeSession(request.sessionId).catch(() => ({ error: 'failed' }))
-      set(next ? { ...request, error: null, ...next } : null)
+      // A late answer must not reopen a dialog the user already closed.
+      if (value !== inflight) return
+      set(next ? { ...inflight, busy: false, error: null, ...next } : null)
     },
   }
 }

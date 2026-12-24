@@ -46,6 +46,7 @@ var client = (() => {
 
   // src/delete-session.js
   var DELETE_ROUTE = "api/delete-session-silicon-based";
+  var DELETE_TIMEOUT_MS = 6e4;
   var REFUSALS = /* @__PURE__ */ new Map([
     ["session-running", "errorRunning"],
     ["session-locked", "errorLocked"],
@@ -110,17 +111,33 @@ var client = (() => {
         }
       }
       let payload;
+      const controller = new AbortController();
+      let timer;
       try {
-        const response = await fetch(DELETE_ROUTE, {
-          method: "POST",
-          headers: { "content-type": "application/json", "x-dsh-delete-session": "1" },
-          body: JSON.stringify({ sessionId })
+        const timeout = new Promise((_, reject) => {
+          timer = setTimeout(() => {
+            controller.abort();
+            reject(new Error("delete timed out"));
+          }, DELETE_TIMEOUT_MS);
         });
-        payload = await response.json();
-        if (payload?.ok !== response.ok) return unconfirmed();
-        if (!response.ok) return { error: REFUSALS.get(payload.code) ?? "failed" };
+        const exchange = (async () => {
+          const response = await fetch(DELETE_ROUTE, {
+            method: "POST",
+            headers: { "content-type": "application/json", "x-dsh-delete-session": "1" },
+            body: JSON.stringify({ sessionId }),
+            signal: controller.signal
+          });
+          return { response, body: await response.json() };
+        })();
+        const settled = await Promise.race([exchange, timeout]);
+        payload = settled.body;
+        if (payload?.ok !== settled.response.ok) return unconfirmed();
+        if (!settled.response.ok) return { error: REFUSALS.get(payload.code) ?? "failed" };
       } catch {
         return unconfirmed();
+      } finally {
+        clearTimeout(timer);
+        controller.abort();
       }
       removed.add(sessionId);
       const unsynced = payload.open === true && payload.archived === false;
@@ -419,13 +436,15 @@ var client = (() => {
         if (value === null) set(next);
       },
       dismiss(request) {
-        if (value === request && !request.busy) set(null);
+        if (value === request && (!request.busy || request.result?.title === "unconfirmed")) set(null);
       },
       async confirm(request) {
         if (value !== request || request.busy || request.result) return;
-        set({ ...request, busy: true, error: null });
+        const inflight = { ...request, busy: true, error: null };
+        set(inflight);
         const next = await removeSession(request.sessionId).catch(() => ({ error: "failed" }));
-        set(next ? { ...request, error: null, ...next } : null);
+        if (value !== inflight) return;
+        set(next ? { ...inflight, busy: false, error: null, ...next } : null);
       }
     };
   }

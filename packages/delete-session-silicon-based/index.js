@@ -6,10 +6,12 @@
  * Loader row's enablement controls the whole feature: disabling it unloads
  * both halves.
  *
- * DSH has no delete-session API. Validate the JSONL layout before removing
- * individual log generations and the lock. Only remove an empty directory.
- * A live session keeps its writer even after the main view moves away, so
- * flush it and archive its in-memory row after removing its logs.
+ * DSH has no delete-session API. Validate the JSONL layout before unlinking
+ * the current log generation, release the write lease, then clean older
+ * generations. `session.lock` and its directory are kept so flock exclusion
+ * keeps one stable inode. A live session keeps its writer even after the main
+ * view moves away, so flush it and archive its in-memory row after removing
+ * its logs.
  *
  * This is not an officially supported operation: another window holding the
  * Session, or an already-built search index, can disagree with the removal

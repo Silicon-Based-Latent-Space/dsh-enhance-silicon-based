@@ -18,7 +18,7 @@ const DSH_BUNDLE_ID = 'com.deepseek.dsh'
 const SILICON_SOUND = fileURLToPath(new URL('../assets/silicon-based.wav', import.meta.url))
 
 /** Supported `播放提示音` choices, in display order. */
-export const SOUND_MODES = ['off', 'system', 'silicon']
+const SOUND_MODES = ['off', 'system', 'silicon']
 
 /** Normalize old booleans and unknown values to a supported sound mode. */
 export function normalizeSound(value) {

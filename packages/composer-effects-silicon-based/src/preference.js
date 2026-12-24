@@ -1,5 +1,5 @@
 import { resolveSelectable, seasonalEffect } from './effects/registry.js'
-import { createHostConfig } from '../../settings-silicon-based/src/host-config.js'
+import { createHostConfig } from '../../../shared/host-config.js'
 
 const storageKey = 'dsh.silicon-based.composer-effects.environment'
 const listeners = new Set()
@@ -95,7 +95,7 @@ export function writeComposerEffect(value) {
     sessionEffect = next
   }
   notify()
-  composerHostConfig.sync()
+  void composerHostConfig.sync().catch(() => { /* local choice already applied; Host sync is best-effort */ })
 }
 
 function applyHostPreference(data) {

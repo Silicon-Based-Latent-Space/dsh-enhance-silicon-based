@@ -16,7 +16,7 @@
  * its turn is superseded.
  */
 import React from 'react';
-import { createHostConfig } from '../../settings-silicon-based/src/host-config.js';
+import { createHostConfig } from '../../../shared/host-config.js';
 const h = React.createElement;
 
 const NS = 'composer-predict-silicon-based';
@@ -166,7 +166,7 @@ function createPreferences(discardPredictions) {
     writeCache(next);
     atom.set(next);
     if (changed || !next.enabled) discardPredictions();
-    if (push) host?.sync();
+    if (push) void host?.sync()?.catch(() => { /* local cache remains usable on sync failure */ });
     return true;
   };
 
@@ -269,11 +269,11 @@ function createPredictionStore() {
       publish();
     },
 
-    settle(sessionId, controller, suggestion, raw) {
+    settle(sessionId, controller, suggestion, raw, version = null) {
       if (!isCurrent(sessionId, controller) || controller.signal.aborted) return;
       pending.delete(sessionId);
       if (suggestion !== '') {
-        ready.set(sessionId, { ...IDLE, sessionId, status: 'ready', text: suggestion, raw: raw ?? null });
+        ready.set(sessionId, { ...IDLE, sessionId, status: 'ready', text: suggestion, raw: raw ?? null, v: version });
         if (ready.size > MAX_CACHED_SESSIONS) ready.delete(ready.keys().next().value);
       }
       publish();
@@ -471,15 +471,18 @@ function editorBlank(root) {
 }
 
 function PredictionDock(props) {
-  const { session, input, inputActions, predict, prediction, preferences, t, sessionId } = props;
+  const { session, input, inputActions, predict, prediction, preferences, t, sessionId, getSessionVersion } = props;
   const enabled = React.useSyncExternalStore(preferences.subscribe, preferences.get);
   const getSnapshot = React.useCallback(() => prediction.get(sessionId), [prediction, sessionId]);
   const state = React.useSyncExternalStore(prediction.subscribe, getSnapshot);
 
   const running = session !== undefined && session !== null && session.running === true;
   const draft = input !== undefined && input !== null && typeof input.draft === 'string' ? input.draft : '';
-  const draftEmpty = draft === '';
+  const attachmentCount = Number(input?.attachmentIds?.length ?? 0);
+  const draftEmpty = draft === '' && attachmentCount === 0;
   const submitting = ['adjudicating', 'submitting', 'sending'].includes(input?.phase);
+  const version = typeof getSessionVersion === 'function' ? getSessionVersion(sessionId) ?? null : null;
+  const cacheFresh = (state.v ?? null) === version;
 
   const previous = React.useRef({ sessionId, running });
   const timer = React.useRef(null);
@@ -555,6 +558,7 @@ function PredictionDock(props) {
       }
 
       const controller = new AbortController();
+      const versionAtStart = typeof getSessionVersion === 'function' ? getSessionVersion(sessionId) ?? null : null;
       prediction.start(sessionId, controller);
       const deadline = setTimeout(() => {
         if (!prediction.isCurrent(sessionId, controller)) return;
@@ -574,7 +578,7 @@ function PredictionDock(props) {
           const suggestion = value !== null && value !== undefined && typeof value.suggestion === 'string'
             ? value.suggestion.trim()
             : '';
-          prediction.settle(sessionId, controller, suggestion, value);
+          prediction.settle(sessionId, controller, suggestion, value, versionAtStart);
         }, (error) => {
           if (controller.signal.aborted || !prediction.isCurrent(sessionId, controller)) return;
           const message = error instanceof Error ? error.message : String(error);
@@ -583,12 +587,19 @@ function PredictionDock(props) {
         })
         .finally(() => clearTimeout(deadline));
     }, SETTLE_MS);
-  }, [sessionId, running, submitting, enabled, draftEmpty, predict, prediction, preferences, halt, dismiss, findEditor]);
+  }, [sessionId, running, submitting, enabled, draftEmpty, predict, prediction, preferences, halt, dismiss, findEditor, getSessionVersion]);
+
+  // Drop a cached suggestion once its session advances beyond the version it
+  // was generated from, so switching away and back cannot resurrect it.
+  React.useEffect(() => {
+    if (state.status === 'ready' && !cacheFresh) prediction.discard(sessionId);
+  }, [state.status, cacheFresh, sessionId, prediction]);
 
   const active = enabled
     && !running
     && !submitting
     && draftEmpty
+    && cacheFresh
     && state.status === 'ready'
     && state.sessionId === sessionId
     && typeof state.text === 'string'
@@ -725,13 +736,22 @@ function apply(ctx) {
   const prediction = createPredictionStore();
   const preferences = createPreferences(() => prediction.discard());
   const predict = (payload, signal) => requestPrediction(payload, signal);
+  // Version stamp of a Session row in the Host session list (activity time +
+  // blankness). Null when the catalog row is not present yet.
+  const getSessionVersion = (id) => {
+    try {
+      const row = ctx.sessions?.list?.getSnapshot?.()?.byId?.[id];
+      if (row && typeof row.updatedAt === 'number') return `${row.updatedAt}:${row.blank ? 1 : 0}`;
+    } catch { /* catalog unavailable: fall back to unversioned cache */ }
+    return null;
+  };
 
   ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
     name: 'conversation.input.dock',
     id: NS,
     order: 12,
     locale: NS,
-    inject: () => ({ predict, prediction, preferences }),
+    inject: () => ({ predict, prediction, preferences, getSessionVersion }),
   }, PredictionDock));
 
   ctx.inject(['siliconSettings'], child => {

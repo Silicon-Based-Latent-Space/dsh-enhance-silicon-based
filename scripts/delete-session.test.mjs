@@ -16,10 +16,12 @@
 import assert from 'node:assert/strict'
 import fs, { readFileSync } from 'node:fs'
 import os from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import test from 'node:test'
 import vm from 'node:vm'
 import { apply, DELETE_SESSION_PATH } from '../packages/delete-session-silicon-based/index.js'
+import { deleteSession } from '../packages/delete-session-silicon-based/host/delete-session.js'
+import { withRuntime } from './runtime-fixture.mjs'
 
 // ---- 合并自 scripts/test-delete-session.mjs ----
 {
@@ -39,6 +41,8 @@ function createStore() {
   const directories = new Map()
   const live = new Map()
   const writers = new Set()
+  const closeLog = []
+  const failClose = new Set()
   const create = (sessionId, { open = false } = {}) => {
     const directory = join(project, sessionId)
     fs.mkdirSync(directory, { recursive: true })
@@ -55,7 +59,19 @@ function createStore() {
         throw Object.assign(new Error('held'), { name: 'SessionAlreadyOwnedError' })
       }
       writers.add(sessionId)
-      return { close: async () => writers.delete(sessionId) }
+      const dir = directories.get(sessionId)
+      return {
+        close: async () => {
+          closeLog.push({
+            sessionId,
+            heldDuringClose: writers.has(sessionId),
+            mainPresentAtClose: fs.existsSync(join(dir, LOG)),
+            lockInoAtClose: fs.existsSync(join(dir, 'session.lock')) ? fs.statSync(join(dir, 'session.lock')).ino : null,
+          })
+          writers.delete(sessionId)
+          if (failClose.has(sessionId)) throw new Error('close drain failed')
+        },
+      }
     },
     // Mirrors the jsonl backend: the location exists only while the log lives at
     // `<root>/<project>/<session-id>/<current generation>`.
@@ -65,7 +81,7 @@ function createStore() {
       return { header: { id: sessionId, cwd: '/Users/me/project' }, location: { kind: 'jsonl', path: join(directory, LOG) } }
     },
   }
-  return { root, project, directories, live, writers, persistence, create }
+  return { root, project, directories, live, writers, persistence, create, closeLog, failClose }
 }
 
 /** One Host Context: services by name, agent registry, and a registered route. */
@@ -129,7 +145,9 @@ function mount(store, agents, activity) {
   check('未打开的会话删除成功', result.status === 200 && result.body.ok === true, JSON.stringify(result))
   check('释放独占写入句柄，响应不含本地路径', store.writers.size === 0 && !JSON.stringify(result).includes(store.root))
   check('未打开的会话不需要归档', result.body.archived === false && archived.length === 0, JSON.stringify(archived))
-  check('目录已删除', !fs.existsSync(directory))
+  check('主日志已删除且旧代已清理，保留 lock 稳定 inode 与目录',
+    !fs.existsSync(join(directory, LOG)) && !fs.existsSync(join(directory, 'session.v2.jsonl.zstd')) &&
+    fs.existsSync(join(directory, 'session.lock')), fs.readdirSync(directory).join(','))
   check('没有留下备份目录', !fs.existsSync(`${directory}.deleted`))
   check('stat 之后找不到该会话', (await store.persistence.stat('session-a')) === undefined)
   fs.rmSync(store.root, { recursive: true, force: true })
@@ -174,7 +192,9 @@ function mount(store, agents, activity) {
   const result = await call(route, { sessionId: 'session-d' })
   check('空闲的已打开会话可以删除', result.status === 200 && result.body.open === true, JSON.stringify(result))
   check('已打开的会话被归档以离开列表', result.body.archived === true && archived[0] === 'session-d', JSON.stringify(archived))
-  check('空闲会话的文件也已删除', !fs.existsSync(directory) && !fs.existsSync(`${directory}.deleted`))
+  check('空闲会话的日志已删除且保留 lock 文件', !fs.existsSync(join(directory, LOG)) &&
+    fs.existsSync(join(directory, 'session.lock')) && fs.readdirSync(directory).every(name => name === 'session.lock') &&
+    !fs.existsSync(`${directory}.deleted`), fs.readdirSync(directory).join(','))
   fs.rmSync(store.root, { recursive: true, force: true })
 }
 
@@ -209,7 +229,8 @@ function mount(store, agents, activity) {
   store.create('session-f')
   fs.writeFileSync(join(directory, LOG), 'second\n')
   const result = await call(route, { sessionId: 'session-f' })
-  check('重复删除同样直接删除', result.status === 200 && !fs.existsSync(directory) && !fs.existsSync(`${directory}.deleted`), JSON.stringify(result))
+  check('重复删除同样直接删除日志', result.status === 200 && !fs.existsSync(join(directory, LOG)) &&
+    fs.existsSync(join(directory, 'session.lock')) && !fs.existsSync(`${directory}.deleted`), JSON.stringify(result))
   fs.rmSync(store.root, { recursive: true, force: true })
 }
 
@@ -299,7 +320,8 @@ function mount(store, agents, activity) {
   await entering
   const second = await request()
   release([])
-  check('并发删除只执行一次', second.body.code === 'delete-in-progress' && (await first).body.ok && !fs.existsSync(dir))
+  check('并发删除只执行一次', second.body.code === 'delete-in-progress' && (await first).body.ok &&
+    !fs.existsSync(join(dir, LOG)) && fs.existsSync(join(dir, 'session.lock')))
   fs.rmSync(store.root, { recursive: true, force: true })
 }
 
@@ -316,7 +338,67 @@ function mount(store, agents, activity) {
   get('sessions').flush = async () => { store.persistence.stat = stat; return true }
   get('workspaceRegistry').archiveSession = async () => { throw new Error('offline') }
   const { body } = await request()
-  check('空白会话写入后可删除，归档失败时返回未归档状态', body.ok && body.open && !body.archived && !fs.existsSync(dir))
+  check('空白会话写入后可删除，归档失败时返回未归档状态', body.ok && body.open && !body.archived &&
+    !fs.existsSync(join(dir, LOG)) && fs.existsSync(join(dir, 'session.lock')))
+  fs.rmSync(store.root, { recursive: true, force: true })
+}
+
+// Two-phase order: main log commits before writer.close; legacy cleanup only after close; lock inode never removed.
+{
+  const store = createStore()
+  const sessionId = 'ordered'
+  const dir = store.create(sessionId)
+  fs.writeFileSync(join(dir, 'session.v2.jsonl.zstd'), 'gen2')
+  fs.writeFileSync(join(dir, 'session.v1.jsonl'), 'gen1')
+  const lockIno = fs.statSync(join(dir, 'session.lock')).ino
+  const { route } = mount(store)
+  const result = await call(route, { sessionId })
+  assert.equal(result.status, 200, JSON.stringify(result.body))
+  assert.equal(result.body.cleanupPending, false)
+  assert.equal(store.closeLog.length, 1)
+  assert.deepEqual(store.closeLog[0], { sessionId, heldDuringClose: true, mainPresentAtClose: false, lockInoAtClose: lockIno })
+  assert.equal(store.writers.size, 0)
+  assert.deepEqual(fs.readdirSync(dir), ['session.lock'])
+  assert.equal(fs.statSync(join(dir, 'session.lock')).ino, lockIno)
+  fs.rmSync(store.root, { recursive: true, force: true })
+}
+
+// Main-log unlink failure aborts the whole deletion: legacy generations stay, lock stays, writer closed.
+{
+  const store = createStore()
+  const sessionId = 'commit-fails'
+  const dir = store.create(sessionId)
+  fs.writeFileSync(join(dir, 'session.v2.jsonl.zstd'), 'gen2')
+  const { route } = mount(store)
+  fs.chmodSync(dir, 0o555)
+  let result
+  try {
+    result = await call(route, { sessionId })
+  } finally {
+    fs.chmodSync(dir, 0o755)
+  }
+  assert.equal(result.status, 409, JSON.stringify(result))
+  assert.equal(fs.existsSync(join(dir, LOG)), true)
+  assert.equal(fs.existsSync(join(dir, 'session.v2.jsonl.zstd')), true)
+  assert.equal(fs.existsSync(join(dir, 'session.lock')), true)
+  assert.equal(store.writers.size, 0, 'writer lease released after failed commit')
+  fs.rmSync(store.root, { recursive: true, force: true })
+}
+
+// A failing writer.close after main log unlink never turns a completed delete into a false failure.
+{
+  const store = createStore()
+  const sessionId = 'close-fails'
+  const dir = store.create(sessionId)
+  fs.writeFileSync(join(dir, 'session.v2.jsonl.zstd'), 'gen2')
+  store.failClose.add(sessionId)
+  const { route } = mount(store)
+  const result = await call(route, { sessionId })
+  assert.equal(result.status, 200, JSON.stringify(result.body))
+  assert.equal(result.body.ok, true)
+  assert.equal(result.body.cleanupPending, true)
+  assert.equal(store.closeLog[0].mainPresentAtClose, false)
+  assert.deepEqual(fs.readdirSync(dir), ['session.lock'])
   fs.rmSync(store.root, { recursive: true, force: true })
 }
 
@@ -330,7 +412,7 @@ if (failures.length > 0) {
 {
 const source = readFileSync(new URL('../packages/delete-session-silicon-based/client.js', import.meta.url), 'utf8')
 
-function fixture({ current = false, other = {}, payload = { ok: true }, ok = true, offline = false, locale = 'zh' } = {}) {
+function fixture({ current = false, other = {}, payload = { ok: true }, ok = true, offline = false, locale = 'zh', fetchImpl, timers } = {}) {
   const target = { id: 'a', retainedBy: { mainView: Number(current) } }
   const byId = { a: target, ...other, external: { updatedAt: 999 } }
   for (const [id, row] of Object.entries(byId)) row.id = id
@@ -358,13 +440,18 @@ function fixture({ current = false, other = {}, payload = { ok: true }, ok = tru
     }) } },
     uiWorkspace: { openSession(id) { opened.push(id); target.retainedBy = {} } },
   }
+  const wrappedFetch = async (route, options) => {
+    calls.push({ route, ...options })
+    if (fetchImpl) return fetchImpl(route, options)
+    if (offline) throw Error('connection lost /private')
+    return { ok, json: async () => typeof payload === 'function' ? payload() : payload }
+  }
   vm.runInNewContext(source, {
     window: { __ModuleLoader__: { load(value) { client = value } } },
-    fetch: async (route, options) => {
-      calls.push({ route, ...options })
-      if (offline) throw Error('connection lost /private')
-      return { ok, json: async () => typeof payload === 'function' ? payload() : payload }
-    },
+    fetch: wrappedFetch,
+    AbortController,
+    setTimeout: timers?.setTimeout ?? setTimeout,
+    clearTimeout: timers?.clearTimeout ?? clearTimeout,
   })
   client.factory(() => ({
     createElement: (type, props, ...children) => ({ type, props, children }),
@@ -550,4 +637,143 @@ test('刷新失败独立提示，不影响已确认的删除', async () => {
   assert.match(f.ctx.notice, /已删除.*刷新失败/)
   assert.equal(f.calls.length, 1)
 })
+
+function createFakeTimers() {
+  let now = 0
+  let nextId = 1
+  const tasks = new Map()
+  return {
+    setTimeout(fn, delay) { const id = nextId++; tasks.set(id, { fn, at: now + delay }); return id },
+    clearTimeout(id) { tasks.delete(id) },
+    advance(ms) {
+      now += ms
+      for (const [id, task] of [...tasks]) {
+        if (task.at <= now) { tasks.delete(id); task.fn() }
+      }
+    },
+  }
+}
+
+test('删除请求挂起超过 60s 后进入待确认并解锁弹窗，可关闭、不重发、迟到响应不重开', async () => {
+  const timers = createFakeTimers()
+  const pendingFetches = []
+  const fetchImpl = (_route, options) => new Promise((resolve, reject) => {
+    const entry = { signal: options.signal, resolve, settled: false }
+    options.signal.addEventListener('abort', () => {
+      if (entry.settled) return
+      entry.settled = true
+      reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))
+    }, { once: true })
+    pendingFetches.push(entry)
+  })
+  const f = fixture({ fetchImpl, timers })
+  const done = f.submit()
+  assert.equal(f.read().confirm.props.disabled, true, '正常 busy 短窗口内防误关')
+  f.read().card.props.onKeyDown({ key: 'Escape', preventDefault() {}, stopPropagation() {} })
+  assert.ok(f.read(), '未到超时前 Escape 不解锁')
+  timers.advance(59_000)
+  await Promise.resolve()
+  assert.equal(f.read().title, '删除这个会话？')
+  timers.advance(2_000)
+  await done
+  const result = f.read()
+  assert.equal(result.title, '无法确认删除结果')
+  assert.match(result.text, /刷新会话列表/)
+  assert.equal(result.confirm, null, '待确认结果不展示再次删除按钮')
+  assert.equal(result.cancel.props.disabled, false)
+  assert.equal(result.card.props['aria-busy'], false)
+
+  // Escape closes the local dialog only; no automatic retry and no removal mark.
+  result.card.props.onKeyDown({ key: 'Escape', shiftKey: false, preventDefault() {}, stopPropagation() {} })
+  assert.equal(f.read(), null)
+  assert.equal(f.calls.length, 1)
+  assert.equal(f.refreshes(), 0)
+  assert.ok(f.action('a'), '用户手动核对后仍可显式再次发起')
+
+  // A late response after timeout/dismiss must neither throw nor reopen the dialog.
+  pendingFetches[0].resolve({ ok: true, json: async () => ({ ok: true }) })
+  await new Promise(resolve => setTimeout(resolve, 0))
+  assert.equal(f.read(), null)
+  assert.equal(f.calls.length, 1)
+
+  // Also closeable via mask and cancel when triggered again.
+  for (const mode of ['mask', 'cancel']) {
+    const timers2 = createFakeTimers()
+    const f2 = fixture({ fetchImpl, timers: timers2 })
+    const second = f2.submit()
+    await Promise.resolve()
+    timers2.advance(61_000)
+    await second
+    assert.equal(f2.read().title, '无法确认删除结果')
+    if (mode === 'mask') f2.read().mask.props.onClick()
+    else f2.read().cancel.props.onClick()
+    assert.equal(f2.read(), null)
+    assert.equal(f2.calls.length, 1)
+  }
+})
+}
+
+// ---- 真实 DSH JSONL 存储与 flock 集成（Electron + DSH_INSTALL_DIR 下执行，普通 node 安全跳过）----
+{
+  const skip = !process.versions.electron || !process.env.DSH_INSTALL_DIR
+  test('真实 flock：删除冷会话保留 lock 稳定 inode、日志不复活且写锁仍可互斥', { skip }, () => withRuntime(async ({ ctx, create }) => {
+    const { agent, dispose } = await create('cold-delete-real')
+    ctx.sessionTitle.rename(agent.session, 'cold to delete')
+    await ctx.sessions.flush(agent.session)
+    const snapshot = await ctx.sessionPersistence.stat(agent.id)
+    const logPath = snapshot.location.path
+    const dir = dirname(logPath)
+    const lockPath = join(dir, 'session.lock')
+    const lockIno = fs.statSync(lockPath).ino
+
+    // Release the live Agent/writer so the session becomes cold on disk.
+    await dispose()
+    assert.equal(ctx.agents.get(agent.id), undefined)
+    assert.equal(ctx.sessions.get(agent.id), undefined)
+
+    // POSIX flock exclusion works on this lock inode before deletion.
+    const firstWriter = await ctx.sessionPersistence.open(agent.id, 'write')
+    await assert.rejects(ctx.sessionPersistence.open(agent.id, 'write'), /owned|lock|SessionAlreadyOwned/i)
+    await firstWriter.close()
+
+    const result = await deleteSession(ctx, agent.id)
+    assert.equal(result.ok, true)
+    assert.equal(result.open, false)
+    assert.equal(result.cleanupPending, false)
+    assert.equal(await ctx.sessionPersistence.stat(agent.id), undefined)
+    assert.equal(fs.existsSync(logPath), false)
+    assert.deepEqual(fs.readdirSync(dir), ['session.lock'], '目录只保留 session.lock，无任何旧代日志')
+    assert.equal(fs.statSync(lockPath).ino, lockIno, 'session.lock inode 未被替换（无锁分裂）')
+
+    // Later activity in the Host must not resurrect deleted logs.
+    const survivorHandle = await create('unrelated-survivor')
+    const survivor = survivorHandle.agent
+    ctx.sessionTitle.rename(survivor.session, 'other')
+    await ctx.sessions.flush(survivor.session)
+    await new Promise(resolve => setTimeout(resolve, 50))
+    assert.equal(await ctx.sessionPersistence.stat(agent.id), undefined)
+    assert.deepEqual(fs.readdirSync(dir), ['session.lock'])
+    await survivorHandle.dispose()
+  }))
+
+  test('真实 flock：活会话按 flush+archive 删除日志且不触碰 lock inode', { skip }, () => withRuntime(async ({ ctx, create }) => {
+    const { agent, dispose } = await create('live-delete-real')
+    ctx.sessionTitle.rename(agent.session, 'live to delete')
+    await ctx.sessions.flush(agent.session)
+    const logPath = (await ctx.sessionPersistence.stat(agent.id)).location.path
+    const dir = dirname(logPath)
+    const lockPath = join(dir, 'session.lock')
+    const lockIno = fs.statSync(lockPath).ino
+
+    const result = await deleteSession(ctx, agent.id)
+    assert.equal(result.ok, true)
+    assert.equal(result.open, true)
+    assert.equal(result.archived, true, '内存行通过 archive 隐藏')
+    assert.equal(fs.existsSync(logPath), false)
+    assert.equal(fs.existsSync(lockPath), true)
+    assert.equal(fs.statSync(lockPath).ino, lockIno)
+    assert.equal(fs.readdirSync(dir).includes('session.lock'), true)
+    assert.ok(fs.readdirSync(dir).every(name => name === 'session.lock'), '不留任何代际日志')
+    await dispose()
+  }))
 }

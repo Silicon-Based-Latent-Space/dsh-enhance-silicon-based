@@ -1,6 +1,6 @@
 import { dirname } from 'node:path'
 import { DeleteError, unavailable, unsafePath } from './errors.js'
-import { inspectFiles, removeLogFiles, sessionLog } from './session-logs.js'
+import { cleanupGenerations, commitLogDeletion, inspectFiles, sessionLog } from './session-logs.js'
 
 async function requireIdle(ctx, sessionId) {
   let activity
@@ -67,9 +67,10 @@ async function removeLogs(ctx, sessionId, agent, signal) {
   if (first) inspectFiles(first)
 
   // A live session already owns its writer. For a cold session, let DSH
-  // acquire the process and OS locks and keep them until the logs are gone.
+  // acquire the process and OS locks and keep them until the main log is gone.
   let writer
-  let cleanupPending = false
+  let closeFailed = false
+  let log
   try {
     if (live) {
       if (!await sessions.flush(live)) throw unavailable()
@@ -78,7 +79,7 @@ async function removeLogs(ctx, sessionId, agent, signal) {
     }
     // A write open can publish a newer generation in this same directory.
     const latest = await persistence.stat(sessionId)
-    const log = sessionLog(persistence, latest, sessionId)
+    log = sessionLog(persistence, latest, sessionId)
     const dir = dirname(log)
     if (first && dir !== dirname(first)) throw unsafePath()
     const current = await requireIdle(ctx, sessionId)
@@ -86,13 +87,18 @@ async function removeLogs(ctx, sessionId, agent, signal) {
         ctx.get('sessionPersistence')?.identity !== persistence.identity) throw unavailable()
 
     // No event-loop gap between the final check and unlinking the current
-    // log. Remove older generations first so they cannot reappear on restart.
-    cleanupPending = !removeLogFiles(log)
+    // log. The main log is the single commit point: older generations are
+    // never deleted first, so a failed commit changes nothing on disk.
+    commitLogDeletion(log)
   } finally {
     if (writer) {
-      try { await writer.close() } catch { cleanupPending = true }
+      // Close (drain + lease release) immediately after the commit attempt,
+      // never deferred behind cleanup and never unlinked while held.
+      try { await writer.close() } catch { closeFailed = true }
     }
   }
+  const cleaned = cleanupGenerations(log)
+  const cleanupPending = closeFailed || !cleaned
   const archived = live ? await archiveRemoved(ctx, sessionId) : false
   return { ok: true, open: Boolean(live), archived, cleanupPending }
 }

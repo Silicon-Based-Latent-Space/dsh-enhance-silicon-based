@@ -42,7 +42,6 @@ var client = (() => {
   __export(main_exports, {
     default: () => main_default
   });
-  var import_react2 = __toESM(__require("react"), 1);
 
   // src/locale.js
   var dictionaries = {
@@ -61,6 +60,8 @@ var client = (() => {
       statusStandby: "待命",
       statusInactive: "已关闭",
       statusUnsupported: "当前系统不支持",
+      statusFailed: "开启失败，点击选项重试",
+      requestFailed: "同步失败，可重试",
       unsupportedHint: "保持唤醒目前仅在 macOS 上可用。"
     },
     en: {
@@ -78,6 +79,8 @@ var client = (() => {
       statusStandby: "Standing by",
       statusInactive: "Off",
       statusUnsupported: "Not supported here",
+      statusFailed: "Failed to start — choose an option to retry",
+      requestFailed: "Sync failed — retry",
       unsupportedHint: "Keep awake is available on macOS only."
     }
   };
@@ -138,7 +141,9 @@ var client = (() => {
       mode: normalizeMode(body.mode) ?? DEFAULT_STATE.mode,
       display: body.display === true,
       active: body.active === true,
-      supported: body.supported !== false
+      supported: body.supported !== false,
+      failed: body.failed === true,
+      error: typeof body.error === "string" ? body.error : null
     };
   }
   async function requestState(action, payload = {}, fetchImpl = globalThis.fetch) {
@@ -190,23 +195,33 @@ var client = (() => {
       h("span", { className: "wl-option-desc" }, description)
     );
   }
-  function WakeLockButton({ t }) {
+  function WakeLockButton({ t, notify }) {
     const [open, setOpen] = import_react.default.useState(false);
     const [state, setState] = import_react.default.useState(() => ({
       ...readSaved(),
       active: false,
-      supported: true
+      supported: true,
+      failed: false,
+      error: null
     }));
+    const [requestFailed, setRequestFailed] = import_react.default.useState(false);
     const alive = import_react.default.useRef(true);
+    const stateRef = import_react.default.useRef(state);
+    stateRef.current = state;
+    const commitSeq = import_react.default.useRef(0);
+    const queue = import_react.default.useRef(Promise.resolve());
     import_react.default.useEffect(() => {
       alive.current = true;
-      const saved = readSaved();
-      requestState("set", { mode: saved.mode, display: saved.display }).then(
+      const atSeq = commitSeq.current;
+      requestState("get").then(
         (next) => {
-          if (alive.current) setState(next);
+          if (!alive.current || atSeq !== commitSeq.current) return;
+          setState(next);
+          writeSaved(next);
+          setRequestFailed(false);
         },
         () => {
-          if (alive.current) setState((previous) => ({ ...previous, supported: false }));
+          if (alive.current) setRequestFailed(true);
         }
       );
       return () => {
@@ -217,11 +232,16 @@ var client = (() => {
       if (!open) return void 0;
       let cancelled = false;
       const tick = () => {
+        const atSeq = commitSeq.current;
         requestState("get").then(
           (next) => {
-            if (!cancelled) setState(next);
+            if (cancelled || atSeq !== commitSeq.current) return;
+            setState(next);
+            writeSaved(next);
+            setRequestFailed(false);
           },
           () => {
+            if (!cancelled) setRequestFailed(true);
           }
         );
       };
@@ -233,29 +253,54 @@ var client = (() => {
       };
     }, [open]);
     function commit(next) {
-      setState(next);
-      writeSaved(next);
-      requestState("set", { mode: next.mode, display: next.display }).then(
-        (result) => setState(result),
-        () => setState((previous) => ({ ...previous, supported: false }))
+      const seq = ++commitSeq.current;
+      const optimistic = { ...stateRef.current, mode: next.mode, display: next.display };
+      setState(optimistic);
+      writeSaved(optimistic);
+      const send = () => requestState("set", { mode: next.mode, display: next.display });
+      const task = queue.current.then(send, send);
+      queue.current = task.catch(() => {
+      });
+      task.then(
+        (result) => {
+          if (!alive.current || seq !== commitSeq.current) return;
+          setState(result);
+          writeSaved(result);
+          setRequestFailed(false);
+        },
+        () => {
+          if (!alive.current || seq !== commitSeq.current) return;
+          setRequestFailed(true);
+          try {
+            notify?.("error", t("requestFailed"));
+          } catch {
+          }
+          const atSeq = commitSeq.current;
+          requestState("get").then((latest) => {
+            if (!alive.current || atSeq !== commitSeq.current) return;
+            setState(latest);
+            writeSaved(latest);
+          }, () => {
+          });
+        }
       );
     }
     function chooseMode(id) {
       if (!state.supported) return;
       const mode = normalizeMode(id);
       if (mode === void 0) return;
-      commit({ ...state, mode });
+      commit({ ...stateRef.current, mode });
     }
     function toggleDisplay(next) {
       if (!state.supported) return;
-      commit({ ...state, display: next });
+      commit({ ...stateRef.current, display: next });
     }
-    const statusText = !state.supported ? t("statusUnsupported") : state.active ? t("statusActive") : state.mode === "agent" ? t("statusStandby") : t("statusInactive");
+    const statusText = !state.supported ? t("statusUnsupported") : requestFailed ? t("requestFailed") : state.failed ? t("statusFailed") : state.active ? t("statusActive") : state.mode === "agent" ? t("statusStandby") : t("statusInactive");
     const label = `${t("button")} · ${statusText}`;
     const disabledReason = state.supported ? void 0 : t("unsupportedHint");
     const lit = state.supported && (state.mode !== "off" || state.display || state.active);
     const steaming = state.supported && (state.mode === "always" || state.display);
-    const statusKey = !state.supported ? "unsupported" : state.active ? "active" : state.mode === "agent" ? "standby" : "inactive";
+    const statusKey = !state.supported ? "unsupported" : requestFailed || state.failed ? "failed" : state.active ? "active" : state.mode === "agent" ? "standby" : "inactive";
     const items = [
       { id: "always", label: optionNode(t("modeAlways"), t("modeAlwaysDesc")), disabled: !state.supported, disabledReason },
       { id: "agent", label: optionNode(t("modeAgent"), t("modeAgentDesc")), disabled: !state.supported, disabledReason },
@@ -327,7 +372,6 @@ var client = (() => {
   // src/main.js
   var name = "wake-lock-silicon-based";
   var slot = "conversation.input.right";
-  var h2 = import_react2.default.createElement;
   var main_default = {
     name,
     inject: ["slots", "locale"],
@@ -337,8 +381,16 @@ var client = (() => {
         name: slot,
         id: name,
         order: 10,
-        locale: name
-      }, (props) => h2(WakeLockButton, { ...props, key: props.sessionId })));
+        locale: name,
+        inject: (sessionId) => {
+          try {
+            const input = ctx.conversation?.input?.for?.(ctx.sessions?.scope?.(sessionId));
+            return input ? { notify: (level, text) => input.notify(level, text) } : {};
+          } catch {
+            return {};
+          }
+        }
+      }, WakeLockButton));
     }
   };
   return __toCommonJS(main_exports);

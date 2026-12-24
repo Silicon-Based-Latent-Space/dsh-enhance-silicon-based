@@ -12,7 +12,7 @@
 export const FOCUS_PATH = '/api/notifications-silicon-based/focus'
 
 /** How long one page's focused report stays fresh. */
-export const FOCUS_FRESH_MS = 60_000
+const FOCUS_FRESH_MS = 60_000
 
 const MAX_CLIENT_ID = 64
 

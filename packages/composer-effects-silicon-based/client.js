@@ -217,7 +217,7 @@ var client = (() => {
   var import_react6 = __toESM(__require("react"), 1);
 
   // src/effects/holiday.css
-  var holiday_default = "/* Shared by the holiday atmospheres: the anchor on the card's top edge, the\n   slow fall every sky particle uses and the one-shot fade. Tones stay in each\n   atmosphere's own file. */\n\n/* The edge layer sits on the card's top edge with zero height, so what it\n   carries hangs above or below the edge. */\n.sce-edge {\n  position: absolute;\n  left: 0;\n  bottom: 0;\n  width: 100%;\n  height: 0;\n  pointer-events: none;\n}\n\n@keyframes sce-fade {\n  from {\n    opacity: 0;\n  }\n}\n\n.sce-fall {\n  position: absolute;\n  top: 0;\n  left: var(--sce-x);\n  opacity: 0;\n  animation: sce-fall var(--sce-dur) linear var(--sce-delay) infinite both;\n}\n\n@keyframes sce-fall {\n  0% {\n    transform: translate3d(0, -10px, 0);\n    opacity: 0;\n  }\n\n  6%, 88% {\n    opacity: var(--sce-o);\n  }\n\n  100% {\n    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0);\n    opacity: 0;\n  }\n}";
+  var holiday_default = "/* Shared by the holiday atmospheres: the anchor on the card's top edge and the\n   one-shot fade. Sky particle fall lives in each atmosphere's sky stylesheet so\n   overlay and sky never inject the same rules twice. */\n\n/* The edge layer sits on the card's top edge with zero height, so what it\n   carries hangs above or below the edge. */\n.sce-edge {\n  position: absolute;\n  left: 0;\n  bottom: 0;\n  width: 100%;\n  height: 0;\n  pointer-events: none;\n}\n\n@keyframes sce-fade {\n  from {\n    opacity: 0;\n  }\n}\n";
 
   // src/effects/christmas/garland.js
   var import_react5 = __toESM(__require("react"), 1);
@@ -383,8 +383,7 @@ var client = (() => {
 
   // src/effects/christmas/christmas.css
   var christmas_default = `/* Christmas decorations share the host's snow, frost and gold tones. */
-.sce-root[data-sce-effect="christmas"],
-.sce-sky {
+.sce-root[data-sce-effect="christmas"] {
   --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));
   --sce-flake: light-dark(
     var(--dsw-alias-bg-base),
@@ -487,7 +486,7 @@ var client = (() => {
   .sce-edge .sce-xmas-flake { display: none; }
 }
 
-.sce-xmas-flake, .sce-xmas-flake-crystal {
+.sce-xmas-flake {
   position: absolute;
   width: var(--sce-size);
   height: var(--sce-size);
@@ -591,137 +590,6 @@ var client = (() => {
   }
 }
 
-.sce-xmas-flake-crystal {
-  stroke: var(--sce-flake);
-  stroke-width: 2.1;
-  filter: drop-shadow(0 .7px .75px light-dark(var(--dsw-alias-label-secondary), var(--dsw-alias-bg-base)));
-  animation-name: sce-xmas-flake-fall;
-}
-
-.sce-xmas-flake-soft {
-  width: var(--sce-size);
-  height: var(--sce-size);
-  border-radius: 50%;
-  corner-shape: round;
-  background: var(--sce-flake);
-  box-shadow: 0 .6px 1.6px .25px light-dark(
-    color-mix(in srgb, var(--dsw-alias-label-secondary) 56%, transparent),
-    color-mix(in srgb, var(--dsw-alias-bg-base) 46%, transparent)
-  );
-  filter: blur(var(--sce-blur, 0px));
-  animation-name: sce-xmas-flake-fall;
-}
-
-@keyframes sce-xmas-flake-fall {
-  0% {
-    transform: translate3d(0, -20px, 0) rotate(0deg);
-    opacity: 0;
-  }
-
-  8% {
-    opacity: var(--sce-o);
-  }
-
-  50% {
-    transform: translate3d(calc(var(--sce-drift) * .6), calc(var(--sce-sky-h) * .5), 0) rotate(calc(var(--sce-turn, 0deg) * .5));
-  }
-
-  88% {
-    opacity: var(--sce-o);
-  }
-
-  100% {
-    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 20px), 0) rotate(var(--sce-turn, 0deg));
-    opacity: 0;
-  }
-}
-
-/* The vertical motion and spray share three low points per crossing. */
-.sce-xmas-santa {
-  --sce-flight: 60s ease-in-out 13s infinite both;
-  position: absolute;
-  inset: 0;
-  transform: translate3d(100%, 0, 0);
-  animation: sce-xmas-santa-run var(--sce-flight);
-  animation-timing-function: cubic-bezier(.28, .49, .72, .51);
-}
-
-.sce-xmas-sleigh {
-  position: absolute;
-  /* Keep the tilted nose beyond the clip while waiting for the first pass. */
-  left: 3px;
-  bottom: 6px;
-  width: 60px;
-  transform-origin: 65% 90%;
-  animation: sce-xmas-swoop var(--sce-flight);
-}
-
-.sce-xmas-santa-art {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-@keyframes sce-xmas-santa-run {
-  0% { transform: translate3d(100%, 0, 0); }
-  24%, 100% { transform: translate3d(-110px, 0, 0); }
-}
-
-@keyframes sce-xmas-swoop {
-  0% { transform: translateY(-24px); rotate: -3deg; }
-  6%, 12%, 18% { transform: translateY(0); rotate: 0deg; }
-  7.5%, 13.5% { rotate: 1.8deg; }
-  9% { transform: translateY(-8px); }
-  10.5%, 16.5% { rotate: -1.8deg; }
-  15% { transform: translateY(-10px); }
-  24%, 100% { transform: translateY(-26px); rotate: 4deg; }
-}
-
-/* The plume follows the rear runner and fades away when it lifts off. */
-.sce-xmas-snow-spray {
-  position: absolute;
-  left: calc(100% - 5px);
-  bottom: -2px;
-  width: 38px;
-  height: 19px;
-  overflow: visible;
-  fill: var(--sce-frost);
-  stroke: var(--sce-flake-line);
-  stroke-linejoin: round;
-  stroke-width: .7;
-  animation: sce-xmas-contact var(--sce-flight);
-}
-
-@keyframes sce-xmas-contact {
-  0%, 3%, 9%, 15%, 21%, 100% { opacity: 0; }
-  6%, 12%, 18% { opacity: 1; }
-}
-
-.sce-xmas-crest {
-  fill: var(--sce-flake);
-  stroke: none;
-}
-
-.sce-xmas-powder {
-  transform-origin: 1px 17px;
-  animation: sce-xmas-billow .65s ease-in-out infinite alternate;
-}
-
-.sce-xmas-spindrift {
-  animation: sce-xmas-lift .95s ease-out infinite;
-}
-
-@keyframes sce-xmas-billow {
-  from { transform: scale(.88, .72); }
-  to { transform: scale(1, 1.06); }
-}
-
-@keyframes sce-xmas-lift {
-  0% { transform: translate(-4px, 5px); opacity: 0; }
-  30% { opacity: .92; }
-  100% { transform: translate(5px, -2px); opacity: 0; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .sce-xmas-garland,
   .sce-xmas-flake {
@@ -729,6 +597,9 @@ var client = (() => {
   }
 }
 `;
+
+  // src/effects/christmas/sky.css
+  var sky_default = "/* Sky-only rules for Christmas: falling flakes and the sleigh crossing. */\n.sce-sky {\n  --sce-blue: var(--dsw-alias-state-business-primary, var(--dsw-alias-brand-primary));\n  --sce-flake: light-dark(\n    var(--dsw-alias-bg-base),\n    var(--dsw-alias-label-primary)\n  );\n  --sce-flake-line: light-dark(\n    color-mix(in srgb, var(--sce-blue) 26%, var(--dsw-alias-label-secondary)),\n    color-mix(in srgb, var(--dsw-alias-label-primary) 74%, var(--dsw-alias-bg-base))\n  );\n  --sce-frost: light-dark(\n    color-mix(in srgb, var(--sce-blue) 16%, var(--dsw-alias-bg-base)),\n    color-mix(in srgb, var(--dsw-alias-label-primary) 70%, var(--dsw-alias-bg-base))\n  );\n}\n\n.sce-fall {\n  position: absolute;\n  top: 0;\n  left: var(--sce-x);\n  opacity: 0;\n  animation: sce-fall var(--sce-dur) linear var(--sce-delay) infinite both;\n}\n\n@keyframes sce-fall {\n  0% {\n    transform: translate3d(0, -10px, 0);\n    opacity: 0;\n  }\n\n  6%, 88% {\n    opacity: var(--sce-o);\n  }\n\n  100% {\n    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 16px), 0);\n    opacity: 0;\n  }\n}\n\n.sce-xmas-flake-crystal {\n  position: absolute;\n  width: var(--sce-size);\n  height: var(--sce-size);\n  fill: none;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n  stroke: var(--sce-flake);\n  stroke-width: 2.1;\n  filter: drop-shadow(0 .7px .75px light-dark(var(--dsw-alias-label-secondary), var(--dsw-alias-bg-base)));\n  animation-name: sce-xmas-flake-fall;\n}\n\n.sce-xmas-flake-soft {\n  width: var(--sce-size);\n  height: var(--sce-size);\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--sce-flake);\n  box-shadow: 0 .6px 1.6px .25px light-dark(\n    color-mix(in srgb, var(--dsw-alias-label-secondary) 56%, transparent),\n    color-mix(in srgb, var(--dsw-alias-bg-base) 46%, transparent)\n  );\n  filter: blur(var(--sce-blur, 0px));\n  animation-name: sce-xmas-flake-fall;\n}\n\n@keyframes sce-xmas-flake-fall {\n  0% {\n    transform: translate3d(0, -20px, 0) rotate(0deg);\n    opacity: 0;\n  }\n\n  8% {\n    opacity: var(--sce-o);\n  }\n\n  50% {\n    transform: translate3d(calc(var(--sce-drift) * .6), calc(var(--sce-sky-h) * .5), 0) rotate(calc(var(--sce-turn, 0deg) * .5));\n  }\n\n  88% {\n    opacity: var(--sce-o);\n  }\n\n  100% {\n    transform: translate3d(var(--sce-drift), calc(var(--sce-sky-h) + 20px), 0) rotate(var(--sce-turn, 0deg));\n    opacity: 0;\n  }\n}\n\n/* The vertical motion and spray share three low points per crossing. */\n.sce-xmas-santa {\n  --sce-flight: 60s ease-in-out 13s infinite both;\n  position: absolute;\n  inset: 0;\n  transform: translate3d(100%, 0, 0);\n  animation: sce-xmas-santa-run var(--sce-flight);\n  animation-timing-function: cubic-bezier(.28, .49, .72, .51);\n}\n\n.sce-xmas-sleigh {\n  position: absolute;\n  /* Keep the tilted nose beyond the clip while waiting for the first pass. */\n  left: 3px;\n  bottom: 6px;\n  width: 60px;\n  transform-origin: 65% 90%;\n  animation: sce-xmas-swoop var(--sce-flight);\n}\n\n.sce-xmas-santa-art {\n  display: block;\n  width: 100%;\n  height: auto;\n}\n\n@keyframes sce-xmas-santa-run {\n  0% { transform: translate3d(100%, 0, 0); }\n  24%, 100% { transform: translate3d(-110px, 0, 0); }\n}\n\n@keyframes sce-xmas-swoop {\n  0% { transform: translateY(-24px); rotate: -3deg; }\n  6%, 12%, 18% { transform: translateY(0); rotate: 0deg; }\n  7.5%, 13.5% { rotate: 1.8deg; }\n  9% { transform: translateY(-8px); }\n  10.5%, 16.5% { rotate: -1.8deg; }\n  15% { transform: translateY(-10px); }\n  24%, 100% { transform: translateY(-26px); rotate: 4deg; }\n}\n\n/* The plume follows the rear runner and fades away when it lifts off. */\n.sce-xmas-snow-spray {\n  position: absolute;\n  left: calc(100% - 5px);\n  bottom: -2px;\n  width: 38px;\n  height: 19px;\n  overflow: visible;\n  fill: var(--sce-frost);\n  stroke: var(--sce-flake-line);\n  stroke-linejoin: round;\n  stroke-width: .7;\n  animation: sce-xmas-contact var(--sce-flight);\n}\n\n@keyframes sce-xmas-contact {\n  0%, 3%, 9%, 15%, 21%, 100% { opacity: 0; }\n  6%, 12%, 18% { opacity: 1; }\n}\n\n.sce-xmas-crest {\n  fill: var(--sce-flake);\n  stroke: none;\n}\n\n.sce-xmas-powder {\n  transform-origin: 1px 17px;\n  animation: sce-xmas-billow .65s ease-in-out infinite alternate;\n}\n\n.sce-xmas-spindrift {\n  animation: sce-xmas-lift .95s ease-out infinite;\n}\n\n@keyframes sce-xmas-billow {\n  from { transform: scale(.88, .72); }\n  to { transform: scale(1, 1.06); }\n}\n\n@keyframes sce-xmas-lift {\n  0% { transform: translate(-4px, 5px); opacity: 0; }\n  30% { opacity: .92; }\n  100% { transform: translate(5px, -2px); opacity: 0; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .sce-xmas-flake-crystal,\n  .sce-xmas-flake-soft {\n    animation: none;\n  }\n}\n";
 
   // src/effects/christmas/index.js
   var h6 = import_react6.default.createElement;
@@ -845,7 +716,7 @@ var client = (() => {
       return { css: holiday_default + christmas_default, edge: edge(), content: inside() };
     },
     createSky() {
-      return { css: holiday_default + christmas_default, content: sky() };
+      return { css: sky_default, content: sky() };
     }
   };
 
@@ -886,15 +757,57 @@ var client = (() => {
     }
   }
 
-  // ../settings-silicon-based/src/host-config.js
-  var API = "api/settings-silicon-based/config";
-  function createHostConfig({ id, collect, apply, defaults = {}, fetchImpl, force = false }) {
+  // ../../shared/host-config.js
+  var API = "/api/settings-silicon-based/config";
+  var MAX_CONFLICT_RETRIES = 5;
+  function clone(value) {
+    if (value === void 0 || value === null) return value;
+    return JSON.parse(JSON.stringify(value));
+  }
+  function deepEqual(a, b) {
+    if (a === b) return true;
+    if (typeof a !== typeof b || a === null || b === null) return false;
+    if (typeof a !== "object") return false;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    if (Array.isArray(a)) {
+      return a.length === b.length && a.every((item, i) => deepEqual(item, b[i]));
+    }
+    const ka = Object.keys(a), kb = Object.keys(b);
+    return ka.length === kb.length && ka.every((k) => Object.prototype.hasOwnProperty.call(b, k) && deepEqual(a[k], b[k]));
+  }
+  function createHostConfig({ id, collect, apply, defaults = {}, fetchImpl, force = false, onError }) {
     const enabled = force || Boolean(globalThis.window?.__DSH_BOOT__);
     const doFetch = fetchImpl ?? ((...args) => globalThis.fetch(...args));
+    const instanceToken = Math.random().toString(36).slice(2);
     let revision = 0;
-    let initialized = false;
-    let writing = false;
-    let queued = false;
+    let serverData = {};
+    let lastSynced;
+    let disposed = false;
+    let chain = Promise.resolve();
+    let openBatch = null;
+    let localEdits = 0;
+    function applyAndRecord(data) {
+      apply(data);
+      lastSynced = clone(collect());
+    }
+    const useChannel = typeof fetchImpl !== "function" && typeof globalThis.window !== "undefined" && typeof globalThis.BroadcastChannel === "function";
+    let channel = null;
+    if (useChannel) {
+      try {
+        channel = new globalThis.BroadcastChannel("dsh-silicon-host-config");
+        channel.onmessage = (event) => {
+          const msg = event?.data;
+          if (disposed || !msg || msg.type !== "config-written" || msg.id !== id || msg.senderId === instanceToken) return;
+          if (typeof msg.revision === "number" && msg.revision > revision) revision = msg.revision;
+          if (!openBatch && msg.data && typeof msg.data === "object") {
+            serverData = clone(msg.data);
+            applyAndRecord({ ...defaults, ...serverData });
+          }
+        };
+      } catch {
+        channel = null;
+      }
+    }
     async function request(method, body) {
       const res = await doFetch(
         method === "GET" ? `${API}?id=${encodeURIComponent(id)}` : API,
@@ -904,60 +817,116 @@ var client = (() => {
           body: JSON.stringify(body)
         }
       );
-      const data = await res.json();
-      if (!res.ok || data?.ok !== true) throw Object.assign(new Error("config request failed"), { code: data?.code });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || data?.ok !== true) {
+        throw Object.assign(new Error(data?.message || `config ${method} failed (${res.status})`), {
+          code: data?.code ?? "http",
+          status: res.status
+        });
+      }
       return data;
     }
-    const isDefault = (data) => JSON.stringify(data) === JSON.stringify(defaults);
-    async function push() {
-      if (!enabled) return;
-      if (writing) {
-        queued = true;
-        return;
-      }
-      writing = true;
-      try {
-        const data = await request("POST", { id, data: collect(), revision });
-        revision = data.revision ?? revision;
-      } catch (error) {
-        if (error?.code === "conflict") {
+    async function pushLoop() {
+      let attempts = 0;
+      while (true) {
+        const payload = { ...defaults, ...serverData, ...collect() };
+        try {
+          const res = await request("POST", { id, data: payload, revision });
+          revision = res.revision ?? revision + 1;
+          serverData = clone(res.data && typeof res.data === "object" ? res.data : payload);
+          lastSynced = clone(collect());
           try {
-            const fresh = await request("GET");
-            revision = fresh.revision ?? revision;
-            if (fresh.data) apply(fresh.data);
+            channel?.postMessage({ type: "config-written", id, revision, data: serverData, senderId: instanceToken });
           } catch {
           }
-        }
-      } finally {
-        writing = false;
-        if (queued) {
-          queued = false;
-          void push();
+          return { ok: true, data: serverData };
+        } catch (error) {
+          if (error?.code !== "conflict" || attempts >= MAX_CONFLICT_RETRIES) throw error;
+          attempts += 1;
+          const fresh = await request("GET");
+          revision = fresh.revision ?? 0;
+          serverData = fresh.data && typeof fresh.data === "object" ? clone(fresh.data) : {};
+          const localNow = collect();
+          const merged = { ...defaults, ...serverData };
+          if (lastSynced === void 0) {
+            for (const key of Object.keys(localNow)) merged[key] = clone(localNow[key]);
+          } else {
+            for (const key of Object.keys(localNow)) {
+              if (!deepEqual(localNow[key], lastSynced[key])) merged[key] = clone(localNow[key]);
+            }
+          }
+          applyAndRecord(merged);
         }
       }
     }
-    async function init() {
-      if (!enabled || initialized) return;
-      initialized = true;
-      try {
-        const data = await request("GET");
-        revision = data.revision ?? 0;
-        if (data.absent) {
-          if (!isDefault(collect())) await push();
-        } else if (data.data) {
-          apply(data.data);
-        }
-      } catch {
-      }
+    function runBatch(batch) {
+      if (openBatch === batch) openBatch = null;
+      pushLoop().then(batch.resolve, batch.reject).catch(() => {
+      });
     }
-    void init();
+    function sync() {
+      if (!enabled) return Promise.resolve({ ok: true, localOnly: true });
+      if (disposed) return Promise.reject(Object.assign(new Error("config bridge disposed"), { code: "closed" }));
+      localEdits += 1;
+      if (openBatch) return openBatch.promise;
+      let resolveFn, rejectFn;
+      const promise = new Promise((resolve, reject) => {
+        resolveFn = resolve;
+        rejectFn = reject;
+      });
+      const batch = { resolve: resolveFn, reject: rejectFn };
+      openBatch = batch;
+      const task = chain.then(() => runBatch(batch), () => runBatch(batch));
+      chain = task.catch(() => {
+      });
+      return promise;
+    }
+    function init() {
+      if (!enabled || disposed) return Promise.resolve({ ok: false });
+      const editsAtStart = localEdits;
+      const task = chain.then(async () => {
+        try {
+          const data = await request("GET");
+          revision = data.revision ?? 0;
+          serverData = data.data && typeof data.data === "object" ? clone(data.data) : {};
+          if (data.absent) {
+            if (openBatch) return { ok: true, deferredToQueuedPush: true };
+            if (localEdits > editsAtStart || !deepEqual(collect(), defaults)) {
+              return await pushLoop();
+            }
+            lastSynced = clone(collect());
+            return { ok: true, seeded: false };
+          }
+          if (localEdits === editsAtStart && !openBatch) {
+            applyAndRecord({ ...defaults, ...serverData });
+            return { ok: true, seeded: false };
+          }
+          if (!openBatch) return await pushLoop();
+          return { ok: true, deferredToQueuedPush: true };
+        } catch (error) {
+          try {
+            onError?.(error, "init");
+          } catch {
+          }
+          return { ok: false, error };
+        }
+      });
+      chain = task.catch(() => {
+      });
+      return task;
+    }
+    const ready = init();
     return {
-      sync() {
-        void push();
-      },
-      reload() {
-        initialized = false;
-        return init();
+      sync,
+      ready,
+      reload: () => init(),
+      dispose() {
+        disposed = true;
+        try {
+          channel?.close();
+        } catch {
+        }
+        channel = null;
       }
     };
   }
@@ -1040,7 +1009,8 @@ var client = (() => {
       sessionEffect = next;
     }
     notify();
-    composerHostConfig.sync();
+    void composerHostConfig.sync().catch(() => {
+    });
   }
   function applyHostPreference(data) {
     const next = resolveSelectable(data?.environment);
@@ -1063,7 +1033,7 @@ var client = (() => {
   var overlay_default = "[data-composer-card]:has(.sce-fx) {\n  isolation: isolate;\n}\n\n.sce-root {\n  position: absolute;\n  top: 0;\n  left: 0;\n  width: 100%;\n  height: 0;\n  z-index: -1;\n  pointer-events: none;\n}\n\n.sce-fx {\n  box-sizing: border-box;\n  position: absolute;\n  top: 0;\n  left: 0;\n  width: 100%;\n  height: var(--sce-h, 0px);\n  z-index: -1;\n  overflow: hidden;\n  border-radius: var(--dsw-radius-panel);\n  pointer-events: none;\n  user-select: none;\n  -webkit-user-select: none;\n  contain: strict;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .sce-root {\n    display: none;\n  }\n}\n";
 
   // src/sky.css
-  var sky_default = ".sce-sky-dock {\n  position: relative;\n  height: 0;\n  margin-top: calc(-1 * var(--dsh-composer-stack-gap));\n  pointer-events: none;\n}\n\n.sce-sky {\n  --sce-sky-h: 80px;\n  position: absolute;\n  left: 50%;\n  bottom: calc(-1 * var(--dsh-composer-stack-gap));\n  transform: translateX(-50%);\n  width: min(calc(100% - 2 * var(--dsh-composer-side-clearance)), var(--dsh-composer-card-max-width));\n  height: var(--sce-sky-h);\n  overflow: hidden;\n  pointer-events: none;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .sce-sky-dock {\n    display: none;\n  }\n}\n";
+  var sky_default2 = ".sce-sky-dock {\n  position: relative;\n  height: 0;\n  margin-top: calc(-1 * var(--dsh-composer-stack-gap));\n  pointer-events: none;\n}\n\n.sce-sky {\n  --sce-sky-h: 80px;\n  position: absolute;\n  left: 50%;\n  bottom: calc(-1 * var(--dsh-composer-stack-gap));\n  transform: translateX(-50%);\n  width: min(calc(100% - 2 * var(--dsh-composer-side-clearance)), var(--dsh-composer-card-max-width));\n  height: var(--sce-sky-h);\n  overflow: hidden;\n  pointer-events: none;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .sce-sky-dock {\n    display: none;\n  }\n}\n";
 
   // src/layers.js
   var h7 = import_react7.default.createElement;
@@ -1107,7 +1077,7 @@ var client = (() => {
     return h7(
       "div",
       { className: "sce-sky-dock", "aria-hidden": "true" },
-      h7("style", { key: "sce-sky-css" }, sky_default + sky2.css),
+      h7("style", { key: "sce-sky-css" }, sky_default2 + sky2.css),
       h7("div", { key: "sce-sky", className: "sce-sky" }, sky2.content)
     );
   }

@@ -421,6 +421,10 @@ test('圣诞装饰用独立的 SVG 渐变和雪纹，丝带随输入框宽度排
   assert.equal(inner.filter(node => node.type === 'i').length, 1, '卡片内侧一颗金星')
   assert.doesNotMatch(painted(style.children[0]), literal, 'christmas 只用宿主语义 token')
   assert.match(f.sky().children[0].children[0], /@keyframes sce-fall/, 'christmas')
+  const skyCssText = f.sky().children[0].children[0]
+  assert.doesNotMatch(style.children[0], /@keyframes sce-fall/, 'overlay 不重复注入天空动画 CSS')
+  assert.doesNotMatch(skyCssText, /@container sce-edge/, 'sky 不重复注入卡片装饰 CSS')
+  assert.ok(!style.children[0].includes('.sce-xmas-flake-crystal'), '水晶雪花规则只在 sky 注入')
   assert.doesNotMatch(painted(f.sky().children[0].children[0]), literal, 'christmas 只用宿主语义 token')
 
 })

@@ -1,7 +1,7 @@
 /** Browser-side state: persistence, the Host route call, and response shape. */
 export const NS = 'wake-lock-silicon-based'
 export const STORAGE_KEY = 'dsh.silicon-based.wake-lock'
-export const MODES = Object.freeze(['always', 'agent', 'off'])
+const MODES = Object.freeze(['always', 'agent', 'off'])
 export const DEFAULT_STATE = Object.freeze({ mode: 'off', display: false })
 
 /** Validate one mode id, or undefined when it is not a known mode. */
@@ -54,6 +54,8 @@ export function applyResponse(body) {
     display: body.display === true,
     active: body.active === true,
     supported: body.supported !== false,
+    failed: body.failed === true,
+    error: typeof body.error === 'string' ? body.error : null,
   }
 }
 

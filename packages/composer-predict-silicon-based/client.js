@@ -44,15 +44,57 @@ var client = (() => {
   });
   var import_react = __toESM(__require("react"), 1);
 
-  // ../settings-silicon-based/src/host-config.js
-  var API = "api/settings-silicon-based/config";
-  function createHostConfig({ id, collect, apply: apply2, defaults = {}, fetchImpl, force = false }) {
+  // ../../shared/host-config.js
+  var API = "/api/settings-silicon-based/config";
+  var MAX_CONFLICT_RETRIES = 5;
+  function clone(value) {
+    if (value === void 0 || value === null) return value;
+    return JSON.parse(JSON.stringify(value));
+  }
+  function deepEqual(a, b) {
+    if (a === b) return true;
+    if (typeof a !== typeof b || a === null || b === null) return false;
+    if (typeof a !== "object") return false;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    if (Array.isArray(a)) {
+      return a.length === b.length && a.every((item, i) => deepEqual(item, b[i]));
+    }
+    const ka = Object.keys(a), kb = Object.keys(b);
+    return ka.length === kb.length && ka.every((k) => Object.prototype.hasOwnProperty.call(b, k) && deepEqual(a[k], b[k]));
+  }
+  function createHostConfig({ id, collect, apply: apply2, defaults = {}, fetchImpl, force = false, onError }) {
     const enabled = force || Boolean(globalThis.window?.__DSH_BOOT__);
     const doFetch = fetchImpl ?? ((...args) => globalThis.fetch(...args));
+    const instanceToken = Math.random().toString(36).slice(2);
     let revision = 0;
-    let initialized = false;
-    let writing = false;
-    let queued = false;
+    let serverData = {};
+    let lastSynced;
+    let disposed = false;
+    let chain = Promise.resolve();
+    let openBatch = null;
+    let localEdits = 0;
+    function applyAndRecord(data) {
+      apply2(data);
+      lastSynced = clone(collect());
+    }
+    const useChannel = typeof fetchImpl !== "function" && typeof globalThis.window !== "undefined" && typeof globalThis.BroadcastChannel === "function";
+    let channel = null;
+    if (useChannel) {
+      try {
+        channel = new globalThis.BroadcastChannel("dsh-silicon-host-config");
+        channel.onmessage = (event) => {
+          const msg = event?.data;
+          if (disposed || !msg || msg.type !== "config-written" || msg.id !== id || msg.senderId === instanceToken) return;
+          if (typeof msg.revision === "number" && msg.revision > revision) revision = msg.revision;
+          if (!openBatch && msg.data && typeof msg.data === "object") {
+            serverData = clone(msg.data);
+            applyAndRecord({ ...defaults, ...serverData });
+          }
+        };
+      } catch {
+        channel = null;
+      }
+    }
     async function request(method, body) {
       const res = await doFetch(
         method === "GET" ? `${API}?id=${encodeURIComponent(id)}` : API,
@@ -62,60 +104,116 @@ var client = (() => {
           body: JSON.stringify(body)
         }
       );
-      const data = await res.json();
-      if (!res.ok || data?.ok !== true) throw Object.assign(new Error("config request failed"), { code: data?.code });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || data?.ok !== true) {
+        throw Object.assign(new Error(data?.message || `config ${method} failed (${res.status})`), {
+          code: data?.code ?? "http",
+          status: res.status
+        });
+      }
       return data;
     }
-    const isDefault = (data) => JSON.stringify(data) === JSON.stringify(defaults);
-    async function push() {
-      if (!enabled) return;
-      if (writing) {
-        queued = true;
-        return;
-      }
-      writing = true;
-      try {
-        const data = await request("POST", { id, data: collect(), revision });
-        revision = data.revision ?? revision;
-      } catch (error) {
-        if (error?.code === "conflict") {
+    async function pushLoop() {
+      let attempts = 0;
+      while (true) {
+        const payload = { ...defaults, ...serverData, ...collect() };
+        try {
+          const res = await request("POST", { id, data: payload, revision });
+          revision = res.revision ?? revision + 1;
+          serverData = clone(res.data && typeof res.data === "object" ? res.data : payload);
+          lastSynced = clone(collect());
           try {
-            const fresh = await request("GET");
-            revision = fresh.revision ?? revision;
-            if (fresh.data) apply2(fresh.data);
+            channel?.postMessage({ type: "config-written", id, revision, data: serverData, senderId: instanceToken });
           } catch {
           }
-        }
-      } finally {
-        writing = false;
-        if (queued) {
-          queued = false;
-          void push();
+          return { ok: true, data: serverData };
+        } catch (error) {
+          if (error?.code !== "conflict" || attempts >= MAX_CONFLICT_RETRIES) throw error;
+          attempts += 1;
+          const fresh = await request("GET");
+          revision = fresh.revision ?? 0;
+          serverData = fresh.data && typeof fresh.data === "object" ? clone(fresh.data) : {};
+          const localNow = collect();
+          const merged = { ...defaults, ...serverData };
+          if (lastSynced === void 0) {
+            for (const key of Object.keys(localNow)) merged[key] = clone(localNow[key]);
+          } else {
+            for (const key of Object.keys(localNow)) {
+              if (!deepEqual(localNow[key], lastSynced[key])) merged[key] = clone(localNow[key]);
+            }
+          }
+          applyAndRecord(merged);
         }
       }
     }
-    async function init() {
-      if (!enabled || initialized) return;
-      initialized = true;
-      try {
-        const data = await request("GET");
-        revision = data.revision ?? 0;
-        if (data.absent) {
-          if (!isDefault(collect())) await push();
-        } else if (data.data) {
-          apply2(data.data);
-        }
-      } catch {
-      }
+    function runBatch(batch) {
+      if (openBatch === batch) openBatch = null;
+      pushLoop().then(batch.resolve, batch.reject).catch(() => {
+      });
     }
-    void init();
+    function sync() {
+      if (!enabled) return Promise.resolve({ ok: true, localOnly: true });
+      if (disposed) return Promise.reject(Object.assign(new Error("config bridge disposed"), { code: "closed" }));
+      localEdits += 1;
+      if (openBatch) return openBatch.promise;
+      let resolveFn, rejectFn;
+      const promise = new Promise((resolve, reject) => {
+        resolveFn = resolve;
+        rejectFn = reject;
+      });
+      const batch = { resolve: resolveFn, reject: rejectFn };
+      openBatch = batch;
+      const task = chain.then(() => runBatch(batch), () => runBatch(batch));
+      chain = task.catch(() => {
+      });
+      return promise;
+    }
+    function init() {
+      if (!enabled || disposed) return Promise.resolve({ ok: false });
+      const editsAtStart = localEdits;
+      const task = chain.then(async () => {
+        try {
+          const data = await request("GET");
+          revision = data.revision ?? 0;
+          serverData = data.data && typeof data.data === "object" ? clone(data.data) : {};
+          if (data.absent) {
+            if (openBatch) return { ok: true, deferredToQueuedPush: true };
+            if (localEdits > editsAtStart || !deepEqual(collect(), defaults)) {
+              return await pushLoop();
+            }
+            lastSynced = clone(collect());
+            return { ok: true, seeded: false };
+          }
+          if (localEdits === editsAtStart && !openBatch) {
+            applyAndRecord({ ...defaults, ...serverData });
+            return { ok: true, seeded: false };
+          }
+          if (!openBatch) return await pushLoop();
+          return { ok: true, deferredToQueuedPush: true };
+        } catch (error) {
+          try {
+            onError?.(error, "init");
+          } catch {
+          }
+          return { ok: false, error };
+        }
+      });
+      chain = task.catch(() => {
+      });
+      return task;
+    }
+    const ready = init();
     return {
-      sync() {
-        void push();
-      },
-      reload() {
-        initialized = false;
-        return init();
+      sync,
+      ready,
+      reload: () => init(),
+      dispose() {
+        disposed = true;
+        try {
+          channel?.close();
+        } catch {
+        }
+        channel = null;
       }
     };
   }
@@ -254,7 +352,8 @@ var client = (() => {
       writeCache(next);
       atom.set(next);
       if (changed || !next.enabled) discardPredictions();
-      if (push) host?.sync();
+      if (push) void host?.sync()?.catch(() => {
+      });
       return true;
     };
     const onStorage = (event) => {
@@ -346,11 +445,11 @@ var client = (() => {
         pending.set(sessionId, { ...IDLE, sessionId, status: "loading", controller });
         publish();
       },
-      settle(sessionId, controller, suggestion, raw) {
+      settle(sessionId, controller, suggestion, raw, version = null) {
         if (!isCurrent(sessionId, controller) || controller.signal.aborted) return;
         pending.delete(sessionId);
         if (suggestion !== "") {
-          ready.set(sessionId, { ...IDLE, sessionId, status: "ready", text: suggestion, raw: raw ?? null });
+          ready.set(sessionId, { ...IDLE, sessionId, status: "ready", text: suggestion, raw: raw ?? null, v: version });
           if (ready.size > MAX_CACHED_SESSIONS) ready.delete(ready.keys().next().value);
         }
         publish();
@@ -517,14 +616,17 @@ var client = (() => {
     return root !== null && (root.textContent ?? "").replace(/[\r\n\u200b]/g, "") === "";
   }
   function PredictionDock(props) {
-    const { session, input, inputActions, predict, prediction, preferences, t, sessionId } = props;
+    const { session, input, inputActions, predict, prediction, preferences, t, sessionId, getSessionVersion } = props;
     const enabled = import_react.default.useSyncExternalStore(preferences.subscribe, preferences.get);
     const getSnapshot = import_react.default.useCallback(() => prediction.get(sessionId), [prediction, sessionId]);
     const state = import_react.default.useSyncExternalStore(prediction.subscribe, getSnapshot);
     const running = session !== void 0 && session !== null && session.running === true;
     const draft = input !== void 0 && input !== null && typeof input.draft === "string" ? input.draft : "";
-    const draftEmpty = draft === "";
+    const attachmentCount = Number(input?.attachmentIds?.length ?? 0);
+    const draftEmpty = draft === "" && attachmentCount === 0;
     const submitting = ["adjudicating", "submitting", "sending"].includes(input?.phase);
+    const version = typeof getSessionVersion === "function" ? getSessionVersion(sessionId) ?? null : null;
+    const cacheFresh = (state.v ?? null) === version;
     const previous = import_react.default.useRef({ sessionId, running });
     const timer = import_react.default.useRef(null);
     const composing = import_react.default.useRef(null);
@@ -591,6 +693,7 @@ var client = (() => {
           }
         }
         const controller = new AbortController();
+        const versionAtStart = typeof getSessionVersion === "function" ? getSessionVersion(sessionId) ?? null : null;
         prediction.start(sessionId, controller);
         const deadline = setTimeout(() => {
           if (!prediction.isCurrent(sessionId, controller)) return;
@@ -605,7 +708,7 @@ var client = (() => {
         }).then((value) => {
           if (controller.signal.aborted || !prediction.isCurrent(sessionId, controller)) return;
           const suggestion = value !== null && value !== void 0 && typeof value.suggestion === "string" ? value.suggestion.trim() : "";
-          prediction.settle(sessionId, controller, suggestion, value);
+          prediction.settle(sessionId, controller, suggestion, value, versionAtStart);
         }, (error) => {
           if (controller.signal.aborted || !prediction.isCurrent(sessionId, controller)) return;
           const message = error instanceof Error ? error.message : String(error);
@@ -616,8 +719,11 @@ var client = (() => {
           }
         }).finally(() => clearTimeout(deadline));
       }, SETTLE_MS);
-    }, [sessionId, running, submitting, enabled, draftEmpty, predict, prediction, preferences, halt, dismiss, findEditor]);
-    const active = enabled && !running && !submitting && draftEmpty && state.status === "ready" && state.sessionId === sessionId && typeof state.text === "string" && state.text !== "";
+    }, [sessionId, running, submitting, enabled, draftEmpty, predict, prediction, preferences, halt, dismiss, findEditor, getSessionVersion]);
+    import_react.default.useEffect(() => {
+      if (state.status === "ready" && !cacheFresh) prediction.discard(sessionId);
+    }, [state.status, cacheFresh, sessionId, prediction]);
+    const active = enabled && !running && !submitting && draftEmpty && cacheFresh && state.status === "ready" && state.sessionId === sessionId && typeof state.text === "string" && state.text !== "";
     import_react.default.useEffect(() => {
       const hint = active ? t("prediction.pressTabToAccept") : "";
       let frame = null;
@@ -746,12 +852,20 @@ var client = (() => {
     const prediction = createPredictionStore();
     const preferences = createPreferences(() => prediction.discard());
     const predict = (payload, signal) => requestPrediction(payload, signal);
+    const getSessionVersion = (id) => {
+      try {
+        const row = ctx.sessions?.list?.getSnapshot?.()?.byId?.[id];
+        if (row && typeof row.updatedAt === "number") return `${row.updatedAt}:${row.blank ? 1 : 0}`;
+      } catch {
+      }
+      return null;
+    };
     ctx.slots.inject("conversation.input.dock", () => ctx.slots.register({
       name: "conversation.input.dock",
       id: NS,
       order: 12,
       locale: NS,
-      inject: () => ({ predict, prediction, preferences })
+      inject: () => ({ predict, prediction, preferences, getSessionVersion })
     }, PredictionDock));
     ctx.inject(["siliconSettings"], (child) => {
       const t = ctx.locale.bind(NS);

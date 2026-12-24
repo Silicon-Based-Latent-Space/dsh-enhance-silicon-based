@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -28,7 +28,10 @@ test('CRLF checkout preserves Composer Predict and its settings model picker bun
   const root = mkdtempSync(join(tmpdir(), 'composer-predict-crlf-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const checkoutPackages = join(root, 'packages')
+  cpSync(join(packages, '../package.json'), join(root, 'package.json'))
+  mkdirSync(join(root, 'assets'), { recursive: true })
   cpSync(join(packages, '../assets/icon.svg'), join(root, 'assets/icon.svg'))
+  cpSync(join(packages, '../shared'), join(root, 'shared'), { recursive: true })
   const predict = 'composer-predict-silicon-based'
   const settings = 'settings-silicon-based'
   const picker = 'model-picker-silicon-based'
@@ -37,9 +40,14 @@ test('CRLF checkout preserves Composer Predict and its settings model picker bun
     cpSync(join(packages, name, 'package.json'), join(checkoutPackages, name, 'package.json'))
   }
   // The shared settings bundle embeds the picker stylesheet, not the prediction dock.
-  for (const file of [`${predict}/src/main.js`, `${picker}/src/styles/picker.css`, `${settings}/icon.svg`]) {
-    const source = readFileSync(join(packages, file), 'utf8')
-    writeFileSync(join(checkoutPackages, file), source.replace(/\r?\n/g, '\r\n'))
+  const repoRoot = join(packages, '..')
+  for (const file of [
+    `packages/${predict}/src/main.js`,
+    'shared/model-picker/styles/picker.css',
+    `packages/${settings}/icon.svg`,
+  ]) {
+    const source = readFileSync(join(repoRoot, file), 'utf8')
+    writeFileSync(join(root, file), source.replace(/\r?\n/g, '\r\n'))
   }
   for (const name of [predict, settings]) {
     const options = createBundleOptions(join(checkoutPackages, name), name)
@@ -1530,6 +1538,43 @@ test('the cache keeps the 100 most recently used suggestions', async (t) => {
   assert.equal(env.requests.length, 101);
 });
 
+test('会话版本推进后切回不显示旧建议，版本未变则继续复用缓存', async (t) => {
+  const versions = { 'session-a': 10, 'session-b': 20 };
+  const env = await setup(t, { props: { getSessionVersion: id => versions[id] ?? null } });
+  await ready(env, '第一版的建议');
+  assert.equal(env.requests.length, 1);
+
+  // Unchanged version: switching away and back keeps showing cached suggestion.
+  await env.update({ sessionId: 'session-b' });
+  await env.update({ sessionId: 'session-a' });
+  assert.ok(env.ghostText()?.includes('第一版的建议'), '版本未变切回仍显示缓存');
+
+  // Session advances in the background: cached suggestion must be discarded.
+  await env.update({ sessionId: 'session-b' });
+  versions['session-a'] = 11;
+  await env.update({ sessionId: 'session-a' });
+  assert.equal(env.ghost(), null, '版本已变不显示过期幽灵文本');
+  assert.equal(env.requests.length, 1, '切回不盲目重发模型请求');
+  await env.remount({ sessionId: 'session-a' });
+  assert.equal(env.ghost(), null, '重新挂载后过期缓存也不会复活');
+});
+
+test('草稿含附件时视为非空：不请求预测且不显示幽灵层', async (t) => {
+  const env = await setup(t);
+  await ready(env, '一条建议');
+  await env.update({ input: { draft: '', attachmentIds: ['att-1'] } });
+  assert.equal(env.ghost(), null, '有附件时不绘制已有建议的幽灵层');
+  await env.finishTurn();
+  await env.advance(1000);
+  assert.equal(env.requests.length, 1, '附件草稿阻止新预测请求');
+
+  // Attachments present from mount also suppress prediction after a turn ends.
+  const fresh = await setup(t, { props: { input: { draft: '', attachmentIds: ['img-1'] } } });
+  await fresh.finishTurn();
+  await fresh.advance(1000);
+  assert.equal(fresh.requests.length, 0);
+});
+
 test('debug overlay reports state without replacing the ghost', async (t) => {
   const env = await setup(t, { debug: true });
   await ready(env, '调试建议');
@@ -1581,7 +1626,12 @@ function createHost(options = {}) {
   const ctx = {
     agents: { get: (id) => {
       lookedUp.push(id);
-      return id === 'session-1' && !options.sessionMissing ? { session } : undefined;
+      if (id !== 'session-1' || options.sessionMissing) return undefined;
+      return {
+        session,
+        ...(options.agentStatus !== undefined ? { status: options.agentStatus } : {}),
+        ...(options.agentExtras ?? {}),
+      };
     } },
     get: (service) => (service === 'agentDefaultModel' ? { currentSelection: () => options.defaultRoute } : undefined),
     llm: {
@@ -2243,5 +2293,96 @@ test('closing the response early cancels the prediction without writing to a dea
   release();
   assert.equal(providerSignal.aborted, true);
   assert.equal(pending.res.writes, 0, 'no response is written after the client went away');
+});
+
+test('两个窗口并发请求同一游标时合并为一次底层模型调用，完成后可再次预测', async () => {
+  const host = createHost({
+    stream: () => (async function* () {
+      await new Promise(resolve => setTimeout(resolve, 15));
+      yield { type: 'text-delta', text: '合并后的建议' };
+      yield { type: 'finish', reason: { kind: 'stop' } };
+    })(),
+  });
+  const [first, second] = await Promise.all([
+    host.request({ sessionId: 'session-1' }),
+    host.request({ sessionId: 'session-1' }),
+  ]);
+  assert.equal(first.statusCode, 200);
+  assert.equal(second.statusCode, 200);
+  assert.equal(first.body.suggestion, '合并后的建议');
+  assert.deepEqual(first.body, second.body);
+  assert.equal(host.calls.length, 1, '并发相同参数只调用一次模型');
+
+  // Settled entry removed from pool: a later request makes a fresh call.
+  const third = await host.request({ sessionId: 'session-1' });
+  assert.equal(third.statusCode, 200);
+  assert.equal(host.calls.length, 2);
+});
+
+test('单飞合并中单个窗口取消不会中断另一窗口的预测流', async () => {
+  let closedEarly = false;
+  const host = createHost({
+    stream: () => (async function* () {
+      try {
+        yield { type: 'text-delta', text: '窗口共享' };
+        await new Promise(resolve => setTimeout(resolve, 20));
+        yield { type: 'text-delta', text: '的建议' };
+        yield { type: 'finish', reason: { kind: 'stop' } };
+      } finally {
+        closedEarly = true;
+      }
+    })(),
+  });
+  const a = host.begin();
+  const b = host.begin();
+  a.req.end(JSON.stringify({ sessionId: 'session-1' }));
+  b.req.end(JSON.stringify({ sessionId: 'session-1' }));
+  await drainRequest();
+  assert.equal(host.calls.length, 1);
+  a.req.emit('aborted');
+  await a.done;
+  assert.equal(closedEarly, false, '另一窗口仍在订阅时底层流不被取消');
+  await b.done;
+  assert.equal(b.res.statusCode, 200);
+  assert.equal(b.res.body.suggestion, '窗口共享的建议');
+  assert.equal(closedEarly, true);
+});
+
+test('会话运行中或收件箱有待处理输入时不做预测', async () => {
+  const running = await createHost({ agentStatus: 'running' }).request();
+  assert.equal(running.statusCode, 200);
+  assert.equal(running.body.suggestion, null);
+  assert.equal(running.body.reason, 'agent-busy');
+  const hostBusy = createHost({ agentStatus: 'idle', agentExtras: { inbox: { hasPending: true } } });
+  const pendingInbox = await hostBusy.request();
+  assert.equal(pendingInbox.body.suggestion, null);
+  assert.equal(pendingInbox.body.reason, 'agent-busy');
+  assert.equal(hostBusy.calls.length, 0);
+});
+
+test('取消或客户端断开时忽略 signal 的底层生成器也通过 iterator.return 关闭', async () => {
+  let closed = false;
+  let iterations = 0;
+  const host = createHost({
+    stream: () => (async function* () {
+      try {
+        for (;;) {
+          iterations += 1;
+          // Ignore `signal` deliberately; yields at 5ms keep event loop responsive.
+          await new Promise(resolve => setTimeout(resolve, 5));
+          yield { type: 'usage', usage: { inputTokens: 1, outputTokens: 1 } };
+        }
+      } finally {
+        closed = true;
+      }
+    })(),
+  });
+  const pending = host.begin();
+  pending.req.end(JSON.stringify({ sessionId: 'session-1' }));
+  while (iterations < 2) await new Promise(resolve => setTimeout(resolve, 5));
+  pending.req.emit('aborted');
+  await pending.done;
+  await new Promise(resolve => setTimeout(resolve, 30));
+  assert.equal(closed, true, '底层 async generator 的 finally 在取消后执行');
 });
 }

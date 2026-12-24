@@ -1,7 +1,7 @@
 import React from 'react'
 import { Button, Menu, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import css from './style.css'
-import { DEFAULT_STATE, normalizeMode, readSaved, requestState, writeSaved } from './transport.js'
+import { normalizeMode, readSaved, requestState, writeSaved } from './transport.js'
 
 const h = React.createElement
 
@@ -31,32 +31,49 @@ function optionNode(title, description) {
  * The composer control: a coffee trigger that opens a DSH menu for the sleep
  * assertion, mirroring the native menu surface and switch.
  */
-export function WakeLockButton({ t }) {
+export function WakeLockButton({ t, notify }) {
   const [open, setOpen] = React.useState(false)
   const [state, setState] = React.useState(() => ({
-    ...readSaved(), active: false, supported: true,
+    ...readSaved(), active: false, supported: true, failed: false, error: null,
   }))
+  const [requestFailed, setRequestFailed] = React.useState(false)
   const alive = React.useRef(true)
+  const stateRef = React.useRef(state)
+  stateRef.current = state
+  const commitSeq = React.useRef(0)
+  const queue = React.useRef(Promise.resolve())
 
+  // Host state is the only authority: pull on mount, never push localStorage.
   React.useEffect(() => {
     alive.current = true
-    const saved = readSaved()
-    requestState('set', { mode: saved.mode, display: saved.display }).then(
-      next => { if (alive.current) setState(next) },
-      () => { if (alive.current) setState(previous => ({ ...previous, supported: false })) },
+    const atSeq = commitSeq.current
+    requestState('get').then(
+      next => {
+        if (!alive.current || atSeq !== commitSeq.current) return
+        setState(next)
+        writeSaved(next)
+        setRequestFailed(false)
+      },
+      () => { if (alive.current) setRequestFailed(true) },
     )
     return () => { alive.current = false }
   }, [])
 
   // While the menu is open, read the live assertion so Agent-mode standby and
-  // activity stay accurate without polling the rest of the time.
+  // activity stay accurate, and retry sync after a transient request failure.
   React.useEffect(() => {
     if (!open) return undefined
     let cancelled = false
     const tick = () => {
+      const atSeq = commitSeq.current
       requestState('get').then(
-        next => { if (!cancelled) setState(next) },
-        () => {},
+        next => {
+          if (cancelled || atSeq !== commitSeq.current) return
+          setState(next)
+          writeSaved(next)
+          setRequestFailed(false)
+        },
+        () => { if (!cancelled) setRequestFailed(true) },
       )
     }
     tick()
@@ -64,12 +81,34 @@ export function WakeLockButton({ t }) {
     return () => { cancelled = true; clearInterval(timer) }
   }, [open])
 
+  // Serialize `set` calls to the Host and apply only the newest commit's answer.
   function commit(next) {
-    setState(next)
-    writeSaved(next)
-    requestState('set', { mode: next.mode, display: next.display }).then(
-      result => setState(result),
-      () => setState(previous => ({ ...previous, supported: false })),
+    const seq = ++commitSeq.current
+    const optimistic = { ...stateRef.current, mode: next.mode, display: next.display }
+    setState(optimistic)
+    writeSaved(optimistic)
+    const send = () => requestState('set', { mode: next.mode, display: next.display })
+    const task = queue.current.then(send, send)
+    queue.current = task.catch(() => {})
+    task.then(
+      result => {
+        if (!alive.current || seq !== commitSeq.current) return
+        setState(result)
+        writeSaved(result)
+        setRequestFailed(false)
+      },
+      () => {
+        if (!alive.current || seq !== commitSeq.current) return
+        // A network/HTTP failure never flips a supported feature to unsupported.
+        setRequestFailed(true)
+        try { notify?.('error', t('requestFailed')) } catch { /* inline status also shows */ }
+        const atSeq = commitSeq.current
+        requestState('get').then(latest => {
+          if (!alive.current || atSeq !== commitSeq.current) return
+          setState(latest)
+          writeSaved(latest)
+        }, () => {})
+      },
     )
   }
 
@@ -80,29 +119,34 @@ export function WakeLockButton({ t }) {
     // Keep the menu open after switching modes so the new state (and the
     // display toggle below it) stays visible. Escape/outside click still
     // close it through Menu's own onClose.
-    commit({ ...state, mode })
+    commit({ ...stateRef.current, mode })
   }
 
   function toggleDisplay(next) {
     if (!state.supported) return
-    commit({ ...state, display: next })
+    commit({ ...stateRef.current, display: next })
   }
 
   const statusText = !state.supported
     ? t('statusUnsupported')
-    : state.active
-      ? t('statusActive')
-      : state.mode === 'agent'
-        ? t('statusStandby')
-        : t('statusInactive')
+    : requestFailed
+      ? t('requestFailed')
+      : state.failed
+        ? t('statusFailed')
+        : state.active
+          ? t('statusActive')
+          : state.mode === 'agent'
+            ? t('statusStandby')
+            : t('statusInactive')
   const label = `${t('button')} · ${statusText}`
   const disabledReason = state.supported ? undefined : t('unsupportedHint')
   const lit = state.supported && (state.mode !== 'off' || state.display || state.active)
   const steaming = state.supported && (state.mode === 'always' || state.display)
   const statusKey = !state.supported ? 'unsupported'
-    : state.active ? 'active'
-      : state.mode === 'agent' ? 'standby'
-        : 'inactive'
+    : requestFailed || state.failed ? 'failed'
+      : state.active ? 'active'
+        : state.mode === 'agent' ? 'standby'
+          : 'inactive'
 
   const items = [
     { id: 'always', label: optionNode(t('modeAlways'), t('modeAlwaysDesc')), disabled: !state.supported, disabledReason },
