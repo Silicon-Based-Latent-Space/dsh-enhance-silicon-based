@@ -8,7 +8,8 @@ function visible(event) {
 }
 
 // Chat actions carry a durable message id, not an index in the paged view.
-// A human message is rewound before admission. A reply keeps its completed step.
+// A human message is rewound before admission. A reply keeps its containing
+// step, including any tool calls and their results in that step.
 export function locate(events, messageId) {
   const index = events.findIndex(e => visible(e)?.id === messageId)
   requireState(index >= 0 && !events.slice(index + 1).some(e => visible(e)?.id === messageId), 'not-found')
@@ -20,8 +21,6 @@ export function locate(events, messageId) {
   requireState(start >= 0 && end >= 0 && events[start].data.turn === events[end].data.turn, 'unsupported')
   const step = events.slice(start, index).findLast(e => e.type === 'step/start')
   const laterStep = events.slice(index + 1, end).some(e => e.type === 'step/start')
-  if (!human) requireState(!message.content.some(part => part.type === 'tool-call') &&
-    message.content.some(part => part.type === 'text' && part.text.trim()), 'unsupported')
   let atSeq = human ? start - 1 : end
   let partial = false
   if (human && events.slice(start, index).some(visible)) {
