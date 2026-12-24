@@ -3,8 +3,8 @@
  *
  * The page itself is browser UI. This Host half turns off the automatic
  * config editor for the profile and owns the unified preference persistence:
- * one JSON file per plugin under <DSH_HOME>/settings-silicon-based/. Feature
- * options that the DSH runtime consumes stay in each feature plugin's Config.
+ * one JSON file per plugin under <DSH_HOME>/silicon-based/settings-silicon-based/.
+ * Feature options that the DSH runtime consumes stay in each feature plugin's Config.
  *
  * @module settings-silicon-based
  */
@@ -23,6 +23,5 @@ export function apply(ctx) {
   ctx.effect(() => () => store.dispose(), 'settings-silicon-based: config store')
   ctx.effect(() => ctx.connection.fetch.register(configRoute(store)), 'settings-silicon-based: config API')
   ctx.effect(() => ctx.connection.fetch.register(fontRoute()), 'settings-silicon-based: font API')
-  ctx.provide('siliconConfigStore', store)
   installWorkspaceEditorHost(ctx, store)
 }

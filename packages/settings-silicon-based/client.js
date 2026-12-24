@@ -21,9 +21,9 @@ var client = (() => {
   };
   var __copyProps = (to, from, except, desc) => {
     if (from && typeof from === "object" || typeof from === "function") {
-      for (let key4 of __getOwnPropNames(from))
-        if (!__hasOwnProp.call(to, key4) && key4 !== except)
-          __defProp(to, key4, { get: () => from[key4], enumerable: !(desc = __getOwnPropDesc(from, key4)) || desc.enumerable });
+      for (let key3 of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key3) && key3 !== except)
+          __defProp(to, key3, { get: () => from[key3], enumerable: !(desc = __getOwnPropDesc(from, key3)) || desc.enumerable });
     }
     return to;
   };
@@ -92,10 +92,10 @@ var client = (() => {
   // src/model-choice.js
   var import_react12 = __toESM(__require("react"), 1);
 
-  // ../model-picker-silicon-based/src/ModelPicker.js
+  // ../../shared/model-picker/ModelPicker.js
   var import_react11 = __toESM(__require("react"), 1);
 
-  // ../model-picker-silicon-based/src/icons.js
+  // ../../shared/model-picker/icons.js
   var import_react2 = __toESM(__require("react"), 1);
   var h2 = import_react2.default.createElement;
   function PickerCheckIcon() {
@@ -120,7 +120,7 @@ var client = (() => {
     );
   }
 
-  // ../model-picker-silicon-based/src/keyboard.js
+  // ../../shared/model-picker/keyboard.js
   var isComposing = (event) => event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229;
   function stepEffort(event, nearestIndex, effortMax, commitEffort) {
     const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"];
@@ -135,28 +135,25 @@ var client = (() => {
     commitEffort(Math.max(0, Math.min(effortMax, next)));
   }
 
-  // ../model-picker-silicon-based/src/ModelList.js
+  // ../../shared/model-picker/ModelList.js
   var import_react4 = __toESM(__require("react"), 1);
 
-  // ../model-picker-silicon-based/src/ModelLogo.js
+  // ../../shared/model-picker/ModelLogo.js
   var import_react3 = __toESM(__require("react"), 1);
 
-  // ../model-picker-silicon-based/src/logos.js
+  // ../../shared/model-picker/logos.js
   var MODEL_LOGOS = {
     // Only the circular mark from assets/stepfun-model-icon.svg, without the wordmark.
     stepfun: { viewBox: "0 0 36 36", color: null, paths: ["M18 0C8.05758 0 0 8.05758 0 18C0 27.9424 8.05758 36 18 36C27.9424 36 36 27.9424 36 18C36 8.05758 27.9424 0 18 0ZM13.1431 29.4208H6.56393V22.8417H13.1431V29.4208ZM21.2769 29.4208H14.6977V22.8417H21.2769V29.4208ZM21.2769 21.2921H14.6977V14.713H21.2769V21.2921ZM21.2769 13.1634H14.6977V6.58425H21.2769V13.1634ZM29.4107 13.1583H22.8315V6.57917H29.4107V13.1583Z"] },
     openai: { viewBox: "0 0 256 260", color: null, paths: ["M239.184 106.203a64.72 64.72 0 0 0-5.576-53.103C219.452 28.459 191 15.784 163.213 21.74A65.586 65.586 0 0 0 52.096 45.22a64.72 64.72 0 0 0-43.23 31.36c-14.31 24.602-11.061 55.634 8.033 76.74a64.67 64.67 0 0 0 5.525 53.102c14.174 24.65 42.644 37.324 70.446 31.36a64.72 64.72 0 0 0 48.754 21.744c28.481.025 53.714-18.361 62.414-45.481a64.77 64.77 0 0 0 43.229-31.36c14.137-24.558 10.875-55.423-8.083-76.483m-97.56 136.338a48.4 48.4 0 0 1-31.105-11.255l1.535-.87l51.67-29.825a8.6 8.6 0 0 0 4.247-7.367v-72.85l21.845 12.636c.218.111.37.32.409.563v60.367c-.056 26.818-21.783 48.545-48.601 48.601M37.158 197.93a48.35 48.35 0 0 1-5.781-32.589l1.534.921l51.722 29.826a8.34 8.34 0 0 0 8.441 0l63.181-36.425v25.221a.87.87 0 0 1-.358.665l-52.335 30.184c-23.257 13.398-52.97 5.431-66.404-17.803M23.549 85.38a48.5 48.5 0 0 1 25.58-21.333v61.39a8.29 8.29 0 0 0 4.195 7.316l62.874 36.272l-21.845 12.636a.82.82 0 0 1-.767 0L41.353 151.53c-23.211-13.454-31.171-43.144-17.804-66.405zm179.466 41.695l-63.08-36.63L161.73 77.86a.82.82 0 0 1 .768 0l52.233 30.184a48.6 48.6 0 0 1-7.316 87.635v-61.391a8.54 8.54 0 0 0-4.4-7.213m21.742-32.69l-1.535-.922l-51.619-30.081a8.39 8.39 0 0 0-8.492 0L99.98 99.808V74.587a.72.72 0 0 1 .307-.665l52.233-30.133a48.652 48.652 0 0 1 72.236 50.391zM88.061 139.097l-21.845-12.585a.87.87 0 0 1-.41-.614V65.685a48.652 48.652 0 0 1 79.757-37.346l-1.535.87l-51.67 29.825a8.6 8.6 0 0 0-4.246 7.367zm11.868-25.58L128.067 97.3l28.188 16.218v32.434l-28.086 16.218l-28.188-16.218z"] },
     claude: { viewBox: "0 0 24 24", color: "#D97757", paths: ["m4.714 15.956l4.718-2.648l.079-.23l-.08-.128h-.23l-.79-.048l-2.695-.073l-2.337-.097l-2.265-.122l-.57-.121l-.535-.704l.055-.353l.48-.321l.685.06l1.518.104l2.277.157l1.651.098l2.447.255h.389l.054-.158l-.133-.097l-.103-.098l-2.356-1.596l-2.55-1.688l-1.336-.972l-.722-.491L2 6.223l-.158-1.008l.656-.722l.88.06l.224.061l.893.686l1.906 1.476l2.49 1.833l.364.304l.146-.104l.018-.072l-.164-.274l-1.354-2.446l-1.445-2.49l-.644-1.032l-.17-.619a3 3 0 0 1-.103-.729L6.287.133L6.7 0l.995.134l.42.364l.619 1.415L9.735 4.14l1.555 3.03l.455.898l.243.832l.09.255h.159V9.01l.127-1.706l.237-2.095l.23-2.695l.08-.76l.376-.91l.747-.492l.583.28l.48.685l-.067.444l-.286 1.851l-.558 2.903l-.365 1.942h.213l.243-.242l.983-1.306l1.652-2.064l.728-.82l.85-.904l.547-.431h1.032l.759 1.129l-.34 1.166l-1.063 1.347l-.88 1.142l-1.263 1.7l-.79 1.36l.074.11l.188-.02l2.853-.606l1.542-.28l1.84-.315l.832.388l.09.395l-.327.807l-1.967.486l-2.307.462l-3.436.813l-.043.03l.049.061l1.548.146l.662.036h1.62l3.018.225l.79.522l.473.638l-.08.485l-1.213.62l-1.64-.389l-3.825-.91l-1.31-.329h-.183v.11l1.093 1.068l2.003 1.81l2.508 2.33l.127.578l-.321.455l-.34-.049l-2.204-1.657l-.85-.747l-1.925-1.62h-.127v.17l.443.649l2.343 3.521l.122 1.08l-.17.353l-.607.213l-.668-.122l-1.372-1.924l-1.415-2.168l-1.141-1.943l-.14.08l-.674 7.254l-.316.37l-.728.28l-.607-.461l-.322-.747l.322-1.476l.388-1.924l.316-1.53l.285-1.9l.17-.632l-.012-.042l-.14.018l-1.432 1.967l-2.18 2.945l-1.724 1.845l-.413.164l-.716-.37l.066-.662l.401-.589l2.386-3.036l1.439-1.882l.929-1.086l-.006-.158h-.055L4.138 18.56l-1.13.146l-.485-.456l.06-.746l.231-.243l1.907-1.312Z"] },
-    anthropic: { viewBox: "0 0 24 24", color: "#D97757", paths: ["M17.304 3.541h-3.672l6.696 16.918H24Zm-10.608 0L0 20.459h3.744l1.37-3.553h7.005l1.369 3.553h3.744L10.536 3.541Zm-.371 10.223L8.616 7.82l2.291 5.945Z"] },
     gemini: { viewBox: "0 0 24 24", color: "#4285F4", paths: ["M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68q.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58a12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68q-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96q2.19.93 3.81 2.55t2.55 3.81"] },
     deepseek: { viewBox: "0 0 24 24", color: "#4D6BFE", paths: ["M23.748 4.651c-.254-.124-.364.113-.512.233c-.051.04-.094.09-.137.137c-.372.397-.806.657-1.373.626c-.829-.046-1.537.214-2.163.848c-.133-.782-.575-1.248-1.247-1.548c-.352-.155-.708-.311-.955-.65c-.172-.24-.219-.509-.305-.774c-.055-.16-.11-.323-.293-.35c-.2-.031-.278.136-.356.276c-.313.572-.434 1.202-.422 1.84c.027 1.436.633 2.58 1.838 3.393c.137.094.172.187.129.323c-.082.28-.18.553-.266.833c-.055.179-.137.218-.328.14a5.5 5.5 0 0 1-1.737-1.179c-.857-.828-1.631-1.743-2.597-2.46a12 12 0 0 0-.689-.47c-.985-.957.13-1.743.387-1.836c.27-.098.094-.433-.778-.428c-.872.003-1.67.295-2.687.685a3 3 0 0 1-.465.136a9.6 9.6 0 0 0-2.883-.101c-1.885.21-3.39 1.1-4.497 2.622C.082 8.776-.231 10.854.152 13.02c.403 2.284 1.568 4.175 3.36 5.653c1.857 1.533 3.997 2.284 6.438 2.14c1.482-.085 3.132-.284 4.994-1.86c.47.234.962.328 1.78.398c.629.058 1.235-.031 1.705-.129c.735-.155.684-.836.418-.961c-2.155-1.004-1.682-.595-2.112-.926c1.095-1.295 2.768-3.598 3.284-6.733c.05-.346.115-.834.108-1.114c-.004-.171.035-.238.23-.257a4.2 4.2 0 0 0 1.545-.475c1.397-.763 1.96-2.016 2.093-3.517c.02-.23-.004-.467-.247-.588M11.58 18.168c-2.088-1.642-3.101-2.183-3.52-2.16c-.39.024-.32.472-.234.763c.09.288.207.487.371.74c.114.167.192.416-.113.603c-.673.416-1.842-.14-1.897-.168c-1.361-.801-2.5-1.86-3.301-3.306c-.775-1.393-1.225-2.888-1.299-4.482c-.02-.385.094-.522.477-.592a4.7 4.7 0 0 1 1.53-.038c2.131.311 3.946 1.264 5.467 2.774c.868.86 1.525 1.887 2.202 2.89c.72 1.066 1.494 2.082 2.48 2.915c.348.291.626.513.892.677c-.802.09-2.14.109-3.055-.615zm1.001-6.44a.306.306 0 0 1 .415-.287a.3.3 0 0 1 .113.074a.3.3 0 0 1 .086.214c0 .17-.136.307-.308.307a.303.303 0 0 1-.306-.307m3.11 1.596c-.2.081-.4.151-.591.16a1.25 1.25 0 0 1-.798-.254c-.274-.23-.47-.358-.551-.758a1.7 1.7 0 0 1 .015-.588c.07-.327-.007-.537-.238-.727c-.188-.156-.426-.199-.689-.199a.6.6 0 0 1-.254-.078a.253.253 0 0 1-.114-.358a1 1 0 0 1 .192-.21c.356-.202.767-.136 1.146.016c.352.144.618.408 1.001.782c.392.451.462.576.685.915c.176.264.336.536.446.848c.066.194-.02.353-.25.45"] },
     minimax: { viewBox: "0 0 24 24", color: "#E5484D", paths: ["M11.43 3.92a.86.86 0 1 0-1.718 0v14.236a1.999 1.999 0 0 1-3.997 0V9.022a.86.86 0 1 0-1.718 0v3.87a1.999 1.999 0 0 1-3.997 0V11.49a.57.57 0 0 1 1.139 0v1.404a.86.86 0 0 0 1.719 0V9.022a1.999 1.999 0 0 1 3.997 0v9.134a.86.86 0 0 0 1.719 0V3.92a1.998 1.998 0 1 1 3.996 0v11.788a.57.57 0 1 1-1.139 0zm10.572 3.105a2 2 0 0 0-1.999 1.997v7.63a.86.86 0 0 1-1.718 0V3.923a1.999 1.999 0 0 0-3.997 0v16.16a.86.86 0 0 1-1.719 0V18.08a.57.57 0 1 0-1.138 0v2a1.998 1.998 0 0 0 3.996 0V3.92a.86.86 0 0 1 1.719 0v12.73a1.999 1.999 0 0 0 3.996 0V9.023a.86.86 0 1 1 1.72 0v6.686a.57.57 0 0 0 1.138 0V9.022a2 2 0 0 0-1.998-1.997"] },
     kimi: { viewBox: "0 0 24 24", color: null, paths: ["M21.765.351C22.998.351 24 1.353 24 2.586S22.998 4.82 21.765 4.82h-1.974c-.15 0-.26-.12-.26-.26V2.586A2.237 2.237 0 0 1 21.765.35M9.41 13.388l8.447-8.377c.16-.16.07-.471-.14-.471h-4.55s-.1.02-.14.06l-9.099 9.029c-.14.14-.35.02-.35-.21V4.81c0-.15-.1-.27-.221-.27H.22c-.12 0-.22.12-.22.27v18.57c0 .15.1.27.22.27h3.137c.12 0 .22-.12.22-.27v-3.79c0-.08.03-.16.08-.21l2.826-2.796c.07-.07.16-.08.241-.03l7.546 5.551a8.9 8.9 0 0 0 4.018 1.493c.12.01.23-.11.23-.27V19.76c0-.14-.08-.25-.19-.26a5.8 5.8 0 0 1-2.355-.942l-6.533-4.73c-.14-.09-.15-.32-.03-.441"] },
-    moonshot: { viewBox: "0 0 24 24", color: null, paths: ["m1.053 16.91l9.538 2.55a21 20.981 0 0 0 .06 2.031l5.956 1.592a12 11.99 0 0 1-15.554-6.172m-1.02-5.79l11.352 3.035a21 20.981 0 0 0-.469 2.01l10.817 2.89a12 11.99 0 0 1-1.845 2.004L.658 15.918a12 11.99 0 0 1-.625-4.796m1.593-5.146L13.573 9.17a21 20.981 0 0 0-1.01 1.874l11.297 3.02a21 20.981 0 0 1-.67 2.362l-11.55-3.087L.125 10.26a12 11.99 0 0 1 1.499-4.285ZM6.067 1.58l11.285 3.016a21 20.981 0 0 0-1.688 1.719l7.824 2.091a21 20.981 0 0 1 .513 2.664L2.107 5.218a12 11.99 0 0 1 3.96-3.638M21.68 4.866L7.222 1.003A12 11.99 0 0 1 21.68 4.866"] },
     qwen: { viewBox: "0 0 24 24", color: "#615CED", paths: ["M23.919 14.545L20.817 9.17l1.47-2.544a.56.56 0 0 0 0-.566l-1.633-2.83a.57.57 0 0 0-.49-.283h-6.207L12.487.402a.57.57 0 0 0-.49-.284H8.732a.56.56 0 0 0-.49.284L5.139 5.775h-2.94a.56.56 0 0 0-.49.284L.077 8.887a.56.56 0 0 0 0 .567L3.18 14.83l-1.47 2.545a.56.56 0 0 0 0 .566l1.634 2.83a.57.57 0 0 0 .49.283h6.205l1.47 2.545a.57.57 0 0 0 .49.284h3.266a.57.57 0 0 0 .49-.284l3.104-5.375h2.94a.57.57 0 0 0 .49-.283l1.634-2.828a.55.55 0 0 0-.004-.568M8.733.686l1.634 2.828l-1.634 2.828H21.8L20.164 9.17H7.425L5.63 6.06Zm1.306 19.801l-6.205-.002l1.634-2.83h3.265L2.201 6.344h3.267q3.182 5.517 6.367 11.032zm10.124-5.66L18.53 12l-6.532 11.315l-1.634-2.83c2.129-3.673 4.25-7.351 6.373-11.028h3.592l3.102 5.374z"] },
     mistral: { viewBox: "0 0 24 24", color: "#FA520F", paths: ["M17.143 3.429v3.428h-3.429v3.429h-3.428V6.857H6.857V3.43H3.43v13.714H0v3.428h10.286v-3.428H6.857v-3.429h3.429v3.429h3.429v-3.429h3.428v3.429h-3.428v3.428H24v-3.428h-3.43V3.429z"] },
     grok: { viewBox: "0 0 256 246", color: null, paths: ["M63.83 56.843c27.469-27.48 67.635-34.865 101.712-21.87l2.314.917c7.645 2.844 14.309 6.89 19.507 10.651l-28.857 13.342c-26.869-11.286-57.649-3.609-76.435 15.2c-25.405 25.414-30.539 69.484-.764 97.96L0 245.764c4.296-5.923 9.457-11.573 14.75-17.178l5.815-6.13l2.608-2.774c15.53-16.655 28.81-33.77 20.496-56.709l-.766-1.98c-14.592-35.497-6.094-77.096 20.928-104.15m156.956-21.587L256 0l-10.128 14.069c-21.094 29.716-30.456 48.424-21.11 88.659l-.065-.065c7.23 30.728-.503 64.803-25.472 89.802c-31.478 31.538-81.852 38.558-123.336 10.17l28.923-13.407c26.476 10.41 55.442 5.839 76.26-15.003c20.818-20.844 25.493-51.2 15.03-76.462c-1.989-4.79-7.952-5.992-12.125-2.909L98.87 157.755L220.786 35.147z"] },
-    meta: { viewBox: "0 0 256 171", color: "#0081FB", paths: ["M27.651 112.136c0 9.775 2.146 17.28 4.95 21.82c3.677 5.947 9.16 8.466 14.751 8.466c7.211 0 13.808-1.79 26.52-19.372c10.185-14.092 22.186-33.874 30.26-46.275l13.675-21.01c9.499-14.591 20.493-30.811 33.1-41.806C161.196 4.985 172.298 0 183.47 0c18.758 0 36.625 10.87 50.3 31.257C248.735 53.584 256 81.707 256 110.729c0 17.253-3.4 29.93-9.187 39.946c-5.591 9.686-16.488 19.363-34.818 19.363v-27.616c15.695 0 19.612-14.422 19.612-30.927c0-23.52-5.484-49.623-17.564-68.273c-8.574-13.23-19.684-21.313-31.907-21.313c-13.22 0-23.859 9.97-35.815 27.75c-6.356 9.445-12.882 20.956-20.208 33.944l-8.066 14.289c-16.203 28.728-20.307 35.271-28.408 46.07c-14.2 18.91-26.324 26.076-42.287 26.076c-18.935 0-30.91-8.2-38.325-20.556C2.973 139.413 0 126.202 0 111.148z", "M21.802 33.206C34.48 13.666 52.774 0 73.757 0C85.91 0 97.99 3.597 110.605 13.897c13.798 11.261 28.505 29.805 46.853 60.368l6.58 10.967c15.881 26.459 24.917 40.07 30.205 46.49c6.802 8.243 11.565 10.7 17.752 10.7c15.695 0 19.612-14.422 19.612-30.927l24.393-.766c0 17.253-3.4 29.93-9.187 39.946c-5.591 9.686-16.488 19.363-34.818 19.363c-11.395 0-21.49-2.475-32.654-13.007c-8.582-8.083-18.615-22.443-26.334-35.352l-22.96-38.352C118.528 64.08 107.96 49.73 101.845 43.23c-6.578-6.988-15.036-15.428-28.532-15.428c-10.923 0-20.2 7.666-27.963 19.39z", "M73.312 27.802c-10.923 0-20.2 7.666-27.963 19.39c-10.976 16.568-17.698 41.245-17.698 64.944c0 9.775 2.146 17.28 4.95 21.82L9.027 149.482C2.973 139.413 0 126.202 0 111.148C0 83.772 7.514 55.24 21.802 33.206C34.48 13.666 52.774 0 73.757 0z"] },
     llama: { viewBox: "0 0 24 24", color: "#0866FF", paths: ["M10.73.032c-1.333 0-2.032 1.016-2.032 2.285c0 2.223 2.127 4.953 4.318 4.953c1.301 0 2-.953 2-2.254c0-2.254-2.095-4.984-4.286-4.984m8.413 2.984c-1.968 0-3.397 2.73-3.397 4.825c0 1.556.794 3.016 2.254 3.016c2 0 3.365-2.762 3.365-4.794c0-1.523-.762-3.047-2.222-3.047M4.857 4.159c-1.968 0-3.778 1.016-3.778 2.54c0 1.65 2.16 2.793 4.254 2.793c1.873 0 3.778-.92 3.778-2.508c0-1.682-2.159-2.825-4.254-2.825m-.222 6.476C2.413 10.635 0 13.175 0 15.397c0 1.301.825 2.159 2.095 2.159c2.19 0 4.603-2.508 4.603-4.794c0-1.27-.761-2.127-2.063-2.127m16.667.698c-2.223 0-5.016 1.62-5.016 3.651c0 1.238 1.047 2.19 2.698 2.19c2.159 0 5.016-1.587 5.016-3.682c0-1.302-1.08-2.159-2.698-2.159M7.619 16c-1.524 0-2.38 1.746-2.38 3.429c0 2.063 1.269 4.54 3.047 4.54c1.524 0 2.38-1.81 2.38-3.461C10.667 18.57 9.46 16 7.62 16m6.571 1.016c-1.333 0-2.476.667-2.476 2.032c0 2.095 2.667 4.063 4.92 4.063c1.366 0 2.54-.73 2.54-2.063c0-2.032-2.698-4.032-4.984-4.032"] },
     cohere: { viewBox: "0 0 256 263", color: "#4E8B72", paths: ["M82.937 156.277c6.89 0 20.596-.389 39.541-8.385c22.077-9.32 66.001-26.238 97.685-43.615c22.16-12.154 31.874-28.23 31.874-49.877c0-30.044-23.754-54.4-53.056-54.4H76.209C34.119 0 0 34.984 0 78.138s31.946 78.139 82.937 78.139", "M103.707 210.119c0-21.154 12.42-40.227 31.476-48.336l38.664-16.451C212.955 128.69 256 158.157 256 201.572c0 33.636-26.599 60.9-59.405 60.891l-41.86-.011c-28.184-.007-51.028-23.435-51.028-52.333", "M43.932 166.556C19.669 166.556 0 186.723 0 211.6v5.835c0 24.877 19.669 45.043 43.932 45.043s43.932-20.166 43.932-45.043V211.6c0-24.877-19.669-45.044-43.932-45.044"] },
     perplexity: { viewBox: "0 0 24 24", color: "#20808D", paths: ["M22.398 7.09h-2.31V.068l-7.51 6.354V.158h-1.156v6.196L4.49 0v7.09H1.602v10.397H4.49V24l6.933-6.36v6.201h1.155v-6.047l6.932 6.181v-6.488h2.888zm-3.466-4.531v4.53h-5.355zm-13.286.067l4.869 4.464h-4.87zM2.758 16.332V8.245h7.847L4.49 14.36v1.972zm2.888 5.04v-6.534l5.776-5.776v7.011zm12.708.025l-5.776-5.15V9.061l5.776 5.776zm2.889-5.065H19.51V14.36l-6.115-6.115h7.848z"] },
@@ -171,7 +168,7 @@ var client = (() => {
     xiaohuanxiong: { viewBox: "0.0725729 0.78125 54 32", color: null, paths: ["M30.68 20.2585C30.8802 20.0822 31.0221 19.8489 31.0868 19.5896C31.1515 19.3303 31.1359 19.0574 31.042 18.8072C30.9482 18.557 30.7806 18.3415 30.5615 18.1894C30.3425 18.0374 30.0824 17.9559 29.8161 17.9559H24.3293C24.063 17.9559 23.8029 18.0374 23.5839 18.1894C23.3648 18.3415 23.1972 18.557 23.1034 18.8072C23.0095 19.0574 22.9939 19.3303 23.0586 19.5896C23.1233 19.8489 23.2652 20.0822 23.4654 20.2585L25.3604 21.9241C25.8339 22.3414 26.4425 22.5716 27.0727 22.5716C27.7029 22.5716 28.3115 22.3414 28.785 21.9241L30.68 20.2585Z", "M46.0628 7.80094L46.8431 2.0243C46.8658 1.86997 46.8551 1.71253 46.8116 1.56274C46.7682 1.41295 46.693 1.27433 46.5913 1.15634C46.4896 1.03835 46.3638 0.94377 46.2223 0.879054C46.0809 0.814337 45.9272 0.781008 45.7717 0.781342H41.6907C41.4742 0.778513 41.2618 0.841021 41.0812 0.960764C40.9005 1.08051 40.7598 1.25196 40.6774 1.4529C40.5949 1.65383 40.5746 1.87499 40.6189 2.08769C40.6632 2.30038 40.7702 2.49482 40.9259 2.64578L46.0628 7.80094Z", "M8.06417 7.80094L13.2011 2.64578C13.3568 2.49482 13.4638 2.30038 13.5081 2.08769C13.5524 1.87499 13.532 1.65383 13.4496 1.4529C13.3672 1.25196 13.2265 1.08051 13.0458 0.960764C12.8651 0.841021 12.6528 0.778513 12.4363 0.781342H8.35523C8.19994 0.781525 8.0465 0.815199 7.9053 0.880084C7.76411 0.944969 7.63846 1.03955 7.53686 1.15742C7.43527 1.27529 7.3601 1.41369 7.31645 1.56325C7.27281 1.71282 7.2617 1.87005 7.28388 2.0243L8.06417 7.80094Z", "M53.3205 19.5966L40.1888 6.44301C39.7594 6.01227 39.2496 5.67064 38.6885 5.43764C38.1275 5.20465 37.5262 5.08485 36.919 5.08508H31.5778C30.666 5.08531 29.7803 5.39036 29.0604 5.95205L27.7631 6.96506C27.5657 7.11927 27.3227 7.203 27.0726 7.203C26.8224 7.203 26.5795 7.11927 26.3821 6.96506L25.0847 5.95205C24.3649 5.39036 23.4791 5.08531 22.5673 5.08508H17.2261C16.6189 5.08485 16.0177 5.20465 15.4566 5.43764C14.8956 5.67064 14.3858 6.01227 13.9563 6.44301L0.824607 19.5966C0.343017 20.0812 0.0725729 20.7377 0.0725729 21.4222C0.0725729 22.1066 0.343017 22.7631 0.824607 23.2478L9.73288 32.1784C9.92305 32.3696 10.1489 32.5212 10.3976 32.6247C10.6463 32.7281 10.9128 32.7813 11.182 32.7813H18.3408L13.1884 27.6106C12.9948 27.4164 12.8412 27.1858 12.7364 26.932C12.6317 26.6782 12.5777 26.4062 12.5777 26.1314C12.5777 25.8567 12.6317 25.5847 12.7364 25.3309C12.8412 25.0771 12.9948 24.8465 13.1884 24.6523L25.4036 12.3999C25.8466 11.9562 26.4468 11.7071 27.0726 11.7071C27.6984 11.7071 28.2986 11.9562 28.7415 12.3999L38.4889 22.1788L27.921 32.7813H32.4572L40.7555 24.4534L40.9567 24.6523C41.1503 24.8465 41.3039 25.0771 41.4087 25.3309C41.5135 25.5847 41.5674 25.8567 41.5674 26.1314C41.5674 26.4062 41.5135 26.6782 41.4087 26.932C41.3039 27.1858 41.1503 27.4164 40.9567 27.6106L35.8044 32.7813H42.9694C43.2385 32.7813 43.5051 32.7281 43.7537 32.6247C44.0024 32.5212 44.2283 32.3696 44.4185 32.1784L53.3205 23.2478C53.8021 22.7631 54.0726 22.1066 54.0726 21.4222C54.0726 20.7377 53.8021 20.0812 53.3205 19.5966ZM17.2756 14.8765C16.94 14.8765 16.612 14.7766 16.3329 14.5895C16.0539 14.4024 15.8364 14.1364 15.708 13.8253C15.5796 13.5141 15.546 13.1717 15.6114 12.8414C15.6769 12.5111 15.8385 12.2077 16.0758 11.9695C16.3131 11.7314 16.6155 11.5692 16.9446 11.5035C17.2738 11.4378 17.6149 11.4715 17.925 11.6004C18.235 11.7293 18.5 11.9475 18.6865 12.2276C18.8729 12.5076 18.9725 12.8368 18.9725 13.1736C18.9716 13.625 18.7926 14.0576 18.4746 14.3768C18.1565 14.696 17.7254 14.8757 17.2756 14.8765ZM36.8695 14.8765C36.5339 14.8765 36.2058 14.7766 35.9268 14.5895C35.6478 14.4024 35.4303 14.1364 35.3018 13.8253C35.1734 13.5141 35.1398 13.1717 35.2053 12.8414C35.2708 12.5111 35.4324 12.2077 35.6697 11.9695C35.907 11.7314 36.2093 11.5692 36.5385 11.5035C36.8676 11.4378 37.2088 11.4715 37.5188 11.6004C37.8289 11.7293 38.0939 11.9475 38.2804 12.2276C38.4668 12.5076 38.5663 12.8368 38.5663 13.1736C38.5663 13.6252 38.3875 14.0584 38.0693 14.3777C37.7511 14.6971 37.3195 14.8765 36.8695 14.8765Z"] }
   };
 
-  // ../model-picker-silicon-based/src/ModelLogo.js
+  // ../../shared/model-picker/ModelLogo.js
   var h3 = import_react3.default.createElement;
   var STEP_BRAND = /^(?:step(?:[-_ ]?fun(?:[-_ ]?ai)?)?|阶跃星辰)$/i;
   var MODEL_LOGO_RULES = [
@@ -248,158 +245,147 @@ var client = (() => {
     );
   }
 
-  // src/host-config.js
-  var API = "api/settings-silicon-based/config";
-  function createHostConfig({ id, collect, apply, defaults = {}, fetchImpl, force = false }) {
-    const enabled = force || Boolean(globalThis.window?.__DSH_BOOT__);
-    const doFetch = fetchImpl ?? ((...args) => globalThis.fetch(...args));
-    let revision = 0;
-    let initialized = false;
-    let writing = false;
-    let queued = false;
-    async function request(method, body) {
-      const res = await doFetch(
-        method === "GET" ? `${API}?id=${encodeURIComponent(id)}` : API,
-        method === "GET" ? void 0 : {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(body)
-        }
-      );
-      const data = await res.json();
-      if (!res.ok || data?.ok !== true) throw Object.assign(new Error("config request failed"), { code: data?.code });
-      return data;
-    }
-    const isDefault = (data) => JSON.stringify(data) === JSON.stringify(defaults);
-    async function push() {
-      if (!enabled) return;
-      if (writing) {
-        queued = true;
-        return;
-      }
-      writing = true;
-      try {
-        const data = await request("POST", { id, data: collect(), revision });
-        revision = data.revision ?? revision;
-      } catch (error) {
-        if (error?.code === "conflict") {
-          try {
-            const fresh = await request("GET");
-            revision = fresh.revision ?? revision;
-            if (fresh.data) apply(fresh.data);
-          } catch {
-          }
-        }
-      } finally {
-        writing = false;
-        if (queued) {
-          queued = false;
-          void push();
-        }
-      }
-    }
-    async function init() {
-      if (!enabled || initialized) return;
-      initialized = true;
-      try {
-        const data = await request("GET");
-        revision = data.revision ?? 0;
-        if (data.absent) {
-          if (!isDefault(collect())) await push();
-        } else if (data.data) {
-          apply(data.data);
-        }
-      } catch {
-      }
-    }
-    void init();
-    return {
-      sync() {
-        void push();
-      },
-      reload() {
-        initialized = false;
-        return init();
-      }
-    };
-  }
-
-  // ../model-picker-silicon-based/src/preferences.js
-  var key = "dsh.silicon-based.model-picker.show-icons";
+  // ../../shared/model-picker/preferences.js
+  var ICONS_KEY = "dsh.silicon-based.model-picker.show-icons";
   var RAIL_WIDTH_KEY = "dsh.silicon-based.model-picker.rail-width";
-  var listeners = /* @__PURE__ */ new Set();
+  var RAIL_WIDTH_DEFAULT = 176;
+  var RAIL_WIDTH_MIN = 110;
+  var RAIL_WIDTH_MAX = 360;
+  var clampRailWidth = (value) => Math.min(RAIL_WIDTH_MAX, Math.max(RAIL_WIDTH_MIN, value));
   var snapshot = { showModelIcons: true };
+  var railWidth = RAIL_WIDTH_DEFAULT;
+  var railWidthStored = null;
   var memoryOnly = false;
-  function restore() {
+  var memoryRailOnly = false;
+  var listeners = /* @__PURE__ */ new Set();
+  var railListeners = /* @__PURE__ */ new Set();
+  var userChangeListeners = /* @__PURE__ */ new Set();
+  function emit(set) {
+    for (const notify4 of [...set]) notify4();
+  }
+  function emitUserChange(field) {
+    for (const fn of [...userChangeListeners]) fn(field);
+  }
+  function readRailFromStorage() {
     try {
-      const showModelIcons = window.localStorage.getItem(key) !== "false";
+      const raw = window.localStorage?.getItem(RAIL_WIDTH_KEY);
+      const value = raw === null || raw === void 0 || raw === "" ? Number.NaN : Number(raw);
+      return Number.isFinite(value) ? clampRailWidth(value) : null;
+    } catch {
+      return railWidthStored;
+    }
+  }
+  function restoreFromStorage() {
+    try {
+      const showModelIcons = window.localStorage.getItem(ICONS_KEY) !== "false";
       if (showModelIcons !== snapshot.showModelIcons) snapshot = { showModelIcons };
+      const nextRail = readRailFromStorage();
+      railWidthStored = nextRail;
+      railWidth = nextRail ?? RAIL_WIDTH_DEFAULT;
       memoryOnly = false;
+      memoryRailOnly = false;
     } catch {
     }
   }
   function onStorage(event) {
-    if (event.key !== key && event.key !== null) return;
-    const previous = snapshot;
-    restore();
-    if (snapshot !== previous) for (const notify4 of listeners) notify4();
+    if (event.key === null || event.key === ICONS_KEY) {
+      const prevIcons = snapshot;
+      try {
+        const next = window.localStorage.getItem(ICONS_KEY) !== "false";
+        if (next !== snapshot.showModelIcons) snapshot = { showModelIcons: next };
+        if (snapshot !== prevIcons) emit(listeners);
+      } catch {
+      }
+    }
+    if (event.key === null || event.key === RAIL_WIDTH_KEY) {
+      const nextRail = event.newValue === null ? null : Number(event.newValue);
+      railWidthStored = nextRail !== null && Number.isFinite(nextRail) ? clampRailWidth(nextRail) : null;
+      const nextW = railWidthStored ?? RAIL_WIDTH_DEFAULT;
+      if (nextW !== railWidth) {
+        railWidth = nextW;
+        emit(railListeners);
+      }
+    }
+  }
+  var attached = false;
+  function syncWindowAttachment() {
+    const need = listeners.size > 0 || railListeners.size > 0;
+    if (need && !attached) {
+      attached = true;
+      try {
+        window.addEventListener("storage", onStorage);
+      } catch {
+      }
+    } else if (!need && attached) {
+      attached = false;
+      try {
+        window.removeEventListener("storage", onStorage);
+      } catch {
+      }
+    }
   }
   var pickerPreferences = {
     getSnapshot() {
-      if (!listeners.size && !memoryOnly) restore();
+      if (!listeners.size && !memoryOnly) {
+        try {
+          const showModelIcons = window.localStorage.getItem(ICONS_KEY) !== "false";
+          if (showModelIcons !== snapshot.showModelIcons) snapshot = { showModelIcons };
+        } catch {
+        }
+      }
       return snapshot;
     },
     subscribe(notify4) {
-      if (!listeners.size) {
-        window.addEventListener("storage", onStorage);
-        if (!memoryOnly) restore();
-      }
+      const wasEmpty = listeners.size === 0;
       listeners.add(notify4);
+      syncWindowAttachment();
+      if (wasEmpty) {
+        try {
+          restoreFromStorage();
+        } catch {
+        }
+        emit(railListeners);
+      }
+      let active = true;
       return () => {
+        if (!active) return;
+        active = false;
         listeners.delete(notify4);
-        if (!listeners.size) window.removeEventListener("storage", onStorage);
+        syncWindowAttachment();
       };
     }
   };
-  function readRailWidth() {
+  function getRailWidthSnapshot() {
+    return railWidth;
+  }
+  function subscribeRailWidth(notify4) {
+    const wasEmpty = railListeners.size === 0;
+    railListeners.add(notify4);
+    syncWindowAttachment();
+    if (wasEmpty && !memoryRailOnly) restoreFromStorage();
+    let active = true;
+    return () => {
+      if (!active) return;
+      active = false;
+      railListeners.delete(notify4);
+      syncWindowAttachment();
+    };
+  }
+  function setRailWidth(value, { fromHost = false } = {}) {
+    const clamped = Number.isFinite(value) ? clampRailWidth(value) : RAIL_WIDTH_DEFAULT;
+    railWidthStored = clamped;
+    if (clamped !== railWidth) railWidth = clamped;
     try {
-      const raw = window.localStorage.getItem(RAIL_WIDTH_KEY);
-      const value = raw === null ? Number.NaN : Number(raw);
-      return Number.isFinite(value) ? value : null;
+      window.localStorage?.setItem(RAIL_WIDTH_KEY, String(clamped));
+      memoryRailOnly = false;
     } catch {
-      return null;
+      memoryRailOnly = true;
     }
-  }
-  function applyHostPreferences(data) {
-    if (!data || typeof data !== "object") return;
-    if (typeof data.showModelIcons === "boolean" && data.showModelIcons !== snapshot.showModelIcons) {
-      snapshot = { showModelIcons: data.showModelIcons };
-      try {
-        window.localStorage.setItem(key, String(data.showModelIcons));
-        memoryOnly = false;
-      } catch {
-        memoryOnly = true;
-      }
-      for (const notify4 of listeners) notify4();
-    }
-    if (typeof data.railWidth === "number" && Number.isFinite(data.railWidth)) {
-      try {
-        window.localStorage.setItem(RAIL_WIDTH_KEY, String(data.railWidth));
-      } catch {
-      }
-    }
-  }
-  var modelPickerHostConfig = createHostConfig({
-    id: "model-picker-silicon-based",
-    defaults: { showModelIcons: true, railWidth: null },
-    collect: () => ({ showModelIcons: getSnapshot().showModelIcons, railWidth: readRailWidth() }),
-    apply: applyHostPreferences
-  });
-  function syncModelPickerHost() {
-    modelPickerHostConfig.sync();
+    emit(railListeners);
+    if (!fromHost) emitUserChange("railWidth");
   }
 
-  // ../model-picker-silicon-based/src/ModelList.js
+  // ../../shared/model-picker/ModelList.js
   var h4 = import_react4.default.createElement;
   function ModelList({
     visibleGroups,
@@ -465,7 +451,7 @@ var client = (() => {
     );
   }
 
-  // ../model-picker-silicon-based/src/ModelTrigger.js
+  // ../../shared/model-picker/ModelTrigger.js
   var import_react5 = __toESM(__require("react"), 1);
   var h5 = import_react5.default.createElement;
   var mpTrigger = {
@@ -506,7 +492,8 @@ var client = (() => {
     placeholder,
     variant = "composer",
     labelText,
-    hintId
+    hintId,
+    onKeyDown
   }) {
     const triggerModel = currentModel ? currentModel.name : placeholder ?? (loading ? t("loading") : t("select"));
     const triggerTitle = [currentModel && currentGroup.displayName, triggerModel, effortName].filter(Boolean).join(" · ");
@@ -537,7 +524,8 @@ var client = (() => {
         "aria-describedby": hintId,
         "aria-busy": busy,
         title: triggerTitle,
-        onClick: () => setPanel(!open)
+        onClick: () => setPanel(!open),
+        onKeyDown
       },
       h5("span", { style: { display: "var(--dsh-composer-model-icon-display, none)", width: 16, height: 16 } }, h5(PlaceholderLogo)),
       h5("span", { style: mpTriggerLabel }, triggerModel),
@@ -550,52 +538,29 @@ var client = (() => {
     );
   }
 
-  // ../model-picker-silicon-based/src/ProviderRail.js
+  // ../../shared/model-picker/ProviderRail.js
   var import_react6 = __toESM(__require("react"), 1);
   var h6 = import_react6.default.createElement;
-  var RAIL_WIDTH_KEY2 = "dsh.silicon-based.model-picker.rail-width";
-  var RAIL_WIDTH_DEFAULT = 176;
-  var RAIL_WIDTH_MIN = 110;
-  var RAIL_WIDTH_MAX = 360;
-  var clampRailWidth = (value) => Math.min(RAIL_WIDTH_MAX, Math.max(RAIL_WIDTH_MIN, value));
-  var readRailWidth2 = () => {
-    try {
-      const raw = window.localStorage?.getItem(RAIL_WIDTH_KEY2);
-      const value = raw === null || raw === void 0 ? Number.NaN : Number(raw);
-      return Number.isFinite(value) ? clampRailWidth(value) : RAIL_WIDTH_DEFAULT;
-    } catch {
-      return RAIL_WIDTH_DEFAULT;
-    }
-  };
-  var writeRailWidth = (value) => {
-    try {
-      window.localStorage?.setItem(RAIL_WIDTH_KEY2, String(clampRailWidth(value)));
-    } catch {
-    }
-    syncModelPickerHost();
-  };
+  var writeRailWidth = (value) => setRailWidth(value);
   function useRailWidth(viewportWidth) {
-    const [railW, setRailW] = import_react6.default.useState(readRailWidth2);
+    const stored = import_react6.default.useSyncExternalStore(subscribeRailWidth, getRailWidthSnapshot);
+    const [dragW, setDragW] = import_react6.default.useState(null);
     const resize = import_react6.default.useRef(null);
     import_react6.default.useEffect(() => {
-      const onStorage5 = (event) => {
-        if (event.key !== RAIL_WIDTH_KEY2) return;
-        const next = event.newValue === null ? RAIL_WIDTH_DEFAULT : Number(event.newValue);
-        if (Number.isFinite(next)) setRailW(clampRailWidth(next));
-      };
-      window.addEventListener("storage", onStorage5);
-      return () => window.removeEventListener("storage", onStorage5);
-    }, []);
+      setDragW(null);
+    }, [stored]);
+    const railW = dragW ?? stored;
+    const setRailW = (next) => setDragW(clampRailWidth(next));
     const panelWidth = Math.max(0, Math.min(520, viewportWidth - 24));
     const railMax = Math.round(Math.max(panelWidth * 0.35, panelWidth - 160));
     const railMin = Math.min(RAIL_WIDTH_MIN, railMax);
-    const railWidth = Math.min(railW, railMax);
+    const railWidth2 = Math.min(railW, railMax);
     const canResize = railMin < railMax;
     const boundWidth = (width) => Math.max(railMin, Math.min(railMax, width));
-    return { railWidth, railMin, railMax, canResize, setRailW, resize, boundWidth };
+    return { railWidth: railWidth2, railMin, railMax, canResize, setRailW, resize, boundWidth };
   }
   function ProviderRail({ sizing, anchorName, groups, activeRail, chooseRail, t }) {
-    const { railWidth, railMin, railMax, canResize, setRailW, resize, boundWidth } = sizing;
+    const { railWidth: railWidth2, railMin, railMax, canResize, setRailW, resize, boundWidth } = sizing;
     const providerButton = (id, label) => h6("button", {
       key: JSON.stringify(id),
       type: "button",
@@ -610,7 +575,7 @@ var client = (() => {
       null,
       h6(
         "div",
-        { className: "lmp-rail", id: `${anchorName}-rail`, role: "group", "aria-label": t("all"), style: { flex: `0 0 ${railWidth}px` } },
+        { className: "lmp-rail", id: `${anchorName}-rail`, role: "group", "aria-label": t("all"), style: { flex: `0 0 ${railWidth2}px` } },
         providerButton(null, t("all")),
         groups.map((group) => providerButton(group.id, group.displayName))
       ),
@@ -625,10 +590,10 @@ var client = (() => {
         "aria-disabled": !canResize,
         "aria-valuemin": railMin,
         "aria-valuemax": railMax,
-        "aria-valuenow": railWidth,
+        "aria-valuenow": railWidth2,
         onKeyDown: (event) => {
           if (!canResize || isComposing(event)) return;
-          let next = railWidth;
+          let next = railWidth2;
           if (event.key === "ArrowLeft") next -= 10;
           else if (event.key === "ArrowRight") next += 10;
           else if (event.key === "Home") next = railMin;
@@ -637,7 +602,7 @@ var client = (() => {
           event.preventDefault();
           event.stopPropagation();
           next = boundWidth(next);
-          if (next === railWidth) return;
+          if (next === railWidth2) return;
           setRailW(next);
           writeRailWidth(next);
         },
@@ -645,7 +610,7 @@ var client = (() => {
           if (!canResize || event.button !== 0) return;
           event.preventDefault();
           event.currentTarget.setPointerCapture(event.pointerId);
-          resize.current = { pointerId: event.pointerId, x: event.clientX, width: railWidth };
+          resize.current = { pointerId: event.pointerId, x: event.clientX, width: railWidth2 };
         },
         onPointerMove: (event) => {
           const drag = resize.current;
@@ -663,7 +628,7 @@ var client = (() => {
     );
   }
 
-  // ../model-picker-silicon-based/src/search.js
+  // ../../shared/model-picker/search.js
   function providerRank(id) {
     return id === "deepseek-account" ? 0 : id === "deepseek-official" ? 1 : 2;
   }
@@ -714,15 +679,15 @@ var client = (() => {
     }
     return true;
   }
-  function fuzzyNameScore(term, key4) {
-    if (!inOrder(term, key4.folded)) return void 0;
+  function fuzzyNameScore(term, key3) {
+    if (!inOrder(term, key3.folded)) return void 0;
     let best;
-    for (const start of key4.starts) {
-      if (key4.folded[start] !== term[0]) continue;
+    for (const start of key3.starts) {
+      if (key3.folded[start] !== term[0]) continue;
       let matched = 0;
       let last = start;
-      for (let index = start; index < key4.folded.length && matched < term.length; index += 1) {
-        if (key4.folded[index] === term[matched]) {
+      for (let index = start; index < key3.folded.length && matched < term.length; index += 1) {
+        if (key3.folded[index] === term[matched]) {
           matched += 1;
           last = index;
         }
@@ -743,12 +708,12 @@ var client = (() => {
     const take = (score) => {
       if (best === void 0 || score > best) best = score;
     };
-    for (const key4 of fuzzy) {
-      const at = key4.folded.indexOf(term);
+    for (const key3 of fuzzy) {
+      const at = key3.folded.indexOf(term);
       if (at === 0) take(FUZZY_PREFIX);
       else if (at > 0) take(FUZZY_SUBSTRING);
       else {
-        const score = fuzzyNameScore(term, key4);
+        const score = fuzzyNameScore(term, key3);
         if (score !== void 0) take(FUZZY_SUBSEQUENCE + Math.min(score, 0.99));
       }
     }
@@ -782,7 +747,7 @@ var client = (() => {
     return ranked.map((entry) => entry.model);
   }
 
-  // ../model-picker-silicon-based/src/selection.js
+  // ../../shared/model-picker/selection.js
   var import_react7 = __toESM(__require("react"), 1);
   var sameModel = (selection, provider, model) => selection?.provider === provider && selection.model === model;
   var isSaving = (state) => state.pending !== null || state.status === "selecting";
@@ -828,10 +793,10 @@ var client = (() => {
     return { state, current, busy, error, submit, clearError: () => setError(null) };
   }
 
-  // ../model-picker-silicon-based/src/effort/EffortSlider.js
+  // ../../shared/model-picker/effort/EffortSlider.js
   var import_react9 = __toESM(__require("react"), 1);
 
-  // ../model-picker-silicon-based/src/effort/particles.js
+  // ../../shared/model-picker/effort/particles.js
   var import_react8 = __toESM(__require("react"), 1);
   var h7 = import_react8.default.createElement;
   var EFFORT_PARTICLES = [
@@ -871,7 +836,7 @@ var client = (() => {
     );
   }
 
-  // ../model-picker-silicon-based/src/effort/EffortSlider.js
+  // ../../shared/model-picker/effort/EffortSlider.js
   var h8 = import_react9.default.createElement;
   function effortColor(index, count) {
     if (index < 0) return "var(--dsw-alias-label-secondary)";
@@ -982,7 +947,7 @@ var client = (() => {
     );
   }
 
-  // ../model-picker-silicon-based/src/effort/useEffort.js
+  // ../../shared/model-picker/effort/useEffort.js
   var import_react10 = __toESM(__require("react"), 1);
   function useEffort({
     state,
@@ -1089,13 +1054,13 @@ var client = (() => {
     };
   }
 
-  // ../model-picker-silicon-based/src/styles/picker.css
-  var picker_default = ".lmp-trigger {\n  anchor-name: var(--lmp-anchor);\n}\n\n.lmp-pop {\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--lmp-anchor);\n  right: anchor(right, 12px);\n  bottom: calc(anchor(top, 88px) + 8px);\n  left: 12px;\n  top: max(12px, var(--dsh-frame-overlay-top,12px));\n  align-self: safe end;\n  justify-self: safe end;\n  margin: 0;\n  z-index: 1100;\n  display: flex;\n  flex-direction: column;\n  width: min(520px, calc(100vw - 24px));\n  height: min(384px, calc(100dvh - 96px));\n  /* The effort halo spreads past the rounded bottom-right corner of the panel.\n     Keep it a true circle instead of letting the card clip it into a\n     rounded rectangle; the scrolling panes clip their own content. */\n  overflow: visible;\n  border: 0;\n  border-radius: var(--dsw-radius-panel,16px);\n  background: var(--dsw-alias-bg-layer-1);\n  box-shadow: var(--dsw-elevation-prominent);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2);\n  transform-origin: 100% 100%;\n  animation: lmp-in .18s cubic-bezier(.16, 1, .3, 1) both;\n}\n\n.lmp-pop[data-leaving] {\n  animation: lmp-out .14s cubic-bezier(.4, 0, 1, 1) both;\n  pointer-events: none;\n}\n\n@keyframes lmp-in {\n  from {\n    opacity: 0;\n    transform: translateY(6px) scale(.97);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n@keyframes lmp-out {\n  from {\n    opacity: 1;\n    transform: none;\n  }\n  to {\n    opacity: 0;\n    transform: translateY(4px) scale(.98);\n  }\n}\n\n.lmp-search {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px;\n  border-bottom: 1px solid var(--dsw-alias-border-l1);\n}\n\n.lmp-search-icon {\n  flex: none;\n  display: flex;\n  align-items: center;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-search-icon svg {\n  width: 15px;\n  height: 15px;\n  display: block;\n}\n\n.lmp-search input {\n  flex: 1;\n  min-width: 0;\n  border: none;\n  outline: none;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n}\n\n.lmp-body {\n  display: flex;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: hidden;\n}\n\n.lmp-rail {\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 8px;\n  min-width: 0;\n  overflow-y: auto;\n}\n\n.lmp-pnav {\n  flex: none;\n  box-sizing: border-box;\n  display: block;\n  width: 100%;\n  padding: 7px 10px;\n  border: none;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 18px;\n  text-align: left;\n  cursor: pointer;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n@media (hover: hover) {\n  .lmp-pnav:hover {\n    background: var(--dsw-alias-bg-layer-2);\n  }\n}\n\n.lmp-pnav[data-active] {\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font-weight: 600;\n}\n\n.lmp-resizer {\n  flex: 0 0 5px;\n  width: 5px;\n  cursor: col-resize;\n  border-left: 1px solid var(--dsw-alias-border-l1);\n  background: transparent;\n  touch-action: none;\n}\n\n.lmp-resizer[aria-disabled=true] {\n  cursor: default;\n}\n\n@media (hover: hover) {\n  .lmp-resizer:hover {\n    background: var(--dsw-alias-bg-layer-2);\n    border-left-color: var(--dsw-alias-border-l2);\n  }\n}\n\n.lmp-resizer:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-list {\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 8px;\n}\n\n.lmp-group {\n  padding: 12px 12px 4px;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-row {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  padding: 8px 12px;\n  border: none;\n  border-radius: 9px;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n  text-align: left;\n  cursor: pointer;\n  transition: background .12s ease;\n}\n\n@media (hover: hover) {\n  .lmp-row:hover {\n    background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n  }\n}\n\n.lmp-row:active {\n  background: var(--dsw-alias-interactive-bg-hover-solid,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-row[data-sel] {\n  background: var(--dsw-alias-bg-module-platform);\n}\n\n.lmp-row[data-sel]:hover {\n  background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-pop:has(.lmp-search input:focus) .lmp-row[data-highlight] {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-row:disabled {\n  cursor: default;\n  opacity: .6;\n}\n\n.lmp-saving {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.lmp-name {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-logo {\n  flex: 0 0 16px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 16px;\n  height: 16px;\n  margin-right: -3px;\n  color: var(--dsw-alias-label-secondary);\n  opacity: .92;\n}\n\n.lmp-logo svg {\n  width: 100%;\n  height: 100%;\n  display: block;\n}\n\n.lmp-logo[data-generic] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-check {\n  flex: 0 0 auto;\n  display: flex;\n  color: var(--dsw-alias-brand-primary);\n}\n\n.lmp-status {\n  padding: 14px 12px;\n  font-size: 13px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-error {\n  margin: 4px 8px;\n  padding: 6px 10px;\n  max-height: 64px;\n  overflow: auto;\n  overflow-wrap: anywhere;\n  border-radius: 8px;\n  background: var(--dsw-alias-interactive-bg-hover-danger);\n  color: var(--dsw-alias-state-error-primary);\n  font-size: 12px;\n  line-height: 18px;\n}\n\n.lmp-error button {\n  margin-left: 8px;\n  border: none;\n  background: none;\n  color: inherit;\n  text-decoration: underline;\n  cursor: pointer;\n}\n\n@media (pointer: coarse) {\n  .lmp-search input {\n    font-size: 16px;\n  }\n}\n\n@media (max-width: 420px) {\n  .lmp-rail,\n  .lmp-list {\n    padding: 4px;\n  }\n  .lmp-pnav,\n  .lmp-row,\n  .lmp-group {\n    padding-inline: 6px;\n  }\n  .lmp-row {\n    gap: 6px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .lmp-pop,\n  .lmp-pop[data-leaving] {\n    animation-duration: 1ms;\n  }\n}\n";
+  // ../../shared/model-picker/styles/picker.css
+  var picker_default = ".lmp-trigger {\n  anchor-name: var(--lmp-anchor);\n}\n\n.lmp-pop {\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--lmp-anchor);\n  right: anchor(right, 12px);\n  bottom: calc(anchor(top, 88px) + 8px);\n  left: 12px;\n  top: max(12px, var(--dsh-frame-overlay-top,12px));\n  align-self: safe end;\n  justify-self: safe end;\n  margin: 0;\n  z-index: 1100;\n  display: flex;\n  flex-direction: column;\n  width: min(520px, calc(100vw - 24px));\n  height: min(384px, calc(100dvh - 96px));\n  /* The effort halo spreads past the rounded bottom-right corner of the panel.\n     Keep it a true circle instead of letting the card clip it into a\n     rounded rectangle; the scrolling panes clip their own content. */\n  overflow: visible;\n  border: 0;\n  border-radius: var(--dsw-radius-panel,16px);\n  background: var(--dsw-alias-bg-layer-1);\n  box-shadow: var(--dsw-elevation-prominent);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2);\n  transform-origin: 100% 100%;\n  animation: lmp-in .18s cubic-bezier(.16, 1, .3, 1) both;\n}\n\n.lmp-pop[data-leaving] {\n  animation: lmp-out .14s cubic-bezier(.4, 0, 1, 1) both;\n  pointer-events: none;\n}\n\n@keyframes lmp-in {\n  from {\n    opacity: 0;\n    transform: translateY(6px) scale(.97);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n@keyframes lmp-out {\n  from {\n    opacity: 1;\n    transform: none;\n  }\n  to {\n    opacity: 0;\n    transform: translateY(4px) scale(.98);\n  }\n}\n\n.lmp-search {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px;\n  border-bottom: 1px solid var(--dsw-alias-border-l1);\n}\n\n.lmp-search-icon {\n  flex: none;\n  display: flex;\n  align-items: center;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-search-icon svg {\n  width: 15px;\n  height: 15px;\n  display: block;\n}\n\n.lmp-search input {\n  flex: 1;\n  min-width: 0;\n  border: none;\n  outline: none;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n}\n\n.lmp-body {\n  display: flex;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: hidden;\n}\n\n.lmp-rail {\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 8px;\n  min-width: 0;\n  overflow-y: auto;\n}\n\n.lmp-pnav {\n  flex: none;\n  box-sizing: border-box;\n  display: block;\n  width: 100%;\n  padding: 7px 10px;\n  border: none;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 18px;\n  text-align: left;\n  cursor: pointer;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n@media (hover: hover) {\n  .lmp-pnav:hover {\n    background: var(--dsw-alias-bg-layer-2);\n  }\n}\n\n.lmp-pnav[data-active] {\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font-weight: 600;\n}\n\n.lmp-resizer {\n  flex: 0 0 5px;\n  width: 5px;\n  cursor: col-resize;\n  border-left: 1px solid var(--dsw-alias-border-l1);\n  background: transparent;\n  touch-action: none;\n}\n\n.lmp-resizer[aria-disabled=true] {\n  cursor: default;\n}\n\n@media (hover: hover) {\n  .lmp-resizer:hover {\n    background: var(--dsw-alias-bg-layer-2);\n    border-left-color: var(--dsw-alias-border-l2);\n  }\n}\n\n.lmp-resizer:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-list {\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 8px;\n}\n\n.lmp-group {\n  padding: 12px 12px 4px;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-row {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  padding: 8px 12px;\n  border: none;\n  border-radius: 9px;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n  text-align: left;\n  cursor: pointer;\n  transition: background .12s ease;\n}\n\n@media (hover: hover) {\n  .lmp-row:hover {\n    background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n  }\n}\n\n.lmp-row:active {\n  background: var(--dsw-alias-interactive-bg-hover-solid,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-row[data-sel] {\n  background: var(--dsw-alias-bg-module-platform);\n}\n\n.lmp-row[data-sel]:hover {\n  background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-pop:has(.lmp-search input:focus) .lmp-row[data-highlight] {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-row:disabled {\n  cursor: default;\n  opacity: .6;\n}\n\n.lmp-saving {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.lmp-extra-options {\n  flex: none;\n  padding: 6px 8px 8px;\n  border-top: 0.5px solid var(--dsw-alias-border-l1);\n  border-radius: 0 0 var(--dsw-radius-panel,16px) var(--dsw-radius-panel,16px);\n}\n\n.lmp-detail-head {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 8px 12px;\n  border-bottom: 0.5px solid var(--dsw-alias-border-l1);\n}\n\n.lmp-back {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 28px;\n  padding: 0 8px;\n  border: none;\n  border-radius: var(--dsw-radius-sm,8px);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n@media (hover: hover) {\n  .lmp-back:hover {\n    background: var(--dsw-alias-bg-layer-2);\n    color: var(--dsw-alias-label-primary);\n  }\n}\n\n.lmp-back:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-back svg {\n  flex: none;\n  width: 14px;\n  height: 14px;\n  display: block;\n}\n\n.lmp-detail-title {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  font-weight: 600;\n  line-height: 20px;\n}\n\n.lmp-detail-body {\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 6px 8px 10px;\n}\n\n.lmp-extra-fallback {\n  padding: 14px 12px;\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 13px;\n  line-height: 20px;\n}\n\n.lmp-name {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-logo {\n  flex: 0 0 16px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 16px;\n  height: 16px;\n  margin-right: -3px;\n  color: var(--dsw-alias-label-secondary);\n  opacity: .92;\n}\n\n.lmp-logo svg {\n  width: 100%;\n  height: 100%;\n  display: block;\n}\n\n.lmp-logo[data-generic] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-check {\n  flex: 0 0 auto;\n  display: flex;\n  color: var(--dsw-alias-brand-primary);\n}\n\n.lmp-status {\n  padding: 14px 12px;\n  font-size: 13px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-error {\n  margin: 4px 8px;\n  padding: 6px 10px;\n  max-height: 64px;\n  overflow: auto;\n  overflow-wrap: anywhere;\n  border-radius: 8px;\n  background: var(--dsw-alias-interactive-bg-hover-danger);\n  color: var(--dsw-alias-state-error-primary);\n  font-size: 12px;\n  line-height: 18px;\n}\n\n.lmp-error button {\n  margin-left: 8px;\n  border: none;\n  background: none;\n  color: inherit;\n  text-decoration: underline;\n  cursor: pointer;\n}\n\n@media (pointer: coarse) {\n  .lmp-search input {\n    font-size: 16px;\n  }\n}\n\n@media (max-width: 420px) {\n  .lmp-rail,\n  .lmp-list {\n    padding: 4px;\n  }\n  .lmp-pnav,\n  .lmp-row,\n  .lmp-group {\n    padding-inline: 6px;\n  }\n  .lmp-row {\n    gap: 6px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .lmp-pop,\n  .lmp-pop[data-leaving] {\n    animation-duration: 1ms;\n  }\n}\n";
 
-  // ../model-picker-silicon-based/src/styles/effort.css
+  // ../../shared/model-picker/styles/effort.css
   var effort_default = '.lmp-effort {\n  --lmp-low:var(--dsw-alias-state-success-primary);\n  --lmp-blue:oklch(from var(--dsw-alias-brand-primary) clamp(.6,l,.72) .19 258);\n  --lmp-violet:oklch(from var(--lmp-blue) l .21 298);\n  --lmp-indigo:color-mix(in oklch,var(--lmp-blue),var(--lmp-violet));\n  --lmp-light:light-dark(var(--dsw-alias-bg-layer-1),var(--dsw-alias-label-primary));\n  --lmp-sheen:color-mix(in oklab,var(--lmp-indigo) 68%,var(--lmp-light));\n  --lmp-ramp:var(--lmp-blue),var(--lmp-indigo),var(--lmp-violet);\n  --lmp-gradient:linear-gradient(90deg,var(--lmp-ramp));\n  --lmp-fade:220ms ease;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 10px 14px 12px;\n  border-top: 1px solid var(--dsw-alias-border-l1);\n}\n\n.lmp-effort-head {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n}\n\n.lmp-effort-label {\n  flex: none;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.lmp-effort-value {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  position: relative;\n  min-width: 0;\n  padding: 0 7px;\n  border-radius: 6px;\n  font-size: 13px;\n  line-height: 20px;\n  font-weight: 600;\n  color: color-mix(in oklab, var(--lmp-tone) 56%, var(--dsw-alias-label-primary));\n  background-color: color-mix(in srgb, var(--lmp-tone) 10%, transparent);\n  transition: color var(--lmp-fade), background-color var(--lmp-fade);\n}\n\n.lmp-effort-value::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  background:\n    linear-gradient(\n      90deg,\n      var(--lmp-blue),\n      transparent);\n  opacity: 0;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-value[data-max]::before {\n  opacity: .12;\n}\n\n.lmp-effort-name {\n  position: relative;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-effort-spark {\n  flex: none;\n  color: var(--lmp-violet);\n}\n\n@media (prefers-reduced-motion: no-preference) {\n  .lmp-effort-name {\n    animation: lmp-effort-enter 160ms ease-out;\n  }\n}\n\n@keyframes lmp-effort-enter {\n  from {\n    opacity: .72;\n    transform: translateY(2px);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n.lmp-effort-bar {\n  --lmp-inset:18px;\n  /* The knob gets 1px of overshoot at each end so its round edge always\n     covers the rounded cap of the bar instead of exposing a hairline of track. */\n  --lmp-thumb-inset:17px;\n  --lmp-slide:120ms;\n  position: relative;\n  height: 28px;\n  border-radius: 999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--dsw-alias-label-secondary) 13%, var(--dsw-alias-bg-layer-1));\n  box-shadow: inset 0 0 0 .5px var(--dsw-alias-border-l1);\n}\n\n.lmp-effort-bar:has(:focus-visible) {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-effort-bar[data-dragging] {\n  --lmp-slide:0ms;\n}\n\n.lmp-effort-fill {\n  position: absolute;\n  inset: 0 auto 0 0;\n  border-radius: inherit;\n  width: var(--lmp-fill-width,0);\n  pointer-events: none;\n  overflow: hidden;\n  background-color: var(--lmp-tone);\n  transition: width var(--lmp-slide) ease, background-color var(--lmp-fade);\n}\n\n.lmp-effort-fill::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  background: var(--lmp-gradient);\n  opacity: 0;\n  transition: opacity var(--lmp-fade);\n}\n\n/* The max-level bloom is a round halo pinned to the thumb. A pill-shaped\n   glow along the track reads as a rounded rectangle around the round knob,\n   so this glow keeps a true circle however wide the track is. */\n.lmp-effort-glow {\n  position: absolute;\n  top: 50%;\n  left: calc(var(--lmp-thumb-inset) + (100% - 2 * var(--lmp-thumb-inset)) * var(--lmp-frac,0));\n  width: 64px;\n  height: 64px;\n  border-radius: 50%;\n  corner-shape: round;\n  transform: translate(-50%, -50%);\n  background:\n    radial-gradient(\n      circle,\n      color-mix(in oklab, var(--lmp-indigo) 55%, transparent) 0%,\n      color-mix(in oklab, var(--lmp-indigo) 26%, transparent) 46%,\n      transparent 74%);\n  filter: blur(2px);\n  opacity: 0;\n  pointer-events: none;\n  z-index: 2;\n  transition: left var(--lmp-slide) ease, opacity var(--lmp-fade);\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-fill::before {\n  opacity: 1;\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-glow {\n  opacity: .55;\n}\n\n/* One-shot bloom when the slider first reaches the top level: the circular\n   halo scales up from the knob instead of sweeping a track-shaped pill. */\n.lmp-effort-bar[data-peak] .lmp-effort-glow {\n  animation: lmp-bloom 640ms cubic-bezier(.16, 1, .3, 1) 80ms 1;\n}\n\n.lmp-effort-dots {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  z-index: 2;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-dots {\n  opacity: 0;\n}\n\n.lmp-effort-dot {\n  position: absolute;\n  top: 50%;\n  width: 4px;\n  height: 4px;\n  border-radius: 50%;\n  corner-shape: round;\n  transform: translate(-50%, -50%);\n  background: var(--dsw-alias-label-secondary);\n  opacity: .5;\n  transition: background-color var(--lmp-fade), opacity var(--lmp-fade);\n}\n\n.lmp-effort-dot[data-on] {\n  background: var(--lmp-light);\n  opacity: .62;\n}\n\n.lmp-effort-thumb {\n  position: absolute;\n  top: 50%;\n  left: calc(var(--lmp-thumb-inset) + (100% - 2 * var(--lmp-thumb-inset)) * var(--lmp-frac,0));\n  width: 36px;\n  height: 36px;\n  border-radius: 50%;\n  corner-shape: round;\n  transform: translate(-50%, -50%);\n  /* Shrink toward the track end, so a pressed knob still covers the rounded\n     cap of the bar instead of letting a sliver of the track peek out. */\n  transform-origin: calc(var(--lmp-frac,0) * 100%) 50%;\n  background: var(--lmp-light);\n  box-shadow: inset 0 0 0 2px var(--lmp-tone), 0 1px 5px var(--dsw-alias-border-l2);\n  pointer-events: none;\n  z-index: 3;\n  transition: left var(--lmp-slide) ease, box-shadow var(--lmp-fade), transform 120ms ease;\n}\n\n/* Shrink slightly while the pointer holds the slider, then return on release. */\n.lmp-effort-bar[data-dragging] .lmp-effort-thumb {\n  transform: translate(-50%, -50%) scale(.92);\n}\n\n.lmp-effort-particles {\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n}\n\n.lmp-effort-particle {\n  position: absolute;\n  left: var(--lmp-x);\n  top: var(--lmp-y);\n  width: var(--lmp-size);\n  height: var(--lmp-size);\n  margin-left: calc(var(--lmp-size) / -2);\n  margin-top: calc(var(--lmp-size) / -2);\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--lmp-light);\n  opacity: var(--lmp-opacity);\n  animation: lmp-drift var(--lmp-duration) linear var(--lmp-delay) infinite;\n}\n\n@keyframes lmp-drift {\n  0% {\n    transform: translateX(30px) scale(1);\n    opacity: 0;\n  }\n  10%, 78% {\n    opacity: var(--lmp-opacity);\n  }\n  100% {\n    transform: translateX(-52px) scale(.55);\n    opacity: 0;\n  }\n}\n\n.lmp-effort-bar[data-peak] .lmp-effort-thumb::after {\n  content: "";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  opacity: 0;\n  box-shadow: 0 0 0 1.5px var(--lmp-violet), 0 0 7px 3px var(--lmp-indigo);\n  animation: lmp-ripple 640ms ease-out 80ms 1;\n}\n\n@keyframes lmp-bloom {\n  from {\n    transform: translate(-50%, -50%) scale(.55);\n    opacity: 0;\n  }\n  35% {\n    opacity: .7;\n  }\n  to {\n    transform: translate(-50%, -50%) scale(1);\n    opacity: .55;\n  }\n}\n\n/* The outer thirds match. Move at a steady speed and fade once across both passes. */\n.lmp-effort-bar[data-peak] .lmp-effort-fill::after {\n  --lmp-pass:1200ms;\n  content: "";\n  position: absolute;\n  inset: 0 -200% 0 0;\n  opacity: 0;\n  background:\n    linear-gradient(\n      90deg,\n      var(--lmp-ramp),\n      var(--lmp-sheen),\n      var(--lmp-ramp));\n  animation: lmp-sweep var(--lmp-pass) linear 80ms 2, lmp-sheen-fade calc(2 * var(--lmp-pass)) ease-in-out 80ms;\n}\n\n@keyframes lmp-ripple {\n  0% {\n    transform: scale(.92);\n    opacity: 0;\n  }\n  15% {\n    opacity: .8;\n  }\n  100% {\n    transform: scale(1.55);\n    opacity: 0;\n  }\n}\n\n@keyframes lmp-sweep {\n  from {\n    transform: translateX(0);\n  }\n  to {\n    transform: translateX(-66.667%);\n  }\n}\n\n@keyframes lmp-sheen-fade {\n  0%, 100% {\n    opacity: 0;\n  }\n  20% {\n    opacity: .9;\n  }\n  66% {\n    opacity: .8;\n  }\n}\n\n.lmp-effort-input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  padding: 0;\n  -webkit-appearance: none;\n  appearance: none;\n  background: transparent;\n  border: 0;\n  outline: none;\n  opacity: 0;\n  cursor: pointer;\n  z-index: 5;\n}\n\n.lmp-effort-input:disabled {\n  cursor: default;\n}\n\n.lmp-effort-input::-webkit-slider-runnable-track {\n  height: 28px;\n  background: transparent;\n  border: 0;\n}\n\n.lmp-effort-input::-webkit-slider-thumb {\n  -webkit-appearance: none;\n  appearance: none;\n  width: 36px;\n  height: 36px;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round;\n  background: transparent;\n  box-shadow: none;\n}\n\n.lmp-effort-input::-moz-range-track {\n  height: 28px;\n  background: transparent;\n  border: 0;\n}\n\n.lmp-effort-input::-moz-range-thumb {\n  width: 36px;\n  height: 36px;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round;\n  background: transparent;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .lmp-effort *,\n  .lmp-effort-fill::before,\n  .lmp-effort-value::before {\n    transition: none;\n  }\n  .lmp-effort-particle {\n    animation: none;\n  }\n}\n';
 
-  // ../model-picker-silicon-based/src/ModelPicker.js
+  // ../../shared/model-picker/ModelPicker.js
   var h9 = import_react11.default.createElement;
   var MP_CSS = picker_default + "\n" + effort_default;
   function ModelPicker({
@@ -1115,7 +1080,9 @@ var client = (() => {
     multiple = false,
     selectedRoutes,
     onToggleRoute,
-    multipleLabel
+    multipleLabel,
+    renderSlot,
+    sessionId
   }) {
     const Portal = useDocumentPortal();
     const viewport = useDocumentViewport();
@@ -1129,8 +1096,12 @@ var client = (() => {
     const [railSel, setRailSel] = import_react11.default.useState(null);
     const [query, setQuery] = import_react11.default.useState("");
     const [highlight, setHighlight] = import_react11.default.useState(null);
+    const [extraPane, setExtraPane] = import_react11.default.useState(null);
+    const [extraError, setExtraError] = import_react11.default.useState(null);
+    const extraErrorTimer = import_react11.default.useRef(null);
     const triggerRef = import_react11.default.useRef(null);
     const searchRef = import_react11.default.useRef(null);
+    const backRef = import_react11.default.useRef(null);
     const highlightedRef = import_react11.default.useRef(null);
     const rootRef = import_react11.default.useRef(null);
     const popRef = import_react11.default.useRef(null);
@@ -1178,12 +1149,20 @@ var client = (() => {
       () => new Set((selectedRoutes ?? []).map((route) => `${route.provider}\0${route.model}`)),
       [selectedRoutes]
     );
+    const clearExtraErrorTimer = () => {
+      if (extraErrorTimer.current !== null) {
+        clearTimeout(extraErrorTimer.current);
+        extraErrorTimer.current = null;
+      }
+    };
     import_react11.default.useLayoutEffect(() => {
-      if (open && !mobile) searchRef.current?.focus();
-    }, [open, mobile]);
+      if (!open) return;
+      if (extraPane !== null) backRef.current?.focus?.();
+      else if (!mobile) searchRef.current?.focus?.();
+    }, [open, mobile, extraPane !== null]);
     import_react11.default.useLayoutEffect(() => {
-      if (open) highlightedRef.current?.scrollIntoView({ block: "nearest" });
-    }, [open, activeIndex, choices]);
+      if (open && extraPane === null) highlightedRef.current?.scrollIntoView({ block: "nearest" });
+    }, [open, extraPane === null, activeIndex, choices]);
     import_react11.default.useEffect(() => {
       if (!open) return void 0;
       const onPointerDown = (event) => {
@@ -1192,21 +1171,17 @@ var client = (() => {
         if (popRef.current && popRef.current.contains(target)) return;
         setPanel(false);
       };
-      const onKey = (event) => {
-        if (event.key !== "Escape" || isComposing(event) || event.defaultPrevented) return;
-        event.preventDefault();
-        setPanel(false);
-        triggerRef.current?.focus();
-      };
-      document.addEventListener("keydown", onKey);
       document.addEventListener("pointerdown", onPointerDown);
       return () => {
-        document.removeEventListener("keydown", onKey);
         document.removeEventListener("pointerdown", onPointerDown);
       };
     }, [open]);
+    import_react11.default.useEffect(() => {
+      setExtraPane(null);
+    }, [sessionId]);
     import_react11.default.useEffect(() => () => {
       if (closeTimer.current !== null) clearTimeout(closeTimer.current);
+      if (extraErrorTimer.current !== null) clearTimeout(extraErrorTimer.current);
     }, []);
     const setPanel = (next) => {
       if (next === open || next && locked) return;
@@ -1218,6 +1193,9 @@ var client = (() => {
         setRailSel(null);
         setQuery("");
         setHighlight(null);
+        setExtraPane(null);
+        clearExtraErrorTimer();
+        setExtraError(null);
         clearError();
         load();
         setLeaving(false);
@@ -1225,12 +1203,38 @@ var client = (() => {
         return;
       }
       cancelEffort();
+      clearExtraErrorTimer();
+      setExtraError(null);
       setOpen(false);
       setLeaving(true);
       closeTimer.current = setTimeout(() => {
         closeTimer.current = null;
         setLeaving(false);
+        setExtraPane(null);
       }, 140);
+    };
+    const closeExtraPane = () => {
+      setExtraPane(null);
+    };
+    const onEscapeKey = (event) => {
+      if (event.key !== "Escape" || isComposing(event) || event.defaultPrevented || !open) return;
+      event.preventDefault?.();
+      event.stopPropagation?.();
+      if (extraPane !== null) {
+        closeExtraPane();
+        return;
+      }
+      setPanel(false);
+      triggerRef.current?.focus?.();
+    };
+    const reportExtraFailure = (message) => {
+      if (message === void 0 || message === null || message === "") return;
+      clearExtraErrorTimer();
+      setExtraError(String(message));
+      extraErrorTimer.current = setTimeout(() => {
+        extraErrorTimer.current = null;
+        setExtraError(null);
+      }, 4e3);
     };
     const chooseModel = (index) => {
       if (rowsBusy || isSaving(directory.getSnapshot())) return;
@@ -1293,6 +1297,7 @@ var client = (() => {
       variant,
       labelText,
       hintId,
+      onKeyDown: onEscapeKey,
       placeholder: multiple ? multipleLabel : current === null ? unsetLabel : variant === "setting" ? `${current.provider} · ${current.model}` : void 0
     });
     const root = { ref: rootRef, style: { position: "relative", minWidth: 0 } };
@@ -1300,25 +1305,57 @@ var client = (() => {
     const problem = error ?? state.error;
     const failures = activeRail === null ? state.failures : [];
     const showEmpty = !initialLoading && !problem && (!failures.length || groups.length) && !choices.length;
-    const popup = h9(
-      "div",
-      {
-        ref: popRef,
-        className: "lmp-pop",
-        role: "dialog",
-        "aria-label": t("title"),
-        inert: leaving || void 0,
-        "data-leaving": leaving ? "" : void 0,
-        onBlur: (event) => {
-          const next = event.relatedTarget;
-          if (next && !popRef.current?.contains(next) && !rootRef.current?.contains(next)) setPanel(false);
-        },
-        style: { "--lmp-anchor": anchorName }
+    const hasExtraSlots = typeof renderSlot === "function";
+    const detailMode = hasExtraSlots && extraPane !== null;
+    const menuControls = {
+      locked: Boolean(locked || busy),
+      dismiss: () => {
+        setPanel(false);
+        triggerRef.current?.focus?.();
       },
-      h9("style", { key: "lmp-css" }, MP_CSS),
+      reportFailure: reportExtraFailure
+    };
+    const openExtraPane = (pane) => {
+      if (!pane || typeof pane.key !== "string" || pane.key === "") return;
+      setExtraError(null);
+      setExtraPane({ key: pane.key, title: pane.title ?? pane.key });
+    };
+    const renderExtraError = (key3) => extraError !== null ? h9("div", { key: key3, className: "lmp-error", role: "alert" }, extraError) : null;
+    const content = detailMode ? [
       h9(
         "div",
-        { className: "lmp-search" },
+        { key: "extra-head", className: "lmp-detail-head" },
+        h9(
+          "button",
+          {
+            type: "button",
+            ref: backRef,
+            className: "lmp-back",
+            "aria-label": t("back"),
+            onClick: closeExtraPane
+          },
+          h9(
+            "svg",
+            { width: 14, height: 14, viewBox: "0 0 16 16", fill: "none", "aria-hidden": true },
+            h9("path", { d: "M10 3.5L5.5 8l4.5 4.5", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" })
+          ),
+          h9("span", null, t("back"))
+        ),
+        h9("span", { className: "lmp-detail-title" }, extraPane.title)
+      ),
+      renderExtraError("extra-error"),
+      h9(
+        "div",
+        { key: "extra-body", className: "lmp-detail-body" },
+        renderSlot("conversation.input.model.pane", menuControls, {
+          entryKey: extraPane.key,
+          fallback: h9("div", { className: "lmp-extra-fallback" }, t("paneUnavailable"))
+        })
+      )
+    ] : [
+      h9(
+        "div",
+        { key: "search", className: "lmp-search" },
         h9("span", { className: "lmp-search-icon", "aria-hidden": "true" }, h9(PickerSearchIcon)),
         h9("input", {
           ref: searchRef,
@@ -1341,16 +1378,17 @@ var client = (() => {
       ),
       problem ? h9(
         "div",
-        { className: "lmp-error", role: "alert" },
+        { key: "problem", className: "lmp-error", role: "alert" },
         problem,
         error === null ? h9("button", { type: "button", onClick: load }, t("retry")) : null
       ) : null,
       // A partial catalog is cached as ready. load() cannot retry it until
       // the Host invalidates that cache, e.g. after a settings change.
-      failures.length ? h9("div", { className: "lmp-error", role: "status" }, t("providerFailure"), failures.map((failure) => h9("div", { key: failure.id }, `${failure.id === "deepseek-account" ? accountName : failure.name} · ${failure.message}`))) : null,
+      failures.length ? h9("div", { key: "failures", className: "lmp-error", role: "status" }, t("providerFailure"), failures.map((failure) => h9("div", { key: failure.id }, `${failure.id === "deepseek-account" ? accountName : failure.name} · ${failure.message}`))) : null,
+      renderExtraError("extra-error"),
       h9(
         "div",
-        { className: "lmp-body" },
+        { key: "body", className: "lmp-body" },
         h9(ProviderRail, { sizing, anchorName, groups, activeRail, chooseRail, t }),
         h9(ModelList, {
           unsetLabel: showUnset ? unsetLabel : void 0,
@@ -1371,12 +1409,36 @@ var client = (() => {
           selectedKeys
         })
       ),
-      slider ? h9(EffortSlider, { ...slider, t }) : null
+      slider ? h9(EffortSlider, { ...slider, key: "effort", t }) : null,
+      hasExtraSlots ? h9(
+        "div",
+        { key: "extra-options", className: "lmp-extra-options" },
+        renderSlot("conversation.input.model.options", { ...menuControls, openPane: openExtraPane })
+      ) : null
+    ];
+    const popup = h9(
+      "div",
+      {
+        ref: popRef,
+        className: "lmp-pop",
+        role: "dialog",
+        "aria-label": t("title"),
+        inert: leaving || void 0,
+        "data-leaving": leaving ? "" : void 0,
+        onKeyDown: onEscapeKey,
+        onBlur: (event) => {
+          const next = event.relatedTarget;
+          if (next && !popRef.current?.contains(next) && !rootRef.current?.contains(next)) setPanel(false);
+        },
+        style: { "--lmp-anchor": anchorName }
+      },
+      h9("style", { key: "lmp-css" }, MP_CSS),
+      ...content
     );
     return h9("div", root, trigger, h9(Portal, null, popup));
   }
 
-  // src/model-catalog.js
+  // ../../shared/model-catalog.js
   function createModelCatalog(getModels) {
     let snapshot5 = { value: null, status: "idle", error: null };
     let inflight = null;
@@ -1435,7 +1497,7 @@ var client = (() => {
     function notify4() {
       for (const listener of listeners5) listener();
     }
-    function getSnapshot2() {
+    function getSnapshot() {
       const incoming = normalizeModel(readValue());
       if (!sameModel2(incoming, previousProp)) {
         previousProp = incoming;
@@ -1472,7 +1534,7 @@ var client = (() => {
       return { ok: true, value: void 0 };
     }
     return {
-      getSnapshot: getSnapshot2,
+      getSnapshot,
       subscribe(listener) {
         listeners5.add(listener);
         if (!unsubscribeCatalog) unsubscribeCatalog = catalog.subscribe(notify4);
@@ -1545,7 +1607,7 @@ var client = (() => {
     import_react12.default.useEffect(() => {
       void catalog.load();
     }, [catalog]);
-    const translate = import_react12.default.useMemo(() => (key4) => t(PICKER_LABELS[key4] ?? "modelTitle"), [t]);
+    const translate = import_react12.default.useMemo(() => (key3) => t(PICKER_LABELS[key3] ?? "modelTitle"), [t]);
     return h10(
       "div",
       { className: "sbc-model-field" },
@@ -1599,6 +1661,10 @@ var client = (() => {
       }
       if (!local) {
         if (when !== void 0) throw new TypeError(`Unsupported settings options: when`);
+        if (options !== void 0) throw new TypeError(`Invalid options: ${field}`);
+        if (min !== void 0 || max !== void 0 || step !== void 0) {
+          throw new TypeError(`Numeric bounds require the number control: ${field}`);
+        }
         return { field, label, hint };
       }
       if (when !== void 0 && typeof when !== "function") throw new TypeError(`Invalid visibility predicate: ${field}`);
@@ -1815,21 +1881,39 @@ var client = (() => {
       });
     });
   }
-  function NumberChoice({ label, hintId, value, min, max, step, onChange, disabled }) {
+  function NumberChoice({ label, hintId, value, min, max, step, onChange, disabled, t, onError }) {
     const [text2, setText] = import_react13.default.useState(() => String(value ?? ""));
     const [lastValue, setLastValue] = import_react13.default.useState(value);
     if (lastValue !== value) {
       setLastValue(value);
       setText(String(value ?? ""));
     }
+    const message = (key3) => typeof t === "function" ? t(key3) : key3;
     function commit3(raw) {
-      const number = Number(raw);
-      if (raw.trim() === "" || !Number.isInteger(number) || min !== void 0 && number < min || max !== void 0 && number > max) {
+      const number = typeof raw === "string" ? Number(raw.trim()) : Number(raw);
+      if (typeof raw !== "string" || raw.trim() === "" || !Number.isInteger(number) || min !== void 0 && number < min || max !== void 0 && number > max) {
         setText(String(value ?? ""));
+        onError?.(message("numberInvalid"));
+        return;
+      }
+      if (number === value) {
+        setText(String(value ?? ""));
+        onError?.(null);
+        return;
+      }
+      let accepted = false;
+      try {
+        accepted = onChange(number);
+      } catch {
+        accepted = false;
+      }
+      if (accepted === false) {
+        setText(String(value ?? ""));
+        onError?.(message("numberRejected"));
         return;
       }
       setText(String(number));
-      if (number !== value) onChange(number);
+      onError?.(null);
     }
     return h11(
       "div",
@@ -1845,7 +1929,10 @@ var client = (() => {
         disabled,
         "aria-label": label,
         "aria-describedby": hintId,
-        onChange: (event) => setText(event.target.value),
+        onChange: (event) => {
+          setText(event.target.value);
+          onError?.(null);
+        },
         onBlur: (event) => commit3(event.target.value),
         onKeyDown: (event) => {
           if (event.key === "Enter") {
@@ -1872,6 +1959,10 @@ var client = (() => {
   }) {
     const id = import_react13.default.useId();
     const hintId = hint ? id : void 0;
+    const [numberError, setNumberError] = import_react13.default.useState(null);
+    import_react13.default.useEffect(() => {
+      setNumberError(null);
+    }, [value]);
     if (control === "model") {
       return h11(
         "div",
@@ -1889,9 +1980,20 @@ var client = (() => {
           { className: "sbc-text" },
           label,
           hint && h11("small", { id, role: "status" }, hint),
-          error && h11("div", { role: "alert" }, error)
+          numberError && h11("div", { role: "alert" }, numberError)
         ),
-        h11(NumberChoice, { label, hintId, value, min, max, step, onChange, disabled })
+        h11(NumberChoice, {
+          label,
+          hintId,
+          value,
+          min,
+          max,
+          step,
+          onChange,
+          disabled,
+          t: runtime.t,
+          onError: setNumberError
+        })
       );
     }
     return h11(
@@ -1936,7 +2038,7 @@ var client = (() => {
       menuHint: "启用增强版硅基菜单",
       autoReviewTitle: "自动审查",
       autoReviewSkipLabel: "关闭[自动审查]确认弹窗",
-      autoReviewSkipHint: "我已知晓风险，干掉烦人的弹窗。",
+      autoReviewSkipHint: "仅跳过自动审查模式的确认；完全权限模式始终需要确认。",
       mode: "明暗模式",
       fontStyle: "字体风格",
       projectLabel: "DSH - 硅基",
@@ -1963,6 +2065,8 @@ var client = (() => {
       unavailable: "暂时无法读取开关状态。",
       readonly: "当前开关为只读。",
       failed: "未能保存，请重试。",
+      numberInvalid: "请输入允许范围内的整数。",
+      numberRejected: "该数值未被保存，已还原为当前值。",
       modelTitle: "选择模型",
       modelChoose: "选择模型",
       modelFollow: "跟随当前模型",
@@ -1989,7 +2093,7 @@ var client = (() => {
       menuHint: "Use the enhanced Silicon-based menu",
       autoReviewTitle: "Auto review",
       autoReviewSkipLabel: "Turn off the Auto review confirmation dialog",
-      autoReviewSkipHint: "I understand the risks. Ditch that annoying dialog.",
+      autoReviewSkipHint: "Only skips confirmation for Auto review; Full access always requires confirmation.",
       mode: "Color mode",
       fontStyle: "Font style",
       projectLabel: "DSH - Silicon-based",
@@ -2016,6 +2120,8 @@ var client = (() => {
       unavailable: "Switch states are temporarily unavailable.",
       readonly: "These switches are read-only.",
       failed: "Couldn’t save changes. Try again.",
+      numberInvalid: "Enter a whole number within the allowed range.",
+      numberRejected: "That value was not saved and has been reverted.",
       modelTitle: "Select model",
       modelChoose: "Select model",
       modelFollow: "Use current model",
@@ -2034,13 +2140,7 @@ var client = (() => {
       modelAll: "All providers",
       modelResize: "Drag or use the arrow keys to resize the provider list",
       modelLoadFailed: "Could not load models. Try again."
-    },
-    ja: { mode: "カラーモード" },
-    es: { mode: "Modo de color" },
-    fr: { mode: "Mode de couleur" },
-    de: { mode: "Farbmodus" },
-    ru: { mode: "Цветовой режим" },
-    pt: { mode: "Modo de cor" }
+    }
   };
 
   // src/workspace-editor/locale.js
@@ -2066,8 +2166,19 @@ var client = (() => {
       cancel: "取消",
       save: "保存",
       saving: "保存中…",
-      saveFailed: "保存失败，请重试。",
+      saveFailed: "未能保存到 Host，更改尚未同步，请重试。",
+      renameFailed: "无法修改工作区名称，请重试。",
       pickFailed: "无法选择文件夹。",
+      folderPathLabel: "额外源文件夹路径",
+      folderPathPlaceholder: "粘贴绝对路径后回车，或点击添加选择",
+      folderEmpty: "文件夹路径不能为空。",
+      folderTooLong: "路径超过 4096 个字符的上限。",
+      folderNotAbsolute: "请输入绝对路径。",
+      folderIsPrimary: "主要文件夹无需重复添加。",
+      folderDuplicate: "该文件夹已在列表中。",
+      foldersLimitHint: "最多可添加 {max} 个次要源文件夹。",
+      foldersTooMany: "次要源文件夹超过 {max} 个上限，请删减到上限内再保存。",
+      folderMissing: "目录不可用",
       "icon.folder": "文件夹",
       "icon.code": "代码",
       "icon.terminal": "终端",
@@ -2105,8 +2216,19 @@ var client = (() => {
       cancel: "Cancel",
       save: "Save",
       saving: "Saving…",
-      saveFailed: "Could not save. Try again.",
+      saveFailed: "Could not save to the Host. Changes are not synced yet; try again.",
+      renameFailed: "Could not rename the workspace. Try again.",
       pickFailed: "Could not choose a folder.",
+      folderPathLabel: "Extra source folder path",
+      folderPathPlaceholder: "Paste an absolute path and press Enter, or click Add to browse",
+      folderEmpty: "Folder path cannot be empty.",
+      folderTooLong: "Path exceeds the 4096-character limit.",
+      folderNotAbsolute: "Enter an absolute path.",
+      folderIsPrimary: "The primary folder is already included.",
+      folderDuplicate: "That folder is already in the list.",
+      foldersLimitHint: "You can add up to {max} secondary source folders.",
+      foldersTooMany: "More than {max} secondary source folders; remove some to get within the limit before saving.",
+      folderMissing: "Directory unavailable",
       "icon.folder": "Folder",
       "icon.code": "Code",
       "icon.terminal": "Terminal",
@@ -2128,6 +2250,180 @@ var client = (() => {
   // src/workspace-editor/install.js
   var import_react18 = __toESM(__require("react"), 1);
   var import_client6 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+  // ../../shared/host-config.js
+  var API = "/api/settings-silicon-based/config";
+  var MAX_CONFLICT_RETRIES = 5;
+  function clone(value) {
+    if (value === void 0 || value === null) return value;
+    return JSON.parse(JSON.stringify(value));
+  }
+  function deepEqual(a, b) {
+    if (a === b) return true;
+    if (typeof a !== typeof b || a === null || b === null) return false;
+    if (typeof a !== "object") return false;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    if (Array.isArray(a)) {
+      return a.length === b.length && a.every((item, i) => deepEqual(item, b[i]));
+    }
+    const ka = Object.keys(a), kb = Object.keys(b);
+    return ka.length === kb.length && ka.every((k) => Object.prototype.hasOwnProperty.call(b, k) && deepEqual(a[k], b[k]));
+  }
+  function createHostConfig({ id, collect, apply, defaults = {}, fetchImpl, force = false, onError }) {
+    const enabled = force || Boolean(globalThis.window?.__DSH_BOOT__);
+    const doFetch = fetchImpl ?? ((...args) => globalThis.fetch(...args));
+    const instanceToken = Math.random().toString(36).slice(2);
+    let revision = 0;
+    let serverData = {};
+    let lastSynced;
+    let disposed = false;
+    let chain = Promise.resolve();
+    let openBatch = null;
+    let localEdits = 0;
+    function applyAndRecord(data) {
+      apply(data);
+      lastSynced = clone(collect());
+    }
+    const useChannel = typeof fetchImpl !== "function" && typeof globalThis.window !== "undefined" && typeof globalThis.BroadcastChannel === "function";
+    let channel = null;
+    if (useChannel) {
+      try {
+        channel = new globalThis.BroadcastChannel("dsh-silicon-host-config");
+        channel.onmessage = (event) => {
+          const msg = event?.data;
+          if (disposed || !msg || msg.type !== "config-written" || msg.id !== id || msg.senderId === instanceToken) return;
+          if (typeof msg.revision === "number" && msg.revision > revision) revision = msg.revision;
+          if (!openBatch && msg.data && typeof msg.data === "object") {
+            serverData = clone(msg.data);
+            applyAndRecord({ ...defaults, ...serverData });
+          }
+        };
+      } catch {
+        channel = null;
+      }
+    }
+    async function request(method, body) {
+      const res = await doFetch(
+        method === "GET" ? `${API}?id=${encodeURIComponent(id)}` : API,
+        method === "GET" ? void 0 : {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body)
+        }
+      );
+      const data = await res.json().catch(() => null);
+      if (!res.ok || data?.ok !== true) {
+        throw Object.assign(new Error(data?.message || `config ${method} failed (${res.status})`), {
+          code: data?.code ?? "http",
+          status: res.status
+        });
+      }
+      return data;
+    }
+    async function pushLoop() {
+      let attempts = 0;
+      while (true) {
+        const payload = { ...defaults, ...serverData, ...collect() };
+        try {
+          const res = await request("POST", { id, data: payload, revision });
+          revision = res.revision ?? revision + 1;
+          serverData = clone(res.data && typeof res.data === "object" ? res.data : payload);
+          lastSynced = clone(collect());
+          try {
+            channel?.postMessage({ type: "config-written", id, revision, data: serverData, senderId: instanceToken });
+          } catch {
+          }
+          return { ok: true, data: serverData };
+        } catch (error) {
+          if (error?.code !== "conflict" || attempts >= MAX_CONFLICT_RETRIES) throw error;
+          attempts += 1;
+          const fresh = await request("GET");
+          revision = fresh.revision ?? 0;
+          serverData = fresh.data && typeof fresh.data === "object" ? clone(fresh.data) : {};
+          const localNow = collect();
+          const merged = { ...defaults, ...serverData };
+          if (lastSynced === void 0) {
+            for (const key3 of Object.keys(localNow)) merged[key3] = clone(localNow[key3]);
+          } else {
+            for (const key3 of Object.keys(localNow)) {
+              if (!deepEqual(localNow[key3], lastSynced[key3])) merged[key3] = clone(localNow[key3]);
+            }
+          }
+          applyAndRecord(merged);
+        }
+      }
+    }
+    function runBatch(batch) {
+      if (openBatch === batch) openBatch = null;
+      pushLoop().then(batch.resolve, batch.reject).catch(() => {
+      });
+    }
+    function sync() {
+      if (!enabled) return Promise.resolve({ ok: true, localOnly: true });
+      if (disposed) return Promise.reject(Object.assign(new Error("config bridge disposed"), { code: "closed" }));
+      localEdits += 1;
+      if (openBatch) return openBatch.promise;
+      let resolveFn, rejectFn;
+      const promise = new Promise((resolve, reject) => {
+        resolveFn = resolve;
+        rejectFn = reject;
+      });
+      const batch = { resolve: resolveFn, reject: rejectFn };
+      openBatch = batch;
+      const task = chain.then(() => runBatch(batch), () => runBatch(batch));
+      chain = task.catch(() => {
+      });
+      return promise;
+    }
+    function init() {
+      if (!enabled || disposed) return Promise.resolve({ ok: false });
+      const editsAtStart = localEdits;
+      const task = chain.then(async () => {
+        try {
+          const data = await request("GET");
+          revision = data.revision ?? 0;
+          serverData = data.data && typeof data.data === "object" ? clone(data.data) : {};
+          if (data.absent) {
+            if (openBatch) return { ok: true, deferredToQueuedPush: true };
+            if (localEdits > editsAtStart || !deepEqual(collect(), defaults)) {
+              return await pushLoop();
+            }
+            lastSynced = clone(collect());
+            return { ok: true, seeded: false };
+          }
+          if (localEdits === editsAtStart && !openBatch) {
+            applyAndRecord({ ...defaults, ...serverData });
+            return { ok: true, seeded: false };
+          }
+          if (!openBatch) return await pushLoop();
+          return { ok: true, deferredToQueuedPush: true };
+        } catch (error) {
+          try {
+            onError?.(error, "init");
+          } catch {
+          }
+          return { ok: false, error };
+        }
+      });
+      chain = task.catch(() => {
+      });
+      return task;
+    }
+    const ready = init();
+    return {
+      sync,
+      ready,
+      reload: () => init(),
+      dispose() {
+        disposed = true;
+        try {
+          channel?.close();
+        } catch {
+        }
+        channel = null;
+      }
+    };
+  }
 
   // src/workspace-editor/icon-ids.js
   var DEFAULT_ICON_ID = "folder";
@@ -2177,6 +2473,9 @@ var client = (() => {
   function isColor(value) {
     return typeof value === "string" && COLOR_PATTERN.test(value);
   }
+  function normalizeColor(value) {
+    return isColor(value) ? value.toLowerCase() : null;
+  }
 
   // src/workspace-editor/meta.js
   var META_STORAGE_KEY = ["dsh", "silicon", "workspace-editor", "v1"].join(".");
@@ -2198,14 +2497,13 @@ var client = (() => {
       if (path === "" || path.length > MAX_FOLDER_LENGTH || seen.has(path)) continue;
       seen.add(path);
       folders.push(path);
-      if (folders.length >= MAX_FOLDERS) break;
     }
     return Object.freeze(folders);
   }
   function normalizeMeta(value) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return EMPTY_META;
     const icon2 = isIconId(value.icon) && value.icon !== DEFAULT_ICON_ID ? value.icon : null;
-    const color = isColor(value.color) ? value.color.toLowerCase() : null;
+    const color = normalizeColor(value.color);
     const folders = normalizeFolders(value.folders);
     if (icon2 === null && color === null && folders.length === 0) return EMPTY_META;
     return Object.freeze({ icon: icon2, color, folders });
@@ -2242,7 +2540,7 @@ var client = (() => {
   }
   function createMetaStore({
     storage = defaultStorage(),
-    key: key4 = META_STORAGE_KEY,
+    key: key3 = META_STORAGE_KEY,
     listen = typeof globalThis.addEventListener === "function"
   } = {}) {
     const listeners5 = /* @__PURE__ */ new Set();
@@ -2250,12 +2548,12 @@ var client = (() => {
     let disposed = false;
     function readRaw() {
       try {
-        return readDocument(storage?.getItem(key4));
+        return readDocument(storage?.getItem(key3));
       } catch {
         return Object.freeze({});
       }
     }
-    function emit() {
+    function emit2() {
       for (const listener of listeners5) {
         try {
           listener();
@@ -2265,8 +2563,8 @@ var client = (() => {
     }
     function persist(next) {
       const text2 = JSON.stringify({ version: META_VERSION, workspaces: next });
-      if (Object.keys(next).length === 0) storage?.removeItem(key4);
-      else storage?.setItem(key4, text2);
+      if (Object.keys(next).length === 0) storage?.removeItem(key3);
+      else storage?.setItem(key3, text2);
     }
     function getAll() {
       return snapshot5;
@@ -2281,7 +2579,7 @@ var client = (() => {
       } catch {
       }
       snapshot5 = all;
-      emit();
+      emit2();
       return snapshot5;
     }
     function get(workspaceId) {
@@ -2298,7 +2596,7 @@ var client = (() => {
       const all = normalizeAll(next);
       persist(all);
       snapshot5 = all;
-      emit();
+      emit2();
       return normalized;
     }
     function remove(workspaceId) {
@@ -2311,9 +2609,9 @@ var client = (() => {
       };
     }
     function onStorage5(event) {
-      if (event?.key !== key4 && event?.key !== null) return;
+      if (event?.key !== key3 && event?.key !== null) return;
       snapshot5 = readRaw();
-      emit();
+      emit2();
     }
     function dispose() {
       if (disposed) return;
@@ -2324,7 +2622,7 @@ var client = (() => {
     if (listen && typeof globalThis.addEventListener === "function") {
       globalThis.addEventListener("storage", onStorage5);
     }
-    return { key: key4, getAll, get, set, remove, replace, toDocument, subscribe, dispose, getSnapshot: getAll };
+    return { key: key3, getAll, get, set, remove, replace, toDocument, subscribe, dispose, getSnapshot: getAll };
   }
 
   // src/workspace-editor/request-store.js
@@ -2332,7 +2630,7 @@ var client = (() => {
     let current = null;
     let seq = 0;
     const listeners5 = /* @__PURE__ */ new Set();
-    function emit() {
+    function emit2() {
       for (const listener of listeners5) {
         try {
           listener();
@@ -2348,12 +2646,12 @@ var client = (() => {
           path: target.path ?? "",
           displayTitle: target.displayTitle ?? ""
         };
-        emit();
+        emit2();
       },
       close() {
         if (current === null) return;
         current = null;
-        emit();
+        emit2();
       },
       getSnapshot() {
         return current;
@@ -2502,6 +2800,24 @@ var client = (() => {
   color: var(--dsw-alias-label-tertiary);
 }
 
+.wsed-add-row {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wsed-folder-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.wsed-folder-missing {
+  flex: none;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-state-warn-primary);
+}
+
 .wsed-name {
   width: 100%;
 }
@@ -2634,6 +2950,9 @@ var client = (() => {
     const parts = clean.split(/[\\/]/);
     return parts[parts.length - 1] || clean;
   }
+  function isAbsolutePath(path) {
+    return path.startsWith("/") || /^[A-Za-z]:[\\/]/.test(path);
+  }
   function WorkspaceEditorDialog({
     request,
     t,
@@ -2642,6 +2961,7 @@ var client = (() => {
     initialMeta,
     metaStore,
     pickDirectory,
+    checkDirectory,
     onClose
   }) {
     const workspaceId = request.workspaceId;
@@ -2656,65 +2976,141 @@ var client = (() => {
     const [folders, setFolders] = import_react15.default.useState(
       () => baseMeta.folders.filter((path) => path !== primary)
     );
+    const [folderDraft, setFolderDraft] = import_react15.default.useState("");
+    const [missing, setMissing] = import_react15.default.useState(() => ({}));
     const [picking, setPicking] = import_react15.default.useState(false);
     const [saving, setSaving] = import_react15.default.useState(false);
     const [error, setError] = import_react15.default.useState(null);
+    const savingRef = import_react15.default.useRef(false);
+    const renamedToRef = import_react15.default.useRef(null);
     const busy = picking || saving;
     const trimmed = name2.trim();
     const duplicate = trimmed !== "" && list.items.some((item) => item.workspaceId !== workspaceId && item.title === trimmed);
     const nameError = trimmed === "" ? t("nameRequired") : duplicate ? t("nameDuplicate") : null;
     const invalid = nameError !== null;
+    const foldersOverLimit = folders.length > MAX_FOLDERS;
+    const foldersAtLimit = folders.length >= MAX_FOLDERS;
     const inputId = import_react15.default.useId();
     const nameErrorId = `${inputId}-error`;
     import_react15.default.useEffect(() => {
       if (list.phase === "ready" && current === void 0) onClose();
     }, [list.phase, current, onClose]);
-    async function addFolder() {
-      if (busy) return;
+    const foldersKey = JSON.stringify(folders);
+    import_react15.default.useEffect(() => {
+      if (typeof checkDirectory !== "function") return void 0;
+      let cancelled = false;
+      const targets = [...new Set([primary, ...folders].filter((path) => typeof path === "string" && path !== ""))];
+      void Promise.all(targets.map(async (path) => {
+        let ok = null;
+        try {
+          ok = await checkDirectory(path);
+        } catch {
+          ok = null;
+        }
+        return [path, ok === false];
+      })).then((entries) => {
+        if (cancelled) return;
+        const next = {};
+        for (const [path, isMissing] of entries) if (isMissing) next[path] = true;
+        setMissing(next);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }, [checkDirectory, primary, foldersKey]);
+    function validateCandidate(path) {
+      if (!path) return t("folderEmpty");
+      if (path.length > MAX_FOLDER_LENGTH) return t("folderTooLong");
+      if (!isAbsolutePath(path)) return t("folderNotAbsolute");
+      if (path === primary) return t("folderIsPrimary");
+      if (folders.includes(path)) return t("folderDuplicate");
+      if (folders.length >= MAX_FOLDERS) return t("foldersTooMany", { max: MAX_FOLDERS });
+      return null;
+    }
+    async function addFolder(inputPath) {
+      if (busy) return false;
+      const manual = inputPath !== void 0 || folderDraft !== "";
+      const raw = inputPath !== void 0 ? inputPath : folderDraft;
+      if (manual) {
+        const path = typeof raw === "string" ? raw.trim() : "";
+        const problem = validateCandidate(path);
+        if (problem !== null) {
+          setError(problem);
+          return false;
+        }
+        setFolders((previous) => previous.includes(path) ? previous : [...previous, path]);
+        if (inputPath === void 0) setFolderDraft("");
+        setError(null);
+        return true;
+      }
+      if (foldersAtLimit) {
+        setError(t("foldersTooMany", { max: MAX_FOLDERS }));
+        return false;
+      }
       setPicking(true);
       setError(null);
       try {
-        const path = await pickDirectory();
-        if (typeof path !== "string" || path === "" || path === primary) return;
+        const picked = await pickDirectory();
+        if (picked === null || picked === void 0 || picked === "") return false;
+        const path = typeof picked === "string" ? picked.trim() : "";
+        const problem = validateCandidate(path);
+        if (problem !== null) {
+          setError(problem);
+          return false;
+        }
         setFolders((previous) => previous.includes(path) ? previous : [...previous, path]);
-      } catch (reason) {
-        setError(reason instanceof Error && reason.message ? reason.message : t("pickFailed"));
+        return true;
+      } catch {
+        setError(t("pickFailed"));
+        return false;
       } finally {
         setPicking(false);
       }
     }
     async function save() {
-      if (busy || invalid) return;
+      if (savingRef.current || busy) return false;
+      if (invalid) {
+        setError(nameError);
+        return false;
+      }
+      if (foldersOverLimit) {
+        setError(t("foldersTooMany", { max: MAX_FOLDERS }));
+        return false;
+      }
       if (current === void 0) {
         onClose();
-        return;
+        return false;
       }
+      savingRef.current = true;
       setSaving(true);
       setError(null);
       try {
-        metaStore.set(workspaceId, {
-          icon: icon2 === DEFAULT_ICON_ID ? null : icon2,
-          color,
-          folders
-        });
-      } catch {
-        setSaving(false);
-        setError(t("saveFailed"));
-        return;
-      }
-      try {
-        if (trimmed !== current.title) {
-          if (!workspaces?.rename) throw new Error(t("saveFailed"));
-          await workspaces.rename(workspaceId, trimmed);
+        if (trimmed !== current.title && trimmed !== renamedToRef.current) {
+          if (!workspaces?.rename) throw Object.assign(new Error("rename"), { stage: "rename" });
+          try {
+            await workspaces.rename(workspaceId, trimmed);
+          } catch (reason) {
+            throw Object.assign(new Error("rename"), { stage: "rename", cause: reason });
+          }
+          renamedToRef.current = trimmed;
+        }
+        try {
+          await metaStore.set(workspaceId, {
+            icon: icon2 === DEFAULT_ICON_ID ? null : icon2,
+            color,
+            folders
+          });
+        } catch (reason) {
+          throw Object.assign(new Error("host"), { stage: "host", cause: reason });
         }
         onClose();
+        return true;
       } catch (reason) {
-        try {
-          metaStore.set(workspaceId, baseMeta);
-        } catch {
-        }
         setSaving(false);
-        setError(reason instanceof Error && reason.message ? reason.message : t("saveFailed"));
+        setError(t(reason?.stage === "rename" ? "renameFailed" : "saveFailed"));
+        return false;
+      } finally {
+        savingRef.current = false;
       }
     }
     function onKeyDown(event) {
@@ -2735,7 +3131,9 @@ var client = (() => {
       h12(import_client4.Button, {
         variant: "primary",
         disabled: busy || invalid,
-        onClick: save
+        onClick: () => {
+          void save();
+        }
       }, saving ? t("saving") : t("save"))
     );
     return h12(
@@ -2766,9 +3164,33 @@ var client = (() => {
               variant: "ghost",
               size: "sm",
               icon: h12(import_client4.IconPlusOutlineRegular, { size: 14 }),
-              disabled: busy,
-              onClick: addFolder
+              disabled: busy || foldersAtLimit,
+              onClick: () => {
+                void addFolder();
+              }
             }, t("addFolder"))
+          ),
+          h12(
+            "div",
+            { className: "wsed-add-row" },
+            h12(import_client4.Input, {
+              className: "wsed-folder-input",
+              value: folderDraft,
+              disabled: busy,
+              placeholder: t("folderPathPlaceholder"),
+              "aria-label": t("folderPathLabel"),
+              onChange: (event) => {
+                setFolderDraft(event.target.value);
+                setError(null);
+              },
+              onKeyDown: (event) => {
+                if (event.key === "Enter" && !event.isComposing) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  void addFolder();
+                }
+              }
+            })
           ),
           h12(
             "div",
@@ -2788,6 +3210,7 @@ var client = (() => {
                   import_react15.default.Fragment,
                   null,
                   h12(import_client4.Tag, { tone: "neutral", className: "wsed-folder-tag" }, t("secondary")),
+                  missing[path] === true && h12("span", { className: "wsed-folder-missing" }, t("folderMissing")),
                   h12("button", {
                     type: "button",
                     className: "wsed-folder-remove",
@@ -2801,7 +3224,7 @@ var client = (() => {
               );
             })
           ),
-          folders.length > 0 && h12("p", { className: "wsed-hint" }, t("foldersHint"))
+          foldersOverLimit ? h12("p", { className: "wsed-error", role: "alert" }, t("foldersTooMany", { max: MAX_FOLDERS })) : foldersAtLimit ? h12("p", { className: "wsed-hint" }, t("foldersLimitHint", { max: MAX_FOLDERS })) : folders.length > 0 && h12("p", { className: "wsed-hint" }, t("foldersHint"))
         ),
         h12(
           "div",
@@ -2901,19 +3324,19 @@ var client = (() => {
     for (const workspace of items) {
       const entry = meta[workspace.workspaceId];
       if (!entry || entry.icon === null && entry.color === null) continue;
-      const key4 = `workspace:${cssAttribute(workspace.workspaceId)}`;
+      const key3 = `workspace:${cssAttribute(workspace.workspaceId)}`;
       const color = entry.color === null ? "" : `--wsed-color:${entry.color};`;
       const icon2 = entry.icon ?? DEFAULT_ICON_ID;
       if (icon2 === DEFAULT_ICON_ID) {
-        rules.push(`[data-row-key="${key4}"] > span:first-child{${color}color:var(--wsed-color,var(--dsw-alias-label-tertiary))}`);
+        rules.push(`[data-row-key="${key3}"] > span:first-child{${color}color:var(--wsed-color,var(--dsw-alias-label-tertiary))}`);
         continue;
       }
       const mask = maskFor2(iconDef(icon2).glyph);
       if (typeof mask !== "string" || mask === "") continue;
-      rules.push(`[data-row-key="${key4}"] > span:first-child{${color}--wsed-mask:${mask}}`);
-      rules.push(`[data-row-key="${key4}"] > span:first-child>svg{display:none}`);
+      rules.push(`[data-row-key="${key3}"] > span:first-child{${color}--wsed-mask:${mask}}`);
+      rules.push(`[data-row-key="${key3}"] > span:first-child>svg{display:none}`);
       rules.push(
-        `[data-row-key="${key4}"] > span:first-child::before{content:"";display:block;width:16px;height:16px;background-color:var(--wsed-color,var(--dsw-alias-label-tertiary));-webkit-mask:var(--wsed-mask) center/16px 16px no-repeat;mask:var(--wsed-mask) center/16px 16px no-repeat}`
+        `[data-row-key="${key3}"] > span:first-child::before{content:"";display:block;width:16px;height:16px;background-color:var(--wsed-color,var(--dsw-alias-label-tertiary));-webkit-mask:var(--wsed-mask) center/16px 16px no-repeat;mask:var(--wsed-mask) center/16px 16px no-repeat}`
       );
     }
     return rules.join("\n");
@@ -2945,18 +3368,19 @@ var client = (() => {
       };
       return workspaces.list.subscribe(listener);
     }, [workspaces]);
-    const getSnapshot2 = import_react17.default.useCallback(
+    const getSnapshot = import_react17.default.useCallback(
       () => workspaces?.list?.getSnapshot?.() ?? EMPTY_LIST,
       [workspaces]
     );
-    return import_react17.default.useSyncExternalStore(subscribe, getSnapshot2);
+    return import_react17.default.useSyncExternalStore(subscribe, getSnapshot);
   }
   function WorkspaceEditorOverlay({
     t,
     requests,
     metaStore,
     workspaces,
-    pickDirectory
+    pickDirectory,
+    checkDirectory
   }) {
     const request = import_react17.default.useSyncExternalStore(requests.subscribe, requests.getSnapshot);
     const meta = import_react17.default.useSyncExternalStore(metaStore.subscribe, metaStore.getSnapshot);
@@ -2974,6 +3398,7 @@ var client = (() => {
         initialMeta: metaStore.get(request.workspaceId),
         metaStore,
         pickDirectory,
+        checkDirectory,
         onClose: requests.close
       })
     );
@@ -2981,19 +3406,21 @@ var client = (() => {
 
   // src/workspace-editor/install.js
   var h13 = import_react18.default.createElement;
-  function withHostSync(local, sync) {
+  function withHostSync(local, hostConfig) {
+    function set(workspaceId, value) {
+      local.set(workspaceId, value);
+      return hostConfig.sync();
+    }
+    function remove(workspaceId) {
+      local.remove(workspaceId);
+      return hostConfig.sync();
+    }
     return {
       ...local,
-      set(workspaceId, value) {
-        const result = local.set(workspaceId, value);
-        sync();
-        return result;
-      },
-      remove(workspaceId) {
-        const result = local.remove(workspaceId);
-        sync();
-        return result;
-      }
+      set,
+      remove,
+      setPersisted: set,
+      persist: () => hostConfig.sync()
     };
   }
   function installWorkspaceEditor(ctx, { t, name: name2 }) {
@@ -3001,12 +3428,18 @@ var client = (() => {
     const hostConfig = createHostConfig({
       id: "workspace-editor",
       defaults: { version: META_VERSION, workspaces: {} },
+      onError: (error, phase) => {
+        console.warn(`[settings-silicon-based] workspace-editor config ${phase} failed (${error?.code ?? "unknown"})`);
+      },
       collect: () => local.toDocument(),
       apply: (data) => local.replace(data)
     });
-    const metaStore = withHostSync(local, () => hostConfig.sync());
-    ctx.effect(() => () => local.dispose(), `${name2}: workspace-editor metadata store`);
-    const wt = (key4, values) => t(`workspaceEditor.${key4}`, values);
+    const metaStore = withHostSync(local, hostConfig);
+    ctx.effect(() => () => {
+      hostConfig.dispose();
+      local.dispose();
+    }, `${name2}: workspace-editor metadata store`);
+    const wt = (key3, values) => t(`workspaceEditor.${key3}`, values);
     const requests = createRequestStore();
     const workspaces = ctx.get("workspaces");
     const remote = ctx.get("remote");
@@ -3024,6 +3457,21 @@ var client = (() => {
       name: "contextMenu.icon",
       key: `${name2}.workspace-editor.edit`
     }, import_client6.IconEditOutlineRegular));
+    async function checkDirectory(path) {
+      if (typeof path !== "string" || !path.trim() || path.length > MAX_FOLDER_LENGTH) return false;
+      try {
+        if (typeof uiWorkspace?.listDirectory === "function") {
+          await uiWorkspace.listDirectory(path);
+          return true;
+        }
+        if (typeof remote?.directoryPicker?.list !== "function") return null;
+        const result = await remote.directoryPicker.list(path);
+        if (result && typeof result === "object" && "ok" in result) return result.ok === true;
+        return result !== null && typeof result === "object";
+      } catch {
+        return false;
+      }
+    }
     ctx.slots.inject("shell.overlay", () => ctx.slots.register({
       name: "shell.overlay",
       id: `${name2}-workspace-editor`,
@@ -3033,7 +3481,8 @@ var client = (() => {
       requests,
       metaStore,
       workspaces,
-      pickDirectory
+      pickDirectory,
+      checkDirectory
     })));
     ctx.effect(() => ctx.contextMenus.register({
       id: `${name2}.workspace-editor`,
@@ -3202,13 +3651,13 @@ var client = (() => {
   }
 
   // src/auto-review-preferences.js
-  var key2 = "dsh.silicon-based.settings.skip-auto-review-confirmation";
+  var key = "dsh.silicon-based.settings.skip-auto-review-confirmation";
   var listeners2 = /* @__PURE__ */ new Set();
   var snapshot2 = { skipAutoReviewConfirmation: false };
   var memoryOnly2 = false;
-  function restore2() {
+  function restore() {
     try {
-      const skipAutoReviewConfirmation = window.localStorage.getItem(key2) === "true";
+      const skipAutoReviewConfirmation = window.localStorage.getItem(key) === "true";
       if (skipAutoReviewConfirmation !== snapshot2.skipAutoReviewConfirmation) {
         snapshot2 = { skipAutoReviewConfirmation };
       }
@@ -3220,20 +3669,20 @@ var client = (() => {
     for (const listener of Array.from(listeners2)) listener();
   }
   function onStorage2(event) {
-    if (event.key !== null && event.key !== key2) return;
+    if (event.key !== null && event.key !== key) return;
     const previous = snapshot2;
-    restore2();
+    restore();
     if (snapshot2 !== previous) notify();
   }
   var autoReviewPreferences = {
     getSnapshot() {
-      if (!listeners2.size && !memoryOnly2) restore2();
+      if (!listeners2.size && !memoryOnly2) restore();
       return snapshot2;
     },
     subscribe(notify4) {
       if (!listeners2.size) {
         window.addEventListener("storage", onStorage2);
-        if (!memoryOnly2) restore2();
+        if (!memoryOnly2) restore();
       }
       listeners2.add(notify4);
       return () => {
@@ -3250,7 +3699,7 @@ var client = (() => {
   function commit(skipAutoReviewConfirmation) {
     snapshot2 = { skipAutoReviewConfirmation };
     try {
-      window.localStorage.setItem(key2, String(skipAutoReviewConfirmation));
+      window.localStorage.setItem(key, String(skipAutoReviewConfirmation));
       memoryOnly2 = false;
     } catch {
       memoryOnly2 = true;
@@ -3270,20 +3719,24 @@ var client = (() => {
     "source-han-serif": "SBC Source Han Serif",
     "lxgw-wenkai": "SBC LXGW WenKai"
   };
-  var API2 = "api/settings-silicon-based/font";
+  var API2 = "/api/settings-silicon-based/font";
   var listeners3 = /* @__PURE__ */ new Set();
   var snapshot3 = DEFAULT_FONT_STYLE;
+  var visualFallbackFor = null;
   var memoryOnly3 = false;
   function normalizeFontStyle(value) {
     if (value === "source-han-serif" || value === "lxgw-wenkai") return value;
     if (value === "serif") return "source-han-serif";
     return "default";
   }
-  function restore3() {
+  function restore2() {
     try {
       const stored = globalThis.window?.localStorage.getItem(FONT_STYLE_KEY);
       const next = normalizeFontStyle(stored);
-      if (next !== snapshot3) snapshot3 = next;
+      if (next !== snapshot3) {
+        snapshot3 = next;
+        visualFallbackFor = null;
+      }
       memoryOnly3 = false;
     } catch {
     }
@@ -3294,18 +3747,18 @@ var client = (() => {
   function onStorage3(event) {
     if (event.key !== null && event.key !== FONT_STYLE_KEY) return;
     const previous = snapshot3;
-    restore3();
+    restore2();
     if (snapshot3 !== previous) notify2();
   }
   var fontStylePreferences = {
     getSnapshot() {
-      if (!listeners3.size && !memoryOnly3) restore3();
+      if (!listeners3.size && !memoryOnly3) restore2();
       return snapshot3;
     },
     subscribe(listener) {
       if (!listeners3.size) {
         globalThis.window?.addEventListener("storage", onStorage3);
-        if (!memoryOnly3) restore3();
+        if (!memoryOnly3) restore2();
       }
       listeners3.add(listener);
       return () => {
@@ -3314,10 +3767,12 @@ var client = (() => {
       };
     }
   };
-  function setFontStyle(value) {
-    if (!FONT_STYLE_VALUES.includes(value)) return false;
-    if (value === snapshot3) return true;
+  function getVisualFontStyle() {
+    return visualFallbackFor !== null && visualFallbackFor === snapshot3 ? DEFAULT_FONT_STYLE : snapshot3;
+  }
+  function commitPreference(value) {
     snapshot3 = value;
+    visualFallbackFor = null;
     try {
       globalThis.window?.localStorage.setItem(FONT_STYLE_KEY, value);
       memoryOnly3 = false;
@@ -3325,49 +3780,59 @@ var client = (() => {
       memoryOnly3 = true;
     }
     notify2();
-    syncSettingsHost();
+  }
+  function setFontStyle(value) {
+    if (!FONT_STYLE_VALUES.includes(value)) return false;
+    if (value === snapshot3) {
+      if (visualFallbackFor !== null) commitPreference(value);
+      return true;
+    }
+    commitPreference(value);
+    void syncSettingsHost();
     return true;
   }
   function applyFontStyleFromHost(value) {
     const next = normalizeFontStyle(value);
     if (next === snapshot3) return;
-    snapshot3 = next;
-    try {
-      globalThis.window?.localStorage.setItem(FONT_STYLE_KEY, next);
-      memoryOnly3 = false;
-    } catch {
-      memoryOnly3 = true;
-    }
-    notify2();
+    commitPreference(next);
   }
-  async function getFontState(id) {
-    const response = await globalThis.fetch(`${API2}?id=${encodeURIComponent(id)}`, { cache: "no-store" });
+  async function getFontState(id, { signal } = {}) {
+    const response = await globalThis.fetch(`${API2}?id=${encodeURIComponent(id)}`, {
+      cache: "no-store",
+      ...signal ? { signal } : {}
+    });
     if (!response.ok) throw new Error("font status failed");
     return await response.json();
   }
-  async function getFontStatus(id) {
+  async function getFontStatus(id, { signal } = {}) {
     if (typeof globalThis.fetch !== "function") return false;
-    return (await getFontState(id))?.installed === true;
+    return (await getFontState(id, { signal }))?.installed === true;
   }
-  async function downloadFont(id) {
+  async function downloadFont(id, { signal } = {}) {
     const preferProxy = typeof globalThis.navigator !== "undefined" && /^zh/i.test(globalThis.navigator.language ?? "");
     const response = await globalThis.fetch(API2, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id, preferProxy })
+      body: JSON.stringify({ id, preferProxy }),
+      ...signal ? { signal } : {}
     });
     const data = await response.json().catch(() => null);
+    if (signal?.aborted) throw Object.assign(new Error("aborted"), { code: "aborted" });
     if (!response.ok || data?.ok !== true) {
-      throw Object.assign(new Error(data?.code ?? "download-failed"), { code: data?.code ?? "download-failed" });
+      const code = data?.code ?? "download-failed";
+      throw Object.assign(new Error(code), { code });
     }
     return data;
   }
   async function loadFontFamily(id) {
     const alias = FONT_FAMILY_ALIASES[id];
-    if (!alias || typeof document === "undefined" || document.fonts === void 0) return;
+    if (!alias) return false;
+    if (typeof document === "undefined" || document.fonts === void 0) return true;
     try {
-      await document.fonts.load(`500 16px "${alias}"`);
+      const loaded = await document.fonts.load(`500 16px "${alias}"`);
+      return Array.isArray(loaded) ? loaded.length > 0 : true;
     } catch {
+      return false;
     }
   }
   function installFontStyle(css) {
@@ -3379,18 +3844,30 @@ var client = (() => {
     document.head.appendChild(style);
     const root = document.documentElement;
     const apply = () => {
-      const value2 = fontStylePreferences.getSnapshot();
-      if (value2 === "default") delete root.dataset.sbcFontStyle;
-      else root.dataset.sbcFontStyle = value2;
+      const visual = getVisualFontStyle();
+      if (visual === "default") delete root.dataset.sbcFontStyle;
+      else root.dataset.sbcFontStyle = visual;
     };
     apply();
     const unsubscribe = fontStylePreferences.subscribe(apply);
     const value = fontStylePreferences.getSnapshot();
     if (value !== "default" && typeof globalThis.fetch === "function") {
-      void getFontStatus(value).then((installed) => {
-        if (!installed) setFontStyle("default");
-      }).catch(() => {
-      });
+      void (async () => {
+        try {
+          const state = await getFontState(value);
+          if (fontStylePreferences.getSnapshot() !== value) return;
+          if (!state?.installed || !await loadFontFamily(value)) {
+            if (fontStylePreferences.getSnapshot() !== value) return;
+            visualFallbackFor = value;
+            apply();
+          }
+        } catch {
+          if (fontStylePreferences.getSnapshot() === value) {
+            visualFallbackFor = value;
+            apply();
+          }
+        }
+      })();
     }
     return () => {
       unsubscribe();
@@ -3400,9 +3877,19 @@ var client = (() => {
   }
 
   // src/host-preferences.js
+  var lastReported = /* @__PURE__ */ new Map();
+  function reportHostError(error, phase = "sync") {
+    const now = Date.now();
+    const code = error?.code ?? "unknown";
+    const key3 = `${phase}:${code}`;
+    if (now - (lastReported.get(key3) ?? 0) < 6e4) return;
+    lastReported.set(key3, now);
+    console.warn(`[settings-silicon-based] host config ${phase} failed (${code}); keeping local preference`);
+  }
   var settingsHostConfig = createHostConfig({
     id: "settings-silicon-based",
     defaults: { menu: true, skipAutoReviewConfirmation: false, fontStyle: "default" },
+    onError: (error, phase) => reportHostError(error, phase),
     collect: () => ({
       menu: menuPreferences.getSnapshot().menu,
       skipAutoReviewConfirmation: autoReviewPreferences.getSnapshot().skipAutoReviewConfirmation,
@@ -3415,18 +3902,21 @@ var client = (() => {
     }
   });
   function syncSettingsHost() {
-    settingsHostConfig.sync();
+    return settingsHostConfig.sync().catch((error) => {
+      reportHostError(error, "sync");
+      return { ok: false, error };
+    });
   }
 
   // src/preferences.js
-  var key3 = "dsh.silicon-based.settings.menu";
+  var key2 = "dsh.silicon-based.settings.menu";
   var DEFAULT_MENU = true;
   var listeners4 = /* @__PURE__ */ new Set();
   var snapshot4 = { menu: DEFAULT_MENU };
   var memoryOnly4 = false;
-  function restore4() {
+  function restore3() {
     try {
-      const stored = window.localStorage.getItem(key3);
+      const stored = window.localStorage.getItem(key2);
       const menu = stored === null ? DEFAULT_MENU : stored !== "false";
       if (menu !== snapshot4.menu) snapshot4 = { menu };
       memoryOnly4 = false;
@@ -3437,20 +3927,20 @@ var client = (() => {
     for (const listener of Array.from(listeners4)) listener();
   }
   function onStorage4(event) {
-    if (event.key !== null && event.key !== key3) return;
+    if (event.key !== null && event.key !== key2) return;
     const previous = snapshot4;
-    restore4();
+    restore3();
     if (snapshot4 !== previous) notify3();
   }
   var menuPreferences = {
     getSnapshot() {
-      if (!listeners4.size && !memoryOnly4) restore4();
+      if (!listeners4.size && !memoryOnly4) restore3();
       return snapshot4;
     },
     subscribe(notify4) {
       if (!listeners4.size) {
         window.addEventListener("storage", onStorage4);
-        if (!memoryOnly4) restore4();
+        if (!memoryOnly4) restore3();
       }
       listeners4.add(notify4);
       return () => {
@@ -3467,7 +3957,7 @@ var client = (() => {
   function commit2(menu) {
     snapshot4 = { menu };
     try {
-      window.localStorage.setItem(key3, String(menu));
+      window.localStorage.setItem(key2, String(menu));
       memoryOnly4 = false;
     } catch {
       memoryOnly4 = true;
@@ -3480,7 +3970,7 @@ var client = (() => {
   }
 
   // src/font-style.css
-  var font_style_default = "/* Downloaded on demand from the projects' GitHub latest releases by the Host\n   plugin and served by /api/settings-silicon-based/font. The font-family aliases\n   are referenced only by the conversation prose rules below. */\n@font-face {\n  font-family: 'SBC Source Han Serif';\n  src: url('/api/settings-silicon-based/font?id=source-han-serif&file=1') format('opentype');\n  font-weight: 500;\n  font-style: normal;\n  font-display: swap;\n}\n\n@font-face {\n  font-family: 'SBC LXGW WenKai';\n  src: url('/api/settings-silicon-based/font?id=lxgw-wenkai&file=1') format('truetype');\n  font-weight: 500;\n  font-style: normal;\n  font-display: swap;\n}\n\nhtml[data-sbc-font-style='source-han-serif'] {\n  --sbc-font-serif: 'SBC Source Han Serif', 'Source Han Serif SC', 'Source Han Serif CN',\n    'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;\n}\n\nhtml[data-sbc-font-style='lxgw-wenkai'] {\n  --sbc-font-serif: 'SBC LXGW WenKai', 'LXGW WenKai', 'LXGW WenKai Screen',\n    'Songti SC', 'SimSun', serif;\n}\n\n/* Only prose in conversation messages follows the chosen font. The selectors\n   use the chat surface's stable data attributes; code, tool rows and other\n   conversation chrome keep the host font stack. */\nhtml[data-sbc-font-style] [data-chat-flow] [data-message-bubble],\nhtml[data-sbc-font-style] [data-chat-flow]\n  :is([data-chat-group-part='response'], [data-chat-group-part='reasoning'])\n  :where(p, li, blockquote, td, dt, dd, summary, figcaption) {\n  font-family: var(--sbc-font-serif);\n  font-weight: 500;\n}\n\nhtml[data-sbc-font-style] [data-chat-flow]\n  :is([data-chat-group-part='response'], [data-chat-group-part='reasoning'])\n  :where(h1, h2, h3, h4, h5, h6, th) {\n  font-family: var(--sbc-font-serif);\n}\n";
+  var font_style_default = "/* Downloaded on demand from pinned, SHA-256-verified GitHub releases by the\n   Host plugin and served by /api/settings-silicon-based/font. The font-family aliases\n   are referenced only by the conversation prose rules below. */\n@font-face {\n  font-family: 'SBC Source Han Serif';\n  src: url('/api/settings-silicon-based/font?id=source-han-serif&file=1') format('opentype');\n  font-weight: 500;\n  font-style: normal;\n  font-display: swap;\n}\n\n@font-face {\n  font-family: 'SBC LXGW WenKai';\n  src: url('/api/settings-silicon-based/font?id=lxgw-wenkai&file=1') format('truetype');\n  font-weight: 500;\n  font-style: normal;\n  font-display: swap;\n}\n\nhtml[data-sbc-font-style='source-han-serif'] {\n  --sbc-font-serif: 'SBC Source Han Serif', 'Source Han Serif SC', 'Source Han Serif CN',\n    'Noto Serif CJK SC', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;\n}\n\nhtml[data-sbc-font-style='lxgw-wenkai'] {\n  --sbc-font-serif: 'SBC LXGW WenKai', 'LXGW WenKai', 'LXGW WenKai Screen',\n    'Songti SC', 'SimSun', serif;\n}\n\n/* Only prose in conversation messages follows the chosen font. The selectors\n   use the chat surface's stable data attributes; code, tool rows and other\n   conversation chrome keep the host font stack. */\nhtml[data-sbc-font-style] [data-chat-flow] [data-message-bubble],\nhtml[data-sbc-font-style] [data-chat-flow]\n  :is([data-chat-group-part='response'], [data-chat-group-part='reasoning'])\n  :where(p, li, blockquote, td, dt, dd, summary, figcaption) {\n  font-family: var(--sbc-font-serif);\n  font-weight: 500;\n}\n\nhtml[data-sbc-font-style] [data-chat-flow]\n  :is([data-chat-group-part='response'], [data-chat-group-part='reasoning'])\n  :where(h1, h2, h3, h4, h5, h6, th) {\n  font-family: var(--sbc-font-serif);\n}\n";
 
   // src/font-preview.css
   var font_preview_default = "/* Four-glyph preview subsets (思源宋体 / 霞鹜文楷) embedded only for the font\n   style menu labels. Full fonts are downloaded on demand by the Host route.\n   Source Han Serif and LXGW WenKai are licensed under SIL OFL 1.1; see assets/. */\n@font-face {\n  font-family: 'SBC Preview Song';\n  src: url(data:font/woff2;base64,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) format('woff2');\n  font-style: normal;\n  font-weight: 500;\n  font-display: swap;\n}\n\n@font-face {\n  font-family: 'SBC Preview Kai';\n  src: url(data:font/woff2;base64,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) format('woff2');\n  font-style: normal;\n  font-weight: 500;\n  font-display: swap;\n}\n\n.sbc-font-preview-source-han-serif { font-family: 'SBC Preview Song', var(--dsw-font-family); }\n.sbc-font-preview-lxgw-wenkai { font-family: 'SBC Preview Kai', var(--dsw-font-family); }\n";
@@ -3520,30 +4010,37 @@ var client = (() => {
   }
   function walk(event, rows) {
     if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
-    const { key: key4 } = event;
-    if (!["Home", "End", "ArrowDown", "ArrowUp"].includes(key4)) return;
-    const step = key4 === "ArrowDown" ? 1 : -1;
-    const next = key4 === "Home" ? 0 : key4 === "End" ? rows.length - 1 : (rows.indexOf(event.target) + step + rows.length) % rows.length;
+    const { key: key3 } = event;
+    if (!["Home", "End", "ArrowDown", "ArrowUp"].includes(key3)) return;
+    const step = key3 === "ArrowDown" ? 1 : -1;
+    const next = key3 === "Home" ? 0 : key3 === "End" ? rows.length - 1 : (rows.indexOf(event.target) + step + rows.length) % rows.length;
     event.preventDefault();
     event.stopPropagation();
     rows[next].focus();
     return true;
+  }
+  function appearanceKeyPlan(event) {
+    if (!event || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return null;
+    if (event.key === "Tab") return "close";
+    if (event.key === "ArrowLeft") return "back";
+    if (["Home", "End", "ArrowDown", "ArrowUp"].includes(event.key)) return "walk";
+    return null;
   }
   var FONT_DOWNLOAD_MB = { "source-han-serif": 66, "lxgw-wenkai": 25 };
   function FontDownloadDialog({ download, t, onConfirm, onCancel }) {
     const name2 = download.id === "source-han-serif" ? t("fontSourceHanSerif") : t("fontLxgwWenkai");
     const busy = download.phase === "downloading";
     const failed = download.phase === "error";
-    const cancel = busy ? () => {
-    } : onCancel;
+    const cancel = onCancel;
     const received = Math.max(0, Number(download.progress?.received) || 0);
     const total = Math.max(0, Number(download.progress?.total) || 0);
     const percent = total > 0 ? Math.min(100, Math.round(received / total * 100)) : 0;
+    const cancelButton = h14(import_client7.Button, { key: "cancel", onClick: cancel }, t("fontDownloadCancel"));
     const footer = failed ? [
-      h14(import_client7.Button, { key: "cancel", onClick: cancel }, t("fontDownloadCancel")),
+      cancelButton,
       h14(import_client7.Button, { key: "retry", variant: "primary", "data-modal-autofocus": "", onClick: onConfirm }, t("fontDownloadRetry"))
-    ] : busy ? void 0 : [
-      h14(import_client7.Button, { key: "cancel", onClick: cancel }, t("fontDownloadCancel")),
+    ] : busy ? [cancelButton] : [
+      cancelButton,
       h14(import_client7.Button, { key: "confirm", variant: "primary", "data-modal-autofocus": "", onClick: onConfirm }, t("fontDownloadConfirm"))
     ];
     return h14(
@@ -3578,7 +4075,7 @@ var client = (() => {
     const id = import_react19.default.useId();
     const triggers = import_react19.default.useRef([]);
     const panel = import_react19.default.useRef(null);
-    const restore5 = import_react19.default.useRef(null);
+    const restore4 = import_react19.default.useRef(null);
     const hoverTimer = import_react19.default.useRef(null);
     const [open, setOpen] = import_react19.default.useState(null);
     const group = groups[open?.index];
@@ -3598,13 +4095,13 @@ var client = (() => {
     }
     function back() {
       cancelHover();
-      restore5.current = open.index;
+      restore4.current = open.index;
       setOpen(null);
     }
     import_react19.default.useLayoutEffect(() => {
       if (!open) {
-        if (restore5.current !== null) triggers.current[restore5.current]?.focus();
-        restore5.current = null;
+        if (restore4.current !== null) triggers.current[restore4.current]?.focus();
+        restore4.current = null;
         return;
       }
       const list = panel.current;
@@ -3653,9 +4150,13 @@ var client = (() => {
     }, [open]);
     function navigate(event) {
       cancelHover();
-      if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.key === "ArrowLeft") back();
-      else if (event.key === "Tab" && !event.shiftKey) event.target.click();
+      const plan = appearanceKeyPlan(event);
+      if (plan === null) return;
+      if (plan === "close") {
+        setOpen(null);
+        return;
+      }
+      if (plan === "back") back();
       else return walk(event, [...panel.current.querySelectorAll("button")]);
       event.preventDefault();
       event.stopPropagation();
@@ -3664,10 +4165,10 @@ var client = (() => {
       "div",
       { className: "sbc-appearance" },
       h14("style", null, appearance_default + "\n" + font_preview_default),
-      !open?.page && groups.map(({ id: key4, label }, index) => h14(
+      !open?.page && groups.map(({ id: key3, label }, index) => h14(
         "button",
         {
-          key: key4,
+          key: key3,
           type: "button",
           role: "menuitem",
           ref: (node) => {
@@ -3691,7 +4192,7 @@ var client = (() => {
             setOpen({ index, enter: true });
           }
         },
-        icon(key4 === "mode" ? "appearance" : key4 === "fontStyle" ? "font" : key4 === "textSize" ? "textSize" : "language"),
+        icon(key3 === "mode" ? "appearance" : key3 === "fontStyle" ? "font" : key3 === "textSize" ? "textSize" : "language"),
         h14("span", null, label),
         icon("next")
       )),
@@ -3772,12 +4273,21 @@ var client = (() => {
               fontStylePreferences.getSnapshot
             );
             const [download, setDownload] = import_react19.default.useState(null);
+            const downloadAbort = import_react19.default.useRef(null);
+            import_react19.default.useEffect(() => () => {
+              downloadAbort.current?.abort();
+            }, []);
             const root = useLauncher(props);
+            function cancelDownload() {
+              downloadAbort.current?.abort();
+              downloadAbort.current = null;
+              setDownload(null);
+            }
             const withDialog = (content) => download ? h14(import_react19.default.Fragment, null, content, h14(FontDownloadDialog, {
               download,
               t,
               onConfirm: confirmDownload,
-              onCancel: () => setDownload(null)
+              onCancel: cancelDownload
             })) : content;
             function chooseFontStyle(value) {
               if (value === "default") {
@@ -3787,8 +4297,11 @@ var client = (() => {
               void (async () => {
                 try {
                   if (await getFontStatus(value)) {
-                    await loadFontFamily(value);
-                    setFontStyle(value);
+                    if (await loadFontFamily(value)) {
+                      setFontStyle(value);
+                      return;
+                    }
+                    setDownload({ id: value, phase: "error" });
                     return;
                   }
                 } catch {
@@ -3797,25 +4310,36 @@ var client = (() => {
               })();
             }
             async function confirmDownload() {
-              if (!download) return;
+              if (!download || download.phase === "downloading" || downloadAbort.current) return;
               const id = download.id;
+              const controller = new AbortController();
+              downloadAbort.current = controller;
               setDownload((current) => current?.id === id ? { ...current, phase: "downloading", progress: { received: 0, total: 0 } } : current);
               const timer = setInterval(() => {
-                void getFontState(id).then((state) => {
-                  if (!state?.progress) return;
+                if (controller.signal.aborted) return;
+                void getFontState(id, { signal: controller.signal }).then((state) => {
+                  if (controller.signal.aborted || !state?.progress) return;
                   setDownload((current) => current?.id === id && current.phase === "downloading" ? { ...current, progress: state.progress } : current);
                 }).catch(() => {
                 });
               }, 500);
               try {
-                await downloadFont(id);
-                await loadFontFamily(id);
+                await downloadFont(id, { signal: controller.signal });
+                if (controller.signal.aborted) return;
+                const loaded = await loadFontFamily(id);
+                if (controller.signal.aborted) return;
+                if (!loaded) throw new Error("font load failed");
                 setFontStyle(id);
                 setDownload((current) => current?.id === id ? null : current);
               } catch {
-                setDownload((current) => current?.id === id ? { ...current, phase: "error" } : current);
+                setDownload((current) => {
+                  if (current?.id !== id) return current;
+                  if (controller.signal.aborted) return null;
+                  return { ...current, phase: "error" };
+                });
               } finally {
                 clearInterval(timer);
+                if (downloadAbort.current === controller) downloadAbort.current = null;
               }
             }
             const children = root?.props?.children;
@@ -3846,9 +4370,10 @@ var client = (() => {
 
   // src/permission-select.js
   var import_react20 = __toESM(__require("react"), 1);
+  var import_client8 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
 
   // src/permission.css
-  var permission_default = ".sbc-perm-root {\n  position: relative;\n  display: inline-flex;\n  min-width: 0;\n}\n\n.sbc-perm-trigger {\n  anchor-name: var(--sbc-perm-anchor);\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  min-width: 0;\n  max-width: 220px;\n  height: 28px;\n  padding: 0 4px 0 12px;\n  border: none;\n  border-radius: var(--dsw-radius-sm);\n  outline: none;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-family: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n@media (hover: hover) {\n  .sbc-perm-trigger:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-trigger:focus-visible {\n  box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n}\n\n.sbc-perm-trigger:disabled {\n  color: var(--dsw-alias-label-dimmed);\n  cursor: default;\n}\n\n.sbc-perm-trigger-icon {\n  display: inline-flex;\n  flex: 0 0 auto;\n}\n\n.sbc-perm-trigger-icon svg {\n  display: block;\n  width: 16px;\n  height: 16px;\n}\n\n.sbc-perm-trigger-label {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-perm-chevron {\n  display: inline-flex;\n  flex: 0 0 auto;\n  color: var(--dsw-alias-label-caption);\n  transition: transform 120ms ease;\n}\n\n.sbc-perm-chevron svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-chevron-open {\n  transform: rotate(180deg);\n}\n\n/* Match the composer permission chip: the narrow row keeps the icon and\n   chevron while the text label collapses. */\n@container (max-width: 460px) {\n  .sbc-perm-trigger-icon ~ .sbc-perm-trigger-label {\n    display: none;\n  }\n}\n\n.sbc-perm-menu {\n  --dsh-menu-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));\n  --dsh-menu-above-inset: max(12px, calc(anchor(top) + 4px));\n  --dsh-menu-row-height: 34px;\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--sbc-perm-anchor);\n  position-area: none;\n  top: var(--dsh-menu-window-top);\n  bottom: var(--dsh-menu-above-inset);\n  left: max(12px, anchor(left));\n  right: 12px;\n  align-self: end;\n  justify-self: start;\n  margin: 0;\n  z-index: 1100;\n  width: max-content;\n  height: fit-content;\n  min-width: min(144px, calc(100vw - 24px));\n  max-width: min(360px, calc(100vw - 24px));\n  max-height: calc(100vh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  display: flex;\n  flex-direction: column;\n  gap: 0;\n  padding: 4px;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-1));\n  box-shadow: var(--dsw-elevation-prominent);\n  backdrop-filter: var(--dsw-menu-backdrop-filter);\n  -webkit-backdrop-filter: var(--dsw-menu-backdrop-filter);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);\n  position-try-fallbacks: --sbc-perm-below, --sbc-perm-wide-above, --sbc-perm-wide-below, --sbc-perm-window, --sbc-perm-wide-window;\n}\n\n@position-try --sbc-perm-below {\n  top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));\n  bottom: 12px;\n  align-self: start;\n}\n\n@position-try --sbc-perm-wide-above {\n  top: var(--dsh-menu-window-top);\n  bottom: var(--dsh-menu-above-inset);\n  left: 12px;\n  right: 12px;\n  align-self: end;\n  justify-self: safe end;\n}\n\n@position-try --sbc-perm-wide-below {\n  top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));\n  bottom: 12px;\n  left: 12px;\n  right: 12px;\n  align-self: start;\n  justify-self: safe end;\n}\n\n@position-try --sbc-perm-window {\n  top: var(--dsh-menu-window-top);\n  bottom: 12px;\n  align-self: safe start;\n}\n\n@position-try --sbc-perm-wide-window {\n  top: var(--dsh-menu-window-top);\n  left: 12px;\n  right: 12px;\n  bottom: 12px;\n  align-self: safe start;\n  justify-self: safe end;\n}\n\n.sbc-perm-item {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  width: 100%;\n  min-height: var(--dsh-menu-row-height);\n  padding: 6px 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  cursor: pointer;\n  font-family: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  color: var(--dsw-alias-label-primary);\n  text-align: left;\n}\n\n@media (hover: hover) {\n  .sbc-perm-item:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-item:focus-visible {\n  background: var(--dsw-alias-interactive-bg-hover);\n  outline: none;\n}\n\n.sbc-perm-item:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n\n.sbc-perm-item-icon {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 14px;\n  height: 14px;\n  color: var(--dsw-alias-menu-icon);\n}\n\n.sbc-perm-item-icon svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-item-label {\n  flex: 1;\n  min-width: 0;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  overflow: hidden;\n}\n\n.sbc-perm-item-text {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-perm-badge {\n  flex: none;\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 8px;\n  line-height: 10px;\n  font-weight: 500;\n  letter-spacing: 0.2px;\n}\n\n.sbc-perm-check {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 14px;\n  height: 14px;\n  color: var(--dsw-alias-label-primary);\n  visibility: hidden;\n}\n\n.sbc-perm-check[data-checked] {\n  visibility: visible;\n}\n\n.sbc-perm-check svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n/* Risk confirmation modal copied from the Web UI's compact warning dialog\n   geometry and tokens; it stays local to this plugin and never targets the\n   settings page classes. */\n.sbc-perm-modal-root {\n  pointer-events: auto;\n  position: fixed;\n  inset: 0;\n  z-index: 1000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: max(24px, var(--dsh-frame-overlay-top, 24px)) 24px;\n}\n\n.sbc-perm-mask {\n  position: absolute;\n  inset: var(--dsh-frame-chrome-top, 0px) 0 0;\n  backdrop-filter: var(--dsw-mask-blur);\n  -webkit-backdrop-filter: var(--dsw-mask-blur);\n}\n\n.sbc-perm-mask::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  background: var(--dsw-alias-bg-mask-1);\n  animation: sbc-perm-modal-enter var(--ds-transition-duration) var(--ds-ease-in-out);\n}\n\n.sbc-perm-dialog {\n  box-sizing: border-box;\n  position: relative;\n  z-index: 1;\n  display: flex;\n  flex-direction: column;\n  gap: 20px;\n  width: min(440px, 100%);\n  max-height: 100%;\n  padding: 0 0 24px;\n  overflow: hidden;\n  border: 0;\n  border-radius: var(--dsw-radius-panel);\n  background: var(--dsw-alias-bg-layer-2);\n  box-shadow: var(--dsw-elevation-prominent);\n  color: var(--dsw-alias-label-primary);\n  animation: sbc-perm-modal-enter var(--ds-transition-duration) var(--ds-ease-in-out);\n}\n\n@supports (height: 100dvh) {\n  .sbc-perm-dialog {\n    max-height: calc(100dvh - 48px);\n  }\n}\n\n@keyframes sbc-perm-modal-enter {\n  from { opacity: 0; }\n  to { opacity: 1; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .sbc-perm-mask::after,\n  .sbc-perm-dialog {\n    animation: none;\n  }\n}\n\n.sbc-perm-dialog:focus {\n  outline: none;\n}\n\n.sbc-perm-dialog-content {\n  display: flex;\n  flex-direction: column;\n  width: 100%;\n  min-height: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n}\n\n.sbc-perm-dialog-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 22px 24px 12px;\n}\n\n.sbc-perm-dialog-title {\n  display: flex;\n  align-items: flex-start;\n  gap: 8px;\n  margin: 0;\n  font-size: 16px;\n  line-height: 24px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-perm-dialog-warning {\n  flex: none;\n  margin-top: 3px;\n  color: var(--dsw-alias-state-warn-primary);\n}\n\n.sbc-perm-dialog-warning svg {\n  display: block;\n  width: 18px;\n  height: 18px;\n}\n\n.sbc-perm-dialog-close {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: none;\n  border-radius: var(--dsw-radius-sm);\n  background: transparent;\n  cursor: pointer;\n  color: var(--dsw-alias-label-secondary);\n}\n\n@media (hover: hover) {\n  .sbc-perm-dialog-close:hover {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-dialog-close svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-dialog-description {\n  margin: 0;\n  padding: 0 24px 12px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 14px;\n  line-height: 22px;\n  overflow-wrap: anywhere;\n}\n\n.sbc-perm-dialog-body {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  padding: 0 24px;\n}\n\n.sbc-perm-checkbox {\n  position: relative;\n  display: inline-flex;\n  align-items: flex-start;\n  gap: 6px;\n  margin-top: 16px;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 14px;\n  font-weight: 400;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n.sbc-perm-checkbox input {\n  appearance: none;\n  box-sizing: border-box;\n  flex: 0 0 auto;\n  width: 14px;\n  height: 14px;\n  margin: 3px 0 0;\n  border: 0.5px solid var(--dsw-alias-border-l4);\n  border-radius: var(--dsw-radius-xs);\n  background: var(--dsw-alias-bg-layer-1);\n  cursor: inherit;\n}\n\n.sbc-perm-checkbox input:checked {\n  border-color: var(--dsw-alias-button-primary-fill);\n  background: var(--dsw-alias-button-primary-fill);\n}\n\n.sbc-perm-checkbox input:focus-visible {\n  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n\n.sbc-perm-checkbox-mark {\n  position: absolute;\n  top: 0;\n  left: 0;\n  display: flex;\n  width: 10px;\n  height: 10px;\n  margin: 5px 0 0 2px;\n  align-items: center;\n  justify-content: center;\n  visibility: hidden;\n  pointer-events: none;\n  color: var(--dsw-alias-label-primary-foreground);\n}\n\n.sbc-perm-checkbox input:checked + .sbc-perm-checkbox-mark {\n  visibility: visible;\n}\n\n.sbc-perm-checkbox-mark svg {\n  display: block;\n  width: 10px;\n  height: 10px;\n}\n\n.sbc-perm-checkbox:has(input:disabled) {\n  cursor: default;\n  opacity: 0.5;\n}\n\n.sbc-perm-dialog-footer {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  padding: 0 24px;\n}\n\n.sbc-perm-button {\n  box-sizing: border-box;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 4px;\n  height: 36px;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  cursor: pointer;\n  background: transparent;\n  font-family: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-perm-button:disabled {\n  cursor: not-allowed;\n  opacity: 0.4;\n}\n\n.sbc-perm-button-outline {\n  border: 0.5px solid transparent;\n  box-shadow: inset 0 0 0 var(--dsh-hairline-width, 0.5px) var(--dsh-button-outline-color, var(--dsw-alias-border-l3));\n}\n\n@media (hover: hover) {\n  .sbc-perm-button-outline:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-button-primary {\n  background: var(--dsw-alias-button-primary-fill);\n  color: var(--dsw-alias-label-primary-foreground);\n}\n\n@media (hover: hover) {\n  .sbc-perm-button-primary:hover:not(:disabled) {\n    background: var(--dsw-alias-button-primary-hover);\n  }\n}\n";
+  var permission_default = ".sbc-perm-root {\n  position: relative;\n  display: inline-flex;\n  min-width: 0;\n}\n\n.sbc-perm-trigger {\n  anchor-name: var(--sbc-perm-anchor);\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  min-width: 0;\n  max-width: 220px;\n  height: 28px;\n  padding: 0 4px 0 12px;\n  border: none;\n  border-radius: var(--dsw-radius-sm);\n  outline: none;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-family: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  font-weight: 500;\n  cursor: pointer;\n}\n\n@media (hover: hover) {\n  .sbc-perm-trigger:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-trigger:focus-visible {\n  box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n}\n\n.sbc-perm-trigger:disabled {\n  color: var(--dsw-alias-label-dimmed);\n  cursor: default;\n}\n\n.sbc-perm-trigger-icon {\n  display: inline-flex;\n  flex: 0 0 auto;\n}\n\n.sbc-perm-trigger-icon svg {\n  display: block;\n  width: 16px;\n  height: 16px;\n}\n\n.sbc-perm-trigger-label {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-perm-chevron {\n  display: inline-flex;\n  flex: 0 0 auto;\n  color: var(--dsw-alias-label-caption);\n  transition: transform 120ms ease;\n}\n\n.sbc-perm-chevron svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-chevron-open {\n  transform: rotate(180deg);\n}\n\n/* Match the composer permission chip: the narrow row keeps the icon and\n   chevron while the text label collapses. */\n@container (max-width: 460px) {\n  .sbc-perm-trigger-icon ~ .sbc-perm-trigger-label {\n    display: none;\n  }\n}\n\n.sbc-perm-menu {\n  --dsh-menu-window-top: max(12px, var(--dsh-frame-overlay-top, 12px));\n  --dsh-menu-above-inset: max(12px, calc(anchor(top) + 4px));\n  --dsh-menu-row-height: 34px;\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--sbc-perm-anchor);\n  position-area: none;\n  top: var(--dsh-menu-window-top);\n  bottom: var(--dsh-menu-above-inset);\n  left: max(12px, anchor(left));\n  right: 12px;\n  align-self: end;\n  justify-self: start;\n  margin: 0;\n  z-index: 1100;\n  width: max-content;\n  height: fit-content;\n  min-width: min(144px, calc(100vw - 24px));\n  max-width: min(360px, calc(100vw - 24px));\n  max-height: calc(100vh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  max-height: calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top, 12px)));\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  display: flex;\n  flex-direction: column;\n  gap: 0;\n  padding: 4px;\n  border: 0;\n  border-radius: var(--dsw-radius-lg);\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-layer-1));\n  box-shadow: var(--dsw-elevation-prominent);\n  backdrop-filter: var(--dsw-menu-backdrop-filter);\n  -webkit-backdrop-filter: var(--dsw-menu-backdrop-filter);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);\n  position-try-fallbacks: --sbc-perm-below, --sbc-perm-wide-above, --sbc-perm-wide-below, --sbc-perm-window, --sbc-perm-wide-window;\n}\n\n@position-try --sbc-perm-below {\n  top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));\n  bottom: 12px;\n  align-self: start;\n}\n\n@position-try --sbc-perm-wide-above {\n  top: var(--dsh-menu-window-top);\n  bottom: var(--dsh-menu-above-inset);\n  left: 12px;\n  right: 12px;\n  align-self: end;\n  justify-self: safe end;\n}\n\n@position-try --sbc-perm-wide-below {\n  top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));\n  bottom: 12px;\n  left: 12px;\n  right: 12px;\n  align-self: start;\n  justify-self: safe end;\n}\n\n@position-try --sbc-perm-window {\n  top: var(--dsh-menu-window-top);\n  bottom: 12px;\n  align-self: safe start;\n}\n\n@position-try --sbc-perm-wide-window {\n  top: var(--dsh-menu-window-top);\n  left: 12px;\n  right: 12px;\n  bottom: 12px;\n  align-self: safe start;\n  justify-self: safe end;\n}\n\n.sbc-perm-item {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  width: 100%;\n  min-height: var(--dsh-menu-row-height);\n  padding: 6px 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  cursor: pointer;\n  font-family: inherit;\n  font-size: 13px;\n  line-height: 20px;\n  color: var(--dsw-alias-label-primary);\n  text-align: left;\n}\n\n@media (hover: hover) {\n  .sbc-perm-item:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n.sbc-perm-item:focus-visible {\n  background: var(--dsw-alias-interactive-bg-hover);\n  outline: none;\n}\n\n.sbc-perm-item:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n\n.sbc-perm-item-icon {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 14px;\n  height: 14px;\n  color: var(--dsw-alias-menu-icon);\n}\n\n.sbc-perm-item-icon svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n.sbc-perm-item-label {\n  flex: 1;\n  min-width: 0;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  overflow: hidden;\n}\n\n.sbc-perm-item-text {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.sbc-perm-badge {\n  flex: none;\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 8px;\n  line-height: 10px;\n  font-weight: 500;\n  letter-spacing: 0.2px;\n}\n\n.sbc-perm-check {\n  display: inline-flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  width: 14px;\n  height: 14px;\n  color: var(--dsw-alias-label-primary);\n  visibility: hidden;\n}\n\n.sbc-perm-check[data-checked] {\n  visibility: visible;\n}\n\n.sbc-perm-check svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .sbc-perm-chevron {\n    transition: none;\n  }\n}\n";
 
   // src/permission-logic.js
   var FULL_ACCESS_PRESET = "danger-full-access";
@@ -3878,251 +4403,33 @@ var client = (() => {
     "preset.workspaceWrite": "Workspace Write",
     "preset.fullAccess": "Full access"
   };
-  var ICON_PATHS = {
-    "read-only": [
-      { d: "M5.08545 8.13775L7.18455 10.2368C7.26636 10.3187 7.4003 10.3142 7.47649 10.2271L11.5148 5.61194" },
-      { d: "M6.59624 2.14853C7.50155 1.80917 8.49914 1.80919 9.40444 2.14859L14 4V7.11961C14 11.6089 10.5565 13.5975 8.00035 14.5779C5.44423 13.5975 2 11.6089 2 7.11961V4L6.59624 2.14853Z", strokeLinejoin: "round" }
-    ],
-    "workspace-write": [
-      { d: "M14 6.68994V4L9.40444 2.14859C8.49914 1.80919 7.50155 1.80917 6.59624 2.14853L2 4V7.11961C2 11.6089 5.44423 13.5975 8.00035 14.5779C8.404 14.4231 8.8303 14.2432 9.264 14.035", strokeLinejoin: "round" },
-      { d: "M5.5 6.5H10.5M5.5 10H8.5" },
-      { d: "M10.37865 13.47795L14.23015 8.23882M12.5 13H15.5" }
-    ],
-    [FULL_ACCESS_PRESET]: [
-      { d: "M6.59624 2.14853C7.50155 1.80917 8.49914 1.80919 9.40444 2.14859L14 4V7.11961C14 11.6089 10.5565 13.5975 8.00035 14.5779C5.44423 13.5975 2 11.6089 2 7.11961V4L6.59624 2.14853Z", strokeLinejoin: "round" },
-      { d: "M8 4.5V10" },
-      { d: "M8 11V12" }
-    ],
-    [AUTO_REVIEW_PRESET]: [
-      { d: "M6.59624 2.14853C7.50155 1.80917 8.49914 1.80919 9.40444 2.14859L14 4V7.11961C14 11.6089 10.5565 13.5975 8.00035 14.5779C5.44423 13.5975 2 11.6089 2 7.11961V4L6.59624 2.14853Z", strokeLinejoin: "round" },
-      { d: "M5.75 10.15L8 4.95L10.25 10.15M6.5 8.5H9.5", strokeLinecap: "round", strokeLinejoin: "round" }
-    ]
-  };
-  function PermissionIcon({ value, size = 14, strokeWidth = 1 }) {
-    const paths = ICON_PATHS[value];
-    if (paths === void 0) return null;
-    return h15("svg", {
-      viewBox: "0 0 16 16",
-      width: size,
-      height: size,
-      fill: "none",
-      "aria-hidden": "true",
-      strokeWidth,
-      xmlns: "http://www.w3.org/2000/svg"
-    }, paths.map((path, index) => h15("path", {
-      key: index,
-      vectorEffect: "non-scaling-stroke",
-      stroke: "currentColor",
-      ...path
-    })));
-  }
-  function ChevronIcon() {
-    return h15(
-      "svg",
-      { viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" },
-      h15("path", {
-        d: "M4 6.25L8 10.25L12 6.25",
-        stroke: "currentColor",
-        strokeWidth: 1,
-        strokeLinecap: "round",
-        strokeLinejoin: "round",
-        vectorEffect: "non-scaling-stroke"
-      })
-    );
-  }
-  function CheckIcon() {
-    return h15(
-      "svg",
-      { viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" },
-      h15("path", {
-        d: "M3.5 8.5L6.5 11.25L12.5 4.75",
-        stroke: "currentColor",
-        strokeWidth: 1,
-        strokeLinecap: "round",
-        strokeLinejoin: "round",
-        vectorEffect: "non-scaling-stroke"
-      })
-    );
-  }
-  function CloseIcon() {
-    return h15(
-      "svg",
-      { viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" },
-      h15("path", {
-        d: "M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5",
-        stroke: "currentColor",
-        strokeWidth: 1,
-        strokeLinecap: "round",
-        vectorEffect: "non-scaling-stroke"
-      })
-    );
-  }
-  function WarningIcon() {
-    return h15(
-      "svg",
-      { viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" },
-      h15("path", {
-        d: "M8 2.1L14.5 13.5H1.5L8 2.1Z",
-        stroke: "currentColor",
-        strokeWidth: 1,
-        strokeLinejoin: "round",
-        vectorEffect: "non-scaling-stroke"
-      }),
-      h15("path", {
-        d: "M8 6V9.2M8 11.4V11.7",
-        stroke: "currentColor",
-        strokeWidth: 1,
-        strokeLinecap: "round",
-        vectorEffect: "non-scaling-stroke"
-      })
-    );
+  var PERMISSION_ICONS = /* @__PURE__ */ new Map([
+    ["read-only", import_client8.PermissionIconReadOnlyRegular],
+    ["workspace-write", import_client8.PermissionIconWorkspaceWriteRegular],
+    [FULL_ACCESS_PRESET, import_client8.PermissionIconFullAccessRegular],
+    [AUTO_REVIEW_PRESET, import_client8.PermissionIconAutoReviewRegular]
+  ]);
+  function permissionIcon(value, size) {
+    const Icon = PERMISSION_ICONS.get(value);
+    return Icon === void 0 ? null : h15(Icon, size === void 0 ? {} : { size });
   }
   function displayPresetName(name2) {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name2)) return name2;
     return name2.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
   }
   function displayPermissionPreset(value, name2, t) {
-    const key4 = PRESET_LABEL_KEYS.get(value);
-    if (key4 !== void 0 && (name2 === value || name2 === DEFAULT_PRESET_LABELS[key4])) {
-      return t?.(key4) ?? DEFAULT_PRESET_LABELS[key4];
+    const key3 = PRESET_LABEL_KEYS.get(value);
+    if (key3 !== void 0 && (name2 === value || name2 === DEFAULT_PRESET_LABELS[key3])) {
+      return t?.(key3) ?? DEFAULT_PRESET_LABELS[key3];
     }
     return displayPresetName(name2);
   }
   function permissionLabel(value, name2, t) {
     if (value === AUTO_REVIEW_PRESET) return t("auto.label");
-    return displayPermissionPreset(value, name2, (key4) => t(key4));
+    return displayPermissionPreset(value, name2, (key3) => t(key3));
   }
   function optionDescription(option, t) {
     return option.value === AUTO_REVIEW_PRESET ? t("auto.description") : option.description;
-  }
-  function RiskConfirmation({
-    title,
-    description,
-    acknowledgeLabel,
-    cancelLabel,
-    closeLabel,
-    confirmLabel,
-    acknowledged,
-    disabled = false,
-    onAcknowledgedChange,
-    onCancel,
-    onConfirm,
-    returnFocus,
-    Portal
-  }) {
-    const dialogRef = import_react20.default.useRef(null);
-    const descriptionId = import_react20.default.useId() + "-description";
-    import_react20.default.useEffect(() => {
-      const previous = typeof document === "undefined" ? null : document.activeElement;
-      const dialog = dialogRef.current;
-      const initial = dialog?.querySelector?.("[data-sbc-perm-autofocus]") ?? dialog;
-      initial?.focus?.();
-      const onKeyDown = (event) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          event.stopPropagation();
-          onCancel();
-          return;
-        }
-        if (event.key !== "Tab" || dialog === null) return;
-        const focusable = Array.from(
-          dialog.querySelectorAll?.("button:not([disabled]), input:not([disabled])") ?? []
-        );
-        if (!focusable.length) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      };
-      document.addEventListener("keydown", onKeyDown, true);
-      return () => {
-        document.removeEventListener("keydown", onKeyDown, true);
-        if (previous !== null && previous !== void 0 && previous.isConnected !== false && typeof previous.focus === "function") {
-          previous.focus();
-        } else {
-          returnFocus?.();
-        }
-      };
-    }, [onCancel, returnFocus]);
-    return h15(
-      Portal,
-      null,
-      h15(
-        "div",
-        { className: "sbc-perm-modal-root", role: "presentation" },
-        h15("div", { className: "sbc-perm-mask", "aria-hidden": "true", onClick: onCancel }),
-        h15(
-          "div",
-          {
-            ref: dialogRef,
-            className: "sbc-perm-dialog",
-            tabIndex: -1,
-            role: "dialog",
-            "aria-modal": "true",
-            "aria-label": title,
-            "aria-describedby": descriptionId
-          },
-          h15(
-            "div",
-            { className: "sbc-perm-dialog-content" },
-            h15(
-              "div",
-              { className: "sbc-perm-dialog-header" },
-              h15(
-                "h2",
-                { className: "sbc-perm-dialog-title" },
-                h15("span", { className: "sbc-perm-dialog-warning" }, h15(WarningIcon)),
-                title
-              ),
-              h15("button", {
-                type: "button",
-                className: "sbc-perm-dialog-close",
-                "aria-label": closeLabel,
-                onClick: onCancel
-              }, h15(CloseIcon))
-            ),
-            h15("p", { id: descriptionId, className: "sbc-perm-dialog-description" }, description),
-            h15(
-              "div",
-              { className: "sbc-perm-dialog-body" },
-              h15(
-                "label",
-                { className: "sbc-perm-checkbox" },
-                h15("input", {
-                  type: "checkbox",
-                  checked: acknowledged,
-                  disabled,
-                  "data-sbc-perm-autofocus": "",
-                  onChange: (event) => onAcknowledgedChange(event.currentTarget.checked)
-                }),
-                h15("span", { className: "sbc-perm-checkbox-mark", "aria-hidden": "true" }, h15(CheckIcon)),
-                h15("span", null, acknowledgeLabel)
-              )
-            )
-          ),
-          h15(
-            "div",
-            { className: "sbc-perm-dialog-footer" },
-            h15("button", {
-              type: "button",
-              className: "sbc-perm-button sbc-perm-button-outline",
-              onClick: onCancel
-            }, cancelLabel),
-            h15("button", {
-              type: "button",
-              className: "sbc-perm-button sbc-perm-button-primary",
-              disabled: disabled || !acknowledged,
-              onClick: onConfirm
-            }, confirmLabel)
-          )
-        )
-      )
-    );
   }
   function PermissionSelect({
     locked,
@@ -4200,12 +4507,6 @@ var client = (() => {
       setAcknowledged(false);
       setConfirmation(null);
     }, []);
-    const returnFocus = import_react20.default.useCallback(() => {
-      triggerRef.current?.focus?.();
-    }, []);
-    const closeMenu = import_react20.default.useCallback(() => {
-      setOpen(false);
-    }, []);
     const choose = import_react20.default.useCallback((preset) => {
       if (selection === void 0) return;
       setOpen(false);
@@ -4253,7 +4554,7 @@ var client = (() => {
       items2[next]?.focus?.();
     };
     const items = catalog.options.map((option, index) => {
-      const icon2 = h15(PermissionIcon, { value: option.value });
+      const icon2 = permissionIcon(option.value);
       const label = permissionLabel(option.value, option.name, t);
       const badge = option.value === AUTO_REVIEW_PRESET ? t("auto.badge") : void 0;
       const checked = option.value === currentValue;
@@ -4284,7 +4585,7 @@ var client = (() => {
           className: "sbc-perm-check",
           "aria-hidden": "true",
           "data-checked": checked ? "" : void 0
-        }, h15(CheckIcon))
+        }, h15(import_client8.IconCheckOutlineRegular))
       );
     });
     const trigger = h15(
@@ -4312,13 +4613,13 @@ var client = (() => {
       h15(
         "span",
         { className: "sbc-perm-trigger-icon", "aria-hidden": "true" },
-        h15(PermissionIcon, { value: currentValue, size: 16, strokeWidth: 1.3 })
+        permissionIcon(currentValue, 16)
       ),
       h15("span", { className: "sbc-perm-trigger-label" }, currentLabel),
       h15("span", {
         className: "sbc-perm-chevron" + (open ? " sbc-perm-chevron-open" : ""),
         "aria-hidden": "true"
-      }, h15(ChevronIcon))
+      }, h15(import_client8.IconChevronDownOutlineRegular))
     );
     const menu = open && h15(
       Portal,
@@ -4352,7 +4653,8 @@ var client = (() => {
         { ref: rootRef, className: "sbc-perm-root" },
         trigger,
         menu,
-        confirmation !== null && h15(RiskConfirmation, {
+        confirmation !== null && h15(import_client8.RiskConfirmation, {
+          open: true,
           title: confirmationTitle,
           description: confirmationDescription,
           acknowledgeLabel: confirmationAcknowledge,
@@ -4363,9 +4665,7 @@ var client = (() => {
           disabled: locked,
           onAcknowledgedChange: setAcknowledged,
           onCancel: closeConfirmation,
-          onConfirm: confirmSelection,
-          returnFocus,
-          Portal
+          onConfirm: confirmSelection
         })
       )
     );
@@ -4529,7 +4829,7 @@ var client = (() => {
   var name = "settings-silicon-based";
   var h16 = import_react22.default.createElement;
   function prefixed(dictionary, prefix) {
-    return Object.fromEntries(Object.entries(dictionary).map(([key4, value]) => [`${prefix}.${key4}`, value]));
+    return Object.fromEntries(Object.entries(dictionary).map(([key3, value]) => [`${prefix}.${key3}`, value]));
   }
   var settingsDictionaries = {
     zh: { ...dictionaries.zh, ...prefixed(dictionaries2.zh, "workspaceEditor") },

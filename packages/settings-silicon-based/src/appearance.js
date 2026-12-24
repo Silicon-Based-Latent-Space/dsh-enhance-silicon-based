@@ -47,21 +47,33 @@ function walk(event, rows) {
   return true
 }
 
+// Pure key plan for the submenu panel: Tab / Shift+Tab close the submenu and
+// let focus move naturally without clicking (activating) the focused row.
+export function appearanceKeyPlan(event) {
+  if (!event || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return null
+  if (event.key === 'Tab') return 'close'
+  if (event.key === 'ArrowLeft') return 'back'
+  if (['Home', 'End', 'ArrowDown', 'ArrowUp'].includes(event.key)) return 'walk'
+  return null
+}
+
 const FONT_DOWNLOAD_MB = { 'source-han-serif': 66, 'lxgw-wenkai': 25 }
 
-function FontDownloadDialog({ download, t, onConfirm, onCancel }) {
+export function FontDownloadDialog({ download, t, onConfirm, onCancel }) {
   const name = download.id === 'source-han-serif' ? t('fontSourceHanSerif') : t('fontLxgwWenkai')
   const busy = download.phase === 'downloading'
   const failed = download.phase === 'error'
-  const cancel = busy ? () => {} : onCancel
+  // Cancelling is always available, including mid-download (aborts the fetch).
+  const cancel = onCancel
   const received = Math.max(0, Number(download.progress?.received) || 0)
   const total = Math.max(0, Number(download.progress?.total) || 0)
   const percent = total > 0 ? Math.min(100, Math.round((received / total) * 100)) : 0
+  const cancelButton = h(Button, { key: 'cancel', onClick: cancel }, t('fontDownloadCancel'))
   const footer = failed
-    ? [h(Button, { key: 'cancel', onClick: cancel }, t('fontDownloadCancel')),
+    ? [cancelButton,
        h(Button, { key: 'retry', variant: 'primary', 'data-modal-autofocus': '', onClick: onConfirm }, t('fontDownloadRetry'))]
-    : busy ? undefined
-      : [h(Button, { key: 'cancel', onClick: cancel }, t('fontDownloadCancel')),
+    : busy ? [cancelButton]
+      : [cancelButton,
          h(Button, { key: 'confirm', variant: 'primary', 'data-modal-autofocus': '', onClick: onConfirm }, t('fontDownloadConfirm'))]
   return h(Modal, {
     open: true, onClose: cancel, title: t('fontDownloadTitle'), closeLabel: t('close'), footer,
@@ -163,9 +175,15 @@ function AppearanceGroups({ groups }) {
 
   function navigate(event) {
     cancelHover()
-    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
-    if (event.key === 'ArrowLeft') back()
-    else if (event.key === 'Tab' && !event.shiftKey) event.target.click()
+    const plan = appearanceKeyPlan(event)
+    if (plan === null) return
+    if (plan === 'close') {
+      // Do not preventDefault: Tab/Shift+Tab moves focus to the next/previous
+      // focusable element and only dismisses this submenu.
+      setOpen(null)
+      return
+    }
+    if (plan === 'back') back()
     else return walk(event, [...panel.current.querySelectorAll('button')])
     event.preventDefault()
     event.stopPropagation()
@@ -240,10 +258,17 @@ export function installAppearance(ctx, t) {
             fontStylePreferences.subscribe, fontStylePreferences.getSnapshot,
           )
           const [download, setDownload] = React.useState(null)
+          const downloadAbort = React.useRef(null)
+          React.useEffect(() => () => { downloadAbort.current?.abort() }, [])
           const root = useLauncher(props)
+          function cancelDownload() {
+            downloadAbort.current?.abort()
+            downloadAbort.current = null
+            setDownload(null)
+          }
           const withDialog = content => download
             ? h(React.Fragment, null, content, h(FontDownloadDialog, {
-              download, t, onConfirm: confirmDownload, onCancel: () => setDownload(null),
+              download, t, onConfirm: confirmDownload, onCancel: cancelDownload,
             }))
             : content
           function chooseFontStyle(value) {
@@ -251,8 +276,11 @@ export function installAppearance(ctx, t) {
             void (async () => {
               try {
                 if (await getFontStatus(value)) {
-                  await loadFontFamily(value)
-                  setFontStyle(value)
+                  if (await loadFontFamily(value)) {
+                    setFontStyle(value)
+                    return
+                  }
+                  setDownload({ id: value, phase: 'error' })
                   return
                 }
               } catch {}
@@ -260,28 +288,40 @@ export function installAppearance(ctx, t) {
             })()
           }
           async function confirmDownload() {
-            if (!download) return
+            if (!download || download.phase === 'downloading' || downloadAbort.current) return
             const id = download.id
+            const controller = new AbortController()
+            downloadAbort.current = controller
             setDownload(current => current?.id === id
               ? { ...current, phase: 'downloading', progress: { received: 0, total: 0 } }
               : current)
             const timer = setInterval(() => {
-              void getFontState(id).then(state => {
-                if (!state?.progress) return
+              if (controller.signal.aborted) return
+              void getFontState(id, { signal: controller.signal }).then(state => {
+                if (controller.signal.aborted || !state?.progress) return
                 setDownload(current => current?.id === id && current.phase === 'downloading'
                   ? { ...current, progress: state.progress }
                   : current)
               }).catch(() => {})
             }, 500)
             try {
-              await downloadFont(id)
-              await loadFontFamily(id)
+              await downloadFont(id, { signal: controller.signal })
+              if (controller.signal.aborted) return
+              const loaded = await loadFontFamily(id)
+              if (controller.signal.aborted) return
+              if (!loaded) throw new Error('font load failed')
               setFontStyle(id)
               setDownload(current => current?.id === id ? null : current)
             } catch {
-              setDownload(current => current?.id === id ? { ...current, phase: 'error' } : current)
+              // Aborted downloads close cleanly; late rejections never resurrect UI.
+              setDownload(current => {
+                if (current?.id !== id) return current
+                if (controller.signal.aborted) return null
+                return { ...current, phase: 'error' }
+              })
             } finally {
               clearInterval(timer)
+              if (downloadAbort.current === controller) downloadAbort.current = null
             }
           }
           const children = root?.props?.children

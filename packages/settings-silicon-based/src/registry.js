@@ -35,6 +35,10 @@ function fields(rows, local) {
     }
     if (!local) {
       if (when !== undefined) throw new TypeError(`Unsupported settings options: when`)
+      if (options !== undefined) throw new TypeError(`Invalid options: ${field}`)
+      if (min !== undefined || max !== undefined || step !== undefined) {
+        throw new TypeError(`Numeric bounds require the number control: ${field}`)
+      }
       return { field, label, hint }
     }
     if (when !== undefined && typeof when !== 'function') throw new TypeError(`Invalid visibility predicate: ${field}`)

@@ -7,10 +7,13 @@ export const FONT_FAMILY_ALIASES = {
   'source-han-serif': 'SBC Source Han Serif',
   'lxgw-wenkai': 'SBC LXGW WenKai',
 }
-const API = 'api/settings-silicon-based/font'
+const API = '/api/settings-silicon-based/font'
 
 const listeners = new Set()
 let snapshot = DEFAULT_FONT_STYLE
+// Visual-only fallback id when the font file is temporarily unavailable at
+// startup. Never written to localStorage or synced to the Host.
+let visualFallbackFor = null
 let memoryOnly = false
 
 export function normalizeFontStyle(value) {
@@ -23,7 +26,10 @@ function restore() {
   try {
     const stored = globalThis.window?.localStorage.getItem(FONT_STYLE_KEY)
     const next = normalizeFontStyle(stored)
-    if (next !== snapshot) snapshot = next
+    if (next !== snapshot) {
+      snapshot = next
+      visualFallbackFor = null
+    }
     memoryOnly = false
   } catch {
     // Keep the last usable value when storage is inaccessible.
@@ -59,10 +65,13 @@ export const fontStylePreferences = {
   },
 }
 
-export function setFontStyle(value) {
-  if (!FONT_STYLE_VALUES.includes(value)) return false
-  if (value === snapshot) return true
+export function getVisualFontStyle() {
+  return visualFallbackFor !== null && visualFallbackFor === snapshot ? DEFAULT_FONT_STYLE : snapshot
+}
+
+function commitPreference(value) {
   snapshot = value
+  visualFallbackFor = null
   try {
     globalThis.window?.localStorage.setItem(FONT_STYLE_KEY, value)
     memoryOnly = false
@@ -70,7 +79,16 @@ export function setFontStyle(value) {
     memoryOnly = true
   }
   notify()
-  syncSettingsHost()
+}
+
+export function setFontStyle(value) {
+  if (!FONT_STYLE_VALUES.includes(value)) return false
+  if (value === snapshot) {
+    if (visualFallbackFor !== null) commitPreference(value)
+    return true
+  }
+  commitPreference(value)
+  void syncSettingsHost()
   return true
 }
 
@@ -78,49 +96,49 @@ export function setFontStyle(value) {
 export function applyFontStyleFromHost(value) {
   const next = normalizeFontStyle(value)
   if (next === snapshot) return
-  snapshot = next
-  try {
-    globalThis.window?.localStorage.setItem(FONT_STYLE_KEY, next)
-    memoryOnly = false
-  } catch {
-    memoryOnly = true
-  }
-  notify()
+  commitPreference(next)
 }
 
-export async function getFontState(id) {
-  const response = await globalThis.fetch(`${API}?id=${encodeURIComponent(id)}`, { cache: 'no-store' })
+export async function getFontState(id, { signal } = {}) {
+  const response = await globalThis.fetch(`${API}?id=${encodeURIComponent(id)}`, {
+    cache: 'no-store', ...(signal ? { signal } : {}),
+  })
   if (!response.ok) throw new Error('font status failed')
   return await response.json()
 }
 
-export async function getFontStatus(id) {
+export async function getFontStatus(id, { signal } = {}) {
   if (typeof globalThis.fetch !== 'function') return false
-  return (await getFontState(id))?.installed === true
+  return (await getFontState(id, { signal }))?.installed === true
 }
 
-export async function downloadFont(id) {
+export async function downloadFont(id, { signal } = {}) {
   const preferProxy = typeof globalThis.navigator !== 'undefined'
     && /^zh/i.test(globalThis.navigator.language ?? '')
   const response = await globalThis.fetch(API, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ id, preferProxy }),
+    ...(signal ? { signal } : {}),
   })
   const data = await response.json().catch(() => null)
+  if (signal?.aborted) throw Object.assign(new Error('aborted'), { code: 'aborted' })
   if (!response.ok || data?.ok !== true) {
-    throw Object.assign(new Error(data?.code ?? 'download-failed'), { code: data?.code ?? 'download-failed' })
+    const code = data?.code ?? 'download-failed'
+    throw Object.assign(new Error(code), { code })
   }
   return data
 }
 
 export async function loadFontFamily(id) {
   const alias = FONT_FAMILY_ALIASES[id]
-  if (!alias || typeof document === 'undefined' || document.fonts === undefined) return
+  if (!alias) return false
+  if (typeof document === 'undefined' || document.fonts === undefined) return true
   try {
-    await document.fonts.load(`500 16px "${alias}"`)
+    const loaded = await document.fonts.load(`500 16px "${alias}"`)
+    return Array.isArray(loaded) ? loaded.length > 0 : true
   } catch {
-    // The CSS fallback chain still applies if the downloaded face cannot load.
+    return false
   }
 }
 
@@ -134,17 +152,32 @@ export function installFontStyle(css) {
   document.head.appendChild(style)
   const root = document.documentElement
   const apply = () => {
-    const value = fontStylePreferences.getSnapshot()
-    if (value === 'default') delete root.dataset.sbcFontStyle
-    else root.dataset.sbcFontStyle = value
+    const visual = getVisualFontStyle()
+    if (visual === 'default') delete root.dataset.sbcFontStyle
+    else root.dataset.sbcFontStyle = visual
   }
   apply()
   const unsubscribe = fontStylePreferences.subscribe(apply)
   const value = fontStylePreferences.getSnapshot()
   if (value !== 'default' && typeof globalThis.fetch === 'function') {
-    void getFontStatus(value).then(installed => {
-      if (!installed) setFontStyle('default')
-    }).catch(() => {})
+    void (async () => {
+      try {
+        const state = await getFontState(value)
+        if (fontStylePreferences.getSnapshot() !== value) return
+        if (!state?.installed || !(await loadFontFamily(value))) {
+          if (fontStylePreferences.getSnapshot() !== value) return
+          // Visual fallback only: keep the saved preference in localStorage and
+          // Host untouched so a transient read failure never overwrites it.
+          visualFallbackFor = value
+          apply()
+        }
+      } catch {
+        if (fontStylePreferences.getSnapshot() === value) {
+          visualFallbackFor = value
+          apply()
+        }
+      }
+    })()
   }
   return () => {
     unsubscribe()

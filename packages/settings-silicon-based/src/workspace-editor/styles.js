@@ -108,6 +108,24 @@ export const styles = `
   color: var(--dsw-alias-label-tertiary);
 }
 
+.wsed-add-row {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wsed-folder-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.wsed-folder-missing {
+  flex: none;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-state-warn-primary);
+}
+
 .wsed-name {
   width: 100%;
 }

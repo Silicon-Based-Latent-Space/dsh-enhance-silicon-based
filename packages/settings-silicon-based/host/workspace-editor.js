@@ -7,24 +7,97 @@
  *  2. grants each live Session's workspace-write sandbox those folders as
  *     additional writable roots.
  *
- * The primary folder is always the native Workspace's immutable `path`; the
- * stored `folders` array contains secondary folders only.
+ * Only validated, existing directories are listed and authorized. Model
+ * context and writable roots resolve through the exact same helpers against
+ * one live `workspaceRegistry.list()` snapshot so they never diverge.
  */
 
+import { realpathSync, statSync } from 'node:fs'
+import { isAbsolute, resolve } from 'node:path'
+
 const PROJECT_ID = 'workspace-editor'
+export const MAX_FOLDERS = 32
+export const MAX_FOLDER_LENGTH = 4096
+
+function cleanFolderString(value) {
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  if (!trimmed || trimmed.length > MAX_FOLDER_LENGTH || trimmed.includes('\0') || !isAbsolute(trimmed)) return null
+  return trimmed
+}
+
+// Canonical real path of an existing directory, or null. Resolving symlinks
+// here also gives registerWritableRoot non-symlink paths (DSH rejects symlinks
+// at execution time) and dedupes symlink aliases by their real directory.
+function existingDirRealpath(value) {
+  const clean = cleanFolderString(value)
+  if (clean === null) return null
+  try {
+    const real = realpathSync(clean)
+    return statSync(real).isDirectory() ? real : null
+  } catch {
+    return null
+  }
+}
+
+function looseCanonical(value) {
+  if (typeof value !== 'string' || !value.trim()) return null
+  return existingDirRealpath(value) ?? resolve(value.trim())
+}
+
+/**
+ * Filter a workspace's raw extra folders to the exact directories allowed in
+ * both model context and sandbox writable roots: trimmed absolute paths, no
+ * NUL, <= 4096 chars, existing directories, deduped by realpath, excluding the
+ * primary directory (also by realpath), capped at MAX_FOLDERS.
+ */
+export function resolveExtraFolders(primaryPath, rawFolders) {
+  if (!Array.isArray(rawFolders)) return []
+  const seen = new Set()
+  const primaryReal = looseCanonical(primaryPath)
+  if (primaryReal !== null) seen.add(primaryReal)
+  const out = []
+  for (const item of rawFolders) {
+    const real = existingDirRealpath(item)
+    if (real === null || seen.has(real)) continue
+    seen.add(real)
+    out.push(real)
+    if (out.length >= MAX_FOLDERS) break
+  }
+  return out
+}
 
 function foldersOf(data) {
   const out = new Map()
-  const workspaces = data && typeof data === 'object' && !Array.isArray(data)
-    ? data.workspaces
-    : undefined
+  const workspaces = data && typeof data === 'object' && !Array.isArray(data) ? data.workspaces : undefined
   if (!workspaces || typeof workspaces !== 'object' || Array.isArray(workspaces)) return out
   for (const [workspaceId, entry] of Object.entries(workspaces)) {
     if (!entry || typeof entry !== 'object' || !Array.isArray(entry.folders)) continue
-    const folders = entry.folders.filter(path => typeof path === 'string' && path.trim() !== '')
+    const folders = []
+    const seen = new Set()
+    for (const item of entry.folders) {
+      const clean = cleanFolderString(item)
+      if (clean === null || seen.has(clean)) continue
+      seen.add(clean)
+      folders.push(clean)
+    }
     if (folders.length > 0) out.set(workspaceId, folders)
   }
   return out
+}
+
+function workspaceForSession(list, session) {
+  if (!session || !Array.isArray(list)) return undefined
+  // 1. Live membership wins (a Session belongs to one Workspace only).
+  const byMembership = list.find(item => Array.isArray(item?.sessionIds) && item.sessionIds.includes(session.id))
+  if (byMembership) return byMembership
+  // 2. Fallback for subagents/forks not yet in sessionIds: cwd (by realpath).
+  const cwd = session.header?.cwd
+  if (typeof cwd !== 'string' || !cwd) return undefined
+  const exact = list.find(item => item?.path === cwd)
+  if (exact) return exact
+  const cwdReal = looseCanonical(cwd)
+  return list.find(item => typeof item?.path === 'string' && looseCanonical(item.path) === cwdReal)
 }
 
 /**
@@ -35,37 +108,20 @@ function foldersOf(data) {
 export function installWorkspaceEditorHost(ctx, store) {
   const handle = store.ensure(PROJECT_ID)
   let foldersByWorkspace = new Map()
-  let workspaces = []
-  const workspaceBySession = new Map()
-  const workspaceByPath = new Map()
   let agents = null
   let workspaceService = null
+  let contextWorkspaceApi = null
   let sandboxPolicy = null
   const registrations = new Map()
 
-  function updateWorkspaces() {
-    if (!workspaceService?.list) return
-    workspaces = workspaceService.list()
-    workspaceBySession.clear()
-    workspaceByPath.clear()
-    for (const workspace of workspaces) {
-      for (const sessionId of workspace.sessionIds) workspaceBySession.set(sessionId, workspace)
-      workspaceByPath.set(workspace.path, workspace)
-    }
+  function liveWorkspaces() {
+    const api = workspaceService ?? contextWorkspaceApi
+    try { return api?.list?.() ?? [] } catch { return [] }
   }
 
-  function workspaceForSession(session) {
-    const byMembership = workspaceBySession.get(session.id)
-    if (byMembership) return byMembership
-    const cwd = session.header?.cwd
-    if (typeof cwd === 'string') return workspaceByPath.get(cwd)
-    return undefined
-  }
-
-  function extrasForSession(session) {
-    const workspace = workspaceForSession(session)
+  function extrasForWorkspace(workspace) {
     if (!workspace) return []
-    return foldersByWorkspace.get(workspace.id) ?? []
+    return resolveExtraFolders(workspace.path, foldersByWorkspace.get(workspace.id))
   }
 
   function disposeSession(sessionId) {
@@ -77,49 +133,51 @@ export function installWorkspaceEditorHost(ctx, store) {
     registrations.delete(sessionId)
   }
 
-  function reconcileAgent(agent) {
+  function disposeAll() {
+    for (const sessionId of [...registrations.keys()]) disposeSession(sessionId)
+  }
+
+  function reconcileAgent(agent, list) {
     const session = agent?.session
-    if (!session) return
-    const extras = extrasForSession(session)
-    const signature = extras.join('\u0000')
+    if (!session || !sandboxPolicy) return
+    const extras = extrasForWorkspace(workspaceForSession(list, session))
+    const signature = JSON.stringify(extras)
     const current = registrations.get(session.id)
     if (current && current.signature === signature) return
     disposeSession(session.id)
-    if (!sandboxPolicy || extras.length === 0) return
+    if (extras.length === 0) return
     const disposers = []
     for (const directory of extras) {
       try {
         disposers.push(sandboxPolicy.registerWritableRoot(session, directory))
       } catch {
-        // Invalid persisted paths are ignored; the UI reports invalid entries.
+        // Roll back a partial registration atomically; retry on the next pass.
+        for (const dispose of disposers) { try { dispose() } catch { /* best effort */ } }
+        return
       }
     }
-    if (disposers.length > 0) registrations.set(session.id, { signature, disposers })
+    registrations.set(session.id, { signature, disposers })
   }
 
   function reconcileAll() {
-    updateWorkspaces()
+    const list = liveWorkspaces()
     const live = agents?.list?.() ?? []
     const liveIds = new Set(live.map(agent => agent.session?.id))
     for (const sessionId of [...registrations.keys()]) {
       if (!liveIds.has(sessionId)) disposeSession(sessionId)
     }
-    for (const agent of live) reconcileAgent(agent)
+    for (const agent of live) reconcileAgent(agent, list)
   }
 
   function readProjects() {
+    // A transient read failure must keep the last known folders and grants.
     return handle.read().then(({ data }) => {
       foldersByWorkspace = foldersOf(data)
       reconcileAll()
-    }, () => {
-      foldersByWorkspace = new Map()
-      reconcileAll()
-    })
+    }, () => {})
   }
 
-  ctx.effect(() => () => {
-    for (const sessionId of [...registrations.keys()]) disposeSession(sessionId)
-  }, 'workspace-editor: session roots')
+  ctx.effect(() => disposeAll, 'workspace-editor: session roots')
 
   const unsubscribe = handle.subscribe(() => { void readProjects() })
   ctx.effect(() => () => {
@@ -133,23 +191,34 @@ export function installWorkspaceEditorHost(ctx, store) {
     workspaceService = child.workspaceRegistry
     sandboxPolicy = child.sandboxPolicy
     child.effect(() => () => {
-      for (const sessionId of [...registrations.keys()]) disposeSession(sessionId)
+      disposeAll()
       agents = null
       workspaceService = null
       sandboxPolicy = null
     }, 'workspace-editor: root services')
-    child.effect(() => child.on('agent/created', ({ agent }) => {
-      updateWorkspaces()
-      reconcileAgent(agent)
+    child.effect(() => child.on('agent/created', () => {
+      reconcileAll()
     }, { global: true }))
     child.effect(() => child.on('agent/disposed', ({ agent }) => {
-      disposeSession(agent.session.id)
+      if (agent?.session?.id !== undefined) disposeSession(agent.session.id)
+    }, { global: true }))
+    // Workspace membership/path changes land in the workspace domain; reconcile
+    // promptly in addition to the pre-step safety net below.
+    child.effect(() => child.on('domain/changed', (change) => {
+      if (change?.domain === 'workspace') reconcileAll()
+    }, { global: true }))
+    // Fallback reconciliation before every model step. Must stay synchronous
+    // and pass through next()'s result untouched.
+    child.effect(() => child.on('agent/pre-step', (_payload, next) => {
+      reconcileAll()
+      return next()
     }, { global: true }))
     reconcileAll()
   })
 
   ctx.inject(['workspaceRegistry', 'systemPrompt'], child => {
-    const workspaceApi = child.workspaceRegistry
+    contextWorkspaceApi = child.workspaceRegistry
+    child.effect(() => () => { contextWorkspaceApi = null }, 'workspace-editor: context workspace service')
     child.systemPrompt.context({
       name: 'workspace-editor:source-folders',
       order: 105,
@@ -158,11 +227,10 @@ export function installWorkspaceEditorHost(ctx, store) {
       text: (assembly) => {
         const session = assembly.agent?.session
         if (!session) return ''
-        const list = workspaceApi.list()
-        const workspace = list.find(item => item.sessionIds.includes(session.id))
-          ?? list.find(item => item.path === session.header?.cwd)
+        const list = (workspaceService ?? contextWorkspaceApi)?.list?.() ?? []
+        const workspace = workspaceForSession(list, session)
         if (!workspace) return ''
-        const extras = foldersByWorkspace.get(workspace.id) ?? []
+        const extras = extrasForWorkspace(workspace)
         if (extras.length === 0) return ''
         return [
           'Workspace source folders (primary first):',

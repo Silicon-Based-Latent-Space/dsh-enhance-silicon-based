@@ -1,4 +1,13 @@
 import React from 'react'
+import {
+  IconCheckOutlineRegular,
+  IconChevronDownOutlineRegular,
+  PermissionIconAutoReviewRegular,
+  PermissionIconFullAccessRegular,
+  PermissionIconReadOnlyRegular,
+  PermissionIconWorkspaceWriteRegular,
+  RiskConfirmation,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import css from './permission.css'
 import { autoReviewPreferences } from './auto-review-preferences.js'
 import {
@@ -19,72 +28,16 @@ const DEFAULT_PRESET_LABELS = {
   'preset.fullAccess': 'Full access',
 }
 
-const ICON_PATHS = {
-  'read-only': [
-    { d: 'M5.08545 8.13775L7.18455 10.2368C7.26636 10.3187 7.4003 10.3142 7.47649 10.2271L11.5148 5.61194' },
-    { d: 'M6.59624 2.14853C7.50155 1.80917 8.49914 1.80919 9.40444 2.14859L14 4V7.11961C14 11.6089 10.5565 13.5975 8.00035 14.5779C5.44423 13.5975 2 11.6089 2 7.11961V4L6.59624 2.14853Z', strokeLinejoin: 'round' },
-  ],
-  'workspace-write': [
-    { d: 'M14 6.68994V4L9.40444 2.14859C8.49914 1.80919 7.50155 1.80917 6.59624 2.14853L2 4V7.11961C2 11.6089 5.44423 13.5975 8.00035 14.5779C8.404 14.4231 8.8303 14.2432 9.264 14.035', strokeLinejoin: 'round' },
-    { d: 'M5.5 6.5H10.5M5.5 10H8.5' },
-    { d: 'M10.37865 13.47795L14.23015 8.23882M12.5 13H15.5' },
-  ],
-  [FULL_ACCESS_PRESET]: [
-    { d: 'M6.59624 2.14853C7.50155 1.80917 8.49914 1.80919 9.40444 2.14859L14 4V7.11961C14 11.6089 10.5565 13.5975 8.00035 14.5779C5.44423 13.5975 2 11.6089 2 7.11961V4L6.59624 2.14853Z', strokeLinejoin: 'round' },
-    { d: 'M8 4.5V10' },
-    { d: 'M8 11V12' },
-  ],
-  [AUTO_REVIEW_PRESET]: [
-    { d: 'M6.59624 2.14853C7.50155 1.80917 8.49914 1.80919 9.40444 2.14859L14 4V7.11961C14 11.6089 10.5565 13.5975 8.00035 14.5779C5.44423 13.5975 2 11.6089 2 7.11961V4L6.59624 2.14853Z', strokeLinejoin: 'round' },
-    { d: 'M5.75 10.15L8 4.95L10.25 10.15M6.5 8.5H9.5', strokeLinecap: 'round', strokeLinejoin: 'round' },
-  ],
-}
+const PERMISSION_ICONS = new Map([
+  ['read-only', PermissionIconReadOnlyRegular],
+  ['workspace-write', PermissionIconWorkspaceWriteRegular],
+  [FULL_ACCESS_PRESET, PermissionIconFullAccessRegular],
+  [AUTO_REVIEW_PRESET, PermissionIconAutoReviewRegular],
+])
 
-function PermissionIcon({ value, size = 14, strokeWidth = 1 }) {
-  const paths = ICON_PATHS[value]
-  if (paths === undefined) return null
-  return h('svg', {
-    viewBox: '0 0 16 16', width: size, height: size, fill: 'none', 'aria-hidden': 'true',
-    strokeWidth, xmlns: 'http://www.w3.org/2000/svg',
-  }, paths.map((path, index) => h('path', {
-    key: index, vectorEffect: 'non-scaling-stroke', stroke: 'currentColor', ...path,
-  })))
-}
-
-function ChevronIcon() {
-  return h('svg', { viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
-    h('path', {
-      d: 'M4 6.25L8 10.25L12 6.25', stroke: 'currentColor', strokeWidth: 1,
-      strokeLinecap: 'round', strokeLinejoin: 'round', vectorEffect: 'non-scaling-stroke',
-    }))
-}
-
-function CheckIcon() {
-  return h('svg', { viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
-    h('path', {
-      d: 'M3.5 8.5L6.5 11.25L12.5 4.75', stroke: 'currentColor', strokeWidth: 1,
-      strokeLinecap: 'round', strokeLinejoin: 'round', vectorEffect: 'non-scaling-stroke',
-    }))
-}
-
-function CloseIcon() {
-  return h('svg', { viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
-    h('path', {
-      d: 'M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5', stroke: 'currentColor', strokeWidth: 1,
-      strokeLinecap: 'round', vectorEffect: 'non-scaling-stroke',
-    }))
-}
-
-function WarningIcon() {
-  return h('svg', { viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': 'true' },
-    h('path', {
-      d: 'M8 2.1L14.5 13.5H1.5L8 2.1Z', stroke: 'currentColor', strokeWidth: 1,
-      strokeLinejoin: 'round', vectorEffect: 'non-scaling-stroke',
-    }),
-    h('path', {
-      d: 'M8 6V9.2M8 11.4V11.7', stroke: 'currentColor', strokeWidth: 1,
-      strokeLinecap: 'round', vectorEffect: 'non-scaling-stroke',
-    }))
+function permissionIcon(value, size) {
+  const Icon = PERMISSION_ICONS.get(value)
+  return Icon === undefined ? null : h(Icon, size === undefined ? {} : { size })
 }
 
 function displayPresetName(name) {
@@ -110,106 +63,12 @@ function optionDescription(option, t) {
 }
 
 /**
- * Risk acknowledgement rendered in a body portal. It deliberately keeps the
- * built-in warning dialog's layout and modal behavior, including initial focus
- * on the checkbox, Tab containment, Escape/cancel, and return focus.
- */
-function RiskConfirmation({
-  title, description, acknowledgeLabel, cancelLabel, closeLabel, confirmLabel,
-  acknowledged, disabled = false, onAcknowledgedChange, onCancel, onConfirm,
-  returnFocus, Portal,
-}) {
-  const dialogRef = React.useRef(null)
-  const descriptionId = React.useId() + '-description'
-
-  React.useEffect(() => {
-    const previous = typeof document === 'undefined' ? null : document.activeElement
-    const dialog = dialogRef.current
-    const initial = dialog?.querySelector?.('[data-sbc-perm-autofocus]') ?? dialog
-    initial?.focus?.()
-
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        event.stopPropagation()
-        onCancel()
-        return
-      }
-      if (event.key !== 'Tab' || dialog === null) return
-      const focusable = Array.from(
-        dialog.querySelectorAll?.('button:not([disabled]), input:not([disabled])') ?? [],
-      )
-      if (!focusable.length) return
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first.focus()
-      }
-    }
-    document.addEventListener('keydown', onKeyDown, true)
-    return () => {
-      document.removeEventListener('keydown', onKeyDown, true)
-      if (previous !== null && previous !== undefined && previous.isConnected !== false
-        && typeof previous.focus === 'function') {
-        previous.focus()
-      } else {
-        returnFocus?.()
-      }
-    }
-  }, [onCancel, returnFocus])
-
-  return h(Portal, null,
-    h('div', { className: 'sbc-perm-modal-root', role: 'presentation' },
-      h('div', { className: 'sbc-perm-mask', 'aria-hidden': 'true', onClick: onCancel }),
-      h('div', {
-        ref: dialogRef,
-        className: 'sbc-perm-dialog',
-        tabIndex: -1,
-        role: 'dialog',
-        'aria-modal': 'true',
-        'aria-label': title,
-        'aria-describedby': descriptionId,
-      },
-      h('div', { className: 'sbc-perm-dialog-content' },
-        h('div', { className: 'sbc-perm-dialog-header' },
-          h('h2', { className: 'sbc-perm-dialog-title' },
-            h('span', { className: 'sbc-perm-dialog-warning' }, h(WarningIcon)),
-            title),
-          h('button', {
-            type: 'button', className: 'sbc-perm-dialog-close', 'aria-label': closeLabel,
-            onClick: onCancel,
-          }, h(CloseIcon))),
-        h('p', { id: descriptionId, className: 'sbc-perm-dialog-description' }, description),
-        h('div', { className: 'sbc-perm-dialog-body' },
-          h('label', { className: 'sbc-perm-checkbox' },
-            h('input', {
-              type: 'checkbox', checked: acknowledged, disabled,
-              'data-sbc-perm-autofocus': '',
-              onChange: event => onAcknowledgedChange(event.currentTarget.checked),
-            }),
-            h('span', { className: 'sbc-perm-checkbox-mark', 'aria-hidden': 'true' }, h(CheckIcon)),
-            h('span', null, acknowledgeLabel)))),
-      h('div', { className: 'sbc-perm-dialog-footer' },
-        h('button', {
-          type: 'button', className: 'sbc-perm-button sbc-perm-button-outline',
-          onClick: onCancel,
-        }, cancelLabel),
-        h('button', {
-          type: 'button', className: 'sbc-perm-button sbc-perm-button-primary',
-          disabled: disabled || !acknowledged, onClick: onConfirm,
-        }, confirmLabel)))))
-}
-
-/**
  * Replacement for the shipped `conversation.input.permission` single slot.
  *
  * It follows the shipped picker's catalog, optimistic pick, busy state and
- * risk gates, but consults the Silicon-based preference before opening the
- * Auto review risk gate. Full access still always requires an acknowledgement.
+ * risk gates, using the official RiskConfirmation modal (which owns modal layer
+ * registration so global shortcuts do not leak through), but consults the
+ * Silicon-based preference before opening the Auto review risk gate.
  */
 export function PermissionSelect({
   locked, select, usePermissionCatalog, useProjection, useDocumentPortal, t,
@@ -288,12 +147,6 @@ export function PermissionSelect({
     setConfirmation(null)
   }, [])
 
-  const returnFocus = React.useCallback(() => {
-    triggerRef.current?.focus?.()
-  }, [])
-
-  const closeMenu = React.useCallback(() => { setOpen(false) }, [])
-
   const choose = React.useCallback((preset) => {
     if (selection === undefined) return
     setOpen(false)
@@ -342,7 +195,7 @@ export function PermissionSelect({
   }
 
   const items = catalog.options.map((option, index) => {
-    const icon = h(PermissionIcon, { value: option.value })
+    const icon = permissionIcon(option.value)
     const label = permissionLabel(option.value, option.name, t)
     const badge = option.value === AUTO_REVIEW_PRESET ? t('auto.badge') : undefined
     const checked = option.value === currentValue
@@ -363,7 +216,7 @@ export function PermissionSelect({
     h('span', {
       className: 'sbc-perm-check', 'aria-hidden': 'true',
       'data-checked': checked ? '' : undefined,
-    }, h(CheckIcon)))
+    }, h(IconCheckOutlineRegular)))
   })
 
   const trigger = h('button', {
@@ -385,11 +238,11 @@ export function PermissionSelect({
     },
   },
   h('span', { className: 'sbc-perm-trigger-icon', 'aria-hidden': 'true' },
-    h(PermissionIcon, { value: currentValue, size: 16, strokeWidth: 1.3 })),
+    permissionIcon(currentValue, 16)),
   h('span', { className: 'sbc-perm-trigger-label' }, currentLabel),
   h('span', {
     className: 'sbc-perm-chevron' + (open ? ' sbc-perm-chevron-open' : ''), 'aria-hidden': 'true',
-  }, h(ChevronIcon)))
+  }, h(IconChevronDownOutlineRegular)))
 
   const menu = open && h(Portal, null,
     h('div', {
@@ -419,6 +272,7 @@ export function PermissionSelect({
       trigger,
       menu,
       confirmation !== null && h(RiskConfirmation, {
+        open: true,
         title: confirmationTitle,
         description: confirmationDescription,
         acknowledgeLabel: confirmationAcknowledge,
@@ -430,7 +284,5 @@ export function PermissionSelect({
         onAcknowledgedChange: setAcknowledged,
         onCancel: closeConfirmation,
         onConfirm: confirmSelection,
-        returnFocus,
-        Portal,
       })))
 }

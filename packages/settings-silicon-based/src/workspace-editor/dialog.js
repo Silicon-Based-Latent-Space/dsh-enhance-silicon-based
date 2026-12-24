@@ -11,7 +11,7 @@ import {
 import { COLORS } from './colors.js'
 import { ICON_CHOICES } from './icons.js'
 import { DEFAULT_ICON_ID } from './icon-ids.js'
-import { EMPTY_META } from './meta.js'
+import { EMPTY_META, MAX_FOLDERS, MAX_FOLDER_LENGTH } from './meta.js'
 import { styles } from './styles.js'
 
 const h = React.createElement
@@ -22,14 +22,26 @@ function folderLabel(path) {
   return parts[parts.length - 1] || clean
 }
 
+function isAbsolutePath(path) {
+  return path.startsWith('/') || /^[A-Za-z]:[\\/]/.test(path)
+}
+
 /**
  * Edit one Workspace's name, source folders, icon and color.
  *
- * The name goes through WorkspaceController.rename (the only Host mutation);
- * appearance and extra source folders stay in the browser-local meta store.
+ * The name goes through WorkspaceController.rename; appearance and extra
+ * source folders are persisted to the unified Host config via metaStore
+ * (localStorage is only the synchronous cache).
+ *
+ * Save semantics:
+ * - Host persistence is awaited before the dialog closes.
+ * - Rename runs first; a successful rename is remembered so retrying after a
+ *   Host metadata failure does not repeat rename errors.
+ * - On failure the dialog stays open with a localized error and keeps the
+ *   user's edits (no blind rollback to the dialog-open baseMeta snapshot).
  */
 export function WorkspaceEditorDialog({
-  request, t, workspaces, list, initialMeta, metaStore, pickDirectory, onClose,
+  request, t, workspaces, list, initialMeta, metaStore, pickDirectory, checkDirectory, onClose,
 }) {
   const workspaceId = request.workspaceId
   const current = list.items.find(item => item.workspaceId === workspaceId)
@@ -45,9 +57,13 @@ export function WorkspaceEditorDialog({
   const [folders, setFolders] = React.useState(
     () => baseMeta.folders.filter(path => path !== primary),
   )
+  const [folderDraft, setFolderDraft] = React.useState('')
+  const [missing, setMissing] = React.useState(() => ({}))
   const [picking, setPicking] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
   const [error, setError] = React.useState(null)
+  const savingRef = React.useRef(false)
+  const renamedToRef = React.useRef(null)
   const busy = picking || saving
 
   const trimmed = name.trim()
@@ -55,6 +71,8 @@ export function WorkspaceEditorDialog({
     && list.items.some(item => item.workspaceId !== workspaceId && item.title === trimmed)
   const nameError = trimmed === '' ? t('nameRequired') : duplicate ? t('nameDuplicate') : null
   const invalid = nameError !== null
+  const foldersOverLimit = folders.length > MAX_FOLDERS
+  const foldersAtLimit = folders.length >= MAX_FOLDERS
   const inputId = React.useId()
   const nameErrorId = `${inputId}-error`
 
@@ -62,51 +80,121 @@ export function WorkspaceEditorDialog({
     if (list.phase === 'ready' && current === undefined) onClose()
   }, [list.phase, current, onClose])
 
-  async function addFolder() {
-    if (busy) return
+  const foldersKey = JSON.stringify(folders)
+  React.useEffect(() => {
+    if (typeof checkDirectory !== 'function') return undefined
+    let cancelled = false
+    const targets = [...new Set([primary, ...folders].filter(path => typeof path === 'string' && path !== ''))]
+    void Promise.all(targets.map(async path => {
+      let ok = null
+      try { ok = await checkDirectory(path) } catch { ok = null }
+      return [path, ok === false]
+    })).then(entries => {
+      if (cancelled) return
+      const next = {}
+      for (const [path, isMissing] of entries) if (isMissing) next[path] = true
+      setMissing(next)
+    })
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkDirectory, primary, foldersKey])
+
+  function validateCandidate(path) {
+    if (!path) return t('folderEmpty')
+    if (path.length > MAX_FOLDER_LENGTH) return t('folderTooLong')
+    if (!isAbsolutePath(path)) return t('folderNotAbsolute')
+    if (path === primary) return t('folderIsPrimary')
+    if (folders.includes(path)) return t('folderDuplicate')
+    if (folders.length >= MAX_FOLDERS) return t('foldersTooMany', { max: MAX_FOLDERS })
+    return null
+  }
+
+  async function addFolder(inputPath) {
+    if (busy) return false
+    const manual = inputPath !== undefined || folderDraft !== ''
+    const raw = inputPath !== undefined ? inputPath : folderDraft
+    if (manual) {
+      const path = typeof raw === 'string' ? raw.trim() : ''
+      const problem = validateCandidate(path)
+      if (problem !== null) {
+        setError(problem)
+        return false
+      }
+      setFolders(previous => previous.includes(path) ? previous : [...previous, path])
+      if (inputPath === undefined) setFolderDraft('')
+      setError(null)
+      return true
+    }
+    if (foldersAtLimit) {
+      setError(t('foldersTooMany', { max: MAX_FOLDERS }))
+      return false
+    }
     setPicking(true)
     setError(null)
     try {
-      const path = await pickDirectory()
-      if (typeof path !== 'string' || path === '' || path === primary) return
+      const picked = await pickDirectory()
+      // Cancelling the native OS picker simply leaves the list unchanged.
+      if (picked === null || picked === undefined || picked === '') return false
+      const path = typeof picked === 'string' ? picked.trim() : ''
+      const problem = validateCandidate(path)
+      if (problem !== null) {
+        setError(problem)
+        return false
+      }
       setFolders(previous => previous.includes(path) ? previous : [...previous, path])
-    } catch (reason) {
-      setError(reason instanceof Error && reason.message ? reason.message : t('pickFailed'))
+      return true
+    } catch {
+      setError(t('pickFailed'))
+      return false
     } finally {
       setPicking(false)
     }
   }
 
   async function save() {
-    if (busy || invalid) return
+    if (savingRef.current || busy) return false
+    if (invalid) {
+      setError(nameError)
+      return false
+    }
+    if (foldersOverLimit) {
+      setError(t('foldersTooMany', { max: MAX_FOLDERS }))
+      return false
+    }
     if (current === undefined) {
       onClose()
-      return
+      return false
     }
+    savingRef.current = true
     setSaving(true)
     setError(null)
     try {
-      metaStore.set(workspaceId, {
-        icon: icon === DEFAULT_ICON_ID ? null : icon,
-        color,
-        folders,
-      })
-    } catch {
-      setSaving(false)
-      setError(t('saveFailed'))
-      return
-    }
-    try {
-      if (trimmed !== current.title) {
-        if (!workspaces?.rename) throw new Error(t('saveFailed'))
-        await workspaces.rename(workspaceId, trimmed)
+      if (trimmed !== current.title && trimmed !== renamedToRef.current) {
+        if (!workspaces?.rename) throw Object.assign(new Error('rename'), { stage: 'rename' })
+        try {
+          await workspaces.rename(workspaceId, trimmed)
+        } catch (reason) {
+          throw Object.assign(new Error('rename'), { stage: 'rename', cause: reason })
+        }
+        renamedToRef.current = trimmed
+      }
+      try {
+        await metaStore.set(workspaceId, {
+          icon: icon === DEFAULT_ICON_ID ? null : icon,
+          color,
+          folders,
+        })
+      } catch (reason) {
+        throw Object.assign(new Error('host'), { stage: 'host', cause: reason })
       }
       onClose()
+      return true
     } catch (reason) {
-      // Restore the previous appearance when the name could not be written.
-      try { metaStore.set(workspaceId, baseMeta) } catch { /* keep the rename failure */ }
       setSaving(false)
-      setError(reason instanceof Error && reason.message ? reason.message : t('saveFailed'))
+      setError(t(reason?.stage === 'rename' ? 'renameFailed' : 'saveFailed'))
+      return false
+    } finally {
+      savingRef.current = false
     }
   }
 
@@ -124,7 +212,7 @@ export function WorkspaceEditorDialog({
       variant: 'outline', disabled: busy, onClick: onClose,
     }, t('cancel')),
     h(Button, {
-      variant: 'primary', disabled: busy || invalid, onClick: save,
+      variant: 'primary', disabled: busy || invalid, onClick: () => { void save() },
     }, saving ? t('saving') : t('save')),
   )
 
@@ -146,9 +234,26 @@ export function WorkspaceEditorDialog({
           variant: 'ghost',
           size: 'sm',
           icon: h(IconPlusOutlineRegular, { size: 14 }),
-          disabled: busy,
-          onClick: addFolder,
+          disabled: busy || foldersAtLimit,
+          onClick: () => { void addFolder() },
         }, t('addFolder')),
+      ),
+      h('div', { className: 'wsed-add-row' },
+        h(Input, {
+          className: 'wsed-folder-input',
+          value: folderDraft,
+          disabled: busy,
+          placeholder: t('folderPathPlaceholder'),
+          'aria-label': t('folderPathLabel'),
+          onChange: event => { setFolderDraft(event.target.value); setError(null) },
+          onKeyDown: event => {
+            if (event.key === 'Enter' && !event.isComposing) {
+              event.preventDefault()
+              event.stopPropagation()
+              void addFolder()
+            }
+          },
+        }),
       ),
       h('div', { className: 'wsed-folder-list' },
         sourceFolders.map((path, index) => {
@@ -164,6 +269,7 @@ export function WorkspaceEditorDialog({
             ? h(Tag, { tone: 'info', className: 'wsed-folder-tag' }, t('primary'))
             : h(React.Fragment, null,
               h(Tag, { tone: 'neutral', className: 'wsed-folder-tag' }, t('secondary')),
+              missing[path] === true && h('span', { className: 'wsed-folder-missing' }, t('folderMissing')),
               h('button', {
                 type: 'button',
                 className: 'wsed-folder-remove',
@@ -174,7 +280,11 @@ export function WorkspaceEditorDialog({
           )
         }),
       ),
-      folders.length > 0 && h('p', { className: 'wsed-hint' }, t('foldersHint')),
+      foldersOverLimit
+        ? h('p', { className: 'wsed-error', role: 'alert' }, t('foldersTooMany', { max: MAX_FOLDERS }))
+        : foldersAtLimit
+          ? h('p', { className: 'wsed-hint' }, t('foldersLimitHint', { max: MAX_FOLDERS }))
+          : folders.length > 0 && h('p', { className: 'wsed-hint' }, t('foldersHint')),
     ),
 
     h('div', { className: 'wsed-section' },

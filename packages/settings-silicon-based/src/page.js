@@ -132,29 +132,48 @@ function PreferenceRows({ panel: { store, rows }, ...runtime }) {
   })
 }
 
-function NumberChoice({ label, hintId, value, min, max, step, onChange, disabled }) {
+function NumberChoice({ label, hintId, value, min, max, step, onChange, disabled, t, onError }) {
   const [text, setText] = React.useState(() => String(value ?? ''))
   const [lastValue, setLastValue] = React.useState(value)
   if (lastValue !== value) {
     setLastValue(value)
     setText(String(value ?? ''))
   }
+  const message = key => (typeof t === 'function' ? t(key) : key)
   function commit(raw) {
-    const number = Number(raw)
-    if (raw.trim() === '' || !Number.isInteger(number)
+    const number = typeof raw === 'string' ? Number(raw.trim()) : Number(raw)
+    if (typeof raw !== 'string' || raw.trim() === '' || !Number.isInteger(number)
       || (min !== undefined && number < min) || (max !== undefined && number > max)) {
       setText(String(value ?? ''))
+      onError?.(message('numberInvalid'))
+      return
+    }
+    if (number === value) {
+      setText(String(value ?? ''))
+      onError?.(null)
+      return
+    }
+    let accepted = false
+    try {
+      accepted = onChange(number)
+    } catch {
+      accepted = false
+    }
+    if (accepted === false) {
+      // Refused by the writer: keep the stored value visible and explain why.
+      setText(String(value ?? ''))
+      onError?.(message('numberRejected'))
       return
     }
     setText(String(number))
-    if (number !== value) onChange(number)
+    onError?.(null)
   }
   return h('div', { className: 'sbc-number-field' },
     h(Input, {
       type: 'number', inputMode: 'numeric', className: 'sbc-number-input',
       value: text, min, max, step, disabled,
       'aria-label': label, 'aria-describedby': hintId,
-      onChange: event => setText(event.target.value),
+      onChange: event => { setText(event.target.value); onError?.(null) },
       onBlur: event => commit(event.target.value),
       onKeyDown: event => {
         if (event.key === 'Enter') {
@@ -170,6 +189,8 @@ function SettingRow({
 }) {
   const id = React.useId()
   const hintId = hint ? id : undefined
+  const [numberError, setNumberError] = React.useState(null)
+  React.useEffect(() => { setNumberError(null) }, [value])
   if (control === 'model') {
     return h('div', { className: 'sbc-row', 'data-control': 'model' },
       h('div', { className: 'sbc-text' }, label, hint && h('small', { id, role: 'status' }, hint)),
@@ -178,8 +199,10 @@ function SettingRow({
   if (control === 'number') {
     return h('div', { className: 'sbc-row', 'data-control': 'number' },
       h('div', { className: 'sbc-text' }, label, hint && h('small', { id, role: 'status' }, hint),
-        error && h('div', { role: 'alert' }, error)),
-      h(NumberChoice, { label, hintId, value, min, max, step, onChange, disabled }))
+        numberError && h('div', { role: 'alert' }, numberError)),
+      h(NumberChoice, {
+        label, hintId, value, min, max, step, onChange, disabled, t: runtime.t, onError: setNumberError,
+      }))
   }
   return h('div', { className: 'sbc-row', 'data-control': options ? 'choice' : 'switch' },
     h('div', { className: 'sbc-text' }, label, hint && h('small', { id, role: 'status' }, hint),

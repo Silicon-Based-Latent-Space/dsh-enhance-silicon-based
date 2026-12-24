@@ -1,52 +1,64 @@
 /**
  * settings 插件测试:外观菜单与面板注册、配置页模型选择、统一偏好持久化、自动审查确认。
  * 运行:node --test scripts/settings.test.mjs
-  *
- * 用例索引（35，供快速定位）：
- *   1. 外观二级仅显示两个分类，三级菜单连续切换并标记当前偏好
- *   2. 三级菜单靠右展开，底部上移，右侧放不下时使用单页以免遮住账户菜单
- *   3. 外观只插入设置和反馈之间，子菜单和未知操作不会触发退出登录
- *   4. 账户入口延迟挂载、撤销和重载时只保留一个外观入口，卸载后恢复原菜单
- *   5. 配置项按插件排序，重复注册被拒绝，旧清理函数不移除新面板
- *   6. 仓库插件通过配置页声明设置，不再自绘 Content 或覆盖共享样式
- *   7. 氛围在通用分栏，生成式 UI 使用独立标签，设置控件互不影响
- *   8. 左下角菜单开关默认使用 DSH 硅基菜单，可切回原版菜单
- *   9. 分栏和独立标签均拒绝自绘入口，标题、说明与菜单只能显示纯文本
- *  10. 选项函数在渲染时取值，空列表是加载态，失效值仍可改选，非法返回被拒绝
- *  11. 通用固定在首位，同一插件可同时注册独立标签和分栏，按各自顺序卸载
- *  12. 分段标签方向键循环切换，Home 和 End 跳到首尾，导航不写入设置
- *  13. 环境菜单由官方 Menu 控制开合，取消不改选择，选中后收起并写入
- *  14. 模型选择器只作为通用分栏，切换图标不写入宿主表单
- *  15. 配置页用模型选择器保存优化模型，并可恢复跟随当前模型
- *  16. 方向键可恢复跟随模型，拒绝清除时保留选择和菜单，搜索结果可正常提交
- *  17. 目录返回失败、拒绝或同步抛错时能重试，并保留上次成功的目录
- *  18. 目录未加载时快照保持同一引用，避免 useSyncExternalStore 无限重渲染
- *  19. 共享命名约定与非法 id 拒绝
- *  20. 缺失读为默认且不建文件，写入递增 revision，旧 revision 冲突，dispose 后拒绝
- *  21. 损坏拒绝、旧版本 migrate、更高版本拒绝
- *  22. 路由按 id 懒注册读写，冲突 409，非法 id 与 data 400
- *  23. 桥接：默认不种子，旧值种子，Host 优先，写穿透；离线保留本地
- *  24. 桥接迁移：新文件优先，旧文件只读迁移并写入新文件，默认不种子
- *  25. 桥接迁移：离线保留本地，冲突刷新新文件，revision 从新 id 递增
- *  26. 桥接迁移落到真实配置文件：写入新文件，不删除旧文件
- *  27. needsPermissionConfirmation preserves Full access and only skips opted-in Auto review
- *  28. advanceAutoReviewConfirmation acknowledges and confirms only the Auto review slash gate
- *  29. 自动审查偏好默认关闭，设置行可写入并反映到共享偏好
- *  30. 「关闭[自动审查]确认弹窗」关闭时，composer 选择自动审查仍显示风险确认
- *  31. 风险确认的启用按钮必须在勾选后才可用，取消按钮始终可用
- *  32. 「关闭[自动审查]确认弹窗」开启后，composer 直接提交自动审查且完全权限仍需确认
- *  33. 菜单支持方向键、Home、End 和 Esc，打开时聚焦当前权限
- *  34. 「关闭[自动审查]确认弹窗」开启后，/permission 自动确认自动审查，完全权限仍需确认
- *  35. 字体下载对话框自带上进度条样式，进度条沿用 DSH 的轨道与填充 token
+ *
+ * 用例索引（47，按文件中 test() 顺序，供快速定位）：
+ *   1. 外观二级显示四个分类，三级菜单连续切换并标记当前偏好
+ *   2. 字体风格默认跟随系统，切换会持久化并通知订阅者
+ *   3. 字体下载路由固定版本与 gh-proxy 回退，校验 SHA-256 和 SFNT 魔数后入库
+ *   4. 字体下载进行中可从状态接口读取已下载字节和总量
+ *   5. 三级菜单靠右展开，底部上移，右侧放不下时使用单页以免遮住账户菜单
+ *   6. 外观只插入设置和反馈之间，子菜单和未知操作不会触发退出登录
+ *   7. 账户入口延迟挂载、撤销和重载时只保留一个外观入口，卸载后恢复原菜单
+ *   8. 配置项按插件排序，重复注册被拒绝，旧清理函数不移除新面板
+ *   9. 仓库插件通过配置页声明设置，不再自绘 Content 或覆盖共享样式
+ *  10. 氛围在通用分栏，生成式 UI 使用独立标签，设置控件互不影响
+ *  11. 左下角菜单开关默认使用 DSH 硅基菜单，可切回原版菜单
+ *  12. 分栏和独立标签均拒绝自绘入口，标题、说明与菜单只能显示纯文本
+ *  13. 选项函数在渲染时取值，空列表是加载态，失效值仍可改选，非法返回被拒绝
+ *  14. when 返回 false 时隐藏从属行，条件变化后显示，抛错时退回显示
+ *  15. 通用固定在首位，同一插件可同时注册独立标签和分栏，按各自顺序卸载
+ *  16. 分段标签用方向键循环切换，Home 和 End 跳到首尾，导航不写入设置
+ *  17. 环境菜单由官方 Menu 控制开合，取消不改选择，选中后收起并写入
+ *  18. 模型选择器只作为通用分栏，切换图标不写入宿主表单
+ *  19. registry 拒绝非 local 携带 options/min/max/step，数字行 onChange false 或越界回退并提示
+ *  20. 配置页用模型选择器保存优化模型，并可恢复跟随当前模型
+ *  21. 提示词优化的上下文设置默认关闭并隐藏从属项，开启后可设置轮数和字符上限
+ *  22. 方向键可恢复跟随模型，拒绝清除时保留选择和菜单，搜索结果可正常提交
+ *  23. 目录返回失败、拒绝或同步抛错时能重试，并保留上次成功的目录
+ *  24. 目录未加载时快照保持同一引用，避免 useSyncExternalStore 无限重渲染
+ *  25. 共享命名约定与非法 id 拒绝
+ *  26. 缺失读为默认且不建文件，写入递增 revision，旧 revision 冲突，dispose 后拒绝
+ *  27. 损坏 JSON 与更高版本文件拒绝读取且不自动覆盖
+ *  28. 路由按 id 懒注册读写，冲突 409，非法 id 与 data 400
+ *  29. 桥接：默认不种子，旧值种子，Host 优先，写穿透；离线保留本地
+ *  30. 桥接竞态 a：初始 GET 延迟返回期间用户改值并 sync，不被旧值覆盖且按新 revision 落盘
+ *  31. 桥接竞态 b：两个独立 bridge 窗口以 409 自动合并，双方改动均不丢失
+ *  32. 桥接竞态 c：离线 sync() reject 且不丢本地缓存，422/409 失败同样 reject
+ *  33. needsPermissionConfirmation preserves Full access and only skips opted-in Auto review
+ *  34. advanceAutoReviewConfirmation acknowledges and confirms only the Auto review slash gate
+ *  35. 自动审查偏好默认关闭，设置行可写入并反映到共享偏好
+ *  36. 「关闭[自动审查]确认弹窗」关闭时，composer 选择自动审查仍显示风险确认
+ *  37. 风险确认复用官方 RiskConfirmation 与权限图标，props 契约与勾选状态正确
+ *  38. 「关闭[自动审查]确认弹窗」开启后，composer 直接提交自动审查且完全权限仍需确认
+ *  39. 菜单支持方向键、Home、End 和 Esc，打开时聚焦当前权限
+ *  40. 「关闭[自动审查]确认弹窗」开启后，/permission 自动确认自动审查，完全权限仍需确认
+ *  41. 字体下载对话框自带上进度条样式，进度条沿用 DSH 的轨道与填充 token
+ *  42. SFNT 魔数与表目录校验拦截全零/截断字体，zipEntry 防解压炸弹
+ *  43. 字体供应链与入库保护：哈希不匹配拒绝落盘，URL 固定 release tag 而非 latest
+ *  44. 字体路由错误码规范化：坏 JSON / content-type / 未知 id 返回固定 400 不泄露错误消息
+ *  45. 并发 installFont 去重共享同一 Promise，rename 失败清理 .part 临时文件，取消释放流
+ *  46. 客户端字体 API 使用前导斜杠 URL 与 AbortSignal，启动恢复字体缺失只回退视觉不回写 Host
+ *  47. 外观子菜单 Tab 关闭而不触发 click，方向键计划不变；下载弹窗 busy 时也可取消
  */
 import assert from 'node:assert/strict'
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import vm from 'node:vm'
 import { createConfigStore, configRoute, configFileName, resolveConfigRoot } from '../packages/settings-silicon-based/host/store.js'
-import { createHostConfig } from '../packages/settings-silicon-based/src/host-config.js'
+import { createHostConfig } from '../shared/host-config.js'
 import { appearanceGroups, extendMenu, followAccountLauncher, placeChoices } from '../packages/settings-silicon-based/src/launcher.js'
 import { dictionaries as configDictionaries } from '../packages/settings-silicon-based/src/locale.js'
 import {
@@ -54,10 +66,52 @@ import {
 } from '../packages/settings-silicon-based/src/permission-logic.js'
 import { createPanelRegistry } from '../packages/settings-silicon-based/src/registry.js'
 import {
-  FONT_STYLE_KEY, applyFontStyleFromHost, fontStylePreferences, setFontStyle,
+  FONT_STYLE_KEY, applyFontStyleFromHost, downloadFont, fontStylePreferences, installFontStyle, setFontStyle,
 } from '../packages/settings-silicon-based/src/font-style.js'
-import { fontRoute } from '../packages/settings-silicon-based/host/fonts.js'
-import { clientRequire } from './primitives-stub.mjs'
+import {
+  FONT_DEFINITIONS, assertValidFont, fontRoute, installFont, zipEntry,
+} from '../packages/settings-silicon-based/host/fonts.js'
+import { clientRequire, primitivesStub } from './primitives-stub.mjs'
+import { createHash } from 'node:crypto'
+
+function makeSfntFixture(magic = 0x00010000, extraBytes = 1024) {
+  const buf = Buffer.alloc(12 + 16 + extraBytes, 0)
+  buf.writeUInt32BE(magic, 0)
+  buf.writeUInt16BE(1, 4) // numTables = 1
+  buf.write('TEST', 12, 'ascii')
+  return buf
+}
+
+function sha256Hex(bytes) {
+  return createHash('sha256').update(bytes).digest('hex')
+}
+
+function makeStoredZip(name, content) {
+  const nameBuf = Buffer.from(name, 'utf8')
+  const local = Buffer.alloc(30)
+  local.writeUInt32LE(0x04034b50, 0)
+  local.writeUInt16LE(20, 4)
+  local.writeUInt32LE(content.length, 18)
+  local.writeUInt32LE(content.length, 22)
+  local.writeUInt16LE(nameBuf.length, 26)
+  const localFull = Buffer.concat([local, nameBuf, content])
+  const central = Buffer.alloc(46)
+  central.writeUInt32LE(0x02014b50, 0)
+  central.writeUInt16LE(20, 4)
+  central.writeUInt16LE(20, 6)
+  central.writeUInt32LE(content.length, 20)
+  central.writeUInt32LE(content.length, 24)
+  central.writeUInt16LE(nameBuf.length, 28)
+  const centralFull = Buffer.concat([central, nameBuf])
+  const eocd = Buffer.alloc(22)
+  eocd.writeUInt32LE(0x06054b50, 0)
+  eocd.writeUInt16LE(1, 8)
+  eocd.writeUInt16LE(1, 10)
+  eocd.writeUInt32LE(centralFull.length, 12)
+  eocd.writeUInt32LE(localFull.length, 16)
+  return Buffer.concat([localFull, centralFull, eocd])
+}
+
 
 // ---- 合并自 scripts/test-config.mjs ----
 {
@@ -144,18 +198,25 @@ test('字体风格默认跟随系统，切换会持久化并通知订阅者', ()
   }
 })
 
-test('字体下载路由按需读取状态，直连失败时通过 gh-proxy 下载并入库', async () => {
+test('字体下载路由固定版本与 gh-proxy 回退，校验 SHA-256 和 SFNT 魔数后入库', async () => {
   const root = mkdtempSync(join(tmpdir(), 'dsh-fonts-'))
   const previous = globalThis.fetch
+  const fixture = makeSfntFixture(0x00010000)
   try {
-    const route = fontRoute({ root })
+    const route = fontRoute({
+      root,
+      definitions: {
+        ...FONT_DEFINITIONS,
+        'lxgw-wenkai': { ...FONT_DEFINITIONS['lxgw-wenkai'], sha256: sha256Hex(fixture) },
+      },
+    })
     const before = await (await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=lxgw-wenkai'))).json()
     assert.deepEqual([before.ok, before.installed], [true, false])
     const calls = []
     globalThis.fetch = async url => {
       const text = String(url)
       calls.push(text)
-      if (text.startsWith('https://gh-proxy.com/')) return new Response(Buffer.alloc(2048), { status: 200 })
+      if (text.startsWith('https://gh-proxy.com/')) return new Response(fixture, { status: 200 })
       throw new Error('direct blocked')
     }
     const response = await route.fetch(new Request('http://host/api/settings-silicon-based/font', {
@@ -163,13 +224,13 @@ test('字体下载路由按需读取状态，直连失败时通过 gh-proxy 下�
     }))
     assert.equal(response.status, 200)
     assert.deepEqual(calls, [
-      'https://github.com/lxgw/LxgwWenKai/releases/latest/download/LXGWWenKai-Medium.ttf',
-      'https://gh-proxy.com/https://github.com/lxgw/LxgwWenKai/releases/latest/download/LXGWWenKai-Medium.ttf',
+      'https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Medium.ttf',
+      'https://gh-proxy.com/https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Medium.ttf',
     ])
     assert.ok(existsSync(join(root, 'LXGWWenKai-Medium.ttf')))
     const file = await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=lxgw-wenkai&file=1'))
     assert.equal(file.headers.get('content-type'), 'font/ttf')
-    assert.equal((await file.arrayBuffer()).byteLength, 2048)
+    assert.equal((await file.arrayBuffer()).byteLength, fixture.length)
     const after = await (await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=lxgw-wenkai'))).json()
     assert.equal(after.installed, true)
     assert.equal(after.progress?.phase, 'done')
@@ -181,36 +242,43 @@ test('字体下载路由按需读取状态，直连失败时通过 gh-proxy 下�
 
 test('字体下载进行中可从状态接口读取已下载字节和总量', async () => {
   const root = mkdtempSync(join(tmpdir(), 'dsh-font-progress-'))
-  const previous = globalThis.fetch
+  const fixture = makeSfntFixture(0x00010000)
+  const half = Math.floor(fixture.length / 2)
   let release
   const gate = new Promise(resolve => { release = resolve })
   try {
-    globalThis.fetch = async () => new Response(new ReadableStream({
-      async start(controller) {
-        controller.enqueue(new Uint8Array(1024))
-        await gate
-        controller.enqueue(new Uint8Array(1024))
-        controller.close()
-      },
-    }), { status: 200, headers: { 'content-length': '2048' } })
-    const route = fontRoute({ root })
+    const definitions = {
+      ...FONT_DEFINITIONS,
+      'lxgw-wenkai': { ...FONT_DEFINITIONS['lxgw-wenkai'], sha256: sha256Hex(fixture) },
+    }
+    const route = fontRoute({
+      root,
+      definitions,
+      fetchImpl: async () => new Response(new ReadableStream({
+        async start(controller) {
+          controller.enqueue(fixture.subarray(0, half))
+          await gate
+          controller.enqueue(fixture.subarray(half))
+          controller.close()
+        },
+      }), { status: 200, headers: { 'content-length': String(fixture.length) } }),
+    })
     const pending = route.fetch(new Request('http://host/api/settings-silicon-based/font', {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: 'lxgw-wenkai' }),
     }))
     let middle
-    for (let i = 0; i < 20; i++) {
-      await new Promise(resolve => setTimeout(resolve, 10))
+    for (let i = 0; i < 50; i++) {
+      await new Promise(resolve => setTimeout(resolve, 5))
       middle = await (await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=lxgw-wenkai'))).json()
-      if (middle.progress?.received === 1024) break
+      if (middle.progress?.received === half) break
     }
-    assert.deepEqual(middle.progress, { phase: 'downloading', received: 1024, total: 2048 })
+    assert.deepEqual(middle.progress, { phase: 'downloading', received: half, total: fixture.length })
     release()
     assert.equal((await pending).status, 200)
     const after = await (await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=lxgw-wenkai'))).json()
     assert.equal(after.installed, true)
     assert.equal(after.progress?.phase, 'done')
   } finally {
-    globalThis.fetch = previous
     rmSync(root, { recursive: true, force: true })
   }
 })
@@ -750,6 +818,61 @@ test('模型选择器只作为通用分栏，切换图标不写入宿主表单',
   assert.deepEqual(view.headings, ['菜单'])
   assert.equal(writes.length, 1)
 })
+
+test('registry 拒绝非 local 携带 options/min/max/step，数字行 onChange false 或越界回退并提示', () => {
+  const f = fixture()
+  const form = { subscribe: () => () => {}, getSnapshot: () => ({ status: 'ready', writable: true, value: {} }), set: async () => true }
+  for (const extra of [{ options: [{ id: 'a', label: 'A' }] }, { min: 1 }, { max: 5 }, { step: 2 }]) {
+    assert.throws(() => f.service.registerGeneralSection({
+      id: `sw-${Object.keys(extra)[0]}`, title: 'switch', form,
+      switches: [{ field: 'on', label: 'On', ...extra }],
+    }), /Invalid options|Numeric bounds/)
+  }
+
+  let rejectWrites = true
+  let storeValue = 3
+  const listeners = new Set()
+  const calls = []
+  f.service.registerGeneralSection({
+    id: 'nums', title: 'Numbers', store: {
+      subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) },
+      getSnapshot: () => ({ count: storeValue }),
+    },
+    rows: [{
+      field: 'count', control: 'number', min: 1, max: 10, label: '数量',
+      onChange(next) { calls.push(next); if (rejectWrites) return false; storeValue = next; return true },
+    }],
+  })
+  const numberInput = () => f.render().nodes.find(n => n.type === 'input' && n.props.type === 'number')
+  let input = numberInput()
+  input.props.onChange({ target: { value: '7' } })
+  input.props.onBlur({ target: { value: '7' } })
+  let view = f.render()
+  assert.equal(view.nodes.find(n => n.type === 'input' && n.props.type === 'number').props.value, '3', '拒写后回退到当前 value')
+  assert.equal(view.alert?.children[0], configDictionaries.zh.numberRejected)
+  assert.equal(storeValue, 3)
+
+  // 越界与非数字：回退并显示数字格式/范围提示。
+  for (const bad of ['0', '11', 'abc', '2.5', '']) {
+    input = numberInput()
+    input.props.onChange({ target: { value: bad } })
+    input.props.onBlur({ target: { value: bad } })
+    view = f.render()
+    assert.equal(view.nodes.find(n => n.type === 'input' && n.props.type === 'number').props.value, '3', `bad input ${bad} reverted`)
+    assert.equal(view.alert?.children[0], configDictionaries.zh.numberInvalid)
+  }
+
+  // 接受写入：文本更新且无 alert。
+  rejectWrites = false
+  input = numberInput()
+  input.props.onChange({ target: { value: '8' } })
+  input.props.onBlur({ target: { value: '8' } })
+  view = f.render()
+  assert.equal(storeValue, 8)
+  assert.equal(view.nodes.find(n => n.type === 'input' && n.props.type === 'number').props.value, '8')
+  assert.equal(view.alert, undefined)
+  assert.ok(calls.includes(8))
+})
 }
 
 // ---- 合并自 scripts/test-config-model.mjs ----
@@ -1067,7 +1190,7 @@ test('方向键可恢复跟随模型，拒绝清除时保留选择和菜单，�
 })
 
 test('目录返回失败、拒绝或同步抛错时能重试，并保留上次成功的目录', async () => {
-  const { createModelCatalog } = await import('../packages/settings-silicon-based/src/model-catalog.js')
+  const { createModelCatalog } = await import('../shared/model-catalog.js')
   const value = { groups: [], failures: [] }
   const success = () => Promise.resolve({ ok: true, value })
   let catalog = success
@@ -1089,7 +1212,7 @@ test('目录返回失败、拒绝或同步抛错时能重试，并保留上次�
 })
 
 test('目录未加载时快照保持同一引用，避免 useSyncExternalStore 无限重渲染', async () => {
-  const { createModelCatalog, createModelDirectory } = await import('../packages/settings-silicon-based/src/model-catalog.js')
+  const { createModelCatalog, createModelDirectory } = await import('../shared/model-catalog.js')
   let resolveCatalog
   const catalog = createModelCatalog(() => ({ catalog: () => new Promise(resolve => { resolveCatalog = resolve }) }))
   const directory = createModelDirectory(catalog, {
@@ -1132,8 +1255,10 @@ test('共享命名约定与非法 id 拒绝', () => {
 
 test('缺失读为默认且不建文件，写入递增 revision，旧 revision 冲突，dispose 后拒绝', async t => {
   const { root, store } = setup(t)
-  const h = store.register('demo-silicon-based', { defaults: { a: 1 } })
-  assert.deepEqual((await h.read()).data, { a: 1 })
+  const h = store.ensure('demo-silicon-based')
+  assert.deepEqual((await h.read()).data, {})
+  assert.equal((await h.read()).absent, true)
+  assert.equal(store.ensure('demo-silicon-based'), h, 'ensure 幂等')
   assert.equal(existsSync(file(root, 'demo-silicon-based')), false)
   assert.equal((await h.write({ a: 2 }, 0)).revision, 1)
   assert.deepEqual(JSON.parse(readFileSync(file(root, 'demo-silicon-based'), 'utf8')).data, { a: 2 })
@@ -1143,18 +1268,23 @@ test('缺失读为默认且不建文件，写入递增 revision，旧 revision �
   await assert.rejects(h.read(), { code: 'closed' })
 })
 
-test('损坏拒绝、旧版本 migrate、更高版本拒绝', async t => {
-  const { root } = setup(t)
+test('损坏 JSON 与更高版本文件拒绝读取且不自动覆盖', async t => {
+  const { root, store } = setup(t)
   const path = file(root, 'demo-silicon-based')
   const write = doc => writeFileSync(path, typeof doc === 'string' ? doc : JSON.stringify(doc))
   write('{ bad')
-  await assert.rejects(createConfigStore({ root }).register('demo-silicon-based').read(), { code: 'malformed' })
-  write({ plugin: 'demo-silicon-based', version: 1, revision: 4, data: { old: true } })
-  const migrated = await createConfigStore({ root })
-    .register('demo-silicon-based', { version: 2, migrate: d => ({ upgraded: d.old }) }).read()
-  assert.deepEqual(migrated.data, { upgraded: true })
-  write({ plugin: 'demo-silicon-based', version: 9, revision: 1, data: {} })
-  await assert.rejects(createConfigStore({ root }).register('demo-silicon-based', { version: 2 }).read(), { code: 'version-mismatch' })
+  const h = store.ensure('demo-silicon-based')
+  await assert.rejects(h.read(), { code: 'malformed' })
+  // write() 也必须先 load，因此不会把损坏文件静默重置成默认值。
+  await assert.rejects(h.write({ ok: 1 }), { code: 'malformed' })
+  assert.equal(readFileSync(path, 'utf8'), '{ bad')
+
+  const versionedPath = file(root, 'versioned')
+  writeFileSync(versionedPath, JSON.stringify({ plugin: 'versioned', version: 9, revision: 3, data: { future: true } }))
+  const vh = store.ensure('versioned')
+  await assert.rejects(vh.read(), { code: 'version-mismatch' })
+  await assert.rejects(vh.write({ replaced: true }), { code: 'version-mismatch' })
+  assert.deepEqual(JSON.parse(readFileSync(versionedPath, 'utf8')).data, { future: true })
 })
 
 test('路由按 id 懒注册读写，冲突 409，非法 id 与 data 400', async t => {
@@ -1167,18 +1297,24 @@ test('路由按 id 懒注册读写，冲突 409，非法 id 与 data 400', async
   assert.equal((await req(r, 'POST', { id: 'demo-silicon-based', data: null, revision: 1 })).status, 400)
 })
 
-// A tiny in-memory Host double for the bridge.
-function hostDouble() {
-  let disk = null, revision = 0
+// A tiny in-memory Host double for the bridge (mirrors configRoute's status/409 contract).
+function hostDouble(initial = null) {
+  let disk = initial ? structuredClone(initial) : null, revision = initial ? 1 : 0
   return {
     get disk() { return disk },
+    get revision() { return revision },
     bump() { revision += 1 },
     fetch: async (url, init) => {
-      if (!init) return { ok: true, json: async () => ({ ok: true, data: disk ?? {}, revision, absent: disk === null }) }
+      const method = init?.method ?? (init?.body ? 'POST' : 'GET')
+      if (method === 'GET') {
+        return { ok: true, status: 200, json: async () => ({ ok: true, data: disk ?? {}, revision, absent: disk === null }) }
+      }
       const body = JSON.parse(init.body)
-      if (body.revision !== revision) return { ok: false, json: async () => ({ ok: false, code: 'conflict' }) }
-      disk = body.data; revision += 1
-      return { ok: true, json: async () => ({ ok: true, revision }) }
+      if (body.revision !== revision) {
+        return { ok: false, status: 409, json: async () => ({ ok: false, code: 'conflict' }) }
+      }
+      disk = structuredClone(body.data); revision += 1
+      return { ok: true, status: 200, json: async () => ({ ok: true, data: disk, revision }) }
     },
   }
 }
@@ -1189,27 +1325,154 @@ test('桥接：默认不种子，旧值种子，Host 优先，写穿透；离线
   const opts = extra => ({ id: 'demo-silicon-based', force: true, defaults: { v: 'default' },
     collect: () => ({ ...local }), apply: d => { local = { ...d } }, ...extra })
   const bridge = createHostConfig(opts({ fetchImpl: host.fetch }))
+  await bridge.ready
   await flush()
   assert.equal(host.disk, null)
-  local = { v: 'user' }; bridge.sync(); await flush()
+  local = { v: 'user' }; await bridge.sync(); await flush()
   assert.deepEqual(host.disk, { v: 'user' })
   host.bump()
-  createHostConfig(opts({ fetchImpl: host.fetch }))
+  const second = createHostConfig(opts({ fetchImpl: host.fetch }))
+  await second.ready
   await flush()
   assert.deepEqual(local, { v: 'user' })
   // Host authority: a different stored value wins on load.
   const host2 = hostDouble()
   await host2.fetch('x', { body: JSON.stringify({ id: 'demo-silicon-based', data: { v: 'host' }, revision: 0 }) })
   local = { v: 'stale' }
-  createHostConfig(opts({ fetchImpl: host2.fetch }))
+  const third = createHostConfig(opts({ fetchImpl: host2.fetch }))
+  await third.ready
   await flush()
   assert.deepEqual(local, { v: 'host' })
-  // Offline keeps the local cache.
+  // Offline: sync() rejects (callers must catch), while local cache keeps the edit.
   local = { v: 'local' }
   const offline = createHostConfig(opts({ fetchImpl: async () => { throw new Error('offline') } }))
+  await offline.ready
   await flush()
-  local = { v: 'changed' }; offline.sync(); await flush()
+  local = { v: 'changed' }
+  await assert.rejects(offline.sync(), /offline/)
   assert.deepEqual(local, { v: 'changed' })
+  bridge.dispose(); second.dispose(); third.dispose(); offline.dispose()
+})
+
+test('桥接竞态 a：初始 GET 延迟返回期间用户改值并 sync，不被旧值覆盖且按新 revision 落盘', async t => {
+  // a1: Host 已有 revision=1 的旧值 enabled:false；用户改成 true 后旧 GET 不能覆盖界面。
+  const host = hostDouble()
+  await host.fetch('x', { body: JSON.stringify({ id: 'demo-silicon-based', data: { enabled: false, other: 'keep' }, revision: 0 }) })
+  let getResolve
+  const realFetch = host.fetch
+  const fetchImpl = async (url, init) => {
+    if ((!init || !init.method || init.method === 'GET') && !getResolve) {
+      await new Promise(resolve => { getResolve = resolve; setTimeout(resolve, 50) })
+    }
+    return realFetch(url, init)
+  }
+  let local = { enabled: false, other: 'keep' }
+  const seenValues = []
+  const bridge = createHostConfig({
+    id: 'demo-silicon-based', force: true, defaults: { enabled: false },
+    collect: () => ({ ...local }),
+    apply: data => { local = { ...data }; seenValues.push(local.enabled) },
+    fetchImpl,
+  })
+  t.after(() => bridge.dispose())
+  // Wait until initial GET has started.
+  for (let i = 0; i < 30 && !getResolve; i++) await new Promise(r => setTimeout(r, 2))
+  assert.ok(getResolve, 'initial GET in flight')
+  // User toggles while GET is delayed.
+  local = { ...local, enabled: true }
+  seenValues.length = 0
+  const pending = bridge.sync()
+  await new Promise(r => setTimeout(r, 70))
+  const res = await pending
+  assert.equal(res.ok, true)
+  assert.equal(host.revision, 2, 'POST used fresh revision 1 from GET, bumping to 2')
+  assert.equal(host.disk.enabled, true)
+  assert.deepEqual(host.disk, { enabled: true, other: 'keep' })
+  assert.equal(local.enabled, true)
+  assert.ok(!seenValues.includes(false), 'stale GET value never applied over local edit')
+
+  // a2: absent Host file, delayed GET, user change seeds via POST revision 0 -> revision 1 (not 0).
+  const emptyHost = hostDouble()
+  let emptyGetResolve
+  const slowFetch = async (url, init) => {
+    if ((!init || !init.method || init.method === 'GET') && !emptyGetResolve) {
+      await new Promise(resolve => { emptyGetResolve = resolve; setTimeout(resolve, 50) })
+    }
+    return emptyHost.fetch(url, init)
+  }
+  let local2 = { enabled: false }
+  const b2 = createHostConfig({
+    id: 'demo-silicon-based', force: true, defaults: { enabled: false },
+    collect: () => ({ ...local2 }), apply: d => { local2 = { ...d } }, fetchImpl: slowFetch,
+  })
+  t.after(() => b2.dispose())
+  for (let i = 0; i < 30 && !emptyGetResolve; i++) await new Promise(r => setTimeout(r, 2))
+  local2 = { enabled: true }
+  await b2.sync()
+  assert.ok(emptyHost.revision >= 1, 'persisted onto Host from absent baseline')
+  assert.deepEqual(emptyHost.disk, { enabled: true })
+  assert.equal(local2.enabled, true)
+})
+
+test('桥接竞态 b：两个独立 bridge 窗口以 409 自动合并，双方改动均不丢失', async t => {
+  const shared = hostDouble({ x: 1, y: 10 })
+  let localA = {}, localB = {}
+  const opts = (getLocal, setLocal) => ({
+    id: 'shared', force: true, defaults: { x: 0, y: 0 },
+    collect: () => ({ ...getLocal() }), apply: d => setLocal({ ...d }), fetchImpl: shared.fetch,
+  })
+  const bridgeA = createHostConfig(opts(() => localA, v => { localA = v }))
+  const bridgeB = createHostConfig(opts(() => localB, v => { localB = v }))
+  t.after(() => { bridgeA.dispose(); bridgeB.dispose() })
+  await bridgeA.ready
+  await bridgeB.ready
+
+  localA = { ...localA, x: 42 }
+  await bridgeA.sync()
+  assert.equal(shared.revision, 2)
+
+  // Bridge B still holds revision 1; its sync hits 409 and rebases Y onto fresh server data.
+  localB = { ...localB, y: 99 }
+  const resB = await bridgeB.sync()
+  assert.equal(resB.ok, true)
+  assert.equal(shared.revision, 3)
+  assert.deepEqual(shared.disk, { x: 42, y: 99 })
+  assert.deepEqual(localB, { x: 42, y: 99 }, 'bridge B local state contains both A and B edits')
+})
+
+test('桥接竞态 c：离线 sync() reject 且不丢本地缓存，422/409 失败同样 reject', async t => {
+  const host = hostDouble({ v: 1 })
+  let local = { v: 1 }
+  const offline = createHostConfig({
+    id: 'demo-silicon-based', force: true, defaults: { v: 1 },
+    collect: () => ({ ...local }), apply: d => { local = { ...d } },
+    fetchImpl: async (url, init) => {
+      if (init?.method === 'POST') throw new Error('network down')
+      return host.fetch(url, init)
+    },
+  })
+  t.after(() => offline.dispose())
+  await offline.ready
+  local = { v: 2 }
+  await assert.rejects(offline.sync(), /network down/)
+  assert.deepEqual(local, { v: 2 }, 'local edit kept on network failure')
+
+  // Server rejects with 422 malformed: rejects cleanly too.
+  const rejecting = createHostConfig({
+    id: 'demo-silicon-based', force: true, defaults: { v: 1 },
+    collect: () => ({ ...local }), apply: d => { local = { ...d } },
+    fetchImpl: async (url, init) => {
+      if (init?.method === 'POST') {
+        return { ok: false, status: 422, json: async () => ({ ok: false, code: 'malformed' }) }
+      }
+      return host.fetch(url, init)
+    },
+  })
+  t.after(() => rejecting.dispose())
+  await rejecting.ready
+  local = { v: 3 }
+  await assert.rejects(rejecting.sync(), err => err?.code === 'malformed')
+  assert.deepEqual(local, { v: 3 })
 })
 
 }
@@ -1627,7 +1890,7 @@ test('自动审查偏好默认关闭，设置行可写入并反映到共享偏�
   const row = panel.rows[0]
   assert.equal(row.field, 'skipAutoReviewConfirmation')
   assert.equal(row.label(), '关闭[自动审查]确认弹窗')
-  assert.equal(row.hint(), '我已知晓风险，干掉烦人的弹窗。')
+  assert.equal(row.hint(), '仅跳过自动审查模式的确认；完全权限模式始终需要确认。')
   assert.equal(panel.store.getSnapshot().skipAutoReviewConfirmation, false)
 
   row.onChange(true)
@@ -1656,8 +1919,12 @@ test('「关闭[自动审查]确认弹窗」关闭时，composer 选择自动审
   const confirmation = all(client.runtime, tree, node => typeof node.type === 'function'
     && node.props?.title === ACCESS_DICTIONARY['auto.confirm.title'])
   assert.equal(confirmation.length, 1)
+  assert.equal(confirmation[0].type, primitivesStub.RiskConfirmation)
+  assert.equal(confirmation[0].props.open, true)
   assert.equal(confirmation[0].props.acknowledged, false)
   assert.equal(confirmation[0].props.confirmLabel, ACCESS_DICTIONARY['auto.confirm.enable'])
+  assert.equal(confirmation[0].props.Portal, undefined, '官方 RiskConfirmation 自己负责 Modal/Portal，不接收自绘容器 props')
+  assert.equal(all(client.runtime, tree, node => node.props?.role === 'dialog' || node.props?.className === 'sbc-perm-dialog').length, 0)
   assert.deepEqual(client.commands, [])
 
   confirmation[0].props.onAcknowledgedChange(true)
@@ -1669,42 +1936,71 @@ test('「关闭[自动审查]确认弹窗」关闭时，composer 选择自动审
   assert.deepEqual(client.commands, ['/permission auto'])
 })
 
-test('风险确认的启用按钮必须在勾选后才可用，取消按钮始终可用', async () => {
+test('风险确认复用官方 RiskConfirmation 与权限图标，props 契约与勾选状态正确', async () => {
   const client = createClient()
   await client.flush()
   const ui = permissionUi(client)
   let tree = ui.render()
   one(client.runtime, tree, node => node.props?.['aria-haspopup'] === 'menu', 'trigger').props.onClick()
   tree = ui.render()
-  all(client.runtime, tree, node => node.props?.role === 'menuitemradio')[3].props.onClick()
-  tree = ui.render()
-  const confirmation = all(client.runtime, tree, node => typeof node.type === 'function'
-    && node.props?.title === ACCESS_DICTIONARY['auto.confirm.title'])[0]
-  assert.ok(confirmation)
-
-  const dialogRuntime = createReactRuntime(createDocument())
-  let acknowledged = false
-  const props = {
-    ...confirmation.props,
-    acknowledged,
-    disabled: false,
-    onAcknowledgedChange: value => { acknowledged = value },
-    onCancel() {},
-    onConfirm() {},
+  const items = all(client.runtime, tree, node => node.props?.role === 'menuitemradio')
+  // Official icon components are rendered for menu items (no inline SVG icons).
+  const iconNames = all(client.runtime, tree, node => typeof node.type === 'function')
+    .map(node => node.type.displayName)
+  for (const expectedIcon of [
+    'PermissionIconReadOnlyRegular', 'PermissionIconWorkspaceWriteRegular',
+    'PermissionIconFullAccessRegular', 'PermissionIconAutoReviewRegular',
+    'IconCheckOutlineRegular', 'IconChevronDownOutlineRegular',
+  ]) {
+    assert.ok(iconNames.includes(expectedIcon), `uses official ${expectedIcon}`)
   }
-  let dialogTree = dialogRuntime.render(confirmation.type, props)
-  const buttonWithText = text => all(dialogRuntime, dialogTree, node => node.type === 'button'
-    && dialogRuntime.textOf(node).trim() === text)
-  assert.equal(buttonWithText(ACCESS_DICTIONARY['auto.confirm.enable'])[0].props.disabled, true)
-  assert.equal(buttonWithText(ACCESS_DICTIONARY['confirm.cancel'])[0].props.disabled, undefined)
+  assert.equal(all(client.runtime, tree, node => node.type === 'svg').length, 0, '菜单权限/勾选/箭头全部来自官方图标组件')
+  items[3].props.onClick()
+  tree = ui.render()
+  const confirmation = all(client.runtime, tree, node => node.type === primitivesStub.RiskConfirmation)[0]
+  assert.ok(confirmation, 'renders the official RiskConfirmation element directly')
 
-  const checkbox = all(dialogRuntime, dialogTree, node => node.type === 'input'
-    && node.props?.type === 'checkbox')[0]
-  checkbox.props.onChange({ currentTarget: { checked: true } })
-  assert.equal(acknowledged, true)
+  const p = confirmation.props
+  assert.equal(p.open, true)
+  assert.equal(p.title, ACCESS_DICTIONARY['auto.confirm.title'])
+  assert.equal(p.description, ACCESS_DICTIONARY['auto.confirm.description'])
+  assert.equal(p.acknowledgeLabel, ACCESS_DICTIONARY['auto.confirm.acknowledge'])
+  assert.equal(p.confirmLabel, ACCESS_DICTIONARY['auto.confirm.enable'])
+  assert.equal(p.cancelLabel, ACCESS_DICTIONARY['confirm.cancel'])
+  assert.equal(p.closeLabel, ACCESS_DICTIONARY['close'])
+  assert.equal(p.acknowledged, false)
+  assert.equal(p.disabled, false, '官方 RiskConfirmation 内部用 disabled || !acknowledged 门控确认按钮')
+  assert.equal(p.returnFocus, undefined, '不再向官方弹窗传自绘回调')
+  assert.equal(p.Portal, undefined)
 
-  dialogTree = dialogRuntime.render(confirmation.type, { ...props, acknowledged: true })
-  assert.equal(buttonWithText(ACCESS_DICTIONARY['auto.confirm.enable'])[0].props.disabled, false)
+  // No self-drawn modal mask/dialog DOM is mounted by PermissionSelect.
+  assert.equal(all(client.runtime, tree, node => typeof node.props?.className === 'string'
+    && (node.props.className.includes('sbc-perm-dialog') || node.props.className.includes('sbc-perm-mask')
+      || node.props.className.includes('sbc-perm-modal'))).length, 0)
+  assert.equal(all(client.runtime, tree, node => node.props?.role === 'dialog').length, 0)
+
+  // Acknowledging flips props; confirming submits and closes; cancelling closes without submit.
+  p.onAcknowledgedChange(true)
+  tree = ui.render()
+  const checked = all(client.runtime, tree, node => node.type === primitivesStub.RiskConfirmation)[0]
+  assert.equal(checked.props.acknowledged, true)
+  assert.equal(checked.props.disabled, false)
+  checked.props.onCancel()
+  tree = ui.render()
+  assert.equal(all(client.runtime, tree, node => node.type === primitivesStub.RiskConfirmation).length, 0)
+  assert.deepEqual(client.commands, [])
+
+  // Cancelled confirmation reopened on Full access also uses official props.
+  items[2].props.onClick()
+  tree = ui.render()
+  const full = all(client.runtime, tree, node => node.type === primitivesStub.RiskConfirmation)[0]
+  assert.ok(full)
+  assert.equal(full.props.title, ACCESS_DICTIONARY['confirm.title'])
+
+  const css = readFileSync(new URL('../packages/settings-silicon-based/src/permission.css', import.meta.url), 'utf8')
+  assert.doesNotMatch(css, /\.sbc-perm-modal-root|\.sbc-perm-dialog|@keyframes sbc-perm-modal-enter/)
+  const reduced = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'))
+  assert.match(reduced, /\.sbc-perm-chevron\s*\{\s*transition: none;?\s*\}/)
 })
 
 test('「关闭[自动审查]确认弹窗」开启后，composer 直接提交自动审查且完全权限仍需确认', async () => {
@@ -1830,5 +2126,289 @@ test('字体下载对话框自带上进度条样式，进度条沿用 DSH 的轨
   assert.match(fill, /background: var\(--dsw-alias-state-business-primary\)/)
   assert.match(fill, /transition: inline-size/)
   assert.match(fill, /corner-shape: round/)
+})
+}
+
+// ---- 审计回归：#17/#18 字体校验/供应链/并发/临时文件/错误码/取消、#28 数字行与注册、#29 Tab ----
+{
+test('SFNT 魔数与表目录校验拦截全零/截断字体，zipEntry 防解压炸弹', async () => {
+  assert.throws(() => assertValidFont(Buffer.alloc(2048)), { code: 'invalid-font' })
+  assert.throws(() => assertValidFont(Buffer.alloc(20)), { code: 'invalid-font' })
+  assert.throws(() => assertValidFont(Buffer.from('OTTO\0\0\0\0' + 'a'.repeat(64), 'binary')), /bad sfnt/)
+  const ttf = makeSfntFixture(0x00010000)
+  const otf = makeSfntFixture(0x4f54544f) // 'OTTO'
+  assert.equal(assertValidFont(ttf), ttf)
+  assert.equal(assertValidFont(otf), otf)
+  assert.doesNotThrow(() => assertValidFont(otf.subarray(0, 28)))
+
+  // 声明解压大小超上限：在读目录时直接拒绝，不进入 inflate。
+  const zip = makeStoredZip('font.ttf', ttf)
+  const eocdOffset = zip.length - 22
+  const cdOffset = zip.readUInt32LE(eocdOffset + 16)
+  zip.writeUInt32LE(0x7fffffff, cdOffset + 24)
+  assert.throws(() => zipEntry(zip, 'font.ttf', 128 * 1024 * 1024), /uncompressed size exceeds limit/)
+
+  // 实际解压超过 maxOutputLength：zlib maxOutputLength 抛错。
+  const { deflateRawSync } = await import('node:zlib')
+  const payload = Buffer.alloc(256 * 1024, 65)
+  const compressed = deflateRawSync(payload)
+  const zip2 = makeStoredZip('font.ttf', Buffer.alloc(0))
+  // Build deflate-method zip manually via stored layout headers.
+  const nameBuf = Buffer.from('font.ttf')
+  const local = Buffer.alloc(30)
+  local.writeUInt32LE(0x04034b50, 0)
+  local.writeUInt16LE(8, 8)
+  local.writeUInt32LE(compressed.length, 18)
+  local.writeUInt32LE(payload.length, 22)
+  local.writeUInt16LE(nameBuf.length, 26)
+  const localFull = Buffer.concat([local, nameBuf, compressed])
+  const central = Buffer.from(zip2.subarray(zip2.length - 22 - 46 - nameBuf.length, zip2.length - 22))
+  central.writeUInt16LE(8, 10)
+  central.writeUInt32LE(compressed.length, 20)
+  // Lie in the central directory so the pre-check passes and zlib's own limit triggers.
+  central.writeUInt32LE(512, 24)
+  const eocd = Buffer.from(zip2.subarray(zip2.length - 22))
+  eocd.writeUInt32LE(localFull.length, 16)
+  const deflatedZip = Buffer.concat([localFull, central, eocd])
+  assert.throws(() => zipEntry(deflatedZip, 'font.ttf', 1024), /maxOutputLength|buffer|too large|size mismatch/i)
+})
+
+test('字体供应链与入库保护：哈希不匹配拒绝落盘，URL 固定 release tag 而非 latest', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'dsh-font-hash-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const calls = []
+  const route = fontRoute({
+    root,
+    fetchImpl: async url => {
+      calls.push(String(url))
+      return new Response(Buffer.from('<html>proxy error</html>'), { status: 200 })
+    },
+  })
+  const res = await route.fetch(new Request('http://host/api/settings-silicon-based/font', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: 'lxgw-wenkai' }),
+  }))
+  assert.equal(res.status, 502)
+  const body = await res.json()
+  assert.deepEqual(body, { ok: false, code: 'download-failed' })
+  assert.equal(body.message, undefined)
+  assert.ok(calls.length === 2 && calls.every(c => c.includes('/releases/download/v1.530/')), JSON.stringify(calls))
+  assert.ok(!existsSync(join(root, 'LXGWWenKai-Medium.ttf')))
+  const state = await (await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=lxgw-wenkai'))).json()
+  assert.equal(state.installed, false)
+  assert.equal(state.progress.phase, 'error')
+  // GET ?file=1 未安装返回固定 404，不泄露 ENOENT 或服务端路径。
+  const fileRes = await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=lxgw-wenkai&file=1'))
+  assert.equal(fileRes.status, 404)
+  const fileBody = await fileRes.json()
+  assert.deepEqual(fileBody, { ok: false, code: 'not-installed' })
+  assert.ok(!JSON.stringify(fileBody).includes(root))
+  assert.ok(!JSON.stringify(fileBody).includes('ENOENT'))
+
+  // source-han-serif 走固定 2.003R zip，解压 OTF 校验 OTTO 后写入。
+  const otf = makeSfntFixture(0x4f54544f)
+  const zipBytes = makeStoredZip('SubsetOTF/CN/SourceHanSerifCN-Medium.otf', otf)
+  const serifRoute = fontRoute({
+    root,
+    definitions: { ...FONT_DEFINITIONS, 'source-han-serif': { ...FONT_DEFINITIONS['source-han-serif'], sha256: sha256Hex(zipBytes) } },
+    fetchImpl: async () => new Response(zipBytes, { status: 200 }),
+  })
+  const serifRes = await serifRoute.fetch(new Request('http://host/api/settings-silicon-based/font', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: 'source-han-serif' }),
+  }))
+  assert.equal(serifRes.status, 200)
+  assert.deepEqual([...readFileSync(join(root, 'SourceHanSerifCN-Medium.otf'))], [...otf])
+})
+
+test('字体路由错误码规范化：坏 JSON / content-type / 未知 id 返回固定 400 不泄露错误消息', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'dsh-font-codes-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const route = fontRoute({ root })
+  const badJson = await route.fetch(new Request('http://host/api/settings-silicon-based/font', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: '{broken',
+  }))
+  assert.equal(badJson.status, 400)
+  assert.deepEqual(await badJson.json(), { ok: false, code: 'invalid' })
+  const badType = await route.fetch(new Request('http://host/api/settings-silicon-based/font', {
+    method: 'POST', headers: { 'content-type': 'text/plain' }, body: '{}',
+  }))
+  assert.equal(badType.status, 400)
+  assert.deepEqual(await badType.json(), { ok: false, code: 'invalid' })
+  const badId = await route.fetch(new Request('http://host/api/settings-silicon-based/font?id=evil'))
+  assert.equal(badId.status, 400)
+  assert.deepEqual(await badId.json(), { ok: false, code: 'invalid' })
+})
+
+test('并发 installFont 去重共享同一 Promise，rename 失败清理 .part 临时文件，取消释放流', async t => {
+  const fixture = makeSfntFixture(0x00010000, 4096)
+  const root = mkdtempSync(join(tmpdir(), 'dsh-font-conc-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const definitions = {
+    ...FONT_DEFINITIONS,
+    'lxgw-wenkai': { ...FONT_DEFINITIONS['lxgw-wenkai'], sha256: sha256Hex(fixture) },
+  }
+  let fetchCalls = 0
+  let release
+  const gate = new Promise(r => { release = r })
+  const fetchImpl = async () => {
+    fetchCalls += 1
+    await gate
+    return new Response(fixture, { status: 200, headers: { 'content-length': String(fixture.length) } })
+  }
+  const p1 = installFont('lxgw-wenkai', { root, definitions, fetchImpl })
+  const p2 = installFont('lxgw-wenkai', { root, definitions, fetchImpl })
+  assert.equal(p1, p2, 'installFont returns shared in-flight promise for same id')
+  release()
+  const [r1, r2] = await Promise.all([p1, p2])
+  assert.equal(r1.id, 'lxgw-wenkai')
+  assert.equal(r2.bytes, fixture.length)
+  assert.equal(fetchCalls, 1, 'two concurrent installs share one network download')
+  assert.deepEqual(readdirSync(root).filter(f => f.endsWith('.part')), [])
+
+  // writeAtomic rename 失败清理：把目标路径预建成非空目录使 rename 文件覆盖目录失败。
+  const root2 = mkdtempSync(join(tmpdir(), 'dsh-font-rename-'))
+  t.after(() => rmSync(root2, { recursive: true, force: true }))
+  const targetDir = join(root2, 'LXGWWenKai-Medium.ttf')
+  mkdirSync(targetDir, { recursive: true })
+  writeFileSync(join(targetDir, 'keep'), 'x')
+  await assert.rejects(installFont('lxgw-wenkai', {
+    root: root2, definitions,
+    fetchImpl: async () => new Response(fixture, { status: 200 }),
+  }), { code: 'download-failed' })
+  assert.deepEqual(readdirSync(root2).filter(f => f.endsWith('.part')), [], 'rename 失败后无残留 .part 临时文件')
+
+  // 外部取消：下载流 reader.cancel 被调用，inflight 清理后可再次安装成功。
+  const root3 = mkdtempSync(join(tmpdir(), 'dsh-font-cancel-'))
+  t.after(() => rmSync(root3, { recursive: true, force: true }))
+  let streamCancelled = false
+  const controller = new AbortController()
+  const pendingAbort = installFont('lxgw-wenkai', {
+    root: root3, definitions, signal: controller.signal,
+    fetchImpl: async (url, init) => new Response(new ReadableStream({
+      start(c) {
+        c.enqueue(fixture.subarray(0, 128))
+      },
+      cancel() { streamCancelled = true },
+    }), { status: 200, headers: { 'content-length': String(fixture.length) } }),
+  })
+  setTimeout(() => controller.abort(), 20)
+  await assert.rejects(pendingAbort, err => err?.code === 'aborted' || err?.code === 'download-failed')
+  assert.equal(streamCancelled, true, 'abort 时取消 reader 流')
+  // inflight 已清空：下一次安装不受前一次 Promise 污染。
+  const after = await installFont('lxgw-wenkai', {
+    root: root3, definitions, fetchImpl: async () => new Response(fixture, { status: 200 }),
+  })
+  assert.equal(after.bytes, fixture.length)
+  assert.deepEqual(readdirSync(root3).filter(f => f.endsWith('.part')), [])
+})
+
+test('客户端字体 API 使用前导斜杠 URL 与 AbortSignal，启动恢复字体缺失只回退视觉不回写 Host', async t => {
+  const prevWindow = globalThis.window
+  const prevDoc = globalThis.document
+  const prevFetch = globalThis.fetch
+  const storage = new Map()
+  globalThis.window = {
+    localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) },
+    addEventListener() {}, removeEventListener() {},
+  }
+  const dataset = {}
+  const appended = []
+  globalThis.document = {
+    documentElement: { dataset },
+    createElement: () => ({ dataset: {}, remove() {} }),
+    head: { appendChild: el => appended.push(el) },
+  }
+  const requests = []
+  let mode = 'not-installed'
+  globalThis.fetch = async (url, init) => {
+    requests.push({ url, method: init?.method ?? 'GET', signal: init?.signal })
+    if (mode === 'offline') throw new Error('offline')
+    return { ok: true, json: async () => ({ installed: mode !== 'not-installed' }) }
+  }
+  try {
+    applyFontStyleFromHost('source-han-serif')
+    assert.equal(fontStylePreferences.getSnapshot(), 'source-han-serif')
+    const stop = installFontStyle('html{}')
+    assert.equal(dataset.sbcFontStyle, 'source-han-serif')
+    await new Promise(r => setTimeout(r, 20))
+    // 视觉回退为默认，但偏好/localStorage 保持 source-han-serif，且未向 Host POST。
+    assert.equal(dataset.sbcFontStyle, undefined)
+    assert.equal(fontStylePreferences.getSnapshot(), 'source-han-serif')
+    assert.equal(storage.get(FONT_STYLE_KEY), 'source-han-serif')
+    assert.ok(!requests.some(r => r.method === 'POST'), 'no Host sync triggered by visual fallback')
+    assert.equal(requests[0].url.startsWith('/api/settings-silicon-based/font?'), true)
+    stop()
+    assert.equal(appended.length, 1)
+
+    // downloadFont URL 带前导斜杠、透传 signal、失败抛 code 不标安装成功。
+    const controller = new AbortController()
+    requests.length = 0
+    globalThis.fetch = async (url, init) => {
+      requests.push({ url, init })
+      return { ok: false, status: 502, json: async () => ({ ok: false, code: 'download-failed' }) }
+    }
+    await assert.rejects(downloadFont('lxgw-wenkai', { signal: controller.signal }), { code: 'download-failed' })
+    assert.equal(requests[0].url, '/api/settings-silicon-based/font')
+    assert.equal(requests[0].init.signal, controller.signal)
+
+    // 字体 CSS URL 也统一带前导斜杠。
+    const css = readFileSync(new URL('../packages/settings-silicon-based/src/font-style.css', import.meta.url), 'utf8')
+    assert.doesNotMatch(css, /url\(['"]?api\//)
+  } finally {
+    globalThis.window = prevWindow
+    globalThis.document = prevDoc
+    globalThis.fetch = prevFetch
+    if (globalThis.window === undefined) delete globalThis.window
+    if (globalThis.document === undefined) delete globalThis.document
+    if (globalThis.fetch === undefined) delete globalThis.fetch
+    applyFontStyleFromHost('default')
+  }
+})
+
+
+test('外观子菜单 Tab 关闭而不触发 click，方向键计划不变；下载弹窗 busy 时也可取消', async () => {
+  const { build } = await import('esbuild')
+  const result = await build({
+    entryPoints: [new URL('../packages/settings-silicon-based/src/appearance.js', import.meta.url).pathname],
+    bundle: true, format: 'cjs', write: false, platform: 'browser',
+    external: ['react', '@deepseek-ai/dsh-client-ui-primitives/client'],
+    plugins: [{ name: 'test-assets', setup(b) {
+      b.onLoad({ filter: /\.css$/ }, args => ({ contents: readFileSync(args.path, 'utf8'), loader: 'text' }))
+      b.onLoad({ filter: /\.svg$/ }, () => ({ contents: 'data:image/svg+xml;base64,PHN2Zy8+', loader: 'text' }))
+    } }],
+  })
+  const reactStub = {
+    createElement: (type, props, ...children) => ({ type, props: { ...(props ?? {}), ...(children.length ? { children } : {}) }, children }),
+    Fragment: Symbol('Fragment'),
+  }
+  const mod = { exports: {} }
+  new Function('require', 'module', 'exports', result.outputFiles[0].text)(
+    id => clientRequire(reactStub, id), mod, mod.exports,
+  )
+  const { appearanceKeyPlan, FontDownloadDialog } = mod.exports
+  assert.equal(appearanceKeyPlan({ key: 'Tab', shiftKey: false }), 'close')
+  assert.equal(appearanceKeyPlan({ key: 'Tab', shiftKey: true }), 'close')
+  assert.equal(appearanceKeyPlan({ key: 'ArrowLeft' }), 'back')
+  assert.equal(appearanceKeyPlan({ key: 'ArrowDown' }), 'walk')
+  assert.equal(appearanceKeyPlan({ key: 'Enter' }), null)
+  assert.equal(appearanceKeyPlan({ key: 'Tab', ctrlKey: true }), null)
+  assert.equal(appearanceKeyPlan({ key: 'Tab', isComposing: true }), null)
+  const src = readFileSync(new URL('../packages/settings-silicon-based/src/appearance.js', import.meta.url), 'utf8')
+  assert.doesNotMatch(src, /event\.target\.click\(\)/)
+
+  let cancelled = 0
+  const dialog = FontDownloadDialog({
+    download: { id: 'source-han-serif', phase: 'downloading', progress: { received: 10, total: 100 } },
+    t: k => k,
+    onConfirm() {},
+    onCancel: () => { cancelled += 1 },
+  })
+  // Modal onClose (Esc/关闭) during busy calls onCancel, and footer keeps an enabled cancel button.
+  dialog.props.onClose()
+  assert.equal(cancelled, 1)
+  const footerButtons = (Array.isArray(dialog.props.footer) ? dialog.props.footer : []).filter(Boolean)
+  assert.equal(footerButtons.length, 1, 'busy 时保留取消按钮')
+  assert.equal(footerButtons[0].props.disabled, undefined)
+  footerButtons[0].props.onClick()
+  assert.equal(cancelled, 2)
 })
 }

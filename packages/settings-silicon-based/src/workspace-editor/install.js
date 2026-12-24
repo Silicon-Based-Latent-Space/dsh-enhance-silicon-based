@@ -1,25 +1,29 @@
 import React from 'react'
 import { IconEditOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { createHostConfig } from '../host-config.js'
-import { META_VERSION, createMetaStore } from './meta.js'
+import { createHostConfig } from '../../../../shared/host-config.js'
+import { MAX_FOLDER_LENGTH, META_VERSION, createMetaStore } from './meta.js'
 import { createRequestStore } from './request-store.js'
 import { WorkspaceEditorOverlay } from './overlay.js'
 
 const h = React.createElement
 
-function withHostSync(local, sync) {
+// Async wrapper over the local meta cache: set/remove return the Host sync
+// Promise so callers can await durability (or must .catch it explicitly).
+function withHostSync(local, hostConfig) {
+  function set(workspaceId, value) {
+    local.set(workspaceId, value)
+    return hostConfig.sync()
+  }
+  function remove(workspaceId) {
+    local.remove(workspaceId)
+    return hostConfig.sync()
+  }
   return {
     ...local,
-    set(workspaceId, value) {
-      const result = local.set(workspaceId, value)
-      sync()
-      return result
-    },
-    remove(workspaceId) {
-      const result = local.remove(workspaceId)
-      sync()
-      return result
-    },
+    set,
+    remove,
+    setPersisted: set,
+    persist: () => hostConfig.sync(),
   }
 }
 
@@ -35,11 +39,17 @@ export function installWorkspaceEditor(ctx, { t, name }) {
   const hostConfig = createHostConfig({
     id: 'workspace-editor',
     defaults: { version: META_VERSION, workspaces: {} },
+    onError: (error, phase) => {
+      console.warn(`[settings-silicon-based] workspace-editor config ${phase} failed (${error?.code ?? 'unknown'})`)
+    },
     collect: () => local.toDocument(),
     apply: data => local.replace(data),
   })
-  const metaStore = withHostSync(local, () => hostConfig.sync())
-  ctx.effect(() => () => local.dispose(), `${name}: workspace-editor metadata store`)
+  const metaStore = withHostSync(local, hostConfig)
+  ctx.effect(() => () => {
+    hostConfig.dispose()
+    local.dispose()
+  }, `${name}: workspace-editor metadata store`)
 
   const wt = (key, values) => t(`workspaceEditor.${key}`, values)
   const requests = createRequestStore()
@@ -63,6 +73,24 @@ export function installWorkspaceEditor(ctx, { t, name }) {
     name: 'contextMenu.icon', key: `${name}.workspace-editor.edit`,
   }, IconEditOutlineRegular))
 
+  // Best-effort existence probe via the host directory browser; returns
+  // true/false when answered, or null when the host cannot report availability.
+  async function checkDirectory(path) {
+    if (typeof path !== 'string' || !path.trim() || path.length > MAX_FOLDER_LENGTH) return false
+    try {
+      if (typeof uiWorkspace?.listDirectory === 'function') {
+        await uiWorkspace.listDirectory(path)
+        return true
+      }
+      if (typeof remote?.directoryPicker?.list !== 'function') return null
+      const result = await remote.directoryPicker.list(path)
+      if (result && typeof result === 'object' && 'ok' in result) return result.ok === true
+      return result !== null && typeof result === 'object'
+    } catch {
+      return false
+    }
+  }
+
   ctx.slots.inject('shell.overlay', () => ctx.slots.register({
     name: 'shell.overlay', id: `${name}-workspace-editor`, order: 80,
   }, () => h(WorkspaceEditorOverlay, {
@@ -71,6 +99,7 @@ export function installWorkspaceEditor(ctx, { t, name }) {
     metaStore,
     workspaces,
     pickDirectory,
+    checkDirectory,
   })))
 
   ctx.effect(() => ctx.contextMenus.register({

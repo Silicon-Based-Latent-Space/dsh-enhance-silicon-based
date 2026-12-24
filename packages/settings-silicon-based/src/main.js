@@ -6,7 +6,7 @@ import { dictionaries as workspaceEditorDictionaries } from './workspace-editor/
 import { installWorkspaceEditor } from './workspace-editor/install.js'
 import { createPanelRegistry } from './registry.js'
 import { installAppearance } from './appearance.js'
-import { createModelCatalog } from './model-catalog.js'
+import { createModelCatalog } from '../../../shared/model-catalog.js'
 import { menuPreferences, setSiliconMenu } from './preferences.js'
 import './host-preferences.js'
 import { installAutoReview } from './auto-review.js'

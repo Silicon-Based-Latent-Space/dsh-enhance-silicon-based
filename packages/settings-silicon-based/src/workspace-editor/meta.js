@@ -12,7 +12,7 @@
  * An all-default entry is deleted so restoring defaults leaves no residue.
  */
 import { DEFAULT_ICON_ID, isIconId } from './icon-ids.js'
-import { isColor } from './colors.js'
+import { normalizeColor } from './colors.js'
 
 export const META_STORAGE_KEY = ['dsh', 'silicon', 'workspace-editor', 'v1'].join('.')
 export const META_VERSION = 1
@@ -25,7 +25,11 @@ export const EMPTY_META = Object.freeze({
   folders: Object.freeze([]),
 })
 
-/** Normalize a list of extra source folders; returns a new frozen array. */
+/**
+ * Normalize a list of extra source folders; returns a new frozen array.
+ * Deliberately does NOT truncate to MAX_FOLDERS: historical over-limit data
+ * must stay visible so the dialog can ask the user to trim it before saving.
+ */
 export function normalizeFolders(value) {
   if (!Array.isArray(value)) return EMPTY_META.folders
   const folders = []
@@ -36,7 +40,6 @@ export function normalizeFolders(value) {
     if (path === '' || path.length > MAX_FOLDER_LENGTH || seen.has(path)) continue
     seen.add(path)
     folders.push(path)
-    if (folders.length >= MAX_FOLDERS) break
   }
   return Object.freeze(folders)
 }
@@ -45,7 +48,7 @@ export function normalizeFolders(value) {
 export function normalizeMeta(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return EMPTY_META
   const icon = isIconId(value.icon) && value.icon !== DEFAULT_ICON_ID ? value.icon : null
-  const color = isColor(value.color) ? value.color.toLowerCase() : null
+  const color = normalizeColor(value.color)
   const folders = normalizeFolders(value.folders)
   if (icon === null && color === null && folders.length === 0) return EMPTY_META
   return Object.freeze({ icon, color, folders })
@@ -190,5 +193,3 @@ export function createMetaStore({
 
   return { key, getAll, get, set, remove, replace, toDocument, subscribe, dispose, getSnapshot: getAll }
 }
-
-export { isColor }

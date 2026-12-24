@@ -1,6 +1,6 @@
 import React from 'react'
-import { ModelPicker } from '../../model-picker-silicon-based/src/ModelPicker.js'
-import { createModelDirectory } from './model-catalog.js'
+import { ModelPicker } from '../../../shared/model-picker/ModelPicker.js'
+import { createModelDirectory } from '../../../shared/model-catalog.js'
 
 const h = React.createElement
 

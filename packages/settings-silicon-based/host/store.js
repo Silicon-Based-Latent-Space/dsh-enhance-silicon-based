@@ -44,27 +44,24 @@ async function writeAtomic(path, text) {
   }
 }
 
-function parseDocument(text, id, version, migrate) {
+const VERSION = 1
+
+function parseDocument(text, id) {
   let doc
   try { doc = JSON.parse(text) } catch { throw failure('malformed') }
   if (!doc || typeof doc !== 'object' || Array.isArray(doc)) throw failure('malformed')
   if (doc.plugin !== id || typeof doc.version !== 'number' || typeof doc.revision !== 'number') throw failure('malformed')
   if (!doc.data || typeof doc.data !== 'object' || Array.isArray(doc.data)) throw failure('malformed')
-  if (doc.version === version) return { data: doc.data, revision: doc.revision }
-  if (doc.version < version && typeof migrate === 'function') {
-    const data = migrate(doc.data, doc.version)
-    if (!data || typeof data !== 'object') throw failure('malformed')
-    return { data, revision: doc.revision }
-  }
+  if (doc.version === VERSION) return { data: doc.data, revision: doc.revision }
   throw failure('version-mismatch')
 }
 
 export function createConfigStore({ root = resolveConfigRoot() } = {}) {
   const entries = new Map()
 
-  function register(id, { version = 1, defaults = {}, migrate, validate } = {}) {
-    if (entries.has(id)) throw failure('duplicate')
+  function createEntry(id) {
     configFileName(id)
+    const version = VERSION
     const path = join(root, configFileName(id))
     const listeners = new Set()
     let cache = null
@@ -76,17 +73,12 @@ export function createConfigStore({ root = resolveConfigRoot() } = {}) {
       let text
       try { text = await readFile(path, 'utf8') } catch (error) {
         if (error?.code === 'ENOENT') {
-          cache = { data: structuredClone(defaults), revision: 0, absent: true }
+          cache = { data: {}, revision: 0, absent: true }
           return cache
         }
         throw error
       }
-      const parsed = parseDocument(text, id, version, migrate)
-      if (validate) {
-        const next = validate(parsed.data)
-        if (next === false) throw failure('malformed')
-        if (next && typeof next === 'object') parsed.data = next
-      }
+      const parsed = parseDocument(text, id)
       cache = { data: parsed.data, revision: parsed.revision, absent: false }
       return cache
     }
@@ -123,13 +115,7 @@ export function createConfigStore({ root = resolveConfigRoot() } = {}) {
           const current = await load()
           if (expectedRevision !== undefined && expectedRevision !== current.revision) throw failure('conflict')
           if (!data || typeof data !== 'object' || Array.isArray(data)) throw failure('invalid')
-          let next = data
-          if (validate) {
-            const checked = validate(data)
-            if (checked === false) throw failure('invalid')
-            if (checked && typeof checked === 'object') next = checked
-          }
-          return publish(next, current.revision + 1)
+          return publish(data, current.revision + 1)
         })
       },
       subscribe(notify) { listeners.add(notify); return () => listeners.delete(notify) },
@@ -139,13 +125,14 @@ export function createConfigStore({ root = resolveConfigRoot() } = {}) {
     return handle
   }
 
+  // Idempotent single entry point; malformed or unsupported-version files are
+  // rejected by load() and never overwritten by write() until removed on disk.
   function ensure(id) {
-    return entries.get(id) ?? register(id)
+    return entries.get(id) ?? createEntry(id)
   }
 
   return {
     root,
-    register,
     ensure,
     get: id => entries.get(id),
     dispose() { for (const handle of entries.values()) handle.dispose() },

@@ -102,6 +102,14 @@ const known = {
   Toast: marker('Toast'),
   Tag: marker('Tag'),
   Pill: marker('Pill'),
+  // Official modal and preset icons: marker components keep props assertable.
+  RiskConfirmation: marker('RiskConfirmation'),
+  PermissionIconReadOnlyRegular: marker('PermissionIconReadOnlyRegular'),
+  PermissionIconWorkspaceWriteRegular: marker('PermissionIconWorkspaceWriteRegular'),
+  PermissionIconFullAccessRegular: marker('PermissionIconFullAccessRegular'),
+  PermissionIconAutoReviewRegular: marker('PermissionIconAutoReviewRegular'),
+  IconChevronDownOutlineRegular: marker('IconChevronDownOutlineRegular'),
+  IconCheckOutlineRegular: marker('IconCheckOutlineRegular'),
   // Markdown doubles for the manual layout panel: the provider passes its
   // children through and MarkdownText renders its text so content is assertable.
   useMarkdownDelegate: () => ({}),
