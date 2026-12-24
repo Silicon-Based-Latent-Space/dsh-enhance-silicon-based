@@ -103,7 +103,7 @@ export function TemplatesManager({ active, store, t, controller, draftStore, ...
     setEditing(null)
   }
   const startCreate = () => startEdit({
-    name: '', description: '', systemPrompt: '', avatar: DEFAULT_AVATAR_ID, model: null, permission: 'workspace-write',
+    name: '', description: '', systemPrompt: '', avatar: DEFAULT_AVATAR_ID, model: null, permission: null,
   })
   const patch = delta => {
     if (submitting.current || store.getSnapshot().saving) return false

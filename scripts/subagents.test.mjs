@@ -558,6 +558,7 @@ test('新建/编辑弹框：保留列表、校验、忙锁定、取消、焦点�
   assert.equal(render().dialog, undefined)
   assert.equal(writes[0].name, 'New')
   assert.equal(writes[0].description, 'Custom description')
+  assert.equal(writes[0].permission, null, '新建子智能体默认继承父会话权限')
   assert.deepEqual(opened.actions.slice(-2), ['close', 'return-'])
 
   // 默认项无删除按钮；编辑旧项后取消恢复焦点。

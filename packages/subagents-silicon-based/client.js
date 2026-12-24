@@ -131,7 +131,7 @@ var client = (() => {
       tplEmpty: "还没有自定义子智能体。",
       tplLoadFailed: "加载自定义子智能体失败。",
       tplSaveFailed: "保存失败，请重试。",
-      "perm_workspace-write": "工作区写入（默认）",
+      "perm_workspace-write": "工作区写入",
       "perm_auto-review": "自动审查",
       "perm_danger-full-access": "完全权限",
       pTitle: "选择模型",
@@ -234,7 +234,7 @@ var client = (() => {
       tplEmpty: "No custom subagents yet.",
       tplLoadFailed: "Failed to load custom subagents.",
       tplSaveFailed: "Save failed. Try again.",
-      "perm_workspace-write": "Workspace write (default)",
+      "perm_workspace-write": "Workspace write",
       "perm_auto-review": "Auto review",
       "perm_danger-full-access": "Full access",
       pTitle: "Select model",
@@ -1661,6 +1661,21 @@ var client = (() => {
   // ../../shared/model-picker/ModelPicker.js
   var h8 = import_react10.default.createElement;
   var MP_CSS = picker_default + "\n" + effort_default;
+  function extraOptionsNodes(hasExtraSlots, optionsIds, renderSlot, menuControls, openExtraPane) {
+    if (!hasExtraSlots) return [];
+    if (optionsIds === void 0) {
+      return [h8("div", {
+        key: "extra-options",
+        className: "lmp-extra-options"
+      }, renderSlot("conversation.input.model.options", { ...menuControls, openPane: openExtraPane }))];
+    }
+    const nodes = optionsIds.map((id) => h8(
+      import_react10.default.Fragment,
+      { key: id },
+      renderSlot("conversation.input.model.options", { ...menuControls, openPane: openExtraPane }, { only: id })
+    ));
+    return nodes.length ? [h8("div", { key: "extra-options", className: "lmp-extra-options" }, ...nodes)] : [];
+  }
   function ModelPicker({
     locked,
     directory,
@@ -1680,7 +1695,8 @@ var client = (() => {
     onToggleRoute,
     multipleLabel,
     renderSlot,
-    sessionId
+    sessionId,
+    optionsIds
   }) {
     const Portal = useDocumentPortal();
     const viewport = useDocumentViewport();
@@ -2008,11 +2024,7 @@ var client = (() => {
         })
       ),
       slider ? h8(EffortSlider, { ...slider, key: "effort", t }) : null,
-      hasExtraSlots ? h8(
-        "div",
-        { key: "extra-options", className: "lmp-extra-options" },
-        renderSlot("conversation.input.model.options", { ...menuControls, openPane: openExtraPane })
-      ) : null
+      ...extraOptionsNodes(hasExtraSlots, optionsIds, renderSlot, menuControls, openExtraPane)
     ];
     const popup = h8(
       "div",
@@ -2638,7 +2650,7 @@ var client = (() => {
       systemPrompt: "",
       avatar: DEFAULT_AVATAR_ID,
       model: null,
-      permission: "workspace-write"
+      permission: null
     });
     const patch = (delta) => {
       if (submitting.current || store.getSnapshot().saving) return false;
