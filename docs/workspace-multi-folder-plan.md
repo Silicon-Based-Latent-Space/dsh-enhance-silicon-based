@@ -148,15 +148,15 @@ settings-silicon-based
 - 保存前做路径规范化：必须是绝对路径、无 NUL、`fs.realpath` 成功、确实是目录。
 - 去重：同一个 Workspace 下不能重复；与主目录相同直接忽略。
 - 限制：建议最多 32 个，单个路径最多 4096 字符。
-- 目录不存在：保留记录但返回 `missing: true`，UI 显示“目录不可用”；模型上下文临时跳过该目录。
+- 目录不存在（或 realpath 后不是目录）：Host 侧只把 realpath 校验为存在目录的路径同时放进模型上下文与可写根（两者严格使用同一份解析结果）；弹窗侧通过目录列表接口检查并在 UI 标记“目录不可用”（`folderMissing`），允许删除不可用目录后保存。保存到 Host 的内容仍保留原始配置，但运行期只授权/注入有效目录。
 - 删除 Workspace 后，记录可保留为孤儿或惰性清理；建议读取时忽略并延迟清理，避免误删瞬时不可用的目录。
 
 ### 5.2 持久化选型：复用 settings-silicon-based 的统一存储
 
 不要把工作区数据放到独立文件；直接复用本插件已有的统一配置存储：
 
-- Host 侧：`settings-silicon-based/host/store.js` 的 `createConfigStore` / `siliconConfigStore`。
-- Client 侧：`settings-silicon-based/src/host-config.js` 的 `createHostConfig`。
+- Host 侧：`settings-silicon-based/host/store.js` 的 `createConfigStore()` 创建 store 实例后，由 `index.js` 在插件装配时直接传给 `installWorkspaceEditorHost(ctx, store)` 与路由（不再对外 `provide('siliconConfigStore')` 服务，也不使用 `store.register` 元数据参数，仅通过 `store.ensure(id)` 打开配置项）。
+- Client 侧：仓库根 `shared/host-config.js` 的 `createHostConfig`（供跨插件共享，弹窗通过 `metaStore` 写入方法 `await` `hostConfig.sync()` 落盘成功后才关窗）。
 - 文件：`~/.dsh/silicon-based/settings-silicon-based/config-workspace-editor.json`。
 - 文件格式：`{ plugin: "workspace-editor", version, revision, data }`；`data` 里放上面的 `{ version: 1, workspaces }`。
 - 写入：沿用现有临时文件 + `fsync` + 原子替换；Client 仍以 `localStorage` 作为同步缓存，Host 为权威。
@@ -168,13 +168,13 @@ settings-silicon-based
 Host 侧新增的根注册器只需打开现有 store 的同一个 id：
 
 ```js
-const store = ctx.get('siliconConfigStore')
+// store 由 settings index.js 中 createConfigStore() 创建并以参数传入
 const handle = store.ensure('workspace-editor')
 const { data } = await handle.read() // data = { version, workspaces }
 handle.subscribe(() => refreshRoots())
 ```
 
-不需要自定义 Host 路由：Client 侧的现有 `createHostConfig({ id: 'workspace-editor' })` 已经走 settings 插件自己的 `api/settings-silicon-based/config` 路由。
+不需要自定义配置 Host 路由：Client 侧的 `createHostConfig({ id: 'workspace-editor' })` 已经走 settings 插件自己的 `/api/settings-silicon-based/config` 路由。
 
 校验与 revision 冲突由现有 `createConfigStore` / `configRoute` 负责；Host 根注册器只消费 `data.workspaces`，按 Workspace id 找到 `folders`。
 
@@ -243,7 +243,7 @@ Workspace source folders (primary first):
 规则：
 
 - 没有额外目录时返回空字符串，不增加 token。
-- 跳过 UI 标记为 missing 的目录。
+- 跳过 realpath 校验不通过（不存在、非目录）的目录；进入可写根的目录与注入模型上下文的目录来自同一次 `resolveExtraFolders` 解析结果，并实时按工作区成员关系计算归属（配合 `agent/pre-step` 对账）。
 - 不做变量插值，避免路径中的 `{{...}}` 被误处理。
 - 建议把该 context 标为 `required: true`，这样用户关闭可选 runtime context 时源文件夹列表仍会交给模型；无额外目录时它仍返回空文本。
 - 该上下文会在下一次组装时按 session 重新求值；目录变化不需要单独重写系统提示词。

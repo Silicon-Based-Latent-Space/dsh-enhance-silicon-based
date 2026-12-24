@@ -24,9 +24,9 @@
 | <img src="./packages/gen-ui-silicon-based/icon.svg" width="20" height="20" alt="" /> [\[硅基\]生成式 UI](./packages/gen-ui-silicon-based/) | 以结构化排版、数据图表与 Mermaid 呈现模型回复，支持源码查看、放大预览和 SVG、PNG 导出。 |
 | <img src="./packages/model-picker-silicon-based/icon.svg" width="20" height="20" alt="" /> [模型选择器](./packages/model-picker-silicon-based/) | 跨供应商搜索和切换模型，自动匹配模型图标。 |
 | <img src="./packages/subagents-silicon-based/icon.svg" width="20" height="20" alt="" /> [更好的子智能体](./packages/subagents-silicon-based/) | 在侧栏「子智能体」中管理运行限制、默认模型和授权清单，创建可重复委派的自定义子智能体。 |
-| <img src="./packages/prompt-optimizer-silicon-based/icon.svg" width="20" height="20" alt="" /> [提示词优化](./packages/prompt-optimizer-silicon-based/) | 点击发送按钮左侧的魔法棒，把输入框里的提示词改写得更清晰。 |
+| <img src="./packages/prompt-optimizer-silicon-based/icon.svg" width="20" height="20" alt="" /> [提示词优化](./packages/prompt-optimizer-silicon-based/) | 点击输入框右侧工具栏（模型选择器左侧）的魔法棒，把输入框里的提示词改写得更清晰。 |
 | <img src="./packages/wake-lock-silicon-based/icon.svg" width="20" height="20" alt="" /> [\[硅基\]保持唤醒](./packages/wake-lock-silicon-based/) | 按需防止电脑或屏幕休眠。 |
-| <img src="./packages/composer-predict-silicon-based/icon.svg" width="20" height="20" alt="" /> [输入预测](./packages/composer-predict-silicon-based/) | 助手回复后，在空输入框预览下一条消息。按 `Tab` 填入可编辑草稿。 |
+| <img src="./packages/composer-predict-silicon-based/icon.svg" width="20" height="20" alt="" /> [输入预测](./packages/composer-predict-silicon-based/) | 助手回复且在空草稿（无附件）下预览下一条消息。按 `Tab` 填入可编辑草稿。 |
 | <img src="./packages/composer-effects-silicon-based/icon.svg" width="20" height="20" alt="" /> [氛围](./packages/composer-effects-silicon-based/) | 为输入框添加落雪、冰霜等动效。 |
 | <img src="./packages/settings-silicon-based/icon.svg" width="20" height="20" alt="" /> [DSH 硅基配置](./packages/settings-silicon-based/) | 在一个页面管理各插件的设置；可从设置对话框或主界面侧栏「DSH 硅基配置」打开。工作区行菜单中的「编辑工作区」也由该插件提供。 |
 | <img src="./packages/delete-session-silicon-based/icon.svg" width="20" height="20" alt="" /> [删除会话](./packages/delete-session-silicon-based/) | 永久删除本地会话记录，**无法撤销**。 |
@@ -108,15 +108,15 @@
 插件不增加第三方服务、账号或遥测。各插件各一条：
 
 - **回溯**：快照只存在本地的 `rewind-silicon-based`（可能含敏感文本），覆盖当前工作区内由 DSH 文件工具改动的普通 UTF-8 文件，单文件上限 4 MiB。
-- **生成式 UI**：Mermaid 与 OpenUI 均在本地渲染，超限或无法解析时回退源码；图片和链接在点击前不发起请求，手动排版只发送该条回复。
-- **删除会话**：只删除本地 JSONL 日志；DSH 尚无正式删除接口，其他窗口、内存会话和搜索索引可能暂时保留旧内容。
-- **模型选择器**：沿用 DSH 的模型目录和 `/model` 状态，并替换原生模型菜单。
-- **更好的子智能体**：模板独立存到 `~/.dsh/silicon-based/config-subagents-silicon-based.json`，替换官方设置页并接管 Standard、Cordis、PTC 预设的委派工具。
-- **提示词优化**：点击时把草稿发给所选模型，开启「参考当前对话」后另附本地截取的最近几轮纯文本；结果只回填输入框。
-- **保持唤醒**：只在本机用 macOS `caffeinate` 阻止空闲休眠或关闭屏幕，仅 macOS 可用。
-- **输入预测**：每次预测额外调用一次模型，发送近期用户和助手的对话文本。默认跟随会话，可在「DSH 硅基配置 → 通用 → 输入预测」单独指定模型和作为上下文的最近对话条数。调用失败时跳过预测，建议不会自动发送。与独立版 0.2.0 同时启用时由合集版接管，旧版请先停用。
+- **生成式 UI**：Mermaid 与 OpenUI 均在本地渲染，超限或无法解析时回退原生代码块（OpenUI 在入口统一校验尺寸与硬约束：表格最多 100 行 × 12 列、图表最多 1000 数据点 × 12 系列、HtmlView HTML 不超过 65536 字符、Image 链接必须是无凭据的 https URL、表单 `pattern` 限 120 字且不含反向引用或嵌套/重叠分支重复量词，超限不再静默截断表格数据）；图片和链接在点击前不发起请求，手动排版只发送该条回复。OpenUI 表单内 `@ToAssistant` 会把表单字段值以「字段名: 值」逐行附在提示消息后填入草稿（只填草稿、不发送）；「查看原文」按块或本条回复隔离切换，互不串扰。
+- **删除会话**：只删除本地 JSONL 日志，遵循 DSH 文件锁约定保留 `session.lock` 不在持锁期间删锁；DSH 尚无正式删除接口，其他窗口、内存会话和搜索索引可能暂时保留旧内容。请求超过 60 秒未确认会进入「无法确认删除结果」，可关闭弹窗且不会自动重发，请刷新列表核对。
+- **模型选择器**：沿用 DSH 的模型目录和 `/model` 状态，并替换原生模型菜单；菜单内保留宿主扩展项（如默认启用的「智能体团队协作」开关与对应面板）。
+- **更好的子智能体**：模板独立存到 `~/.dsh/silicon-based/config-subagents-silicon-based.json`，替换官方设置页并接管 Standard、Cordis、PTC 预设的委派工具。工具行单独配置的 `maxDepth`（含 `0` 禁止递归、`'provider-managed'`）优先于全局默认值；接管后的工具仍受后续动态工具限制约束。面板切换离开时保留未保存草稿。
+- **提示词优化**：点击时把草稿发给所选模型，开启「参考当前对话」后另附本地截取的最近几轮纯文本（超出字符预算时整条丢弃最旧消息，预算含 XML 标签开销；仅最新单条超长时按完整字符截断并以 `…` 标记）。模型结果回填前会归一化剥掉一层外层代码围栏和简短前言引导语；只回填输入框，不覆盖等待期间用户改过的新草稿。
+- **保持唤醒**：只在本机用 macOS `caffeinate` 阻止空闲休眠或关闭屏幕，仅 macOS 可用。`caffeinate` 异常退出后按退避间隔有限重试，连续快速崩溃会停止自动重试并显示开启失败，切换选项即可重试；网络/请求失败只提示可重试的同步失败，不误标为系统不支持；模式以 Host 状态为准，切会话不会强推本地缓存。
+- **输入预测**：每次预测额外调用一次模型，发送近期用户和助手的对话文本。默认跟随会话，可在「DSH 硅基配置 → 通用 → 输入预测」单独指定模型和作为上下文的最近对话条数。会话运行中、有待处理输入或草稿已含附件时不预测；多窗口对同一进度同一参数的并发预测在 Host 合并为一次模型调用；会话有新进展后切回不再显示旧缓存建议。调用失败时跳过预测，建议不会自动发送。与独立版 0.2.0 同时启用时由合集版接管，旧版请先停用。
 - **氛围**：只做本地动效，不联网。
-- **DSH 硅基配置**：各插件偏好统一存到 `~/.dsh/silicon-based/settings-silicon-based/`，`localStorage` 仅作缓存；「关闭自动审查确认弹窗」默认关闭。工作区编辑的图标、颜色和附加源文件夹也写入同一统一存储的 `config-workspace-editor.json`，按工作区 id 关联；主要文件夹用于会话工作目录，次要文件夹会提供给模型，并在 `workspace-write` 模式下作为额外可写根。
+- **DSH 硅基配置**：各插件偏好统一存到 `~/.dsh/silicon-based/settings-silicon-based/`，`localStorage` 仅作缓存；「关闭自动审查确认弹窗」默认关闭。字体风格（思源宋体 / 霞鹜文楷）按需下载时优先直连 GitHub 固定 Release（`2.003R` / `v1.530`），失败会回退经第三方代理 `gh-proxy.com` 中转下载；两条链路都强制校验固定 SHA-256 与字体文件头后才落盘。设置里的权限确认弹窗与权限图标复用官方组件，保留全局快捷键屏蔽与焦点管理。工作区编辑的图标、颜色和附加源文件夹也写入同一统一存储的 `config-workspace-editor.json`，按工作区 id 关联；主要文件夹用于会话工作目录，次要文件夹会提供给模型，并在 `workspace-write` 模式下作为额外可写根。
 - **系统通知**：只在本机读取 DSH 事件和窗口聚焦状态，并调用系统命令发出通知；正文只含会话标题、工具、问题或错误摘要，不包含智能体的具体回复，不写入日志、不发给模型、不联网。
 
 ## 项目结构
@@ -125,6 +125,7 @@
 dsh-enhance-silicon-based/
 ├── package.json          私有 workspace 清单，不是 DSH bundle
 ├── assets/               项目 logo 与界面预览
+├── shared/               跨插件共享源码（Host 配置桥接、模型目录、模型选择器组件族等）
 ├── packages/
 │   ├── rewind-silicon-based/           [硅基]回溯
 │   ├── delete-session-silicon-based/   [硅基]删除会话
@@ -137,10 +138,10 @@ dsh-enhance-silicon-based/
 │   ├── gen-ui-silicon-based/           生成式 UI
 │   ├── composer-effects-silicon-based/ [硅基]氛围
 │   └── notifications-silicon-based/    [硅基]系统通知
-└── scripts/              客户端构建与各插件的测试
+└── scripts/              客户端构建、包契约检查与各插件测试
 ```
 
-每个 `packages/<name>/` 都是一个完整的 DSH bundle，包含自己的 `package.json`、Host 入口、Client 入口、`cordis.patch.yml`、locale 和 icon。
+每个 `packages/<name>/` 都是一个完整的 DSH bundle，包含自己的 `package.json`、Host 入口、Client 入口、`cordis.patch.yml`、locale 和 icon。`packages/` 只放独立插件包；跨插件复用的源码统一放在仓库根 `shared/`，插件之间不得直接导入彼此包目录下的私有源码（`node scripts/checks/packages.mjs` 会检查）。
 
 ## 开发
 
@@ -152,7 +153,15 @@ npm run build
 npm test
 ```
 
-修改各插件 `src/` 下的客户端源码时可用 `npm run dev` 自动构建，提交时带上生成的 `client.js`。
+`npm test` 包含客户端构建一致性检查、包与插槽契约检查，以及 Node 单元测试。回溯替换会话日志、删除会话文件锁、子智能体工具真实接管等依赖 Electron 与真实 DSH 运行时的集成测试默认会跳过，需要本机安装 DSH 桌面端后单独运行：
+
+```sh
+npm run test:runtime
+```
+
+该脚本在 macOS 自动查找 `/Applications/DeepSeek Harness.app`（或 `~/Applications/DeepSeek Harness.app`）下的 Electron 与内置 DSH 运行时，所有测试均在隔离的临时 `DSH_HOME` 目录中进行，不读写在线会话数据。其他安装位置或系统可用 `DSH_APP_PATH` 指定 `.app`/安装根目录，或用 `ELECTRON` + `DSH_INSTALL_DIR` 显式指定可执行文件与 `dsh` 包路径；也可以在命令后追加具体测试文件路径只跑某几个文件。
+
+修改各插件 `src/` 或 `shared/` 下的客户端源码时可用 `npm run dev` 自动构建，提交时带上生成的 `client.js`。
 
 提示词优化带一组 28 条草稿的评测，子命令为 `list`、`dump` 和 `score`（`node scripts/prompt-optimizer-eval.mjs <list|dump|score>`）。脚本不调用模型：`dump` 导出草稿，真实模型改写后填入 `output` 再 `score`。
 

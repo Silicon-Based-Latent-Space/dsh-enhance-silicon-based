@@ -24,9 +24,9 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 | <img src="./packages/gen-ui-silicon-based/icon.svg" width="20" height="20" alt="" /> [\[Silicon-based\] Generative UI](./packages/gen-ui-silicon-based/) | Present replies with structured layouts, data charts, and Mermaid diagrams, with source viewing, zoom previews, and SVG and PNG export. |
 | <img src="./packages/model-picker-silicon-based/icon.svg" width="20" height="20" alt="" /> [Model picker](./packages/model-picker-silicon-based/) | Find and switch models across providers with automatically matched icons. |
 | <img src="./packages/subagents-silicon-based/icon.svg" width="20" height="20" alt="" /> [Better subagents](./packages/subagents-silicon-based/) | Manage delegation limits, the default model and the allowed models in **Subagents**. Create reusable subagent templates. |
-| <img src="./packages/prompt-optimizer-silicon-based/icon.svg" width="20" height="20" alt="" /> [Prompt optimizer](./packages/prompt-optimizer-silicon-based/) | Click the wand beside Send to rewrite the prompt in your composer more clearly. |
+| <img src="./packages/prompt-optimizer-silicon-based/icon.svg" width="20" height="20" alt="" /> [Prompt optimizer](./packages/prompt-optimizer-silicon-based/) | Click the wand in the composer right-hand toolbar (just left of the model picker) to rewrite the prompt in your composer more clearly. |
 | <img src="./packages/wake-lock-silicon-based/icon.svg" width="20" height="20" alt="" /> [\[Silicon-based\] Keep awake](./packages/wake-lock-silicon-based/) | Keep the computer or display awake when needed. |
-| <img src="./packages/composer-predict-silicon-based/icon.svg" width="20" height="20" alt="" /> [Composer Predict](./packages/composer-predict-silicon-based/) | Preview a suggested follow-up in the empty composer after a reply. Press `Tab` to edit it. |
+| <img src="./packages/composer-predict-silicon-based/icon.svg" width="20" height="20" alt="" /> [Composer Predict](./packages/composer-predict-silicon-based/) | Preview a suggested follow-up after a reply when the draft is empty (no attachments). Press `Tab` to edit it. |
 | <img src="./packages/composer-effects-silicon-based/icon.svg" width="20" height="20" alt="" /> [Atmosphere](./packages/composer-effects-silicon-based/) | Add animated snow, frost and other effects to the composer. |
 | <img src="./packages/settings-silicon-based/icon.svg" width="20" height="20" alt="" /> [DSH Silicon-based settings](./packages/settings-silicon-based/) | Manage settings for supported plugins in one place; open it from Settings or the **DSH Silicon-based settings** entry in the main sidebar. The workspace row's **Edit workspace** action is also provided by this plugin. |
 | <img src="./packages/delete-session-silicon-based/icon.svg" width="20" height="20" alt="" /> [Delete session](./packages/delete-session-silicon-based/) | Permanently delete local session logs. **This cannot be undone.** |
@@ -108,15 +108,15 @@ When upgrading from the former Mermaid plugin, disable `mermaid-silicon-based` f
 The plugins add no third-party service, account or telemetry. One line per plugin:
 
 - **Rewind**: snapshots stay local under `rewind-silicon-based` and may contain sensitive text, covering regular UTF-8 files up to 4 MiB that DSH file tools changed in the current workspace.
-- **Generative UI**: Mermaid and OpenUI render locally and fall back to the source when a limit is exceeded or parsing fails; images and links make no request before you click, and manual layout sends only that reply.
-- **Delete session**: removes local JSONL logs only; DSH has no official deletion API, so other windows, in-memory sessions and search indexes may briefly retain old content.
-- **Model picker**: reuses DSH’s model directory and `/model` state, and replaces the built-in model menu.
-- **Better subagents**: templates persist to `~/.dsh/silicon-based/config-subagents-silicon-based.json`; the plugin replaces the built-in settings page and takes over delegation tools of the Standard, Cordis and PTC presets.
-- **Prompt optimizer**: sends the draft to the chosen model on click, plus the last few turns of plain text when **Use conversation context** is on; the result only fills the composer.
-- **Keep awake**: blocks idle sleep or display sleep locally with macOS `caffeinate`. macOS only.
-- **Composer Predict**: each prediction sends recent user and assistant text in one extra model call. It follows the session model unless you choose another model and how many recent messages to use as context under **DSH Silicon-based settings → General → Composer Predict**. Failed predictions are skipped and suggestions are never sent automatically. The collection takes over when standalone 0.2.0 is also enabled. Disable older standalone versions first.
+- **Generative UI**: Mermaid and OpenUI render locally and fall back to native source blocks when a limit is exceeded or parsing fails (OpenUI enforces limits at the entry check rather than silently truncating data: tables up to 100 rows × 12 columns, charts up to 1000 data points × 12 series, HtmlView HTML up to 65,536 characters, Image URLs restricted to credential-free https URLs, and form `pattern` rules capped at 120 characters without backreferences or repeated quantifiers over branches/nested quantifiers). Images and links make no request before you click, and manual layout sends only that reply. Form `@ToAssistant` appends form field values as `field: value` lines to the draft message (fills draft only, never sends); source-view toggles are isolated per block or per reply.
+- **Delete session**: removes local JSONL logs only, keeping `session.lock` per DSH's flock convention rather than unlinking a held lock; DSH has no official deletion API, so other windows, in-memory sessions and search indexes may briefly retain old content. A request unconfirmed after 60s enters an unconfirmed state you can close without auto-resending; refresh the list to verify.
+- **Model picker**: reuses DSH’s model directory and `/model` state, and replaces the built-in model menu while keeping host menu extensions (such as the default-enabled Agent Team toggle and its pane).
+- **Better subagents**: templates persist to `~/.dsh/silicon-based/config-subagents-silicon-based.json`; the plugin replaces the built-in settings page and takes over delegation tools of the Standard, Cordis and PTC presets. A tool row's own `maxDepth` (including `0` to forbid recursion, or `'provider-managed'`) takes precedence over the global default, and taken-over tools still respect later dynamic tool restrictions. Unsaved drafts survive leaving and returning to the panel.
+- **Prompt optimizer**: sends the draft to the chosen model on click, plus the last few turns of plain text when **Use conversation context** is on (messages over the character budget drop oldest whole messages first and count XML wrapper overhead; only a single newest message exceeding the budget is truncated at full code points with an ellipsis). Before filling the composer, one outer code fence and a brief leading preamble are stripped; the result never overwrites edits made while waiting.
+- **Keep awake**: blocks idle sleep or display sleep locally with macOS `caffeinate`. macOS only. Unexpected `caffeinate` exits retry with backoff, pause automatic restarts after repeated rapid crashes with a failure state, and retry when you switch options again. Network failures show a retryable sync error instead of being misreported as unsupported, and mode follows Host state rather than pushing stale local cache on session switches.
+- **Composer Predict**: each prediction sends recent user and assistant text in one extra model call. It follows the session model unless you choose another model and how many recent messages to use as context under **DSH Silicon-based settings → General → Composer Predict**. No prediction runs while the session is running, input is queued, or the draft has attachments; concurrent identical requests across windows are coalesced into one model call on the Host, and stale cached suggestions are dropped once the session advances. Failed predictions are skipped and suggestions are never sent automatically. The collection takes over when standalone 0.2.0 is also enabled. Disable older standalone versions first.
 - **Atmosphere**: local animation only, no network.
-- **DSH Silicon-based settings**: plugin preferences live under `~/.dsh/silicon-based/settings-silicon-based/` with `localStorage` as a cache; **Turn off the Auto review confirmation dialog** is off by default. Workspace editor icons, colors and extra source folders live in the same unified store (`config-workspace-editor.json`), keyed by workspace id. The primary folder is the session working directory; secondary folders are available to the model and become additional writable roots in `workspace-write` mode.
+- **DSH Silicon-based settings**: plugin preferences live under `~/.dsh/silicon-based/settings-silicon-based/` with `localStorage` as a cache; **Turn off the Auto review confirmation dialog** is off by default. On-demand font downloads (Source Han Serif / LXGW WenKai) fetch a pinned GitHub release (`2.003R` / `v1.530`) directly first and fall back through the third-party proxy `gh-proxy.com`; both paths verify the pinned SHA-256 and SFNT font header before saving. The settings permission confirmation dialog and permission icons reuse official controls, keeping global shortcut blocking and focus management. Workspace editor icons, colors and extra source folders live in the same unified store (`config-workspace-editor.json`), keyed by workspace id. The primary folder is the session working directory; secondary folders are available to the model and become additional writable roots in `workspace-write` mode.
 - **System notifications**: reads DSH events and the window focus state locally, then raises notifications through system commands; the body only carries the session title, tool, question or error summary, never the agent's reply text, and is not written to the log, sent to the model, or sent over the network.
 
 ## Project structure
@@ -125,6 +125,7 @@ The plugins add no third-party service, account or telemetry. One line per plugi
 dsh-enhance-silicon-based/
 ├── package.json          private workspace manifest, not a DSH bundle
 ├── assets/               project logo and UI previews
+├── shared/               shared cross-plugin source (Host config bridge, model catalog, model picker components)
 ├── packages/
 │   ├── rewind-silicon-based/           [Silicon-based] Rewind
 │   ├── delete-session-silicon-based/   [Silicon-based] Delete session
@@ -137,10 +138,10 @@ dsh-enhance-silicon-based/
 │   ├── gen-ui-silicon-based/           Generative UI
 │   ├── composer-effects-silicon-based/ [Silicon-based] Atmosphere
 │   └── notifications-silicon-based/    [Silicon-based] System notifications
-└── scripts/              client build and plugin tests
+└── scripts/              client build, package contract checks and plugin tests
 ```
 
-Each `packages/<name>/` directory is a complete DSH bundle with its own `package.json`, Host entry, Client entry, `cordis.patch.yml`, locale and icon.
+Each `packages/<name>/` directory is a complete DSH bundle with its own `package.json`, Host entry, Client entry, `cordis.patch.yml`, locale and icon. `packages/` contains plugin bundles only: shared cross-plugin source lives in the root `shared/` directory, and importing another plugin's private files directly is rejected by `node scripts/checks/packages.mjs`.
 
 ## Development
 
@@ -152,7 +153,15 @@ npm run build
 npm test
 ```
 
-Use `npm run dev` to rebuild clients as you edit each plugin’s `src/` directory, and include the generated `client.js` in the commit.
+`npm test` runs the client build check, package/slot contract checks and Node unit tests. Integration tests that depend on Electron and the real DSH runtime (permanent session log replacement, delete-session file locks, live subagent tool takeover) are skipped by default and run against the locally installed DSH desktop app with:
+
+```sh
+npm run test:runtime
+```
+
+On macOS the script automatically locates Electron and the bundled DSH runtime inside `/Applications/DeepSeek Harness.app` (or `~/Applications/DeepSeek Harness.app`). Every test uses an isolated temporary `DSH_HOME` and never touches live session data. For other locations or platforms, set `DSH_APP_PATH` to the `.app`/install root, or `ELECTRON` plus `DSH_INSTALL_DIR` explicitly; extra CLI arguments are treated as specific test file paths to run.
+
+Use `npm run dev` to rebuild clients as you edit `src/` in a package or files under `shared/`, and include the generated `client.js` in the commit.
 
 The prompt optimizer ships a 28-draft evaluation set with `list`, `dump` and `score` subcommands (`node scripts/prompt-optimizer-eval.mjs <list|dump|score>`). The script does not call a model: `dump` exports the drafts, fill `output` with the real model’s rewrites, then run `score`.
 

@@ -6,9 +6,10 @@
 
 - 官方控件库和 React 一样属于客户端共享模块基座，构建已设为 external，源码直接 `import { Button, Switch, … } from '@deepseek-ai/dsh-client-ui-primitives/client'`。控件自带官方样式，文案经 `label` 等 prop 用插件自己的 `t` 传入。
 - 按钮、开关、复选、分段、输入、菜单、模态、提示、图标等官方目录里有的控件一律复用；有意的视觉差异提升为 prop，而不是另拷一份。官方目录没有的自定义复合组件才可自绘，且第二个插件也需要时提升为共享源码包。
-- 禁止导入其他功能插件的私有组件、复制官方已有控件、依赖构建生成的类名。注意区分：**其他功能插件的私有组件**禁止导入；**官方共享控件库 ui-primitives** 是 sanctioned 的复用通道，应当使用。
+- 禁止导入其他功能插件目录（`packages/<其他插件>/`）下的私有源码、复制官方已有控件、依赖构建生成的类名。跨插件共享的纯逻辑与自定义复合组件放仓库根 `shared/`（如 `shared/model-picker/`、`shared/host-config.js`），不要把非插件目录放进 `packages/` 下。`scripts/checks/packages.mjs` 会强制检查跨插件私有导入。注意区分：**其他功能插件的私有源码**禁止导入；**官方共享控件库 ui-primitives**（含 `RiskConfirmation`、权限图标等）是 sanctioned 的复用通道，应当使用。
 - 自绘部分只用宿主 `--dsw-alias-*` 语义 token：不写颜色字面量，明暗用 `light-dark()`，不读写 `body[data-ds-dark-theme]`/`html[data-ds-theme-source]`，发丝描边 0.5px、高层级表面用 elevation 投影，正圆/胶囊配对 `corner-shape: round`，`:hover` 置于 `@media (hover: hover)`，保留键盘焦点与减少动态效果行为。详见 docs/ui.md 样式规范。
 - 改动客户端源码后运行 `npm run build` 和 `npm test`，保留更新的 `client.js`。核对浅色、深色、窄屏和键盘操作，无法实测时说明验证范围。
+- 涉及会话替换/删除、日志写锁、子智能体工具真实接管等 Host 运行时改动的，除 `npm test` 外还必须运行 `npm run test:runtime`（用本机 DSH 桌面端 Electron + 内置运行时跑隔离临时目录下的集成测试）。
 
 ## DSH 硅基配置
 

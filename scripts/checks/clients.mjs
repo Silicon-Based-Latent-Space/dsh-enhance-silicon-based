@@ -1,7 +1,7 @@
 /**
  * Loads each package's Client half in an isolated VM and verifies that it
  * registers only its own slots and menu actions, using the runtime's React.
- * Run: node scripts/test-clients.mjs
+ * Run: node scripts/checks/clients.mjs
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -24,7 +24,7 @@ const cases = [
   },
   {
     dir: 'prompt-optimizer-silicon-based', name: 'prompt-optimizer-silicon-based',
-    slots: ['conversation.input.activity'], menus: 0,
+    slots: ['conversation.input.right'], menus: 0,
   },
   {
     dir: 'wake-lock-silicon-based', name: 'wake-lock-silicon-based',
@@ -245,6 +245,16 @@ for (const expected of cases) {
               && settled.children[0]?.props?.children === children)
           } else {
             check('生成式 UI 不注册其他 fence key', false, options.key)
+          }
+        }
+        if (expected.name === 'model-picker-silicon-based') {
+          if (options.name === 'conversation.input.model') {
+            const childKinds = Object.fromEntries(Object.entries(options.children ?? {}).map(([key, spec]) => [key, spec.kind]))
+            check('模型选择器声明官方扩展子槽位以保留团队协作入口',
+              childKinds['conversation.input.model.options'] === 'list'
+              && childKinds['conversation.input.model.pane'] === 'keyed'
+              && childKinds['conversation.input.model.label'] === 'single',
+              JSON.stringify(options.children))
           }
         }
         return () => {}

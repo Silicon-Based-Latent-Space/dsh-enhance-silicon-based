@@ -55,7 +55,7 @@ ctx.inject(['siliconSettings'], child => {
 
 ## 数字输入行
 
-需要让用户填写有范围的数字时，注册 `control: 'number'` 行。`min`、`max`、`step` 是可选的有限数值：`min` 不得大于 `max`，`step` 必须大于 0；数字行不能同时声明 `options`，其他行也不能带这些数值约束。`onChange(next)` 收到数字，返回 `false` 表示拒绝写入。配置页用官方 `Input` 的 `type="number"` 绘制，失焦或回车提交；非整数或越界输入会还原到当前存储值。
+需要让用户填写有范围的数字时，注册 `control: 'number'` 行。`min`、`max`、`step` 是可选的有限数值：`min` 不得大于 `max`，`step` 必须大于 0；数字行不能同时声明 `options`，其他行也不能带这些数值约束。`onChange(next)` 收到数字，返回 `false` 表示拒绝写入。配置页用官方 `Input` 的 `type="number"` 绘制，失焦或回车提交；非整数、越界或 `onChange` 返回 `false`（或抛错）拒绝写入时，输入框会还原到当前存储值，并在行内显示 `role="alert"` 原因提示；非本地偏好行（`switches` / `form`）显式携带 `options` 或 `min`/`max`/`step` 会在注册时抛错。
 
 ```js
 rows: [{
@@ -94,7 +94,16 @@ ctx.inject(['siliconSettings'], child => {
 
 文件格式为 `{ plugin, version, revision, data }`，写入经临时文件 + fsync + 原子替换 + 目录 fsync。缺失文件读为默认值且不创建；只有真实用户改动才落盘。损坏或更高版本的文件拒绝读取，不会重置成默认。
 
-客户端通过 `src/host-config.js` 的桥接接入：`localStorage` 仍是同步缓存和跨窗口通道，Host 文件是重启后的权威来源。加载时采纳 Host 值，每次写入穿透到 Host；Host 不可达时保留本地行为。桥接只在真实 DSH 页面（注入 `__DSH_BOOT__`）启用，单元测试不受影响。插件改名时可在桥接中传入可选的 `legacyId`：只有新 Host 文件不存在时才读取旧 id，应用旧值并把真实非默认值写入新文件；旧文件不删除，新文件存在时不会读取旧值。
+客户端通过仓库根 [shared/host-config.js](../shared/host-config.js) 的 `createHostConfig({ id, collect, apply, defaults, onError })` 桥接接入：`localStorage` 仍是同步缓存，Host 文件是持久化权威来源。桥接只在真实 DSH 页面（注入 `__DSH_BOOT__`）启用，单元测试可用 `force: true` 和自定义 `fetchImpl` 测试。
+
+桥接契约（破坏性更新，旧 `legacyId` 参数已移除、不再支持）：
+
+- 返回值 `{ sync, ready, reload, dispose }`：`ready` 是初始读取完成（或离线失败）后 resolve 的 Promise；`dispose()` 释放跨窗口广播通道。
+- `sync()` 返回 **Promise**：Host 落盘成功后 resolve `{ ok: true, data }`；Host 不可达、配置损坏或冲突重试耗尽时 **reject**。需要向用户确认保存结果的弹窗必须 `await` 它并在失败时保留弹窗显示错误（如工作区编辑）；普通开关类 fire-and-forget 调用必须自行 `.catch(...)` 处理，避免未处理的拒绝。
+- 初始 `GET` 与所有 `POST` 在同一条串行队列上执行。初始 `GET` 在途期间发生的本地修改不会被过期响应覆盖，而是基于最新 `revision` 推送落盘。
+- `409 conflict` 不再用远端旧值回滚本地：桥接会把自上次同步以来本地改动的字段合并到最新远端数据上并重试（最多 5 次）；只有未改动的字段采纳远端新值。
+- 同一 Host 配置在多个窗口写入时通过 `BroadcastChannel` 同步最新 `revision` 与数据；没有未提交本地修改的窗口自动应用其他窗口写入的结果。
+- 文件缺失时只有 `collect()` 与 `defaults` 不同（存在真实用户非默认值）才种子写入；损坏或更高版本文件拒绝读取且不会自动重置覆盖。
 
 子智能体插件不经过本服务，自行写 `~/.dsh/silicon-based/config-subagents-silicon-based.json`，保持独立启停。DSH 运行时消费的字段（回溯、氛围开关、子智能体运行限制与模型授权）仍留在各插件的 DSH `Config`，由 DSH 保存。
 
@@ -102,5 +111,5 @@ ctx.inject(['siliconSettings'], child => {
 
 1. 先查当前安装的 DSH 原生「通用」页。当前基准为 `0.3.0-rc.4`，分组参考 `GeneralSection`，布尔行参考 `DeveloperToolsRow` 和 `Switch`，选择行参考 `DesktopChannelRow` 和 `Menu`，标签参考 `SegmentedTabs`。标准控件直接从 `@deepseek-ai/dsh-client-ui-primitives/client` 导入；只有它没有导出的页面布局（标题、分组、卡片、行）才按 `GeneralSection` 的官方样式自绘。
 2. 只在 [配置页](../packages/settings-silicon-based/src/page.js) 和 [公共菜单](../packages/settings-silicon-based/src/menu.js) 或同目录新组件扩展渲染。对齐字号、间距、圆角、选中和禁用状态。颜色、阴影、焦点环使用 DSH 主题变量。
-3. 更新本指南的字段示例，在 [配置测试](../scripts/settings.test.mjs) 覆盖跨插件复用、键盘、写入和卸载。运行 `npm run build`、`npm test`。确认旧偏好仍可读取。
+3. 更新本指南的字段示例，在 [配置测试](../scripts/settings.test.mjs) 覆盖跨插件复用、键盘、写入和卸载。运行 `npm run build`、`npm test`。
 4. 在真实 DSH 的浅色和深色主题下对照原生设置，检查窄屏、长文案、菜单定位、方向键、Esc 和焦点恢复。分清已做的自动化检查和实际界面验收。

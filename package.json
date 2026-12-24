@@ -18,7 +18,8 @@
     "dev": "node build-clients.mjs --watch",
     "check:build": "node build-clients.mjs --check",
     "eval:prompt-optimizer": "node scripts/prompt-optimizer-eval.mjs",
-    "test": "npm run check:build && node scripts/checks/packages.mjs && node scripts/checks/clients.mjs && node --test scripts/*.test.mjs"
+    "test": "npm run check:build && node scripts/checks/packages.mjs && node scripts/checks/clients.mjs && node --test scripts/*.test.mjs",
+    "test:runtime": "node scripts/test-runtime.mjs"
   },
   "devDependencies": {
     "@antv/g-svg": "2.1.3",

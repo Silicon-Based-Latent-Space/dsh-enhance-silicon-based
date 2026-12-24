@@ -43,15 +43,16 @@ import { Button, Switch, SegmentedTabs } from '@deepseek-ai/dsh-client-ui-primit
 ## 自绘的边界
 
 - **标准控件一律复用官方**：按钮、开关、复选、分段、输入、菜单、模态、提示、图标等，官方目录里有的就不要自绘。
-- **可以自绘**：官方目录没有的自定义复合组件、业务专属布局。此时仍只用宿主主题变量（见下）。当第二个插件也需要同一个自定义复合组件时，把它提升为共享源码包（构建期打包），而不是各画一份。
-- **禁止**：导入其他功能插件的私有组件；复制官方已有控件；依赖构建生成的类名；覆盖官方控件的材质/几何。
+- **可以自绘**：官方目录没有的自定义复合组件、业务专属布局。此时仍只用宿主主题变量（见下）。当第二个插件也需要同一个自定义复合组件时，把它提升为仓库根 `shared/` 下的共享源码模块（构建期打包），而不是各画一份或互相导入插件目录。
+- **禁止**：导入其他功能插件目录（`packages/<其他插件>/`）下的私有源码；复制官方已有控件（含 `RiskConfirmation`、权限图标、模态等）；依赖构建生成的类名；覆盖官方控件的材质/几何。跨插件导入只允许指向 `shared/` 或官方共享模块，`scripts/checks/packages.mjs` 会强制检查。
 - 设置页仍由 `settings-silicon-based` 集中绘制，见 [配置接入指南](settings.md)。
 
 ### 共享层边界
 
 - 不维护跨插件的全局样式文件或第二套 token；`--dsw-*` 与 ui-theme 的样式表就是全局样式层。
 - 不给官方控件再加统一的仓库封装（如 `SbcSwitch`）：直接按包名导入官方控件。
-- 共享源码包只承载“官方没有、且至少两个插件需要”的自定义复合组件；只有一个插件用时留在插件内。共享组件由 props/label 驱动，不依赖 `ctx` 或 locale，样式局部作用域，不持有模块级共享状态。
+- 共享源码统一放在仓库根 `shared/` 目录：`shared/model-picker/`（模型选择器复合组件，供模型选择器、设置模型行、子智能体设置复用）、`shared/model-catalog.js`、`shared/host-config.js`（Host 配置桥接纯逻辑）等。**不要把非插件目录放进 `packages/` 下**——构建与检查把 `packages/*` 全部视为独立插件包。
+- 共享组件由 props/label 驱动，不依赖 `ctx` 或 locale，样式局部作用域，不持有 Host、会话或运行中的插件实例状态。在 composer 的 `ModelPicker` 传入宿主 `renderSlot` 时，会渲染官方 `conversation.input.model.options` / `.pane` 扩展子槽位（保留团队协作等扩展入口）；设置页/子智能体嵌入不传 `renderSlot` 则不渲染扩展区。纯用户显示偏好（如模型图标开关、供应商栏宽度）通过 `shared/model-picker/preferences.js` 这类 localStorage 支撑的小 store 共享，由拥有桥接的插件负责与 Host 同步。
 
 ## 样式规范（自绘部分）
 
@@ -77,7 +78,7 @@ import { Button, Switch, SegmentedTabs } from '@deepseek-ai/dsh-client-ui-primit
 已修正的样式违规（全插件审计）：
 
 - model-picker `effort.css`：`body[data-ds-dark-theme]` 改为 `light-dark()`；effort 滑条/圆点/拇指/粒子的正圆与胶囊补 `corner-shape: round`。
-- model-picker `picker.css`：去掉 `rgba(0,0,0,.06)` 字面量回退（官方已有 `--dsw-alias-interactive-bg-hover-danger`）；`pnav/resizer/row` 的 `:hover` 移入 `@media (hover: hover)`（选中行 hover 属选中态，保留在外）。
+- model-picker `shared/model-picker/styles/picker.css`：去掉 `rgba(0,0,0,.06)` 字面量回退（官方已有 `--dsw-alias-interactive-bg-hover-danger`）；`pnav/resizer/row` 的 `:hover` 移入 `@media (hover: hover)`（选中行 hover 属选中态，保留在外）。
 - prompt-optimizer `style.css`：圆形按钮补 `corner-shape: round`；`:hover` 移入媒体查询。
 - mermaid `diagram.css`/`preview.css`、settings `page.css`、subagents `styles.css`：工具栏/关闭等 `:hover` 移入 `@media (hover: hover)`。
 - 合规豁免（无需改）：品牌 logo 色（logos.js）、mermaid worker/导出 SVG 调色板（artwork.js，经 `useTheme(active.colorScheme)` 取明暗）、落雪/雨滴装饰粒子与 mask 的字面量——属官方插图/遮罩豁免。
@@ -85,7 +86,7 @@ import { Button, Switch, SegmentedTabs } from '@deepseek-ai/dsh-client-ui-primit
 保留自绘、列为后续项：
 
 - 各插件原生 `<dialog>`/`role=dialog` 弹框（subagents 编辑/确认、rewind、delete-session、mermaid 预览）→ 官方 `Modal`。阻塞点：弹框内嵌套的自绘 `ModelPicker` 浮层用冒泡 Escape 监听，与 `Modal` 的 `useModalLayer` 冲突；需先把 `ModelPicker` 浮层改为官方 `Menu`/`MenuSurface` 或接入模态层，并浏览器实测焦点/Escape。
-- 各自绘菜单（subagents `ChoiceMenu`、settings `permission-select.js`/`appearance.js`）→ 官方 `Menu`/`MenuSurface`。
+- 各自绘菜单（subagents `ChoiceMenu`、settings `permission-select.js` 的菜单部分（风险确认弹窗已改为复用官方 `RiskConfirmation`、权限图标与箭头均已换官方组件）/`appearance.js`）→ 官方 `Menu`/`MenuSurface`。
 - 其余插件页面级按钮（rewind/delete-session/mermaid 工具栏）按 subagents 同样方式逐步换官方 `Button`。
 
 ## 来源

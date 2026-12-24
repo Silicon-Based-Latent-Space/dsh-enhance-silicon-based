@@ -1,6 +1,6 @@
 /**
  * Checks the repository-level contract of the standalone plugin packages.
- * Run: node scripts/test-packages.mjs
+ * Run: node scripts/checks/packages.mjs
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -181,6 +181,37 @@ for (const pkg of expected) {
   } catch (error) {
     check('Host 可导入', false, error.message)
   }
+
+  // Cross-plugin private source imports are forbidden. Shared source lives in
+  // the root-level `shared/` source package; official controls live in ui-primitives.
+  const sourceFiles = []
+  const collectSource = (dir) => {
+    if (!fs.existsSync(dir)) return
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) collectSource(full)
+      else if (entry.name.endsWith('.js')) sourceFiles.push(full)
+    }
+  }
+  collectSource(path.join(pkgRoot, 'src'))
+  collectSource(path.join(pkgRoot, 'host'))
+  sourceFiles.push(path.join(pkgRoot, 'index.js'))
+  const crossImports = []
+  for (const file of sourceFiles) {
+    const code = fs.readFileSync(file, 'utf8')
+    for (const match of code.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*)['"]([^'"]+)['"]/g)) {
+      const spec = match[1]
+      if (!spec.startsWith('.')) continue
+      const resolved = path.resolve(path.dirname(file), spec)
+      const rel = path.relative(path.join(ROOT, 'packages'), resolved)
+      if (rel.startsWith('..') || path.isAbsolute(rel)) continue
+      const ownerPkg = rel.split(path.sep)[0]
+      if (ownerPkg !== pkg.dir) {
+        crossImports.push(`${path.relative(ROOT, file)} -> ${spec}`)
+      }
+    }
+  }
+  check('不导入其他插件包的私有源码（共享代码走 shared/）', crossImports.length === 0, crossImports.join('; '))
 }
 
 console.log('')
