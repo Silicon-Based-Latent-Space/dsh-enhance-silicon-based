@@ -10,8 +10,9 @@ import {
 } from './context-limits.js'
 
 const name = 'prompt-optimizer-silicon-based'
-// The right-hand list renders inside .standardControls next to the coffee
-// button, leaving the exclusive conversation.input.activity seat to native UI.
+// Registered in the right-hand list inside .standardControls; CSS `order: 1`
+// on .spo-button places the wand after the model selector (before the coffee
+// cup) while leaving the exclusive conversation.input.activity seat to native UI.
 const slot = 'conversation.input.right'
 const h = React.createElement
 

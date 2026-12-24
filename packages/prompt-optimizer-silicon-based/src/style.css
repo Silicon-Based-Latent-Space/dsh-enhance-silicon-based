@@ -1,4 +1,8 @@
+/* `.standardControls` is a flex row ordered [input.right, model]; giving only
+   our own item `order: 1` places the wand right after the model selector while
+   staying in the non-exclusive list slot (voice/activity entries untouched). */
 .spo-button {
+  order: 1;
   display: inline-grid;
   place-items: center;
   flex: none;

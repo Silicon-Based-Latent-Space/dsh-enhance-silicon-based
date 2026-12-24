@@ -24,7 +24,7 @@
 | <img src="./packages/gen-ui-silicon-based/icon.svg" width="20" height="20" alt="" /> [\[硅基\]生成式 UI](./packages/gen-ui-silicon-based/) | 以结构化排版、数据图表与 Mermaid 呈现模型回复，支持源码查看、放大预览和 SVG、PNG 导出。 |
 | <img src="./packages/model-picker-silicon-based/icon.svg" width="20" height="20" alt="" /> [模型选择器](./packages/model-picker-silicon-based/) | 跨供应商搜索和切换模型，自动匹配模型图标。 |
 | <img src="./packages/subagents-silicon-based/icon.svg" width="20" height="20" alt="" /> [更好的子智能体](./packages/subagents-silicon-based/) | 在侧栏「子智能体」中管理运行限制、默认模型和授权清单，创建可重复委派的自定义子智能体。 |
-| <img src="./packages/prompt-optimizer-silicon-based/icon.svg" width="20" height="20" alt="" /> [提示词优化](./packages/prompt-optimizer-silicon-based/) | 点击输入框右侧工具栏（模型选择器左侧）的魔法棒，把输入框里的提示词改写得更清晰。 |
+| <img src="./packages/prompt-optimizer-silicon-based/icon.svg" width="20" height="20" alt="" /> [提示词优化](./packages/prompt-optimizer-silicon-based/) | 点击模型选择器右侧的魔法棒，把输入框里的提示词改写得更清晰。 |
 | <img src="./packages/wake-lock-silicon-based/icon.svg" width="20" height="20" alt="" /> [\[硅基\]保持唤醒](./packages/wake-lock-silicon-based/) | 按需防止电脑或屏幕休眠。 |
 | <img src="./packages/composer-predict-silicon-based/icon.svg" width="20" height="20" alt="" /> [输入预测](./packages/composer-predict-silicon-based/) | 助手回复且在空草稿（无附件）下预览下一条消息。按 `Tab` 填入可编辑草稿。 |
 | <img src="./packages/composer-effects-silicon-based/icon.svg" width="20" height="20" alt="" /> [氛围](./packages/composer-effects-silicon-based/) | 为输入框添加落雪、冰霜等动效。 |

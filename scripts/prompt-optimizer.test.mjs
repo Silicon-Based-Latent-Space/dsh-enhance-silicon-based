@@ -871,3 +871,10 @@ test('插件停用/卸载通过 lifetime signal 中止正在进行的模型流',
   assert.equal(response.status, 499)
   assert.deepEqual(await response.json(), { ok: false, code: 'aborted' })
 })
+
+test('CSS 排序将魔法棒放在模型选择器右侧、保持唤醒之前', () => {
+  const css = readFileSync(new URL('../packages/prompt-optimizer-silicon-based/src/style.css', import.meta.url), 'utf8')
+  const wl = readFileSync(new URL('../packages/wake-lock-silicon-based/src/style.css', import.meta.url), 'utf8')
+  assert.match(css, /\.spo-button\s*\{[^}]*order:\s*1\b/)
+  assert.match(wl, /\.wl-seat\s*\{[^}]*order:\s*2\b/)
+})
