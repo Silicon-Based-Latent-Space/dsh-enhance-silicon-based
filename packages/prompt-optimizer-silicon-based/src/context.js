@@ -1,4 +1,9 @@
 import { CONTEXT_MAX_CHARS_DEFAULT, CONTEXT_TURNS_DEFAULT } from './context-limits.js'
+import {
+  CONTEXT_WRAPPER_COST, conversationBlock, escapeContext, messageContextCost,
+} from '../host/conversation.js'
+
+export { conversationBlock }
 
 function textOf(content) {
   if (!Array.isArray(content)) return ''
@@ -30,9 +35,28 @@ export function conversationMessages(entries) {
   return messages
 }
 
+// Tail-keep code points (never lone surrogates), reserving one '…' character
+// and counting XML escaping against the exact remaining character budget.
+function tailWithinBudget(text, maxEscapedLength) {
+  const chars = Array.from(text)
+  let tail = ''
+  let used = 1 // '…'
+  for (let index = chars.length - 1; index >= 0; index--) {
+    const char = chars[index]
+    const extra = escapeContext(char).length
+    if (used + extra > maxEscapedLength) break
+    tail = char + tail
+    used += extra
+  }
+  return `…${tail}`
+}
+
 /**
- * Keep the last `turns` user messages (plus the assistant text that follows)
- * and fit the result in `maxChars`, dropping the oldest text first.
+ * Keep the last `turns` user messages (plus the assistant text that follows).
+ * Older messages are dropped whole — never sliced into half-sentences — until
+ * the serialized <conversation> XML block fits `maxChars`. Only when even the
+ * newest single message alone exceeds the budget is its tail truncated by code
+ * point with an ellipsis counted inside the budget.
  */
 export function selectConversationContext(entries, {
   turns = CONTEXT_TURNS_DEFAULT, maxChars = CONTEXT_MAX_CHARS_DEFAULT,
@@ -47,19 +71,26 @@ export function selectConversationContext(entries, {
     if (seen >= turns) break
   }
   const selected = messages.slice(start)
+  const budget = Math.max(0, Number(maxChars) || 0)
   const kept = []
-  let budget = maxChars
-  for (let index = selected.length - 1; index >= 0 && budget > 0; index--) {
+  let used = 0
+  for (let index = selected.length - 1; index >= 0; index--) {
     const message = selected[index]
-    if (message.text.length <= budget) {
+    const cost = messageContextCost(message)
+    if (CONTEXT_WRAPPER_COST + used + cost <= budget) {
       kept.unshift(message)
-      budget -= message.text.length
-    } else {
-      const text = budget > 1 ? `…${message.text.slice(-(budget - 1))}` : message.text.slice(-budget)
-      kept.unshift({ role: message.role, text })
-      budget = 0
+      used += cost
+      continue
     }
+    if (kept.length === 0) {
+      const fixedMessageCost = messageContextCost({ role: message.role, text: '' })
+      const escapedBudget = budget - CONTEXT_WRAPPER_COST - fixedMessageCost
+      if (escapedBudget > 1) kept.unshift({ role: message.role, text: tailWithinBudget(message.text, escapedBudget) })
+    }
+    break
   }
+  // Avoid leading with an assistant reply whose user turn was dropped.
+  while (kept.length > 1 && kept[0].role === 'assistant') kept.shift()
   return kept
 }
 

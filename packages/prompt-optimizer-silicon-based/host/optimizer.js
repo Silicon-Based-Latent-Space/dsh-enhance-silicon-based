@@ -1,4 +1,8 @@
 import { CONTEXT_MAX_CHARS_MAX } from '../src/context-limits.js'
+import { conversationBlock } from './conversation.js'
+import { normalizeOptimizedText } from './normalize.js'
+
+export { conversationBlock } from './conversation.js'
 
 export const NS = 'prompt-optimizer-silicon-based'
 export const HEADER = 'x-dsh-prompt-optimizer'
@@ -47,20 +51,6 @@ export function draftTag(text) {
   let tag = 'draft'
   for (let index = 1; text.includes(`<${tag}>`) || text.includes(`</${tag}>`); index++) tag = `draft-${index}`
   return tag
-}
-
-function escapeContext(text) {
-  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-}
-
-export function conversationBlock(context) {
-  if (!Array.isArray(context) || context.length === 0) return ''
-  const lines = ['<conversation>']
-  for (const message of context) {
-    lines.push(`<message role="${message.role}">`, escapeContext(message.text), '</message>')
-  }
-  lines.push('</conversation>')
-  return lines.join('\n')
 }
 
 export function draftMessage(text, context) {
@@ -159,6 +149,7 @@ function readContext(value) {
     if (total > CONTEXT_MAX_CHARS_MAX) throw new OptimizeError('too-large')
     context.push({ role, text })
   }
+  if (conversationBlock(context).length > CONTEXT_MAX_CHARS_MAX) throw new OptimizeError('too-large')
   return context.length ? context : undefined
 }
 
@@ -169,8 +160,11 @@ function providerError(error) {
   return new OptimizeError('provider', typeof code === 'string' && reasonsAllowed.test(code) ? code : 'unknown')
 }
 
-export function createOptimizer(ctx) {
-  return async function optimize(body, signal) {
+export function createOptimizer(ctx, lifetimeSignal) {
+  return async function optimize(body, reqSignal) {
+    const signal = lifetimeSignal || reqSignal
+      ? AbortSignal.any([reqSignal, lifetimeSignal].filter(Boolean))
+      : undefined
     const { text, provider, model, context } = readRequest(body)
     if (signal?.aborted) throw new OptimizeError('aborted')
     let prepared
@@ -210,7 +204,7 @@ export function createOptimizer(ctx) {
     if (finish.kind === 'error') throw providerError(finish)
     if (finish.kind === 'max-tokens') throw new OptimizeError('incomplete')
     if (finish.kind !== 'stop' || toolCall) throw new OptimizeError('failed')
-    const optimized = (parts.length ? parts.join('') : deltas).replace(/^\uFEFF/, '').trim()
+    const optimized = normalizeOptimizedText(parts.length ? parts.join('') : deltas, text)
     if (!optimized) throw new OptimizeError('empty')
     return { text: optimized }
   }

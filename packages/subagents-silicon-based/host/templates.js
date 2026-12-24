@@ -55,7 +55,7 @@ export function normalizeTemplate(input, existing) {
     if (!validRoutePart(input.model?.provider) || !validRoutePart(input.model?.model)) {
       throw failure('invalid')
     }
-    model = Object.freeze({ provider: input.model.provider, model: input.model.model })
+    model = Object.freeze({ provider: input.model.provider.trim(), model: input.model.model.trim() })
   }
   // Omission preserves an existing override. Explicit null restores inheritance.
   const permission = input.permission === undefined ? (existing?.permission ?? null) : input.permission

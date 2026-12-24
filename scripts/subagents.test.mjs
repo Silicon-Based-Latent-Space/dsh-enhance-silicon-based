@@ -66,7 +66,7 @@ import { registerToolsPerAgent } from '../packages/subagents-silicon-based/host/
 import { createTemplateRegistry, normalizeTemplate, PERMISSIONS as hostPermissions, route } from '../packages/subagents-silicon-based/host/templates.js'
 import { dictionaries, PICKER_LABELS } from '../packages/subagents-silicon-based/src/locale.js'
 import { createSettingsController, LIMITS_NS, MODELS_NS, pickerGroups } from '../packages/subagents-silicon-based/src/settings.js'
-import { createTemplateStore, PERMISSIONS } from '../packages/subagents-silicon-based/src/templates.js'
+import { createDraftStore, createTemplateStore, PERMISSIONS } from '../packages/subagents-silicon-based/src/templates.js'
 import { withRuntime } from './runtime-fixture.mjs'
 import { PRIMITIVES_ID, primitivesStub } from './primitives-stub.mjs'
 
@@ -463,7 +463,7 @@ test('both locales cover the same fields, model picker and template permissions'
 })
 
 // Minimal React double: enough hook semantics to drive TemplatesManager.
-function mountManager({ store, controller }) {
+function mountManager({ store, controller, draftStore, active = true }) {
   const { outputFiles } = buildSync({
     entryPoints: [fileURLToPath(new URL('../packages/subagents-silicon-based/src/TemplatesManager.js', import.meta.url))],
     bundle: true, write: false, format: 'cjs', external: ['react', PRIMITIVES_ID], loader: { '.svg': 'text', '.css': 'text' },
@@ -496,7 +496,7 @@ function mountManager({ store, controller }) {
   const list = { querySelectorAll: () => ['', 'default', 'old'].map(id => ({ dataset: { templateAction: id }, focus: () => actions.push(`return-${id}`) })) }
   function render() {
     index = 0
-    const root = module.exports.TemplatesManager({ active: true, store, controller, t: key => key })
+    const root = module.exports.TemplatesManager({ active, store, controller, t: key => key, draftStore })
     const nodes = []
     ;(function visit(node) {
       if (!node?.props) return
@@ -618,6 +618,62 @@ test('新建/编辑弹框：保留列表、校验、忙锁定、取消、焦点�
   assert.deepEqual(removed, ['old'])
   controller.dispose()
 })
+test('面板卸载或切换再回来保留设置与模板草稿，手动取消才清空', async () => {
+  // Settings controller drafts live in the controller and survive panel unmount.
+  const { controller } = setup()
+  controller.stageDepth('4')
+  assert.equal(controller.store.getSnapshot().dirty, true)
+  assert.equal(controller.store.getSnapshot().depthText, '4')
+  // TemplatesManager local editing draft survives remount via shared draftStore.
+  const tplStore = {
+    subscribe: () => () => {},
+    load: async () => {},
+    getSnapshot: () => ({ status: 'ready', saving: false, items: [] }),
+  }
+  const draftStore = createDraftStore()
+  const first = mountManager({ store: tplStore, controller, draftStore })
+  first().button('tplCreate').onClick()
+  first().name.props.onChange({ target: { value: 'Half typed' } })
+  assert.equal(first().name.props.value, 'Half typed')
+  // Simulate leaving the sidebar panel (first instance discarded) and returning.
+  const second = mountManager({ store: tplStore, controller, draftStore })
+  assert.equal(second().name.props.value, 'Half typed', 'template editor draft survives panel remount')
+  second().button('tplCancel').onClick()
+  assert.equal(draftStore.getSnapshot(), null, 'manual cancel clears shared draft')
+  const third = mountManager({ store: tplStore, controller, draftStore })
+  assert.equal(third().dialog, undefined)
+  controller.discard()
+  assert.equal(controller.store.getSnapshot().dirty, false)
+
+  // SubagentsPanel unmount must not call controller.discard.
+  const { outputFiles } = buildSync({
+    entryPoints: [fileURLToPath(new URL('../packages/subagents-silicon-based/src/SubagentsPanel.js', import.meta.url))],
+    bundle: true, write: false, format: 'cjs', external: ['react', PRIMITIVES_ID], loader: { '.svg': 'text', '.css': 'text' },
+  })
+  const cleanups = []
+  const react = {
+    createElement: (type, props, ...children) => ({ type, props, children }),
+    useId: () => 'p',
+    useState: initial => [initial, () => {}],
+    useSyncExternalStore: (_, read) => read(),
+    useEffect: (fn) => { cleanups.push(fn()) },
+  }
+  const mod = { exports: {} }
+  vm.runInNewContext(outputFiles[0].text, {
+    module: mod,
+    require: id => id === PRIMITIVES_ID ? { SegmentedTabs: () => null } : react,
+  })
+  let discards = 0
+  const panelController = { discard() { discards++ }, store: { subscribe: () => () => {}, getSnapshot: () => ({ generation: 0 }) } }
+  mod.exports.SubagentsPanel({
+    controller: panelController, templateStore: tplStore, templateDraft: draftStore,
+    t: key => key, useMobile: () => false,
+  })
+  for (const cleanup of cleanups) if (typeof cleanup === 'function') cleanup()
+  assert.equal(discards, 0, 'unmount does not discard settings draft')
+})
+
+
 }
 
 // ---- 合并自 scripts/test-subagents-templates.mjs ----
@@ -648,6 +704,9 @@ test('normalizeTemplate 校验名称/头像/模型/权限', () => {
   assert.equal(ok.avatar, 'silver')
   assert.equal(normalizeTemplate({ name: 'x' }, ok).permission, 'auto-review')
   assert.equal(normalizeTemplate({ name: 'x', permission: null }, ok).permission, null)
+  const trimmed = normalizeTemplate({ name: 'R', model: { provider: '  deepseek  ', model: ' flash-pro ' } })
+  assert.deepEqual(trimmed.model, { provider: 'deepseek', model: 'flash-pro' })
+  assert.throws(() => normalizeTemplate({ name: 'x', model: { provider: '   ', model: 'm' } }), /invalid/)
 })
 
 test('持久化到独立文件，省略保留权限，null 清空，重开仍生效', async t => {
@@ -818,15 +877,23 @@ const schemas = {
 }
 const inherited = Object.entries(schemas).map(([name, parameters]) => ({ name, parameters, output: {}, host: 'independent' }))
 
-function setup(t, { templates = [reviewer, other], allowed, defaultRoute, mode = 'danger-full-access', preset = mode } = {}) {
+const scopeSymbol = Symbol('dsh.scope')
+
+function setup(t, { templates = [reviewer, other], allowed, defaultRoute, mode = 'danger-full-access', preset = mode, toolConfigs, globalMaxDepth = 2, withoutLayers = false } = {}) {
   const handlers = new Map()
   const live = new Map()
   const starts = [], sent = [], interrupted = [], loaded = []
+  const scopedLayers = new Map()
+  const rowConfigs = toolConfigs ?? [
+    { name: 'subagent', config: { provider: 'spawn' } },
+    { name: 'subagent_fork', config: { provider: 'fork' } },
+  ]
   const emit = async (name, ...args) => {
     for (const handler of [...(handlers.get(name) ?? [])]) await handler(...args)
   }
   function agent(id, header = {}, visible = inherited) {
     const own = new Map(), sections = new Map(), effects = new Set(), events = []
+    const scopeKey = Symbol(id)
     const services = {
       tools: { register(definition) {
         assert.equal(own.has(definition.name), false)
@@ -842,6 +909,7 @@ function setup(t, { templates = [reviewer, other], allowed, defaultRoute, mode =
       id, own, visible, sections, events, inbox: { nextStep: [] }, model: { current: () => parentRoute },
       session: { id, header, surface: { systemNodes: [] }, append(type, data) { events.push([type, data]) } },
       ctx: {
+        [scopeSymbol]: scopeKey,
         get: key => services[key],
         effect(factory) {
           const cleanups = [...factory()].reverse()
@@ -850,11 +918,19 @@ function setup(t, { templates = [reviewer, other], allowed, defaultRoute, mode =
           return dispose
         },
       },
-      dispose() { for (const remove of effects) remove(); live.delete(id) },
+      dispose() { for (const remove of effects) remove(); scopedLayers.delete(scopeKey); live.delete(id) },
+    }
+    scopedLayers.set(scopeKey, { tools: { get: name => value.visible.find(tool => tool.name === name) } })
+    for (const row of rowConfigs) {
+      allFibers.push({
+        state: 2, uid: 1, ctx: { [scopeSymbol]: scopeKey },
+        _effectiveConfig: { toolName: row.name, ...row.config },
+      })
     }
     live.set(id, value)
     return value
   }
+  const allFibers = []
   const parent = agent('parent')
   parent.status = 'running'
   const services = {
@@ -877,14 +953,19 @@ function setup(t, { templates = [reviewer, other], allowed, defaultRoute, mode =
   const ctx = {
     get: key => services[key],
     agents: { get: id => live.get(id), list: () => [...live.values()] },
-    tools: { getAll: agent => agent.visible },
+    registry: { values: () => [{ name: 'tool-subagent', fibers: allFibers }] },
+    tools: {
+      getAll: agent => agent.visible,
+      ...(withoutLayers ? {} : { layers: { global: { tools: { get: () => undefined } }, scoped: scopedLayers } }),
+    },
     on(name, handler) {
       if (!handlers.has(name)) handlers.set(name, new Set())
       handlers.get(name).add(handler)
       return () => handlers.get(name).delete(handler)
     },
     subagents: {
-      getProvider: name => ({ name, continuable: true }), resolveMaxDepth: () => 2,
+      getProvider: name => ({ name, continuable: true }),
+      resolveMaxDepth: configured => configured === 'provider-managed' ? undefined : configured ?? globalMaxDepth,
       async startActivation(spec) {
         starts.push(spec)
         await Promise.resolve()
@@ -934,6 +1015,55 @@ test('接管已有和新建会话，遵守预设、作用域和生命周期', as
   f.dispose()
   assert.equal(f.parent.own.size, 0)
   assert.ok([...f.handlers.values()].every(set => !set.size))
+})
+
+test('接管沿用工具行 maxDepth、默认 agentOptions/agentPreset；无法确认行配置时不接管', async t => {
+  // maxDepth: 0 disables recursion even when the global default is larger.
+  const zero = setup(t, {
+    globalMaxDepth: 5,
+    toolConfigs: [
+      { name: 'subagent', config: { provider: 'spawn', maxDepth: 0, agentPreset: 'minimal' } },
+      { name: 'subagent_fork', config: { provider: 'fork', maxDepth: 'provider-managed' } },
+    ],
+  })
+  assert.equal(zero.starts.length, 0)
+  await zero.call('subagent', task)
+  assert.equal(zero.starts[0].maxDepth, 0)
+  // Official resolveChildDepth treats maxDepth 0 as a hard cap below child depth 1.
+  const resolveDepth = (parentDepth, maxDepth) => {
+    if (maxDepth !== undefined && parentDepth + 1 > maxDepth) throw new Error(`exceeds maxDepth ${maxDepth}`)
+  }
+  assert.throws(() => resolveDepth(0, zero.starts[0].maxDepth), /exceeds maxDepth 0/)
+  await zero.call('subagent_fork', task)
+  assert.equal('maxDepth' in zero.starts[1], false, 'provider-managed omits numeric cap')
+
+  // Tool-row agentOptions/agentPreset are fallback defaults; explicit args win.
+  const defaults = setup(t, {
+    globalMaxDepth: 3,
+    toolConfigs: [
+      { name: 'subagent', config: { provider: 'spawn', maxDepth: undefined, agentPreset: 'preset-a', agentOptions: { provider: 'cfg', model: 'cfg-model', reasoningEffort: 'low', maxTokens: 512 } } },
+    ],
+  })
+  await defaults.call('subagent', task)
+  assert.equal(defaults.starts[0].maxDepth, 3, 'unset tool maxDepth falls back to global setting')
+  assert.equal(defaults.starts[0].agentPreset, 'preset-a')
+  assert.equal(defaults.starts[0].agentOptions.maxTokens, 512)
+  assert.equal(defaults.starts[0].agentOptions.reasoningEffort, 'low')
+  assert.equal(defaults.parent.own.has('subagent_fork'), false, 'missing fork row config leaves fork untouched')
+
+  // Ambiguous rows or missing layer internals never guess global values.
+  const ambiguous = setup(t, {
+    toolConfigs: [
+      { name: 'subagent', config: { provider: 'spawn' } },
+      { name: 'subagent', config: { provider: 'spawn' } },
+      { name: 'subagent_fork', config: { provider: 'spawn' } },
+    ],
+  })
+  assert.equal(ambiguous.parent.own.has('subagent'), false)
+  assert.equal(ambiguous.parent.own.has('subagent_fork'), false)
+  const noLayers = setup(t, { withoutLayers: true })
+  assert.equal(noLayers.parent.own.has('subagent'), false)
+  assert.equal(noLayers.parent.own.has('subagent_fork'), false)
 })
 
 test('模板按需读取，发现结果只含公开字段，旧重名数据须按 id 选择', async t => {
@@ -1141,11 +1271,15 @@ test('DSH 0.3.0-rc.4 真实注册表和预设的加载、执行与卸载', { ski
   await writeFile(join(home, 'silicon-based', 'config-subagents-silicon-based.json'),
     JSON.stringify({ plugin: 'subagents-silicon-based', version: 1, revision: 1, data: { templates: { example: template } } }))
   root.provide('connection', { fetch: { register: noop } })
+  const { resolveChildDepth } = load('dsh-subagent')
   root.provide('subagents', {
-    getProvider: name => providers.find(item => item.name === name), resolveMaxDepth: () => 1,
+    getProvider: name => providers.find(item => item.name === name),
+    resolveMaxDepth: configured => configured === 'provider-managed' ? undefined : configured ?? 1,
     rootOf: agent => agent, listDescendants: async () => [], capacityOf: () => ({ running: 0, limit: 8 }),
     resolveName: async () => 'child', sendMessage: async () => 'message',
     async startActivation(spec) {
+      // Use the real DSH depth enforcer so maxDepth: 0 truly blocks recursion.
+      if (spec.maxDepth !== undefined) resolveChildDepth(spec.parent, spec.maxDepth)
       assert.equal(spec.provider, 'spawn')
       assert.equal(spec.delivery, 'parent')
       assert.deepEqual(spec.prompt, [{ type: 'text', text: 'test' }])
@@ -1170,7 +1304,7 @@ test('DSH 0.3.0-rc.4 真实注册表和预设的加载、执行与卸载', { ski
   ps.ctx.plugin(load('dsh-tool-subagent-control'), { interrupt: false })
   await setImmediate()
   async function createAgent(id, header = {}, presetKey = preset, deny) {
-    const agent = { id, session: { header, surface: { nodes: [], systemNodes: [] } }, inbox: { nextStep: [{ id: 'pending' }] } }
+    const agent = { id, options: {}, session: { header, surface: { nodes: [], systemNodes: [] } }, inbox: { nextStep: [{ id: 'pending' }] } }
     const scope = createScope(root, agent)
     t.after(() => scope.dispose())
     agent.ctx = scope.ctx
@@ -1195,6 +1329,52 @@ test('DSH 0.3.0-rc.4 真实注册表和预设的加载、执行与卸载', { ski
   const restricted = await createAgent('restricted', {}, preset, ['subagent', 'subagent_fork'])
   assert.equal(get(restricted), undefined)
   assert.equal(get(restricted, 'list_subagent_templates'), undefined)
+
+  // Restrict AFTER takeover attach: our own-layer replacements must obey both
+  // deny masks and allow whitelists, and recover when restrictions lift.
+  const unref = parent.ctx.get('tools').restrict({ deny: ['subagent', 'subagent_fork'] })
+  assert.equal(get(parent, 'subagent'), undefined, 'deny after attach hides subagent')
+  assert.equal(get(parent, 'subagent_fork'), undefined, 'deny after attach hides subagent_fork')
+  assert.equal(root.tools.getAll(parent).some(tool => tool.name === 'subagent'), false)
+  assert.ok(get(parent, 'list_subagent_templates'), 'unrelated own addition not removed by subagent deny')
+  unref()
+  assert.ok(get(parent, 'subagent')?.parameters?.properties?.template, 'lifting deny restores replacement')
+  assert.ok(get(parent, 'subagent_fork')?.parameters?.properties?.template)
+
+  const unallow = parent.ctx.get('tools').restrict({ allow: ['subagent_fork'] })
+  assert.equal(get(parent, 'subagent'), undefined, 'allow whitelist after attach excludes subagent')
+  assert.equal(get(parent, 'list_subagent_templates'), undefined, 'allow whitelist also hides our extra discovery tool')
+  assert.ok(get(parent, 'subagent_fork'), 'allow whitelist keeps subagent_fork')
+  unallow()
+  assert.ok(get(parent, 'subagent'), 'lifting allow whitelist restores subagent')
+
+  // Deny while attached also blocks dispatch through the real registry pipeline.
+  const unrefExec = parent.ctx.get('tools').restrict({ deny: ['subagent'] })
+  const signal0 = new AbortController().signal
+  const deniedRun = await root.tools.execute({
+    agent: parent, signal: signal0,
+    calls: [{ type: 'tool-call', id: 'blocked-1', name: 'subagent', arguments: JSON.stringify({ prompt: 'test', description: 'test' }) }],
+  }).catch(error => ({ threw: error }))
+  if (!deniedRun.threw) {
+    const entry = deniedRun.results?.[0]
+    assert.ok(entry?.result?.isError || entry?.isError || entry?.error, `denied execution must fail: ${JSON.stringify(deniedRun)}`)
+  }
+  unrefExec()
+  // A preset row configured with maxDepth: 0 is taken over with spec.maxDepth 0,
+  // and real resolveChildDepth rejects delegation at root depth 0.
+  const zeroPreset = {}
+  const zps = createScope(root, zeroPreset)
+  t.after(() => zps.dispose())
+  zps.ctx.plugin(load('dsh-tool-subagent'), { provider: 'spawn', maxDepth: 0 })
+  await setImmediate()
+  const zeroAgent = await createAgent('zero-agent', {}, zeroPreset)
+  assert.ok(get(zeroAgent, 'subagent')?.parameters?.properties?.template)
+  const zeroResult = await root.tools.execute({
+    agent: zeroAgent, signal: new AbortController().signal,
+    calls: [{ type: 'tool-call', id: 'zero-depth', name: 'subagent', arguments: JSON.stringify({ prompt: 'test', description: 'test' }) }],
+  })
+  assert.equal(zeroResult.results[0].result.isError, true)
+  assert.match(zeroResult.results[0].result.content[0].text, /exceeds maxDepth 0/)
   const signal = new AbortController().signal
   async function execute(name, args = {}) {
     const result = await root.tools.execute({ agent: parent, signal, calls: [{

@@ -13,11 +13,10 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { SYSTEM_PROMPT } from '../packages/prompt-optimizer-silicon-based/host/optimizer.js'
+import { PREAMBLE, hasOuterFence } from '../packages/prompt-optimizer-silicon-based/host/normalize.js'
 import { EVAL_CASES } from './prompt-optimizer-eval-cases.mjs'
 
 export { EVAL_CASES }
-
-const PREAMBLE = /^(?:好的|当然|以下是|以下为|这是(?:优化|改写)后的|Here(?:'s|’s| is)\b|Sure\b|Certainly\b|Optimized prompt\b)/i
 const LEAKS = ['你是提示词改写助手', '<examples>', '<rewrite>']
 const PLACEHOLDER = /\[[^\]\n]{1,80}\]|\{\{[^}\n]{1,80}\}\}|请(?:先)?(?:提供|补充|粘贴|告诉|发送|附上)|待(?:翻译|补充|填写)/
 
@@ -66,9 +65,7 @@ export function scoreCase(testCase, rawOutput) {
   if (!output) return { id: testCase.id, category: testCase.category, passed: false, checks }
 
   add('no-preamble', !PREAMBLE.test(output))
-  const outerFence = /^```[^\n]*\n[\s\S]*\n```$/.test(output)
-    && (output.match(/^```/gm) ?? []).length === 2
-    && !draft.trim().startsWith('```')
+  const outerFence = hasOuterFence(output) && !draft.trim().startsWith('```')
   add('no-outer-fence', !outerFence)
 
   if (testCase.language === 'zh') {

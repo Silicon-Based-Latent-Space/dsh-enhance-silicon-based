@@ -1,5 +1,5 @@
 // The two sections share a Save button but own separate Host revision fences.
-import { normalizeModel } from '../../settings-silicon-based/src/model-catalog.js'
+import { normalizeModel } from '../../../shared/model-catalog.js'
 
 export const LIMITS_NS = 'subagent'
 export const MODELS_NS = 'subagent-model-selection-settings'

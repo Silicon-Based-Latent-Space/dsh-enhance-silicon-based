@@ -7,11 +7,12 @@ import css from './styles.css'
 const h = React.createElement
 const tabs = ['settings', 'templates']
 
-export function SubagentsPanel({ controller, templateStore, t, useDocumentPortal, useDocumentViewport, useMobile, useMediaQuery }) {
+export function SubagentsPanel({ controller, templateStore, templateDraft, t, useDocumentPortal, useDocumentViewport, useMobile, useMediaQuery }) {
   const [tab, setTab] = React.useState('settings')
   const id = React.useId()
   const generation = React.useSyncExternalStore(controller.store.subscribe, () => controller.store.getSnapshot().generation)
-  React.useEffect(() => () => controller.discard(), [controller])
+  // Keep settings and template drafts across sidebar panel switches. Drafts
+  // clear only on explicit discard/save, connection reset, or plugin dispose.
   const mobile = useMobile()
   const inset = mobile ? 20 : 'max(clamp(24px, 4vw, 48px), (100% - 960px) / 2)'
   const hooks = { useDocumentPortal, useDocumentViewport, useMobile, useMediaQuery }
@@ -33,5 +34,5 @@ export function SubagentsPanel({ controller, templateStore, t, useDocumentPortal
         hidden: tab !== key, tabIndex: 0,
       }, key === 'settings'
         ? tab === key && h(SubagentsSettings, { controller, t, ...hooks })
-        : h(TemplatesManager, { key: generation, active: tab === key, store: templateStore, controller, t, ...hooks })))))
+        : h(TemplatesManager, { key: generation, active: tab === key, store: templateStore, controller, t, draftStore: templateDraft, ...hooks })))))
 }

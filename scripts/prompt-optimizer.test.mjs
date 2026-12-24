@@ -30,7 +30,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import vm from 'node:vm'
-import { createModelCatalog, createModelDirectory, normalizeModel } from '../packages/settings-silicon-based/src/model-catalog.js'
+import { createModelCatalog, createModelDirectory, normalizeModel } from '../shared/model-catalog.js'
 import { createPanelRegistry } from '../packages/settings-silicon-based/src/registry.js'
 import {
   createOptimizer, draftMessage, draftTag, estimateTokens, HEADER, MAX_INPUT_BYTES, OptimizeError,
@@ -45,6 +45,8 @@ import {
 import {
   conversationMessages, readConversationContext, selectConversationContext,
 } from '../packages/prompt-optimizer-silicon-based/src/context.js'
+import { normalizeOptimizedText, hasOuterFence } from '../packages/prompt-optimizer-silicon-based/host/normalize.js'
+import * as optimizerPlugin from '../packages/prompt-optimizer-silicon-based/index.js'
 import {
   CONTEXT_MAX_CHARS_MAX, CONTEXT_MAX_CHARS_MIN, CONTEXT_TURNS_MAX, CONTEXT_TURNS_MIN,
 } from '../packages/prompt-optimizer-silicon-based/src/context-limits.js'
@@ -162,12 +164,45 @@ test('对话上下文只取最近几轮用户和助手的纯文本，并按字�
   assert.deepEqual(selectConversationContext(entries, { turns: 2, maxChars: 1000 }), [
     { role: 'user', text: '第二轮问题' }, { role: 'assistant', text: '第二轮回答' }, { role: 'user', text: '第三轮问题' },
   ])
-  const capped = selectConversationContext(entries, { turns: 2, maxChars: 6 })
-  assert.ok(capped.reduce((sum, message) => sum + message.text.length, 0) <= 6)
+  const capped = selectConversationContext(entries, { turns: 2, maxChars: 120 })
+  assert.ok(conversationBlock(capped).length <= 120, conversationBlock(capped))
+  assert.ok(capped.every(item => entries.some(entry => entry.event?.data?.content?.[0]?.text === item.text
+    || entry.event?.data?.message?.content?.[0]?.text === item.text)), 'messages dropped whole, never half-sliced')
   assert.equal(capped.at(-1).text, '第三轮问题')
   assert.equal(readConversationContext({}, 'missing', { turns: 2, maxChars: 1000 }).length, 0)
   const ctx = { sessions: { binding: () => ({ eventSource: { getSnapshot: () => ({ entries }) } }) } }
   assert.deepEqual(readConversationContext(ctx, 's1', { turns: 1, maxChars: 1000 }), [{ role: 'user', text: '第三轮问题' }])
+
+  // XML tags + escaping overhead must fit inside the exact budget.
+  const xmlEvent = (seq, role, text) => ({
+    type: 'event',
+    event: {
+      seq, time: seq, type: `${role}/message`,
+      data: role === 'user'
+        ? { role: 'user', content: [{ type: 'text', text }], source: { kind: 'user' } }
+        : { message: { role: 'assistant', content: [{ type: 'text', text }] } },
+    },
+  })
+  const xmlEntries = [
+    xmlEvent(1, 'user', '甲'.repeat(120) + ' <tag> & "quote"'),
+    xmlEvent(2, 'assistant', '乙'.repeat(120) + ' </message>'),
+    xmlEvent(3, 'user', '🙂🚀🎉 最新问题：'.repeat(20) + '🙂'),
+  ]
+  for (const maxChars of [400, 220, 120, 80]) {
+    const selected = selectConversationContext(xmlEntries, { turns: 5, maxChars })
+    const block = conversationBlock(selected)
+    assert.ok(block.length <= maxChars, `block ${block.length} exceeds ${maxChars}`)
+    const loneSurrogate = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/
+    assert.equal(loneSurrogate.test(block), false, 'no lone surrogate from emoji split')
+  }
+  // When the newest message fits whole and the older one does not, drop the older whole.
+  const wholeEntries = [
+    xmlEvent(1, 'user', '旧问题'.repeat(40)),
+    xmlEvent(2, 'assistant', '旧回答'.repeat(40)),
+    xmlEvent(3, 'user', '新问题'),
+  ]
+  const whole = selectConversationContext(wholeEntries, { turns: 5, maxChars: 90 })
+  assert.deepEqual(whole, [{ role: 'user', text: '新问题' }])
 })
 
 test('可选的对话上下文进入草稿标签之外的参考区，并拒绝畸形或超限的上下文', async () => {
@@ -264,6 +299,51 @@ test('异常结果不会覆盖草稿：超长或整段代码围栏包裹', () =>
   assert.equal(implausibleResult('原文', '长'.repeat(2009)), true)
   assert.equal(implausibleResult('原文', '```\n改写\n```'), true)
   assert.equal(implausibleResult('```\n原代码\n```', '```\n改写\n```'), false)
+})
+
+test('结果归一化：外层嵌套围栏与前言被剥掉、正文与内部代码块保留、原文围栏不误剥', async () => {
+  const draftText = "解释这条命令：\n```bash\nfind . -name '*.log' -delete\n```"
+  const inner = "请解释下面这条命令的作用：\n\n```bash\nfind . -name '*.log' -delete\n```\n\n并指出风险。"
+  const wrapped = `\`\`\`markdown\n${inner}\n\`\`\`\n`
+  // The model wrapped a reply that itself contains ```bash ... ``` inside one outer fence.
+  const outer = `\`\`\`markdown\n${inner}\n\`\`\``
+  assert.equal(hasOuterFence(outer), true)
+  assert.equal(normalizeOptimizedText(`\uFEFF${outer}  `, draftText), inner)
+  assert.equal(implausibleResult(draftText, inner), false)
+  assert.equal(implausibleResult(draftText, wrapped), true, 'un-normalized wrapper still caught by guard')
+  // Single clean fence is stripped and applied without an implausible report.
+  const single = normalizeOptimizedText('```\n改写后的提示词\n```', '原文')
+  assert.equal(single, '改写后的提示词')
+  assert.equal(implausibleResult('原文', single), false)
+  // Host optimizer normalizes before returning so flow.js never sees the wrapper.
+  const fencedHost = host([
+    { type: 'text-delta', text: `\uFEFF${outer}` },
+    { type: 'finish', reason: { kind: 'stop' } },
+  ])
+  const result = await fencedHost.optimize({ text: draftText, provider: 'p', model: 'm' })
+  assert.equal(result.text, inner)
+  assert.equal(implausibleResult(draftText, result.text), false)
+
+  // Chinese and English preamble guide lines are stripped; a body line starting with 提示词 is kept.
+  const body = '提示词工程要求输出简洁\n保留 ```bash\necho hi\n``` 原样'
+  assert.equal(normalizeOptimizedText(`以下是优化后的提示词：\n${body}`, '原文'), body)
+  assert.equal(normalizeOptimizedText(`好的，以下是润色后的提示词：\n${body}`, '原文'), body)
+  assert.equal(normalizeOptimizedText(`Here is the optimized prompt:\n${body}`, '原文'), body)
+  assert.equal(normalizeOptimizedText(`以下是优化后的提示词：${body}`, '原文'), `以下是优化后的提示词：${body}`, 'inline body is not a guide-only line')
+
+  // Original draft itself starts with a code fence: fence semantics preserved.
+  const fencedOriginal = '```js\nconst a = 1\n```'
+  const fencedResult = normalizeOptimizedText(`\`\`\`\nconst a = 2\n\`\`\``, fencedOriginal)
+  assert.equal(fencedResult, '```\nconst a = 2\n```')
+  assert.equal(implausibleResult(fencedOriginal, fencedResult), false)
+
+  // Client requestOptimization also normalizes responses from a non-normalizing endpoint.
+  const cleaned = await requestOptimization({
+    text: '原文', provider: 'p', model: 'm',
+    fetchImpl: async () => ({ ok: true, json: async () => ({ ok: true, text: '以下是优化后的提示词：\n```text\n最终提示词\n```' }) }),
+  })
+  assert.equal(cleaned, '最终提示词')
+  assert.equal(implausibleResult('原文', cleaned), false)
 })
 
 test('优化接口校验来源与请求大小，成功与失败都不缓存', async () => {
@@ -391,7 +471,7 @@ test('请求体只携带原文与路由，超时、断网和取消都有独立�
   assert.equal(failureLabelKey(new OptimizeFailure('empty')), 'empty')
 })
 
-test('优化模型与上下文偏好可保存、清除并容忍损坏的本地存储', () => {
+test('优化模型与上下文偏好可保存、清除并容忍损坏的本地存储', async () => {
   assert.deepEqual(parsePreferences('bad json'), DEFAULT_PREFERENCES)
   assert.deepEqual(parsePreferences(JSON.stringify({ provider: '', model: 'm' })), DEFAULT_PREFERENCES)
   const values = new Map()
@@ -432,6 +512,15 @@ test('优化模型与上下文偏好可保存、清除并容忍损坏的本地�
   assert.deepEqual(blocked.getSnapshot(), DEFAULT_PREFERENCES)
   assert.equal(blocked.set({ provider: 'p', model: 'm' }), true)
   assert.deepEqual(blocked.getSnapshot(), { ...DEFAULT_PREFERENCES, model: { provider: 'p', model: 'm' } })
+  // A rejecting hostConfig.sync() promise is swallowed without unhandled rejection.
+  let unhandled = 0
+  const onUnhandled = () => { unhandled++ }
+  process.on('unhandledRejection', onUnhandled)
+  const offline = createPreferences(() => storage, { onSync: () => Promise.reject(new Error('offline')) })
+  assert.equal(offline.set({ provider: 'p', model: 'm' }), true)
+  await new Promise(resolve => setTimeout(resolve, 10))
+  process.off('unhandledRejection', onUnhandled)
+  assert.equal(unhandled, 0)
 })
 
 test('旧模型存储与旧 Host 数据可迁移，上下文偏好默认关闭且非法值回退默认', () => {
@@ -586,7 +675,10 @@ test('客户端注册按钮、模型配置行和当前会话模型访问权，�
   }
   plugin.apply(ctx)
   assert.equal(registered.length, 1)
-  assert.equal(registered[0].options.name, 'conversation.input.activity')
+  assert.equal(registered[0].options.name, 'conversation.input.right')
+  assert.equal(registered[0].options.id, 'prompt-optimizer-silicon-based')
+  assert.equal(registered[0].options.order, 20)
+  assert.equal(registered[0].options.priority, undefined, 'list slot must not use single-slot priority')
   const injectFace = registered[0].options.inject('s1')
   assert.equal(injectFace.modelDirectory.getSnapshot().current.model, 'm')
   await injectFace.modelDirectory.load()
@@ -729,4 +821,53 @@ test('按钮尊重锁定态、保留编辑器焦点，成功仅写回草稿', as
   beforeReply = () => dispose()
   await contextButton.props.onClick()
   assert.deepEqual(calls, [])
+})
+
+test('插件停用/卸载通过 lifetime signal 中止正在进行的模型流', async () => {
+  let registeredRoute, disposeEffect, seenPrepareSignal, seenStreamSignal
+  const ctx = {
+    llm: {
+      async prepareCall(_config, signal) {
+        seenPrepareSignal = signal
+        return {
+          config: {},
+          modelInfo: { context: { contextWindow: 128000 } },
+          stream({ signal: streamSignal }) {
+            seenStreamSignal = streamSignal
+            return (async function* () {
+              yield { type: 'text-delta', text: '部分输出' }
+              if (!streamSignal.aborted) {
+                await new Promise(resolve => streamSignal.addEventListener('abort', resolve, { once: true }))
+              }
+              if (streamSignal.aborted) throw new Error('stream aborted')
+              yield { type: 'finish', reason: { kind: 'stop' } }
+            })()
+          },
+        }
+      },
+    },
+    connection: {
+      fetch: {
+        register(r) {
+          registeredRoute = r
+          return () => { registeredRoute = undefined }
+        },
+      },
+    },
+    effect(run) { disposeEffect = run() },
+  }
+  optimizerPlugin.apply(ctx)
+  assert.ok(registeredRoute, 'route registered')
+  const req = request({ text: '原文', provider: 'p', model: 'm' })
+  const pending = registeredRoute.fetch(req)
+  await new Promise(resolve => setTimeout(resolve, 10))
+  assert.ok(seenPrepareSignal && seenStreamSignal)
+  assert.equal(seenStreamSignal.aborted, false)
+  assert.equal(seenPrepareSignal, seenStreamSignal, 'prepareCall and stream share combined signal')
+  disposeEffect()
+  assert.equal(registeredRoute, undefined, 'route disposer ran')
+  assert.equal(seenStreamSignal.aborted, true, 'lifetime abort propagated to stream signal')
+  const response = await pending
+  assert.equal(response.status, 499)
+  assert.deepEqual(await response.json(), { ok: false, code: 'aborted' })
 })

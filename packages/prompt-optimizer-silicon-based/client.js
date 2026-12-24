@@ -117,6 +117,31 @@ var client = (() => {
   // src/style.css
   var style_default = ".spo-button {\n  display: inline-grid;\n  place-items: center;\n  flex: none;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n}\n\n@media (hover: hover) {\n  .spo-button:enabled:hover {\n    background: var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-2));\n    color: var(--dsw-alias-label-primary);\n  }\n}\n\n.spo-button:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 1px;\n}\n\n.spo-button:disabled {\n  opacity: 0.4;\n  cursor: default;\n}\n\n.spo-button[aria-busy='true']:disabled {\n  opacity: 1;\n  cursor: progress;\n}\n\n.spo-spinner {\n  display: block;\n  flex: none;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.spo-spinner-arc {\n  transform-origin: center;\n  transform-box: fill-box;\n  animation: spo-spin 0.8s linear infinite;\n}\n\n@keyframes spo-spin {\n  to { transform: rotate(360deg); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .spo-spinner-arc { animation-duration: 2.4s; }\n}\n";
 
+  // host/normalize.js
+  var PREAMBLE_LINE = /^(?:(?:好的|当然|没问题)[，,、\s]*)?(?:以下是|以下为|这是)(?:优化后|润色后|改写后)?的?(?:提示词|提示|结果|文本)?\s*[：:]\s*$|^(?:Here is|Here's|Here’s|The optimized prompt is|The following is)\b[^\n]{0,80}:\s*$|^(?:Sure|Certainly)[,.]?\s*Here(?:'s| is)\b[^\n]{0,60}:\s*$|^Optimized prompt\s*:\s*$/i;
+  function hasOuterFence(text) {
+    if (typeof text !== "string") return false;
+    const lines = text.trim().split("\n");
+    if (lines.length < 2) return false;
+    const first = lines[0].trim();
+    return /^```[\w-]*\s*$/.test(first) && lines[lines.length - 1].trim() === "```";
+  }
+  function normalizeOptimizedText(raw, original = "") {
+    let text = String(raw ?? "").replace(/^\uFEFF/, "").trim();
+    for (let count = 0; count < 2 && text; count++) {
+      const nl = text.indexOf("\n");
+      const firstLine = (nl === -1 ? text : text.slice(0, nl)).trim();
+      if (!firstLine || firstLine.length > 120 || !PREAMBLE_LINE.test(firstLine)) break;
+      text = (nl === -1 ? "" : text.slice(nl + 1)).trim();
+    }
+    if (text && !String(original ?? "").trimStart().startsWith("```") && hasOuterFence(text)) {
+      const lines = text.split("\n");
+      const inner = lines.slice(1, -1).join("\n").trim();
+      if (inner) text = inner;
+    }
+    return text;
+  }
+
   // src/flow.js
   var NS = "prompt-optimizer-silicon-based";
   var TIMEOUT_MS = 9e4;
@@ -209,7 +234,9 @@ var client = (() => {
         throw new OptimizeFailure(typeof data?.code === "string" ? data.code : "failed", data?.reason);
       }
       if (typeof data.text !== "string" || !data.text.trim()) throw new OptimizeFailure("empty");
-      return data.text;
+      const clean = normalizeOptimizedText(data.text, text);
+      if (!clean) throw new OptimizeFailure("empty");
+      return clean;
     } catch (error) {
       if (signal?.aborted) throw new OptimizeFailure("aborted");
       if (timedOut) throw new OptimizeFailure("timeout");
@@ -223,9 +250,9 @@ var client = (() => {
   var RESULT_LENGTH_FACTOR = 4;
   var RESULT_LENGTH_SLACK = 2e3;
   function implausibleResult(original, optimized) {
-    if (optimized.length > original.length * RESULT_LENGTH_FACTOR + RESULT_LENGTH_SLACK) return true;
-    const text = optimized.trim();
-    if (text.startsWith("```") && text.endsWith("```") && !original.trim().startsWith("```") && (text.match(/^```/gm)?.length ?? 0) === 2) return true;
+    const text = String(optimized ?? "").trim();
+    if (!text || text.length > original.length * RESULT_LENGTH_FACTOR + RESULT_LENGTH_SLACK) return true;
+    if (hasOuterFence(text) && !original.trimStart().startsWith("```")) return true;
     return false;
   }
   var reasonKeys = {
@@ -249,15 +276,57 @@ var client = (() => {
     return "failed";
   }
 
-  // ../settings-silicon-based/src/host-config.js
-  var API = "api/settings-silicon-based/config";
-  function createHostConfig({ id, collect, apply, defaults = {}, fetchImpl, force = false }) {
+  // ../../shared/host-config.js
+  var API = "/api/settings-silicon-based/config";
+  var MAX_CONFLICT_RETRIES = 5;
+  function clone(value) {
+    if (value === void 0 || value === null) return value;
+    return JSON.parse(JSON.stringify(value));
+  }
+  function deepEqual(a, b) {
+    if (a === b) return true;
+    if (typeof a !== typeof b || a === null || b === null) return false;
+    if (typeof a !== "object") return false;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    if (Array.isArray(a)) {
+      return a.length === b.length && a.every((item, i) => deepEqual(item, b[i]));
+    }
+    const ka = Object.keys(a), kb = Object.keys(b);
+    return ka.length === kb.length && ka.every((k) => Object.prototype.hasOwnProperty.call(b, k) && deepEqual(a[k], b[k]));
+  }
+  function createHostConfig({ id, collect, apply, defaults = {}, fetchImpl, force = false, onError }) {
     const enabled = force || Boolean(globalThis.window?.__DSH_BOOT__);
     const doFetch = fetchImpl ?? ((...args) => globalThis.fetch(...args));
+    const instanceToken = Math.random().toString(36).slice(2);
     let revision = 0;
-    let initialized = false;
-    let writing = false;
-    let queued = false;
+    let serverData = {};
+    let lastSynced;
+    let disposed = false;
+    let chain = Promise.resolve();
+    let openBatch = null;
+    let localEdits = 0;
+    function applyAndRecord(data) {
+      apply(data);
+      lastSynced = clone(collect());
+    }
+    const useChannel = typeof fetchImpl !== "function" && typeof globalThis.window !== "undefined" && typeof globalThis.BroadcastChannel === "function";
+    let channel = null;
+    if (useChannel) {
+      try {
+        channel = new globalThis.BroadcastChannel("dsh-silicon-host-config");
+        channel.onmessage = (event) => {
+          const msg = event?.data;
+          if (disposed || !msg || msg.type !== "config-written" || msg.id !== id || msg.senderId === instanceToken) return;
+          if (typeof msg.revision === "number" && msg.revision > revision) revision = msg.revision;
+          if (!openBatch && msg.data && typeof msg.data === "object") {
+            serverData = clone(msg.data);
+            applyAndRecord({ ...defaults, ...serverData });
+          }
+        };
+      } catch {
+        channel = null;
+      }
+    }
     async function request(method, body) {
       const res = await doFetch(
         method === "GET" ? `${API}?id=${encodeURIComponent(id)}` : API,
@@ -267,60 +336,116 @@ var client = (() => {
           body: JSON.stringify(body)
         }
       );
-      const data = await res.json();
-      if (!res.ok || data?.ok !== true) throw Object.assign(new Error("config request failed"), { code: data?.code });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || data?.ok !== true) {
+        throw Object.assign(new Error(data?.message || `config ${method} failed (${res.status})`), {
+          code: data?.code ?? "http",
+          status: res.status
+        });
+      }
       return data;
     }
-    const isDefault = (data) => JSON.stringify(data) === JSON.stringify(defaults);
-    async function push() {
-      if (!enabled) return;
-      if (writing) {
-        queued = true;
-        return;
-      }
-      writing = true;
-      try {
-        const data = await request("POST", { id, data: collect(), revision });
-        revision = data.revision ?? revision;
-      } catch (error) {
-        if (error?.code === "conflict") {
+    async function pushLoop() {
+      let attempts = 0;
+      while (true) {
+        const payload = { ...defaults, ...serverData, ...collect() };
+        try {
+          const res = await request("POST", { id, data: payload, revision });
+          revision = res.revision ?? revision + 1;
+          serverData = clone(res.data && typeof res.data === "object" ? res.data : payload);
+          lastSynced = clone(collect());
           try {
-            const fresh = await request("GET");
-            revision = fresh.revision ?? revision;
-            if (fresh.data) apply(fresh.data);
+            channel?.postMessage({ type: "config-written", id, revision, data: serverData, senderId: instanceToken });
           } catch {
           }
-        }
-      } finally {
-        writing = false;
-        if (queued) {
-          queued = false;
-          void push();
+          return { ok: true, data: serverData };
+        } catch (error) {
+          if (error?.code !== "conflict" || attempts >= MAX_CONFLICT_RETRIES) throw error;
+          attempts += 1;
+          const fresh = await request("GET");
+          revision = fresh.revision ?? 0;
+          serverData = fresh.data && typeof fresh.data === "object" ? clone(fresh.data) : {};
+          const localNow = collect();
+          const merged = { ...defaults, ...serverData };
+          if (lastSynced === void 0) {
+            for (const key of Object.keys(localNow)) merged[key] = clone(localNow[key]);
+          } else {
+            for (const key of Object.keys(localNow)) {
+              if (!deepEqual(localNow[key], lastSynced[key])) merged[key] = clone(localNow[key]);
+            }
+          }
+          applyAndRecord(merged);
         }
       }
     }
-    async function init() {
-      if (!enabled || initialized) return;
-      initialized = true;
-      try {
-        const data = await request("GET");
-        revision = data.revision ?? 0;
-        if (data.absent) {
-          if (!isDefault(collect())) await push();
-        } else if (data.data) {
-          apply(data.data);
-        }
-      } catch {
-      }
+    function runBatch(batch) {
+      if (openBatch === batch) openBatch = null;
+      pushLoop().then(batch.resolve, batch.reject).catch(() => {
+      });
     }
-    void init();
+    function sync() {
+      if (!enabled) return Promise.resolve({ ok: true, localOnly: true });
+      if (disposed) return Promise.reject(Object.assign(new Error("config bridge disposed"), { code: "closed" }));
+      localEdits += 1;
+      if (openBatch) return openBatch.promise;
+      let resolveFn, rejectFn;
+      const promise = new Promise((resolve, reject) => {
+        resolveFn = resolve;
+        rejectFn = reject;
+      });
+      const batch = { resolve: resolveFn, reject: rejectFn };
+      openBatch = batch;
+      const task = chain.then(() => runBatch(batch), () => runBatch(batch));
+      chain = task.catch(() => {
+      });
+      return promise;
+    }
+    function init() {
+      if (!enabled || disposed) return Promise.resolve({ ok: false });
+      const editsAtStart = localEdits;
+      const task = chain.then(async () => {
+        try {
+          const data = await request("GET");
+          revision = data.revision ?? 0;
+          serverData = data.data && typeof data.data === "object" ? clone(data.data) : {};
+          if (data.absent) {
+            if (openBatch) return { ok: true, deferredToQueuedPush: true };
+            if (localEdits > editsAtStart || !deepEqual(collect(), defaults)) {
+              return await pushLoop();
+            }
+            lastSynced = clone(collect());
+            return { ok: true, seeded: false };
+          }
+          if (localEdits === editsAtStart && !openBatch) {
+            applyAndRecord({ ...defaults, ...serverData });
+            return { ok: true, seeded: false };
+          }
+          if (!openBatch) return await pushLoop();
+          return { ok: true, deferredToQueuedPush: true };
+        } catch (error) {
+          try {
+            onError?.(error, "init");
+          } catch {
+          }
+          return { ok: false, error };
+        }
+      });
+      chain = task.catch(() => {
+      });
+      return task;
+    }
+    const ready = init();
     return {
-      sync() {
-        void push();
-      },
-      reload() {
-        initialized = false;
-        return init();
+      sync,
+      ready,
+      reload: () => init(),
+      dispose() {
+        disposed = true;
+        try {
+          channel?.close();
+        } catch {
+        }
+        channel = null;
       }
     };
   }
@@ -431,7 +556,11 @@ var client = (() => {
         memoryOnly = true;
       }
       if (snapshot !== previous) for (const notify of listeners) notify();
-      onSync?.();
+      try {
+        Promise.resolve(onSync?.()).catch(() => {
+        });
+      } catch {
+      }
       return true;
     }
     return {
@@ -645,6 +774,22 @@ var client = (() => {
     );
   }
 
+  // host/conversation.js
+  var CONTEXT_OPEN = "<conversation>\n";
+  var CONTEXT_CLOSE = "\n</conversation>";
+  function escapeContext(text) {
+    return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  }
+  function serializeMessage(message) {
+    return `<message role="${message.role}">
+${escapeContext(message.text)}
+</message>`;
+  }
+  var CONTEXT_WRAPPER_COST = CONTEXT_OPEN.length + CONTEXT_CLOSE.length - 1;
+  function messageContextCost(message) {
+    return serializeMessage(message).length + 1;
+  }
+
   // src/context.js
   function textOf(content) {
     if (!Array.isArray(content)) return "";
@@ -671,6 +816,19 @@ var client = (() => {
     }
     return messages;
   }
+  function tailWithinBudget(text, maxEscapedLength) {
+    const chars = Array.from(text);
+    let tail = "";
+    let used = 1;
+    for (let index = chars.length - 1; index >= 0; index--) {
+      const char = chars[index];
+      const extra = escapeContext(char).length;
+      if (used + extra > maxEscapedLength) break;
+      tail = char + tail;
+      used += extra;
+    }
+    return `…${tail}`;
+  }
   function selectConversationContext(entries, {
     turns = CONTEXT_TURNS_DEFAULT,
     maxChars = CONTEXT_MAX_CHARS_DEFAULT
@@ -685,19 +843,25 @@ var client = (() => {
       if (seen >= turns) break;
     }
     const selected = messages.slice(start);
+    const budget = Math.max(0, Number(maxChars) || 0);
     const kept = [];
-    let budget = maxChars;
-    for (let index = selected.length - 1; index >= 0 && budget > 0; index--) {
+    let used = 0;
+    for (let index = selected.length - 1; index >= 0; index--) {
       const message = selected[index];
-      if (message.text.length <= budget) {
+      const cost = messageContextCost(message);
+      if (CONTEXT_WRAPPER_COST + used + cost <= budget) {
         kept.unshift(message);
-        budget -= message.text.length;
-      } else {
-        const text = budget > 1 ? `…${message.text.slice(-(budget - 1))}` : message.text.slice(-budget);
-        kept.unshift({ role: message.role, text });
-        budget = 0;
+        used += cost;
+        continue;
       }
+      if (kept.length === 0) {
+        const fixedMessageCost = messageContextCost({ role: message.role, text: "" });
+        const escapedBudget = budget - CONTEXT_WRAPPER_COST - fixedMessageCost;
+        if (escapedBudget > 1) kept.unshift({ role: message.role, text: tailWithinBudget(message.text, escapedBudget) });
+      }
+      break;
     }
+    while (kept.length > 1 && kept[0].role === "assistant") kept.shift();
     return kept;
   }
   function readConversationContext(ctx, sessionId, options) {
@@ -711,7 +875,7 @@ var client = (() => {
 
   // src/main.js
   var name = "prompt-optimizer-silicon-based";
-  var slot = "conversation.input.activity";
+  var slot = "conversation.input.right";
   var h2 = import_react2.default.createElement;
   var main_default = {
     name,
@@ -761,9 +925,9 @@ var client = (() => {
       });
       ctx.slots.inject(slot, () => ctx.slots.register({
         name: slot,
+        id: name,
+        order: 20,
         locale: name,
-        priority: 100,
-        // Yield to native activities.
         inject: (sessionId) => {
           const directory = ctx.modelDirectories.directoryFor(sessionId);
           const input = ctx.conversation.input.for(ctx.sessions.scope(sessionId));

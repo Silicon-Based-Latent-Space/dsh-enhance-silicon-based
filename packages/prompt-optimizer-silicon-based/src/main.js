@@ -10,8 +10,9 @@ import {
 } from './context-limits.js'
 
 const name = 'prompt-optimizer-silicon-based'
-// The right-hand list precedes the model picker. Activity sits directly before Send.
-const slot = 'conversation.input.activity'
+// The right-hand list renders inside .standardControls next to the coffee
+// button, leaving the exclusive conversation.input.activity seat to native UI.
+const slot = 'conversation.input.right'
 const h = React.createElement
 
 export default {
@@ -48,7 +49,7 @@ export default {
       }))
     })
     ctx.slots.inject(slot, () => ctx.slots.register({
-      name: slot, locale: name, priority: 100, // Yield to native activities.
+      name: slot, id: name, order: 20, locale: name,
       inject: sessionId => {
         const directory = ctx.modelDirectories.directoryFor(sessionId)
         const input = ctx.conversation.input.for(ctx.sessions.scope(sessionId))

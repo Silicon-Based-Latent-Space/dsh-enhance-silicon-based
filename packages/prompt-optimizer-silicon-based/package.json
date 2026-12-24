@@ -1,7 +1,7 @@
 {
   "name": "prompt-optimizer-silicon-based",
   "version": "1.12.0",
-  "description": "[硅基]提示词优化，在发送按钮左侧显示提示词优化入口。",
+  "description": "[硅基]提示词优化，在输入框右侧工具栏显示提示词优化入口。",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -20,6 +20,7 @@
   "files": [
     "index.js",
     "host/*.js",
+    "src/context-limits.js",
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",

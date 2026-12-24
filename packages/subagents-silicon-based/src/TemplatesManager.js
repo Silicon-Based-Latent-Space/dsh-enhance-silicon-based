@@ -15,11 +15,22 @@ function permissionLabel(t, permission) {
   return t(permission ? `perm_${permission}` : 'tplPermissionInherit')
 }
 
-export function TemplatesManager({ active, store, t, controller, ...hooks }) {
+const noopSubscribe = () => () => {}
+
+export function TemplatesManager({ active, store, t, controller, draftStore, ...hooks }) {
   const state = React.useSyncExternalStore(store.subscribe, store.getSnapshot)
   const { allowed, modelsPending, savedDefault, defaultWritable, generation, modelRevision } =
     React.useSyncExternalStore(controller.store.subscribe, controller.store.getSnapshot)
-  const [editing, setEditing] = React.useState(null)
+  const [localEditing, setLocalEditing] = React.useState(null)
+  const sharedEditing = React.useSyncExternalStore(
+    draftStore ? draftStore.subscribe : noopSubscribe,
+    draftStore ? draftStore.getSnapshot : () => null,
+  )
+  const editing = draftStore ? sharedEditing : localEditing
+  const setEditing = next => {
+    if (!draftStore) { setLocalEditing(next); return }
+    draftStore.set(typeof next === 'function' ? next(draftStore.getSnapshot()) : next)
+  }
   const [savingDefault, setSavingDefault] = React.useState(false)
   const submitting = React.useRef(false)
   const [deleting, setDeleting] = React.useState(null)

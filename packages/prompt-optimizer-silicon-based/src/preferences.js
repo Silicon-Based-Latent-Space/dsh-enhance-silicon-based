@@ -1,4 +1,4 @@
-import { createHostConfig } from '../../settings-silicon-based/src/host-config.js'
+import { createHostConfig } from '../../../shared/host-config.js'
 import {
   CONTEXT_MAX_CHARS_DEFAULT, CONTEXT_MAX_CHARS_MAX, CONTEXT_MAX_CHARS_MIN,
   CONTEXT_TURNS_DEFAULT, CONTEXT_TURNS_MAX, CONTEXT_TURNS_MIN,
@@ -30,7 +30,7 @@ function sameModel(left, right) {
   return left === right || left?.provider === right?.provider && left?.model === right?.model
 }
 
-export function samePreferences(left, right) {
+function samePreferences(left, right) {
   return left === right
     || sameModel(left?.model, right?.model)
       && left?.injectContext === right?.injectContext
@@ -116,7 +116,7 @@ export function createPreferences(storage = () => globalThis.window?.localStorag
       memoryOnly = true
     }
     if (snapshot !== previous) for (const notify of listeners) notify()
-    onSync?.()
+    try { Promise.resolve(onSync?.()).catch(() => {}) } catch { /* offline sync must not break local edits */ }
     return true
   }
 

@@ -1,7 +1,7 @@
 import React from 'react'
 import { Button, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { ModelPicker } from '../../model-picker-silicon-based/src/ModelPicker.js'
-import { createModelDirectory } from '../../settings-silicon-based/src/model-catalog.js'
+import { ModelPicker } from '../../../shared/model-picker/ModelPicker.js'
+import { createModelDirectory } from '../../../shared/model-catalog.js'
 import { PICKER_LABELS } from './locale.js'
 import { pickerGroups } from './settings.js'
 

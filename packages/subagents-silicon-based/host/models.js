@@ -11,7 +11,7 @@ function denied(provider, model) {
   })
 }
 
-export function childOptions(ctx, parent, args, template, selectable) {
+export function childOptions(ctx, parent, args, template, selectable, defaults) {
   const selection = ctx.get('subagentModelSelection')
   const explicit = args.provider || args.model || args.reasoning_effort
   if (explicit && (!selectable || !args.provider || !args.model)) {
@@ -19,15 +19,20 @@ export function childOptions(ctx, parent, args, template, selectable) {
   }
   // The Host default is independent of the allowlist. Fork normally keeps
   // the parent's exact selection. A saved template can set its own default.
+  // The tool row's agentOptions only fills unset defaults below those inputs.
   const route = explicit ? args : template?.model ?? (selectable ? selection?.defaultRoute() : undefined)
-  if (!route) return
+  if (!route) {
+    if (!defaults) return
+    return { ...defaults, ...(args.reasoning_effort ? { reasoningEffort: args.reasoning_effort } : {}) }
+  }
   const { provider, model } = route
   if (explicit || template?.model) {
     const allowed = selection?.allowedRoutes() ?? (explicit ? [parentRoute(parent)] : undefined)
     if (allowed && !allowed.some(item => item.provider === provider && item.model === model)) throw denied(provider, model)
   }
   // An explicit undefined clears inherited reasoning effort even on the same route.
-  return { provider, model, reasoningEffort: args.reasoning_effort || undefined }
+  const effort = args.reasoning_effort || (explicit || template?.model ? undefined : defaults?.reasoningEffort)
+  return { ...defaults, provider, model, reasoningEffort: effort || undefined }
 }
 
 function describe(item) {

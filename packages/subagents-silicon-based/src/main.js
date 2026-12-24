@@ -3,7 +3,7 @@ import icon from '../icon.svg'
 import { dictionaries } from './locale.js'
 import { createSettingsController } from './settings.js'
 import { SubagentsPanel } from './SubagentsPanel.js'
-import { createTemplateStore } from './templates.js'
+import { createDraftStore, createTemplateStore } from './templates.js'
 
 const name = 'subagents-silicon-based'
 const h = React.createElement
@@ -25,18 +25,21 @@ export default {
     ctx.effect(() => () => controller.dispose(), `${name}: settings controller`)
     const templateStore = createTemplateStore()
     ctx.effect(() => () => templateStore.dispose(), `${name}: template store`)
+    const templateDraft = createDraftStore()
+    ctx.effect(() => () => templateDraft.dispose(), `${name}: template draft`)
     const refresh = () => { void controller.refreshCatalog() }
     ctx.effect(() => ctx.remote.$on('llm/adapters-updated', refresh), `${name}: adapter invalidations`)
     ctx.effect(() => ctx.remote.$on('settings/document-updated', refresh), `${name}: settings invalidations`)
     ctx.effect(() => ctx.on('connection/reset', () => {
       templateStore.reset()
+      templateDraft.clear()
       controller.resetConnection()
     }), `${name}: connection generation`)
 
     ctx.slots.inject('main', () => ctx.slots.register({
       name: 'main', key: name, locale: name,
     }, props => h(SubagentsPanel, {
-      controller, templateStore, t: props.t,
+      controller, templateStore, templateDraft, t: props.t,
       useDocumentPortal: props.useDocumentPortal,
       useDocumentViewport: props.useDocumentViewport,
       useMobile: props.useMobile,

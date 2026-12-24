@@ -1,3 +1,5 @@
+import { hasOuterFence, normalizeOptimizedText } from '../host/normalize.js'
+
 export const NS = 'prompt-optimizer-silicon-based'
 export const TIMEOUT_MS = 90_000
 
@@ -87,7 +89,9 @@ export async function requestOptimization({
       throw new OptimizeFailure(typeof data?.code === 'string' ? data.code : 'failed', data?.reason)
     }
     if (typeof data.text !== 'string' || !data.text.trim()) throw new OptimizeFailure('empty')
-    return data.text
+    const clean = normalizeOptimizedText(data.text, text)
+    if (!clean) throw new OptimizeFailure('empty')
+    return clean
   } catch (error) {
     if (signal?.aborted) throw new OptimizeFailure('aborted')
     if (timedOut) throw new OptimizeFailure('timeout')
@@ -103,10 +107,11 @@ const RESULT_LENGTH_FACTOR = 4
 const RESULT_LENGTH_SLACK = 2000
 
 export function implausibleResult(original, optimized) {
-  if (optimized.length > original.length * RESULT_LENGTH_FACTOR + RESULT_LENGTH_SLACK) return true
-  const text = optimized.trim()
-  if (text.startsWith('```') && text.endsWith('```') && !original.trim().startsWith('```')
-    && (text.match(/^```/gm)?.length ?? 0) === 2) return true
+  const text = String(optimized ?? '').trim()
+  if (!text || text.length > original.length * RESULT_LENGTH_FACTOR + RESULT_LENGTH_SLACK) return true
+  // Host/client normalization already unwraps clean outer fences; any wrapper
+  // still enclosing the whole result here is residual and must not overwrite.
+  if (hasOuterFence(text) && !original.trimStart().startsWith('```')) return true
   return false
 }
 

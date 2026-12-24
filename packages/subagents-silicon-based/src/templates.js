@@ -3,6 +3,20 @@ const URL = 'api/subagents-silicon-based/templates'
 
 export const PERMISSIONS = ['workspace-write', 'auto-review', 'danger-full-access']
 
+/** Editor draft that outlives panel/tab mounts and clears explicitly. */
+export function createDraftStore() {
+  let value = null
+  const listeners = new Set()
+  const publish = () => { for (const notify of listeners) notify() }
+  return {
+    getSnapshot: () => value,
+    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener) },
+    set(next) { value = next; publish() },
+    clear() { value = null; publish() },
+    dispose() { value = null; listeners.clear() },
+  }
+}
+
 export function createTemplateStore(request = (...args) => fetch(...args)) {
   const initial = { status: 'idle', items: [], saving: false }
   let snapshot = initial
