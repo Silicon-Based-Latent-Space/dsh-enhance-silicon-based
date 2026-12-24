@@ -81,6 +81,7 @@ function Options({ state, t, settings, flow, id }) {
         restoring && h('div', null, impactLabel(t, impact)),
         mode && preview.role === 'user' && preview.hasAttachments && h('div', { className: 'sbr-error' }, t('attachments')),
         overwritesDraft && h('div', { className: 'sbr-error' }, t('overwriteDraft')),
+        mode && preview.jobs?.length > 0 && h('div', { className: 'sbr-error' }, counted(t, 'stopJobs', preview.jobs.length)),
         mode && h('div', { className: 'sbr-error' }, counted(t, 'permanent', preview.turns))),
       h('div', { className: 'sbr-footer' },
         h('button', { type: 'button', className: 'sbr-button', onClick: flow.dismiss }, t('cancel')),

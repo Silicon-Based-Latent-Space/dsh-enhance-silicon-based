@@ -23,6 +23,8 @@ export function validPreview(value, role) {
       typeof file?.path === 'string' && ['add', 'modify', 'delete'].includes(file.kind)
       && Number.isSafeInteger(file.added) && file.added >= 0 && Number.isSafeInteger(file.removed) && file.removed >= 0
       && typeof file.conflict === 'boolean' && typeof file.diff === 'string')
+    && (value.jobs === undefined || Array.isArray(value.jobs) && value.jobs.every(job =>
+      typeof job?.id === 'string' && typeof job.label === 'string'))
     && ['canRewind', 'hasAttachments', 'incomplete'].every(key => typeof value[key] === 'boolean')
 }
 

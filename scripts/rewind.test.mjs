@@ -3,7 +3,7 @@
  * 运行:node --test scripts/rewind.test.mjs;运行时用例另需
  * ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/rewind.test.mjs
   *
- * 用例索引（40，供快速定位）：
+ * 用例索引（42，供快速定位）：
  *   1. 仅注册两种消息操作和弹窗，不注册历史选择器、命令或快捷键
  *   2. 弹窗仅保留两种回溯，按操作显示风险和文件差异
  *   3. 拒绝角色不匹配、缺少权限字段或令牌的预览
@@ -44,6 +44,8 @@
  *  38. rewind releases one loaded Agent and its JSONL writer
  *  39. rewind closes an Agent from a separate owner fiber and waits for scoped effects
  *  40. rewind refuses ambiguous, unsupported and busy lifecycles
+ *  41. running background jobs do not block rewind and are stopped before the snapshot
+ *  42. other session activity still blocks rewind as busy
  */
 import assert from 'node:assert/strict'
 import { chmodSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
@@ -191,6 +193,8 @@ test('拒绝角色不匹配、缺少权限字段或令牌的预览', () => {
   for (const value of [{ canRewind: undefined }, { token: '' }, { turns: -1 }, { files: [{ ...file, conflict: null }] }]) {
     assert.ok(!validPreview({ ...preview, ...value }, 'user'))
   }
+  assert.ok(validPreview({ ...preview, jobs: [{ id: 'bash-1', label: 'dev' }] }, 'user'))
+  assert.ok(!validPreview({ ...preview, jobs: [{ id: 1 }] }, 'user'))
 })
 
 test('仅允许对话和联合回溯，拒绝其它模式', () => {
@@ -959,6 +963,41 @@ test('stale selection and cancellation during combined restore preserve the orig
   assert.deepEqual(workspace.sessionIds, [agent.id])
   assert.equal(ctx.agents.get(agent.id), agent)
   assert.ok(await ctx.sessionPersistence.stat(agent.id))
+}))
+
+test('running background jobs do not block rewind and are stopped before the snapshot', { skip }, () => withRuntime(async runtime => {
+  const { ctx, mount } = runtime
+  await mount('jobs-local', {})
+  const { run, agent } = await setup(runtime)
+  ctx.jobs.attachController('test')
+  let settle
+  const outcome = new Promise(resolve => { settle = resolve })
+  ctx.jobs.start({
+    kind: 'bash', label: 'pnpm dev --port 5173', owner: agent.id,
+    run: () => ({ cancel: () => settle({ status: 'killed' }), done: outcome }),
+  })
+  assert.equal(ctx.jobs.list(agent.id).length, 1)
+  const input = { sessionId: agent.id, messageId: 'input-2' }
+  const { preview } = await run({ ...input, action: 'preview' })
+  assert.equal(preview.canRewind, true)
+  assert.deepEqual(preview.jobs.map(job => job.label), ['pnpm dev --port 5173'])
+  assert.equal(ctx.jobs.list(agent.id)[0].status, 'running')
+  const result = await run({ ...input, action: 'apply', mode: 'conversation', token: preview.token })
+  assert.ok(result.sessionId)
+  assert.equal(await ctx.sessionPersistence.stat(agent.id), undefined)
+  assert.equal(ctx.jobs.list(agent.id).length, 0)
+}))
+
+test('other session activity still blocks rewind as busy', { skip }, () => withRuntime(async runtime => {
+  const { ctx } = runtime
+  const { run, agent } = await setup(runtime)
+  const stop = ctx.on('workspace/session-activity', async ({ sessionId }, next) => {
+    const rest = await next()
+    return sessionId === agent.id ? [{ kind: 'schedule', items: [{ id: 's', label: 'timed' }] }, ...rest] : rest
+  })
+  try {
+    await assert.rejects(run({ sessionId: agent.id, messageId: 'input-2', action: 'preview' }), { code: 'busy' })
+  } finally { await stop() }
 }))
 
 test('registered route rejects retired modes and restores files only with conversation rewind', { skip }, () => withRuntime(async ({ ctx, cwd, mount, requireDsh, workspace }) => {

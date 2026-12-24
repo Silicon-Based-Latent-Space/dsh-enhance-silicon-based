@@ -14,10 +14,32 @@ export function checkIdle(ctx, agent, seq) {
   requireState(!ctx.get('workspaceRegistry').archivedSessionIds.includes(id), 'unsupported')
 }
 
-export async function checkActivity(ctx, agent, seq) {
+// The workspace activity waterfall also reports the background jobs a
+// Session owns. They are not a running turn (the Agent stays idle) and the
+// Agent's scope disposal cancels and awaits its jobs. Rewind may therefore
+// treat a job-only answer as idle — but it must stop those jobs before
+// taking the snapshot, so their settlement records belong to the old log.
+export async function checkActivity(ctx, agent, seq, allowJobs = false) {
   const active = await ctx.waterfall('workspace/session-activity', { sessionId: agent.id }, async () => [])
-  requireState(Array.isArray(active) && active.length === 0, 'busy')
+  requireState(Array.isArray(active) && (allowJobs
+    ? active.every(entry => entry?.kind === 'job')
+    : active.length === 0), 'busy')
   checkIdle(ctx, agent, seq)
+  return active
+}
+
+export async function stopJobs(ctx, sessionId) {
+  await ctx.parallel('workspace/session-stop', { sessionId })
+  const jobs = ctx.get('jobs')
+  if (jobs) {
+    for (const job of jobs.list(sessionId)) {
+      if (job.owner === sessionId && (job.status === 'running' || job.status === 'stopping')) {
+        await jobs.wait(job.id, 30_000, sessionId)
+      }
+    }
+  }
+  const active = await ctx.waterfall('workspace/session-activity', { sessionId }, async () => [])
+  requireState(Array.isArray(active) && active.length === 0, 'busy')
 }
 
 export async function canReplace(ctx, agent) {

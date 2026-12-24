@@ -7,6 +7,7 @@ export const dictionaries = {
     assistant: '保留这条回复',
     empty: '无文字内容',
     permanent: '永久删除 {count} 轮对话，无法撤销。',
+    stopJobs: '将停止 {count} 个后台任务。',
     undoAdd: '删除新增文件 {count} 个', undoModify: '还原修改 {count} 个', undoDelete: '找回已删文件 {count} 个',
     skipped: '跳过 {count} 个冲突文件', separator: '，',
     attachments: '原消息的附件无法自动恢复，请先另存。',
@@ -42,6 +43,7 @@ export const dictionaries = {
     assistant: 'Keep this reply',
     empty: 'No text',
     permanent: 'Permanently delete {count} turns. This cannot be undone.', permanentOne: 'Permanently delete 1 turn. This cannot be undone.',
+    stopJobs: 'Will also stop {count} background jobs.', stopJobsOne: 'Will also stop 1 background job.',
     undoAdd: 'Delete {count} new files', undoAddOne: 'Delete 1 new file',
     undoModify: 'Revert {count} modified files', undoModifyOne: 'Revert 1 modified file',
     undoDelete: 'Recover {count} deleted files', undoDeleteOne: 'Recover 1 deleted file',
@@ -74,7 +76,7 @@ export const dictionaries = {
   },
 }
 
-for (const key of ['permanent', 'undoAdd', 'undoModify', 'undoDelete', 'restored', 'skip', 'skipped']) dictionaries.zh[`${key}One`] = dictionaries.zh[key]
+for (const key of ['permanent', 'stopJobs', 'undoAdd', 'undoModify', 'undoDelete', 'restored', 'skip', 'skipped']) dictionaries.zh[`${key}One`] = dictionaries.zh[key]
 export const counted = (t, key, count) => t(count === 1 ? `${key}One` : key, { count })
 
 export function impactLabel(t, impact) {

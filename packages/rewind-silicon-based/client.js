@@ -60,7 +60,7 @@ var client = (() => {
     return counts;
   }
   function validPreview(value, role) {
-    return value?.role === role && typeof value.text === "string" && typeof value.token === "string" && !!value.token && Number.isSafeInteger(value.turns) && value.turns >= 0 && (value.untrackedFiles === void 0 || Array.isArray(value.untrackedFiles) && value.untrackedFiles.every((path) => typeof path === "string")) && Array.isArray(value.files) && value.files.every((file) => typeof file?.path === "string" && ["add", "modify", "delete"].includes(file.kind) && Number.isSafeInteger(file.added) && file.added >= 0 && Number.isSafeInteger(file.removed) && file.removed >= 0 && typeof file.conflict === "boolean" && typeof file.diff === "string") && ["canRewind", "hasAttachments", "incomplete"].every((key) => typeof value[key] === "boolean");
+    return value?.role === role && typeof value.text === "string" && typeof value.token === "string" && !!value.token && Number.isSafeInteger(value.turns) && value.turns >= 0 && (value.untrackedFiles === void 0 || Array.isArray(value.untrackedFiles) && value.untrackedFiles.every((path) => typeof path === "string")) && Array.isArray(value.files) && value.files.every((file) => typeof file?.path === "string" && ["add", "modify", "delete"].includes(file.kind) && Number.isSafeInteger(file.added) && file.added >= 0 && Number.isSafeInteger(file.removed) && file.removed >= 0 && typeof file.conflict === "boolean" && typeof file.diff === "string") && (value.jobs === void 0 || Array.isArray(value.jobs) && value.jobs.every((job) => typeof job?.id === "string" && typeof job.label === "string")) && ["canRewind", "hasAttachments", "incomplete"].every((key) => typeof value[key] === "boolean");
   }
   function unavailable(mode, preview, settings, draft) {
     if (!MODES.includes(mode) || !settings.enabled || !settings.showButton) return "disabled";
@@ -298,6 +298,7 @@ ${draft.text}`;
       assistant: "保留这条回复",
       empty: "无文字内容",
       permanent: "永久删除 {count} 轮对话，无法撤销。",
+      stopJobs: "将停止 {count} 个后台任务。",
       undoAdd: "删除新增文件 {count} 个",
       undoModify: "还原修改 {count} 个",
       undoDelete: "找回已删文件 {count} 个",
@@ -364,6 +365,8 @@ ${draft.text}`;
       empty: "No text",
       permanent: "Permanently delete {count} turns. This cannot be undone.",
       permanentOne: "Permanently delete 1 turn. This cannot be undone.",
+      stopJobs: "Will also stop {count} background jobs.",
+      stopJobsOne: "Will also stop 1 background job.",
       undoAdd: "Delete {count} new files",
       undoAddOne: "Delete 1 new file",
       undoModify: "Revert {count} modified files",
@@ -424,7 +427,7 @@ ${draft.text}`;
       switchFailed: "Rewind complete. Reopen the session from the sidebar."
     }
   };
-  for (const key of ["permanent", "undoAdd", "undoModify", "undoDelete", "restored", "skip", "skipped"]) dictionaries.zh[`${key}One`] = dictionaries.zh[key];
+  for (const key of ["permanent", "stopJobs", "undoAdd", "undoModify", "undoDelete", "restored", "skip", "skipped"]) dictionaries.zh[`${key}One`] = dictionaries.zh[key];
   var counted = (t, key, count) => t(count === 1 ? `${key}One` : key, { count });
   function impactLabel(t, impact) {
     return [
@@ -574,6 +577,7 @@ ${draft.text}`;
           restoring && h("div", null, impactLabel(t, impact)),
           mode && preview.role === "user" && preview.hasAttachments && h("div", { className: "sbr-error" }, t("attachments")),
           overwritesDraft && h("div", { className: "sbr-error" }, t("overwriteDraft")),
+          mode && preview.jobs?.length > 0 && h("div", { className: "sbr-error" }, counted(t, "stopJobs", preview.jobs.length)),
           mode && h("div", { className: "sbr-error" }, counted(t, "permanent", preview.turns))
         ),
         h(

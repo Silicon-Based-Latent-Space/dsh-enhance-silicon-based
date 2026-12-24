@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { locate, requireState } from './boundary.js'
-import { canReplace, checkActivity, checkIdle, recover, replaceSession } from './session.js'
+import { canReplace, checkActivity, checkIdle, recover, replaceSession, stopJobs } from './session.js'
 
 const modes = ['conversation', 'both']
 const errors = new Set(['invalid', 'disabled', 'busy', 'stale', 'not-found', 'unsupported', 'cleanup',
@@ -40,10 +40,14 @@ export function createRewind(ctx, { settings, files, root }) {
     const agent = live ?? (await ctx.get('sessionController').resolveAgent(sessionId))?.agent
     requireState(agent?.id === sessionId, 'not-found')
     const { session } = agent
-    const seq = session.seq
+    let seq = session.seq
     if (!preview) requireState(ticket.session.deref() === session && ticket.seq === seq)
     requireState(!agent.phase || agent.phase.kind === 'idle', 'busy')
-    await checkActivity(ctx, agent, seq)
+    const active = await checkActivity(ctx, agent, seq, true)
+    if (!preview && active.length) {
+      await stopJobs(ctx, sessionId)
+      seq = session.seq
+    }
     const events = await session.readEvents()
     const point = locate(events, messageId)
     checkIdle(ctx, agent, seq)
@@ -62,7 +66,8 @@ export function createRewind(ctx, { settings, files, root }) {
         fileToken, canRewind, expires: Date.now() + 300000, config: JSON.stringify(config) })
       const { role, text, hasAttachments, turns } = point
       return { preview: { ...view, role, text: text.slice(0, 1000), turns, hasAttachments,
-        canRewind, token: key } }
+        canRewind, token: key,
+        jobs: active.flatMap(entry => entry.items ?? []).map(item => ({ id: item.id, label: item.label })) } }
     }
     const restore = () => {
       requireState(config.trackFiles && ticket.fileToken, 'files-unavailable')
