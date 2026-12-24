@@ -8,7 +8,7 @@ import { OpenUiFence } from './fence.js'
 import {
   failureLabelKey, findAssistantMessage, hashText, layoutStore, renderedOpenUiBlocks, runLayout,
 } from './manual.js'
-import { isOpenUiSourceView, setOpenUiSourceView, subscribeOpenUiSourceView } from './fence.js'
+import { openUiSourceViewStore, openUiSourceViewTargets, subscribeOpenUiSourceView } from './fence.js'
 import css from './manual.css'
 
 const h = React.createElement
@@ -37,18 +37,25 @@ export function LayoutAction({ sessionId, messageId, t, eventSource, useEnabled,
     return eventSource.subscribe(() => setEntries(read()))
   }, [eventSource, message, read])
   if (!enabled || !message || !message.text) return null
-  return h(LayoutActionControl, { sessionId, message, t, startLayout, notify, openUiBlocks })
+  return h(LayoutActionControl, { sessionId, messageId, message, t, startLayout, notify, openUiBlocks })
 }
 
-function LayoutActionControl({ sessionId, message, t, startLayout, notify, openUiBlocks }) {
+function LayoutActionControl({ sessionId, messageId, message, t, startLayout, notify, openUiBlocks }) {
   const hash = React.useMemo(() => hashText(message.text), [message.text])
   const entry = useLayoutEntry(sessionId, message.turn, hash)
-  const sourceView = React.useSyncExternalStore(
-    subscribeOpenUiSourceView,
-    () => openUiBlocks.some((code) => isOpenUiSourceView(sessionId, code)),
-    () => false)
+  // For a reply that already renders OpenUI, this button toggles source view for
+  // that reply's own OpenUI blocks (matched by turn + code multiset), never
+  // blocks with identical code belonging to other replies.
+  const readSourceView = () => {
+    const targets = openUiSourceViewTargets(sessionId, message.turn, openUiBlocks, messageId)
+    return targets.instanceKeys.length > 0
+      ? targets.instanceKeys.some((key) => openUiSourceViewStore.get(key))
+      : openUiSourceViewStore.get(targets.replyKey)
+  }
+  const sourceView = React.useSyncExternalStore(subscribeOpenUiSourceView, readSourceView, () => false)
   const alreadyOpenUi = openUiBlocks.length > 0
   const abortRef = React.useRef(null)
+  const buttonRef = React.useRef(null)
   React.useEffect(() => () => {
     abortRef.current?.abort()
     abortRef.current = null
@@ -62,8 +69,11 @@ function LayoutActionControl({ sessionId, message, t, startLayout, notify, openU
   const onClick = () => {
     if (done) { layoutStore.toggle(layoutStore.keyOf(sessionId, message.turn)); return }
     if (alreadyOpenUi) {
-      const showSource = !sourceView
-      for (const code of openUiBlocks) setOpenUiSourceView(sessionId, code, showSource)
+      const targets = openUiSourceViewTargets(sessionId, message.turn, openUiBlocks, messageId)
+      if (targets.instanceKeys.length > 0) {
+        const showSource = !targets.instanceKeys.every((key) => openUiSourceViewStore.get(key))
+        openUiSourceViewStore.setMany(targets.instanceKeys.map((key) => [key, showSource]))
+      } else openUiSourceViewStore.set(targets.replyKey, !openUiSourceViewStore.get(targets.replyKey))
       return
     }
     // Starting from an already pending entry cancels it in runLayout; a new
@@ -83,6 +93,7 @@ function LayoutActionControl({ sessionId, message, t, startLayout, notify, openU
     h('style', null, css),
     h(Tooltip, { label, side: 'bottom' },
       h('button', {
+        ref: buttonRef,
         type: 'button',
         className: 'sbm-action',
         'data-layout-action': '',

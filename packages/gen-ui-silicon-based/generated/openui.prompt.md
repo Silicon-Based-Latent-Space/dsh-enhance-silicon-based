@@ -59,7 +59,7 @@ DatePicker(value: $binding<string>, label?: string, min?: string, max?: string, 
 Form(children: Node[]) — Groups fields; their values go with any @ToAssistant inside, once every field's rules pass.
 - An input's first argument is its value, usually a $variable that other statements read.
 - Every input either changes something shown on the page, or sits in a Form whose Button uses @ToAssistant to fill the input draft with a short first-person message; nothing is sent automatically. No dead inputs.
-- In a Form, a field's last argument rules is checked before a draft is filled, and an error shows under the field. Rules is {required?, min?, max?, minLength?, maxLength?, email?, url?, numeric?, pattern?}: Input($email, "Email", "text", null, {required: true, email: true}).
+- In a Form, a field's last argument rules is checked before a draft is filled, and an error shows under the field. Rules is {required?, min?, max?, minLength?, maxLength?, email?, url?, numeric?, pattern?}: Input($email, "Email", "text", null, {required: true, email: true}). pattern uses simple anchors, literals and character classes (no quantified group containing alternation or nested quantifiers).
 
 ### Media and data
 Image(src: string, alt: string, aspectRatio?: number, radius?: Radius, fit?: "cover" | "contain") — Photo from an https URL the user or a tool gave; never invent a URL. Shows a local placeholder until the user clicks to load. aspectRatio is 0.2 to 5 (default 1.5).

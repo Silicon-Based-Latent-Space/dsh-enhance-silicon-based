@@ -85,23 +85,26 @@ export function Preview({ image, t, onClose }) {
 
   function keyDown(event) {
     if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey) return
+    const tag = event.target?.tagName
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || event.target?.isContentEditable) return
+    const key = typeof event.key === 'string' && event.key.length === 1 ? event.key.toLowerCase() : event.key
     const actions = {
       '+': { factor: 1.25 }, '=': { factor: 1.25 }, '-': { factor: 0.8 },
       '0': { scale: 'fit' }, '1': { scale: 1 }, w: { scale: 'width' }, ArrowLeft: { dx: 48 }, ArrowRight: { dx: -48 },
       ArrowUp: { dy: 48 }, ArrowDown: { dy: -48 },
     }
-    if (event.key !== 'Escape' && !Object.hasOwn(actions, event.key)) return
+    if (key !== 'Escape' && !Object.hasOwn(actions, key)) return
     event.preventDefault()
     event.stopPropagation()
-    if (event.key === 'Escape') onClose()
-    else move(actions[event.key])
+    if (key === 'Escape') onClose()
+    else move(actions[key])
   }
 
   const percent = `${Math.round(view.scale * 100)}%`
   function button(label, text, onClick, shortcut, disabled = false) {
     return h('button', {
       type: 'button', 'aria-label': label, title: shortcut ? `${label} (${shortcut})` : label,
-      onClick, 'aria-disabled': disabled,
+      onClick, disabled: disabled || undefined, 'aria-disabled': disabled,
     }, text)
   }
 

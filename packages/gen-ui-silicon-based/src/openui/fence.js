@@ -9,6 +9,9 @@ import { OpenUiThemeProvider } from './chart.js'
 import { createOpenUiController } from './controller.js'
 import { getOpenUiControls } from './components.js'
 import { openUiInteractiveCss } from './interactive-renderers.js'
+import {
+  OPENUI_SOURCE_VIEW_LIMIT, createSourceViewRegistry, createSourceViewStore, openUiBlockSourceKey,
+} from './source-view.js'
 import './controls.js'
 import './renderers.js'
 
@@ -18,34 +21,19 @@ const FALLBACK_LABELS = Object.freeze({
   draftFilled: 'Added to the input. Edit it before sending.',
 })
 
-// Session-scoped source-view state shared by an OpenUI block and the
-// assistant-actions button: an already-rendered reply keeps the button in its
-// active state until the user asks to see the pre-layout source again.
-const sourceViewKeys = new Set()
-const sourceViewListeners = new Set()
+// Bounded instance-scoped source-view state. A block's own toggle only writes its
+// React.useId() key; LayoutAction resolves a reply's mounted instances via the
+// registry. Cleared on plugin dispose from main.js.
+export const openUiSourceViewStore = createSourceViewStore(OPENUI_SOURCE_VIEW_LIMIT)
+const sourceViewRegistry = createSourceViewRegistry(openUiSourceViewStore, OPENUI_SOURCE_VIEW_LIMIT)
 
-function sourceViewKey(sessionId, code) {
-  return `${sessionId}\u0000${code}`
-}
+export const subscribeOpenUiSourceView = openUiSourceViewStore.subscribe
+export const openUiSourceViewTargets = (sessionId, turn, codes, messageId) =>
+  sourceViewRegistry.targetsForReply(sessionId, turn, codes, messageId)
 
-export function subscribeOpenUiSourceView(listener) {
-  sourceViewListeners.add(listener)
-  return () => { sourceViewListeners.delete(listener) }
-}
-
-export function isOpenUiSourceView(sessionId, code) {
-  return typeof sessionId === 'string' && sessionId.length > 0
-    && sourceViewKeys.has(sourceViewKey(sessionId, code))
-}
-
-export function setOpenUiSourceView(sessionId, code, showSource) {
-  if (typeof sessionId !== 'string' || sessionId.length === 0) return
-  const key = sourceViewKey(sessionId, code)
-  const shown = sourceViewKeys.has(key)
-  if (shown === showSource) return
-  if (showSource) sourceViewKeys.add(key)
-  else sourceViewKeys.delete(key)
-  for (const listener of [...sourceViewListeners]) listener()
+export function clearOpenUiSourceView() {
+  openUiSourceViewStore.clear()
+  sourceViewRegistry.clearMounted()
 }
 
 export class OpenUiErrorBoundary extends React.Component {
@@ -87,12 +75,17 @@ export function OpenUiBlock(props) {
   }, [controller, props.code, props.streaming])
   React.useEffect(() => () => controller.dispose(), [controller])
   const sessionId = typeof props.sessionId === 'string' && props.sessionId ? props.sessionId : null
-  const externalSource = React.useSyncExternalStore(
-    subscribeOpenUiSourceView,
-    () => (sessionId === null ? false : isOpenUiSourceView(sessionId, props.code)),
-    () => false)
-  const [localSource, setLocalSource] = React.useState(false)
-  const source = sessionId === null ? localSource : externalSource
+  const instanceId = React.useId()
+  const instanceKey = openUiBlockSourceKey(sessionId, instanceId)
+  const shellRef = React.useRef(null)
+  React.useEffect(() => () => openUiSourceViewStore.delete(instanceKey), [instanceKey])
+  React.useEffect(() => {
+    const node = shellRef.current
+    const row = node && typeof node.closest === 'function' ? node.closest('[data-chat-turn]') : null
+    const turn = row && typeof row.getAttribute === 'function' ? row.getAttribute('data-chat-turn') : null
+    return sourceViewRegistry.track({ key: instanceKey, sessionId: sessionId ?? '', code: props.code, turn, node })
+  }, [instanceKey, sessionId, props.code, snapshot.mode])
+  const source = React.useSyncExternalStore(subscribeOpenUiSourceView, () => openUiSourceViewStore.get(instanceKey), () => false)
   const [draftToast, setDraftToast] = React.useState(0)
   const fillDraft = props.fillDraft
   const openUrl = props.openUrl
@@ -126,10 +119,9 @@ export function OpenUiBlock(props) {
     if (!result.ok && typeof notify === 'function') notify('error', label('actionRejected'))
   }
   const toggle = () => {
-    if (sessionId === null) setLocalSource((value) => !value)
-    else setOpenUiSourceView(sessionId, props.code, !source)
+    openUiSourceViewStore.set(instanceKey, !source)
   }
-  return h('div', { className: 'sbo-shell' },
+  return h('div', { className: 'sbo-shell', ref: shellRef },
     h('style', null, css + openUiInteractiveCss + dataCss),
     source
       ? props.children

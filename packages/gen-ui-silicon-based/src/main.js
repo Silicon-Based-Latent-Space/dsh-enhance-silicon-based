@@ -3,7 +3,8 @@ import { disposeDiagrams } from './diagram.js'
 import { dictionaries } from './locale.js'
 import { openExternalUrl } from './openui/actions.js'
 import { MermaidFence } from './openui/fence-mermaid.js'
-import { OpenUiFence } from './openui/fence.js'
+import { OpenUiFence, clearOpenUiSourceView } from './openui/fence.js'
+import { formatFormDraftFields } from './openui/form-draft.js'
 import { LayoutAction, LayoutPanel } from './openui/manual-view.js'
 import { layoutStore, runLayout } from './openui/manual.js'
 import { registerSettings, preferences } from './settings.js'
@@ -19,18 +20,28 @@ export default {
   apply(ctx) {
     ctx.effect(() => ctx.locale.register(name, dictionaries))
     ctx.effect(() => disposeDiagrams)
-    ctx.effect(() => () => layoutStore.clear(), 'gen-ui: layout cache')
+    ctx.effect(() => () => {
+      layoutStore.clear()
+      clearOpenUiSourceView()
+    }, 'gen-ui: layout cache')
     registerSettings(ctx, name)
     const t = ctx.locale.bind(name)
     const form = ctx.configForms.get(name)
+    const subscribeForm = form.subscribe.bind(form)
+    const getFormEnabled = () => form.getSnapshot()?.value?.enabled === true
+    const getFormDisabled = () => false
 
     function composer(sessionId) {
       const input = ctx.conversation.input.for(ctx.sessions.scope(sessionId))
       return {
-        fillDraft(text) {
+        fillDraft(text, meta) {
           if (typeof text !== 'string' || !text.trim()) return false
+          const fields = meta && typeof meta === 'object'
+            ? formatFormDraftFields(meta.formState, meta.formName)
+            : []
+          const body = fields.length ? `${text}\n${fields.join('\n')}` : text
           const draft = input.state.getSnapshot().draft.trim()
-          input.setDraft(draft ? `${draft}\n${text}` : text)
+          input.setDraft(draft ? `${draft}\n${body}` : body)
           return true
         },
         notify: (level, text) => input.notify(level, text),
@@ -50,8 +61,7 @@ export default {
       inject: sessionId => {
         const directory = ctx.modelDirectories.directoryFor(sessionId)
         return {
-          useEnabled: () => React.useSyncExternalStore(
-            listener => form.subscribe(listener), () => form.getSnapshot()?.value?.enabled === true, () => false),
+          useEnabled: () => React.useSyncExternalStore(subscribeForm, getFormEnabled, getFormDisabled),
           eventSource: ctx.sessions.binding(sessionId)?.eventSource ?? null,
           startLayout: ({ message, signal }) => runLayout({
             store: layoutStore, sessionId, messageId: message.id, turn: message.turn, text: message.text,

@@ -25,7 +25,9 @@ export function getOpenUiRenderers() {
   return renderers
 }
 
-const FG = Object.freeze({
+// Foreground mapping for OPENUI_COLOR_TOKENS; chart1..chart6 follow
+// chart.js OPENUI_CHART_COLOR_TOKENS so text/fill colors match chart series.
+export const OPENUI_FG_COLORS = Object.freeze({
   ink: 'var(--dsw-alias-label-primary)',
   muted: 'var(--dsw-alias-label-secondary)',
   faint: 'var(--dsw-alias-label-tertiary)',
@@ -41,8 +43,10 @@ const FG = Object.freeze({
   chart3: 'var(--dsw-alias-brand-primary)',
   chart4: 'var(--dsw-alias-state-warn-primary)',
   chart5: 'var(--dsw-alias-state-error-secondary)',
-  chart6: 'var(--dsw-alias-state-business-primary)',
+  chart6: 'var(--dsw-alias-label-secondary)',
 })
+
+const FG = OPENUI_FG_COLORS
 
 const ALIGN = Object.freeze({ start: 'flex-start', center: 'center', end: 'flex-end', stretch: 'stretch' })
 const JUSTIFY = Object.freeze({ start: 'flex-start', center: 'center', end: 'flex-end', between: 'space-between' })

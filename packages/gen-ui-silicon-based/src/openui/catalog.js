@@ -2,6 +2,9 @@ import { action, defineComponent, reactive, tagSchemaId } from '@openuidev/react
 import { z } from 'zod/v4'
 import { OPENUI_LIMITS } from './limits.js'
 import { getOpenUiRenderers } from './components.js'
+import { isSafePattern } from './pattern.js'
+
+export { isSafePattern } from './pattern.js'
 
 export const OPENUI_BASELINE = Object.freeze({
   package: '@openuidev/intelligent-ui-library',
@@ -29,7 +32,7 @@ export const OPENUI_COMPONENT_GROUPS = Object.freeze([
     notes: Object.freeze([
       "- An input's first argument is its value, usually a $variable that other statements read.",
       '- Every input either changes something shown on the page, or sits in a Form whose Button uses @ToAssistant to fill the input draft with a short first-person message; nothing is sent automatically. No dead inputs.',
-      '- In a Form, a field\'s last argument rules is checked before a draft is filled, and an error shows under the field. Rules is {required?, min?, max?, minLength?, maxLength?, email?, url?, numeric?, pattern?}: Input($email, "Email", "text", null, {required: true, email: true}).',
+      '- In a Form, a field\'s last argument rules is checked before a draft is filled, and an error shows under the field. Rules is {required?, min?, max?, minLength?, maxLength?, email?, url?, numeric?, pattern?}: Input($email, "Email", "text", null, {required: true, email: true}). pattern uses simple anchors, literals and character classes (no quantified group containing alternation or nested quantifiers).',
     ]),
   },
   {
@@ -71,13 +74,7 @@ tagSchemaId(radiusSchema, 'Radius')
 
 const fitSchema = z.enum(['cover', 'contain'])
 
-const SAFE_PATTERN = (pattern) => {
-  if (pattern.length > OPENUI_LIMITS.rulesPatternChars) return false
-  if (/\\[1-9]/.test(pattern)) return false
-  return !/\((?:[^()\\]|\\.)*[+*](?:[^()\\]|\\.)*\)[+*{]/.test(pattern)
-}
-
-const rulesSchema = z.object({
+export const rulesSchema = z.object({
   required: z.boolean().optional(),
   email: z.boolean().optional(),
   url: z.boolean().optional(),
@@ -86,7 +83,7 @@ const rulesSchema = z.object({
   max: z.number().optional(),
   minLength: z.number().optional(),
   maxLength: z.number().optional(),
-  pattern: z.string().max(OPENUI_LIMITS.rulesPatternChars).refine(SAFE_PATTERN, 'pattern must be a simple bounded regular expression').optional(),
+  pattern: z.string().max(OPENUI_LIMITS.rulesPatternChars).refine(isSafePattern, 'pattern must be a simple bounded regular expression').optional(),
 }).strict()
 tagSchemaId(rulesSchema, 'Rules')
 

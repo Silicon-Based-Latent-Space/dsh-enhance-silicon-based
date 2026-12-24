@@ -1,5 +1,7 @@
 import { createParser } from '@openuidev/react-lang'
+import { rulesSchema } from './catalog.js'
 import { getOpenUiRenderers } from './components.js'
+import { isSafeHttpsUrl } from './data-renderers.js'
 import { openUiLibrary } from './library.js'
 import { OPENUI_LIMITS } from './limits.js'
 
@@ -92,17 +94,49 @@ export function inspectOpenUi(code, options = {}) {
     return { status: 'invalid', reason: 'no-root' }
   }
   const registry = getOpenUiRenderers()
-  const state = { components: 0, depth: 0, limit: null, unimplemented: null, cycle: false }
+  const state = { components: 0, depth: 0, limit: null, invalid: null, unimplemented: null, cycle: false }
   const ancestors = new Set()
+  // parser.parse only checks positional signature types: nested array bounds and
+  // Zod refinements (such as rules.pattern safety) must be enforced here so an
+  // oversized or unsafe program falls back instead of being silently sliced.
+  const checkElement = (typeName, props) => {
+    if (props.rules !== undefined && props.rules !== null) {
+      const rules = props.rules
+      if (typeof rules !== 'object' || Array.isArray(rules) || typeof rules.k === 'string'
+        || !rulesSchema.safeParse(rules).success) {
+        state.invalid = typeof rules?.pattern === 'string' ? 'invalid-pattern' : 'invalid-rules'
+      }
+    }
+    if (typeName === 'Table') {
+      if (Array.isArray(props.columns) && props.columns.length > limits.tableColumns) {
+        state.limit = 'tableColumns'
+        return
+      }
+      if (Array.isArray(props.rows)) {
+        if (props.rows.length > limits.tableRows) { state.limit = 'tableRows'; return }
+        if (props.rows.some((row) => Array.isArray(row) && row.length > limits.tableColumns)) {
+          state.limit = 'tableColumns'
+          return
+        }
+      }
+    } else if (typeName === 'Chart') {
+      if (Array.isArray(props.data) && props.data.length > limits.chartPoints) { state.limit = 'chartPoints'; return }
+      if (Array.isArray(props.series) && props.series.length > limits.chartSeries) { state.limit = 'chartSeries'; return }
+    } else if (typeName === 'HtmlView') {
+      if (typeof props.html === 'string' && props.html.length > limits.htmlChars) { state.limit = 'htmlChars'; return }
+    } else if (typeName === 'Image' && props.src !== undefined && !isSafeHttpsUrl(props.src)) {
+      state.invalid = 'image-url'
+    }
+  }
   const visit = (value, depth) => {
-    if (state.limit || state.unimplemented || state.cycle) return
+    if (state.limit || state.invalid || state.unimplemented || state.cycle) return
     if (typeof value === 'string') {
       if (value.length > limits.textChars) state.limit = 'textChars'
       return
     }
     if (Array.isArray(value)) {
       for (const item of value) {
-        if (state.limit || state.unimplemented || state.cycle) return
+        if (state.limit || state.invalid || state.unimplemented || state.cycle) return
         visit(item, depth)
       }
       return
@@ -119,10 +153,14 @@ export function inspectOpenUi(code, options = {}) {
         state.unimplemented = value.typeName
         return
       }
+      checkElement(value.typeName, value.props ?? {})
+      if (state.limit || state.invalid || state.unimplemented) return
       ancestors.add(value)
-      for (const propValue of Object.values(value.props ?? {})) {
+      for (const [key, propValue] of Object.entries(value.props ?? {})) {
+        // HtmlView.html is bounded by htmlChars above, not the generic textChars.
+        if (value.typeName === 'HtmlView' && key === 'html') continue
         visit(propValue, next)
-        if (state.limit || state.unimplemented || state.cycle) break
+        if (state.limit || state.invalid || state.unimplemented || state.cycle) break
       }
       ancestors.delete(value)
       return
@@ -132,6 +170,7 @@ export function inspectOpenUi(code, options = {}) {
   visit(result.root, 0)
   if (state.cycle) return { status: 'invalid', reason: 'cycle' }
   if (state.limit) return { status: 'limit', reason: state.limit }
+  if (state.invalid) return { status: 'invalid', reason: state.invalid }
   if (state.unimplemented) {
     return { status: 'unimplemented', reason: `component:${state.unimplemented}`, component: state.unimplemented }
   }

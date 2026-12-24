@@ -1,6 +1,8 @@
 import { OPENUI_LIMITS } from './limits.js'
 
-export const OPENUI_ALLOWED_ACTIONS = Object.freeze(['@Set', '@Reset', '@ToAssistant', '@OpenUrl'])
+export const OPENUI_ALLOWED_ACTIONS = OPENUI_LIMITS.allowedActionSteps
+
+const FORBIDDEN_STEP_NAMES = new Set(OPENUI_LIMITS.forbiddenActionSteps.map((name) => name.toLowerCase()))
 
 const FORBIDDEN_TYPES = new Set(['run', 'custom_action', 'custom', 'mutation', 'query', 'tool', 'toolprovider', 'network'])
 
@@ -22,14 +24,15 @@ export function isAllowedOpenUiUrl(url) {
   if (typeof url !== 'string') return false
   if (url.length === 0 || url.length > OPENUI_LIMITS.urlChars) return false
   if (/[\s\u0000-\u001f\u007f]/.test(url)) return false
-  if (!/^https?:\/\//i.test(url)) return false
+  const lower = url.toLowerCase()
+  if (!OPENUI_LIMITS.allowedUrlSchemes.some((scheme) => lower.startsWith(`${scheme}//`))) return false
   let parsed
   try {
     parsed = new URL(url)
   } catch {
     return false
   }
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false
+  if (!OPENUI_LIMITS.allowedUrlSchemes.includes(parsed.protocol)) return false
   return Boolean(parsed.hostname)
 }
 
@@ -46,7 +49,9 @@ export function openExternalUrl(url, target = typeof window === 'undefined' ? un
 function normalizeStepName(raw) {
   if (typeof raw !== 'string') return null
   const key = raw.trim().toLowerCase()
-  if (FORBIDDEN_TYPES.has(key) || FORBIDDEN_TYPES.has(key.replace(/^@/, ''))) return { forbidden: true, name: raw }
+  if (FORBIDDEN_STEP_NAMES.has(key) || FORBIDDEN_TYPES.has(key) || FORBIDDEN_TYPES.has(key.replace(/^@/, ''))) {
+    return { forbidden: true, name: raw }
+  }
   const name = STEP_NAMES.get(key)
   if (!name) return { unknown: true, name: raw }
   return { name }

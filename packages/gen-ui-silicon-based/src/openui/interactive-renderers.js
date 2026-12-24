@@ -20,7 +20,8 @@ import {
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import css from './interactive.css'
 import { OPENUI_LIMITS } from './limits.js'
-import { getOpenUiControls } from './components.js'
+import { getOpenUiControls, OPENUI_FG_COLORS } from './components.js'
+import { OPENUI_PATTERN_TARGET_MAX_CHARS, isSafePattern } from './pattern.js'
 import { validateOpenUiAction } from './actions.js'
 
 const h = React.createElement
@@ -37,24 +38,7 @@ const LOCAL_ICONS = Object.freeze({
   'chevron-right': IconChevronRightOutlineRegular,
 })
 
-const FG = Object.freeze({
-  ink: 'var(--dsw-alias-label-primary)',
-  muted: 'var(--dsw-alias-label-secondary)',
-  faint: 'var(--dsw-alias-label-tertiary)',
-  surface: 'var(--dsw-alias-label-secondary)',
-  info: 'var(--dsw-alias-state-business-primary)',
-  success: 'var(--dsw-alias-state-success-primary)',
-  warning: 'var(--dsw-alias-state-warn-primary)',
-  danger: 'var(--dsw-alias-state-error-primary)',
-  purple: 'var(--dsw-alias-brand-primary)',
-  pink: 'var(--dsw-alias-state-error-secondary)',
-  chart1: 'var(--dsw-alias-state-business-primary)',
-  chart2: 'var(--dsw-alias-state-success-primary)',
-  chart3: 'var(--dsw-alias-brand-primary)',
-  chart4: 'var(--dsw-alias-state-warn-primary)',
-  chart5: 'var(--dsw-alias-state-error-secondary)',
-  chart6: 'var(--dsw-alias-state-business-primary)',
-})
+const FG = OPENUI_FG_COLORS
 
 const BG = Object.freeze({
   ink: 'var(--dsw-alias-label-primary)',
@@ -168,9 +152,40 @@ function useOpenUiFieldId(label, statementId) {
   return { id: generated, name }
 }
 
+export const OPENUI_PATTERN_RULE_ERROR = 'Invalid format'
+
+function isSafeParsedRule(rule) {
+  if (rule?.type !== 'pattern') return true
+  return typeof rule.arg === 'string' && isSafePattern(rule.arg)
+}
+
+/**
+ * Guarded replacement for upstream validate(): pattern rules only run upstream
+ * RegExp matching after isSafePattern passes and on strings bounded to
+ * OPENUI_PATTERN_TARGET_MAX_CHARS; unsafe or oversized patterns fail closed with
+ * a plain error string and never reach `new RegExp` inside upstream validate.
+ */
+export function safeValidate(value, parsedRules) {
+  if (!Array.isArray(parsedRules)) return undefined
+  for (const rule of parsedRules) {
+    if (rule?.type === 'pattern') {
+      if (!isSafeParsedRule(rule)) return OPENUI_PATTERN_RULE_ERROR
+      if (typeof value === 'string' && value.length > OPENUI_PATTERN_TARGET_MAX_CHARS) {
+        return OPENUI_PATTERN_RULE_ERROR
+      }
+    }
+    const error = validate(value, [rule])
+    if (error) return error
+  }
+  return undefined
+}
+
 function useFieldRules(name, rules, value) {
   const form = useFormValidation()
   const parsed = React.useMemo(() => parseStructuredRules(rules), [JSON.stringify(rules ?? null)])
+  // Upstream FormValidationContext.validateForm/validateField call raw validate
+  // on registered rules, so only safe pattern rules may be registered there.
+  const formRules = React.useMemo(() => parsed.filter(isSafeParsedRule), [parsed])
   const [localError, setLocalError] = React.useState(null)
   const latest = React.useRef(value)
   latest.current = value
@@ -179,16 +194,16 @@ function useFieldRules(name, rules, value) {
   const active = parsed.length > 0
   React.useEffect(() => {
     if (!register || !unregister || !active) return undefined
-    register(name, parsed, () => latest.current)
+    register(name, formRules, () => latest.current)
     return () => unregister(name)
-  }, [register, unregister, name, parsed, active])
+  }, [register, unregister, name, formRules, active])
   const formError = form && active ? form.errors?.[name] : undefined
   const check = (override) => {
     if (!active) return true
     const target = override !== undefined ? override : latest.current
-    const error = validate(target, parsed)
+    const error = safeValidate(target, parsed)
     setLocalError(error ?? null)
-    if (form && typeof form.validateField === 'function') form.validateField(name, target, parsed)
+    if (form && typeof form.validateField === 'function') form.validateField(name, target, formRules)
     return !error
   }
   const clear = () => {

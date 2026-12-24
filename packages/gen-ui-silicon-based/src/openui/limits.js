@@ -29,7 +29,7 @@ export const OPENUI_LIMITS = Object.freeze({
 export const OPENUI_SECURITY_POLICY = Object.freeze([
   {
     id: 'untrusted-model-output',
-    requirement: 'Every OpenUI program, including replayed history, is validated with strict Zod schemas and the fixed 40-component whitelist; unknown components are rejected.',
+    requirement: 'Every OpenUI program, including replayed history, is checked by component signature parsing, explicit AST resource-limit and form-rule (including ReDoS-safe pattern) checks at the inspectOpenUi entry, strict Zod contracts at component boundaries, and the fixed 40-component whitelist; unknown components are rejected.',
   },
   {
     id: 'text-and-rich-content',
@@ -65,6 +65,6 @@ export const OPENUI_SECURITY_POLICY = Object.freeze([
   },
   {
     id: 'animation-and-cleanup',
-    requirement: 'Flashcard honors prefers-reduced-motion and clears listeners on hide, unmount and message switch.',
+    requirement: 'Flashcard keeps flip state in React state, uses only React synthetic click/keyboard events (no native or global listeners), and honors prefers-reduced-motion in CSS; unmounting the component discards its state.',
   },
 ])

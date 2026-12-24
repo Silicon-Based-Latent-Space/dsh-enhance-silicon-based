@@ -37,10 +37,14 @@ import {
   OPENUI_COMPONENT_NAMES,
   OPENUI_OMITTED_COMPONENTS,
   openUiComponents,
+  rulesSchema,
 } from '../packages/gen-ui-silicon-based/src/openui/catalog.js'
 import {
-  configureOpenUiControls, configureOpenUiRenderers, getOpenUiRenderers,
+  OPENUI_FG_COLORS, configureOpenUiControls, configureOpenUiRenderers, getOpenUiRenderers,
 } from '../packages/gen-ui-silicon-based/src/openui/components.js'
+import { OPENUI_PATTERN_TARGET_MAX_CHARS, isSafePattern } from '../packages/gen-ui-silicon-based/src/openui/pattern.js'
+import { formatFormDraftFields } from '../packages/gen-ui-silicon-based/src/openui/form-draft.js'
+import { createSourceViewRegistry, createSourceViewStore } from '../packages/gen-ui-silicon-based/src/openui/source-view.js'
 import { createOpenUiController } from '../packages/gen-ui-silicon-based/src/openui/controller.js'
 import * as actions from '../packages/gen-ui-silicon-based/src/openui/actions.js'
 import { OPENUI_LIBRARY_VERSION, openUiLibrary } from '../packages/gen-ui-silicon-based/src/openui/library.js'
@@ -59,6 +63,7 @@ import { inspectOpenUi } from '../packages/gen-ui-silicon-based/src/openui/valid
 import {
   OPENUI_CHART_TYPES,
   buildG2Spec,
+  OPENUI_CHART_COLOR_TOKENS,
   createOpenUiChart,
   mountOpenUiChart,
   validateChartProps,
@@ -1236,6 +1241,65 @@ test('排版路由校验请求头、请求体和开关状态，关闭时不调�
   assert.equal(disabled.calls.length, 0)
 })
 
+test('replyTag 单次扫描已占用标签编号并避开连续编号冲突', () => {
+  assert.equal(replyTag('<reply><reply-1></reply-2>'), 'reply-3')
+  assert.equal(replyTag('只有 <reply-2> 没有裸 reply'), 'reply')
+  assert.equal(replyTag('<reply> 与 <reply-01>'), 'reply-1')
+  assert.equal(replyTag('<reply> 与 </reply-1>'), 'reply-2')
+  const dense = `<reply>${Array.from({ length: 200 }, (_, i) => `<reply-${i + 1}>`).join('')}`
+  assert.equal(replyTag(dense), 'reply-201')
+})
+
+test('排版流支持无 block-end 的纯 delta 回退，并在 block-end 后释放 deltas 缓存', async () => {
+  const finish = { type: 'finish', reason: { kind: 'stop' } }
+  const deltaOnly = layoutHarness({
+    chunks: [{ type: 'text-delta', text: '排' }, { type: 'text-delta', text: '版' }, finish],
+  })
+  const r1 = await deltaOnly.route.fetch(layoutRequest({ text: '原文', provider: 'p', model: 'm' }))
+  assert.equal(r1.status, 200)
+  assert.equal((await r1.json()).text, '排版')
+
+  const blockPreferred = layoutHarness({
+    chunks: [
+      { type: 'text-delta', text: 'delta 草稿内容' },
+      { type: 'block-end', block: { type: 'text', text: '块正文' } },
+      { type: 'text-delta', text: '块完成后的残余 delta' },
+      finish,
+    ],
+  })
+  const r2 = await blockPreferred.route.fetch(layoutRequest({ text: '原文', provider: 'p', model: 'm' }))
+  assert.equal(r2.status, 200)
+  assert.equal((await r2.json()).text, '块正文')
+})
+
+test('排版路由先校验 content-length 与分块字节上限，超限 413 且不解析正文', async () => {
+  const body = JSON.stringify({ text: '回复', provider: 'p', model: 'm' })
+  let readCalls = 0
+  const oversizedHeader = await layoutRequest(body, { 'content-length': String(5 * 1024 * 1024) })
+  oversizedHeader.text = async () => { readCalls += 1; return body }
+  const r1 = await route(async () => ({ text: 'x' })).fetch(oversizedHeader)
+  assert.equal(r1.status, 413)
+  assert.equal((await r1.json()).code, 'too-large')
+  assert.equal(readCalls, 0, 'oversized content-length must reject before request.text()')
+
+  // Stream without a content-length header that lies about a tiny size.
+  const maxBytes = 4 * 1024 * 1024
+  const streamReq = {
+    method: 'POST',
+    headers: new Headers({ 'content-type': 'application/json', [HEADER]: '1', 'content-length': '10' }),
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('a'.repeat(maxBytes + 128)))
+        controller.close()
+      },
+    }),
+    signal: new AbortController().signal,
+  }
+  const r2 = await route(async () => ({ text: 'x' })).fetch(streamReq)
+  assert.equal(r2.status, 413)
+  assert.equal((await r2.json()).code, 'too-large')
+})
+
 test('排版拒绝工具调用、截断、供应商错误和中途取消，且不自动重试', async () => {
   const text = '原文'
   const cases = [
@@ -1550,6 +1614,65 @@ test('Action 处理函数写入本地状态、填草稿不发送、OpenUrl 需�
   const wiredResult = wired.onAction({ type: 'open_url', params: { url: 'https://example.org/wired' } })
   assert.equal(wiredResult.ok, true)
   assert.deepEqual(call.slice(0, 3), ['https://example.org/wired', '_blank', 'noopener,noreferrer'])
+})
+
+test('运行时 safeValidate 对危险 pattern 直接判错且绝不构造对应 RegExp，并限制目标长度', () => {
+  const { safeValidate } = realBundle
+  assert.equal(typeof safeValidate, 'function')
+  assert.equal(safeValidate('a@b.co', [{ type: 'pattern', arg: '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$' }]), undefined)
+  assert.equal(safeValidate('bad', [{ type: 'pattern', arg: '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$' }]), 'Invalid format')
+  assert.equal(safeValidate('', [{ type: 'required' }]), 'This field is required')
+
+  const constructed = []
+  const OriginalRegExp = globalThis.RegExp
+  globalThis.RegExp = function RegExpProxy(...args) {
+    constructed.push(args[0])
+    return new OriginalRegExp(...args)
+  }
+  try {
+    const longTail = `${'a'.repeat(2000)}b`
+    for (const pattern of ['(a|aa)+$', '(a?)+$', '^(a+)+$', 'a\\1', 'a'.repeat(130)]) {
+      assert.equal(safeValidate(longTail, [{ type: 'pattern', arg: pattern }]), 'Invalid format', pattern)
+    }
+    assert.equal(constructed.includes('(a|aa)+$'), false, 'unsafe pattern must never reach new RegExp')
+    assert.equal(constructed.includes('(a?)+'), false)
+  } finally {
+    globalThis.RegExp = OriginalRegExp
+  }
+
+  // Oversized input strings are never fed to a pattern RegExp either.
+  const boundary = 'a'.repeat(OPENUI_PATTERN_TARGET_MAX_CHARS)
+  assert.equal(safeValidate(boundary, [{ type: 'pattern', arg: '^a+$' }]), undefined)
+  assert.equal(
+    safeValidate('a'.repeat(OPENUI_PATTERN_TARGET_MAX_CHARS + 1), [{ type: 'pattern', arg: '^a+$' }]),
+    'Invalid format',
+  )
+})
+
+test('动作与 URL 白名单常量直接复用 limits.js 单一数据源', () => {
+  assert.equal(actions.OPENUI_ALLOWED_ACTIONS, OPENUI_LIMITS.allowedActionSteps)
+  assert.equal(actions.validateOpenUiAction({ type: '@Run' }).reason, 'forbidden-action')
+  assert.equal(actions.validateOpenUiAction({ type: 'run' }).reason, 'forbidden-action')
+})
+
+test('四个渲染文件共享同一前景色映射，chart6 与图表色板 token 一致', () => {
+  assert.equal(OPENUI_FG_COLORS.chart6, `var(${OPENUI_CHART_COLOR_TOKENS[5]})`)
+  for (const file of [
+    'src/openui/components.js', 'src/openui/interactive-renderers.js',
+    'src/openui/data-renderers.js', 'src/openui/drawing-renderers.js',
+  ]) {
+    const text = readFileSync(new URL(`../packages/gen-ui-silicon-based/${file}`, import.meta.url), 'utf8')
+    assert.ok(text.includes('OPENUI_FG_COLORS'), `${file} must use shared OPENUI_FG_COLORS`)
+    if (file.endsWith('components.js') && !file.includes('interactive')) {
+      assert.ok(text.includes("chart6: 'var(--dsw-alias-label-secondary)'"), 'shared chart6 token matches chart palette')
+    } else if (file.endsWith('interactive-renderers.js')) {
+      assert.ok(text.includes('const FG = OPENUI_FG_COLORS'), `${file} FG reuses shared map`)
+    } else {
+      assert.ok(text.includes('const COLOR_VARS = OPENUI_FG_COLORS'), `${file} COLOR_VARS reuses shared map`)
+    }
+  }
+  const flashcardPolicy = OPENUI_SECURITY_POLICY.find((entry) => entry.id === 'animation-and-cleanup')
+  assert.equal(flashcardPolicy.requirement.includes('clears listeners'), false)
 })
 
 test('12 个交互组件在真实 Renderer 中静态渲染且不发起网络请求', () => {
@@ -2674,6 +2797,7 @@ function nestedCode(levels) {
 
 function createFakeReact() {
   let active = null
+  let nextId = 0
   class Component {
     constructor(props) {
       this.props = props
@@ -2694,6 +2818,11 @@ function createFakeReact() {
     },
     useMemo: (factory) => factory(),
     useCallback: (callback) => callback,
+    useId() {
+      const index = active.index++
+      if (!(index in active.hooks)) active.hooks[index] = { current: `fake-id-${++nextId}` }
+      return active.hooks[index].current
+    },
     createElement(type, props, ...children) {
       const normalized = props ? { ...props } : {}
       if (children.length === 1) normalized.children = children[0]
@@ -3207,10 +3336,12 @@ test('手动排版入口按开关与消息渲染，排版视图按回合显示�
   }
 })
 
-test('已激活的排版按钮点击后切换原文视图，而不是再次发起排版', () => {
+test('已激活的排版按钮点击后切换本条回复原文视图，而不是再次发起排版', () => {
   const fake = createFakeReact()
   const fence = bundledFence(fake.react)
+  fence.configureOpenUiControls(testControls(fake.react))
   const code = 'root = Col([Title("Hi")])'
+  const native = { native: true }
   const entries = [{
     type: 'event',
     event: {
@@ -3218,6 +3349,16 @@ test('已激活的排版按钮点击后切换原文视图，而不是再次发�
       data: { turn: 2, message: { id: 'm1', content: [{ type: 'text', text: `\`\`\`openui\n${code}\n\`\`\`` }] } },
     },
   }]
+  const renderBlock = (instance) => {
+    const boundary = fence.OpenUiFence({ code, sessionId: 'session-1', children: native })
+    const block = new boundary.type(boundary.props).render()
+    return fake.render(block.type, block.props, instance)
+  }
+  let blockInstance = null
+  let firstBlock = renderBlock(null)
+  blockInstance = firstBlock.instance
+  assert.equal(firstBlock.output.props.children.includes(native), false)
+
   let calls = 0
   const rendered = fake.render(fence.LayoutAction, {
     sessionId: 'session-1', messageId: 'm1', t: (key) => key, useEnabled: () => true,
@@ -3236,23 +3377,24 @@ test('已激活的排版按钮点击后切换原文视图，而不是再次发�
   assert.equal(button.props['aria-pressed'], true)
   button.props.onClick()
   assert.equal(calls, 0)
-  assert.equal(fence.isOpenUiSourceView('session-1', code), true)
+  assert.equal(fence.openUiSourceViewStore.get(fence.openUiSourceViewTargets('session-1', 2, [code], 'm1').instanceKeys[0]), true)
+
   const second = fake.render(action.type, action.props, control.instance)
   button = findButton(second.output)
   assert.equal(button.props['aria-label'], 'openuiView')
   assert.equal(button.props['aria-pressed'], undefined)
 
-  // OpenUiBlock reads the same shared source-view state.
-  const native = { native: true }
-  const boundary = fence.OpenUiFence({ code, sessionId: 'session-1', children: native })
-  const block = new boundary.type(boundary.props).render()
-  const view = fake.render(block.type, block.props)
-  assert.equal(view.output.props.children.includes(native), true)
+  // The block's instance state was toggled, so OpenUiBlock renders its source.
+  firstBlock = renderBlock(blockInstance)
+  assert.equal(firstBlock.output.props.children.includes(native), true)
 
   button.props.onClick()
-  assert.equal(fence.isOpenUiSourceView('session-1', code), false)
+  firstBlock = renderBlock(blockInstance)
+  assert.equal(firstBlock.output.props.children.includes(native), false)
   assert.equal(calls, 0)
-  fence.setOpenUiSourceView('session-1', code, false)
+  fake.cleanup(blockInstance)
+  fake.cleanup(control.instance)
+  fence.clearOpenUiSourceView()
 })
 
 test('排版面板的关闭按钮用回合序号收起条目', () => {
@@ -3386,6 +3528,328 @@ test('自绘样式与源码遵守语义 token、焦点、窄屏和减少动态�
   assert.match(fenceSource, /if \(fillDraft\(message, meta\) === false\) return/)
   assert.match(fenceSource, /h\(Toast, \{\s*key: draftToast,\s*text: label\('draftFilled'\),\s*tone: 'success',/)
   assert.doesNotMatch(readSource('src/main.js'), /input\.notify\('info'/)
+})
+
+test('isSafePattern 用 AST 拒绝指数回溯结构与反向引用，放行常用业务正则', () => {
+  const safePatterns = [
+    '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$',
+    '^\\d{4}-\\d{2}-\\d{2}$',
+    '^https?://',
+    '^(https?)://[^\\s]+$',
+    '(?:https?://[^\\s]+)',
+    '^\\+?\\d{7,15}$',
+    '^[\\u4e00-\\u9fa5]{2,20}$',
+    '^[A-Z][a-z]+(\\s[A-Z][a-z]+)?$',
+    '^(?!.*\\.exe$)[\\w.-]+$',
+    '^\\d+(\\.\\d+)?$',
+    '^foo|bar$',
+    '^(?:[A-Za-z]+|[0-9]+)$',
+    '^\\(?\\d{3}\\)?[- ]?\\d{3}[- ]?\\d{4}$',
+    '[\\]]+',
+    '[^\\s@]+@[^\\s@]+\\.[^\\s@]+',
+    '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  ]
+  for (const pattern of safePatterns) {
+    assert.equal(isSafePattern(pattern), true, `expected safe: ${pattern}`)
+    assert.equal(rulesSchema.safeParse({ pattern }).success, true, `rulesSchema should accept: ${pattern}`)
+  }
+  const unsafePatterns = [
+    '(a|aa)+$', '(a?)+$', '(a*)*$', '^(a+)+$', '^([a-zA-Z]+)*$',
+    '((?:a|b)c)+', '((?:a|ab)c)+', 'a\\1', '^(a|a)*$', '(\\w+)*',
+    '((?:a?b)+)+', '([a-z]+?)+', '((?:x|y){2,})*', '(?<x>a)\\k<x>',
+    'a{3,1}', 'a**', '(unclosed', '[unclosed', `^${'a'.repeat(120)}`,
+  ]
+  for (const pattern of unsafePatterns) {
+    assert.equal(isSafePattern(pattern), false, `expected unsafe: ${pattern}`)
+    assert.equal(rulesSchema.safeParse({ pattern }).success, false, `rulesSchema should reject: ${pattern}`)
+  }
+})
+
+test('inspectOpenUi 拒绝危险或动态 rules pattern，并在入口拦截表格/图表/HTML 超限与非法 Image URL', () => {
+  const patternCases = [
+    `root = Input("x", "Email", "text", null, {required: true, pattern: ${JSON.stringify('^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$')}})`,
+  ]
+  assert.equal(inspectOpenUi(patternCases[0]).status, 'ok')
+  for (const pattern of ['(a|aa)+$', '^(a+)+$', 'a\\1', 'a'.repeat(OPENUI_LIMITS.rulesPatternChars + 1)]) {
+    const code = `root = Input("x", "p", "text", null, {pattern: ${JSON.stringify(pattern)}})`
+    const verdict = inspectOpenUi(code)
+    assert.equal(verdict.status, 'invalid', JSON.stringify(verdict))
+    assert.equal(verdict.reason, 'invalid-pattern')
+  }
+  assert.equal(inspectOpenUi('$p = "^[a-z]+$"\nroot = Input("x", "l", "text", null, {pattern: $p})').status, 'invalid')
+  assert.equal(inspectOpenUi('$r = {required: true}\nroot = Input("x", "l", "text", null, $r)').status, 'invalid')
+  assert.equal(inspectOpenUi('root = Input("x", "l", "text", null, {required: "yes"})').status, 'invalid')
+
+  const cols = (n) => Array.from({ length: n }, (_, i) => `"c${i}"`).join(',')
+  const rows = (n, width = 1) => Array.from({ length: n }, () => `[${Array.from({ length: width }, () => '1').join(',')}]`).join(',')
+  assert.equal(inspectOpenUi(`root = Table([${cols(12)}], [${rows(100, 12)}])`).status, 'ok')
+  assert.deepEqual(inspectOpenUi(`root = Table(["A"], [${rows(OPENUI_LIMITS.tableRows + 1)}])`), { status: 'limit', reason: 'tableRows' })
+  assert.deepEqual(inspectOpenUi(`root = Table([${cols(13)}], [[1]])`), { status: 'limit', reason: 'tableColumns' })
+  assert.deepEqual(inspectOpenUi(`root = Table(["A"], [[${cols(13).replace(/"c\d+"/g, '1')}]])`), { status: 'limit', reason: 'tableColumns' })
+
+  const points = (n) => Array.from({ length: n }, (_, i) => `{x:"k${i}", y:${i}}`).join(',')
+  assert.equal(inspectOpenUi(`root = Chart("bar", [${points(10)}], "x", ["y"])`).status, 'ok')
+  assert.deepEqual(
+    inspectOpenUi(`root = Chart("bar", [${points(OPENUI_LIMITS.chartPoints + 1)}])`),
+    { status: 'limit', reason: 'chartPoints' },
+  )
+  assert.deepEqual(
+    inspectOpenUi(`root = Chart("bar", [{x:1, y:2}], "x", [${cols(OPENUI_LIMITS.chartSeries + 1)}])`),
+    { status: 'limit', reason: 'chartSeries' },
+  )
+
+  // htmlChars (64 KiB) is the HtmlView bound, not generic textChars (20k).
+  assert.equal(inspectOpenUi(`root = HtmlView("${'a'.repeat(30000)}")`).status, 'ok')
+  assert.deepEqual(
+    inspectOpenUi(`root = HtmlView("${'a'.repeat(OPENUI_LIMITS.htmlChars + 1)}")`),
+    { status: 'limit', reason: 'htmlChars' },
+  )
+  assert.deepEqual(inspectOpenUi('root = Image("http://example.com/a.png", "alt")'), { status: 'invalid', reason: 'image-url' })
+  assert.equal(inspectOpenUi('root = Image("https://user:pw@example.com/a.png", "alt")').status, 'invalid')
+  assert.equal(inspectOpenUi('root = Image("https://example.com/a.png", "alt")').status, 'ok')
+
+  // Fence-level fallback renders native children rather than a silently sliced table or unsafe form.
+  const fallbackFence = bundledFence()
+  fallbackFence.configureOpenUiControls(testControls(realReact))
+  const native = React.createElement('pre', { className: 'native' }, 'raw')
+  for (const code of [
+    `root = Table(["A"], [${rows(101)}])`,
+    'root = Input("x", "p", "text", null, {pattern: "(a|aa)+$"})',
+  ]) {
+    const html = renderToStaticMarkup(React.createElement(fallbackFence.OpenUiFence, { code, children: native }))
+    assert.match(html, /^<pre class="native">raw<\/pre>$/)
+  }
+})
+
+test('controller 挂载时已求值的同一 code/streaming 不会在 update 中重复全量解析', () => {
+  const calls = []
+  const controller = createOpenUiController({
+    code: 'root = Col([Title("Hi")])',
+    streaming: true,
+    inspect: (code, options) => { calls.push([code, options.streaming]); return { status: 'ok' } },
+  })
+  controller.update('root = Col([Title("Hi")])', true)
+  assert.equal(calls.length, 1)
+  controller.dispose()
+})
+
+test('source-view store 有界 LRU、变更才广播；registry 按回合与回复隔离同 code 块', () => {
+  const store = createSourceViewStore(3)
+  let notified = 0
+  store.subscribe(() => { notified += 1 })
+  store.set('a', true)
+  store.set('b', true)
+  store.set('c', true)
+  store.set('a', true) // touches recency of a without extra broadcast
+  assert.equal(notified, 3)
+  store.set('d', true) // evicts least-recently-used b
+  assert.equal(store.size, 3)
+  assert.deepEqual(store.keys(), ['c', 'a', 'd'])
+  store.set('c', false) // false removes entry
+  assert.equal(store.get('c'), false)
+  assert.equal(store.size, 2)
+  store.delete('missing')
+  assert.equal(notified, 5)
+
+  const defaultStore = createSourceViewStore()
+  for (let i = 0; i < 250; i++) defaultStore.set(`k${i}`, true)
+  assert.equal(defaultStore.size, 200)
+  defaultStore.clear()
+  assert.equal(defaultStore.size, 0)
+
+  const replyStore = createSourceViewStore(200)
+  const registry = createSourceViewRegistry(replyStore)
+  const cleanupA = registry.track({ key: 'b1', sessionId: 's1', code: 'SAME', turn: '2' })
+  const cleanupB = registry.track({ key: 'b2', sessionId: 's1', code: 'SAME', turn: '3' })
+  assert.deepEqual(registry.targetsForReply('s1', 2, ['SAME'], 'm1').instanceKeys, ['b1'])
+  assert.deepEqual(registry.targetsForReply('s1', 3, ['SAME'], 'm2').instanceKeys, ['b2'])
+  assert.deepEqual(registry.targetsForReply('s1', 4, ['SAME'], 'm3').instanceKeys, [])
+  cleanupA()
+  assert.deepEqual(registry.targetsForReply('s1', 2, ['SAME'], 'm1').instanceKeys, [])
+  cleanupB()
+})
+
+test('同会话相同 code 的两个 OpenUI 块各自切换互不影响，卸载与清理移除驻留状态', () => {
+  const fake = createFakeReact()
+  const fence = bundledFence(fake.react)
+  const Button = (props) => fake.react.createElement('button', props)
+  fence.configureOpenUiControls({ ...testControls(fake.react), Button })
+  const code = 'root = Col([Title("Hi")])'
+  const native = { native: true }
+
+  const mountBlock = (instance) => {
+    const boundary = fence.OpenUiFence({ code, sessionId: 'session-1', children: native })
+    const block = new boundary.type(boundary.props).render()
+    return fake.render(block.type, block.props, instance)
+  }
+  const first = mountBlock(null)
+  const second = mountBlock(null)
+  const findToggle = (output) => fake.find(output, (node) => node.type === Button)
+
+  assert.equal(first.output.props.children.includes(native), false)
+  assert.equal(second.output.props.children.includes(native), false)
+  findToggle(first.output).props.onClick()
+
+  const firstAfter = mountBlock(first.instance)
+  const secondAfter = mountBlock(second.instance)
+  assert.equal(firstAfter.output.props.children.includes(native), true)
+  assert.equal(findToggle(firstAfter.output).props['aria-pressed'], true)
+  assert.equal(secondAfter.output.props.children.includes(native), false)
+  assert.equal(findToggle(secondAfter.output).props['aria-pressed'], false)
+  assert.equal(fence.openUiSourceViewStore.size, 1)
+
+  // Unmounting the first instance deletes its key and leaves the second alone.
+  fake.cleanup(first.instance)
+  assert.equal(fence.openUiSourceViewStore.size, 0)
+  findToggle(mountBlock(second.instance).output).props.onClick()
+  assert.equal(fence.openUiSourceViewStore.size, 1)
+  fence.clearOpenUiSourceView()
+  assert.equal(fence.openUiSourceViewStore.size, 0)
+  fake.cleanup(second.instance)
+})
+
+test('formatFormDraftFields 提取嵌套、flat 与快照字段并过滤 $var/非字段值', () => {
+  assert.deepEqual(
+    formatFormDraftFields({ form: { email: { value: 'a@b.c', componentType: 'Input' }, age: { value: 30, componentType: 'Input' } } }, 'form'),
+    ['email: a@b.c', 'age: 30'],
+  )
+  assert.deepEqual(
+    formatFormDraftFields({ email: { value: 'a@b.c' }, ok: { value: true, componentType: 'Checkbox' } }),
+    ['email: a@b.c', 'ok: true'],
+  )
+  assert.deepEqual(
+    formatFormDraftFields({
+      $email: 'ignore-me', plain: 'raw string', meta: { foo: 1 }, fn: () => 1,
+      profile: { value: { city: 'Paris' }, componentType: 'Input' },
+      items: { value: ['a', 'b'], componentType: 'Select' },
+      empty: { value: '', componentType: 'Input' },
+      nil: { value: null, componentType: 'Input' },
+      undef: { value: undefined },
+      fakeEl: { $$typeof: Symbol('react'), value: 'bad' },
+    }),
+    ['profile: {"city":"Paris"}', 'items: ["a","b"]'],
+  )
+  assert.deepEqual(formatFormDraftFields(null, 'form'), [])
+  assert.deepEqual(formatFormDraftFields({ form: {} }, 'form'), [])
+})
+
+test('真实 main.js apply 集成：fillDraft 拼接表单字段、保持单参契约与草稿追加并稳定订阅/清理', () => {
+  const mainBundle = buildSync({
+    absWorkingDir: packageDir,
+    stdin: {
+      contents: `export { default } from './src/main.js'\nexport { openUiSourceViewStore } from './src/openui/fence.js'`,
+      resolveDir: packageDir,
+      loader: 'js',
+    },
+    bundle: true, write: false, format: 'cjs', platform: 'node',
+    external: [
+      'react', 'react/jsx-runtime', PRIMITIVES_ID, '@openuidev/react-lang', 'zod/v4',
+      'marked', 'dompurify', 'katex', '@antv/g2', '@antv/g-svg',
+    ],
+    loader: { '.css': 'text', '.worker.js': 'text' },
+    logLevel: 'silent',
+  }).outputFiles[0].text
+
+  const seenSubs = []
+  const reactMock = {
+    ...realReact,
+    useSyncExternalStore(subscribe, getSnapshot) { seenSubs.push(subscribe); return getSnapshot() },
+  }
+  reactMock.default = reactMock
+  const mainModule = { exports: {} }
+  vm.runInNewContext(mainBundle, {
+    module: mainModule, exports: mainModule.exports,
+    require: (id) => {
+      if (id === 'react') return reactMock
+      if (id === PRIMITIVES_ID) return primitivesStub
+      return requireFromHere(id)
+    },
+    console, setTimeout, clearTimeout, AbortController, URL,
+  })
+  const plugin = mainModule.exports.default
+  const storeRef = mainModule.exports.openUiSourceViewStore
+
+  const slotEntries = []
+  const effectCleanups = []
+  let draft = ''
+  const setDraftCalls = []
+  const notifyCalls = []
+  const input = {
+    state: { getSnapshot: () => ({ draft }) },
+    setDraft(next) { setDraftCalls.push(next); draft = next },
+    notify(...args) { notifyCalls.push(args) },
+  }
+  let subscribeCalls = 0
+  const form = {
+    store: {},
+    getSnapshot: () => ({ value: { enabled: true } }),
+    subscribe(listener) {
+      subscribeCalls += 1
+      assert.equal(this, form, 'form.subscribe must be called with form as this')
+      return () => {}
+    },
+  }
+  plugin.apply({
+    effect(fn) { const cleanup = fn(); if (typeof cleanup === 'function') effectCleanups.push(cleanup) },
+    locale: { register: () => () => {}, bind: () => (key) => key },
+    configForms: { get: () => form },
+    inject() {},
+    slots: {
+      inject(_slot, fn) { fn() },
+      register(options, component) { slotEntries.push({ options, component }); return () => {} },
+    },
+    sessions: { scope: (id) => id, binding: () => null },
+    conversation: { input: { for: () => input } },
+    modelDirectories: { directoryFor: () => ({ store: { getSnapshot: () => ({}) }, load: async () => {} }) },
+  })
+
+  assert.equal(slotEntries.length, 4)
+  const tailEntry = slotEntries.find(({ options }) => options.name === 'conversation.chat.turnTail')
+  const fenceEntry = slotEntries.find(({ options }) => options.key === 'openui')
+  assert.equal(tailEntry.options.children, undefined)
+
+  // Single-argument turnTail contract from clients.mjs.
+  const tailFill = tailEntry.options.inject('session-1').fillDraft
+  assert.equal(tailFill('请继续'), true)
+  assert.equal(draft, '请继续')
+  assert.equal(setDraftCalls.at(-1), '请继续')
+  assert.equal(notifyCalls.length, 0)
+
+  // Single-argument with empty meta and pre-existing draft.
+  assert.equal(tailFill('再补充', { formState: {}, formName: 'form' }), true)
+  assert.equal(setDraftCalls.at(-1), '请继续\n再补充')
+
+  // @ToAssistant meta carries getFormPayload(formName) nested formState.
+  const fenceFill = fenceEntry.options.inject('session-1').fillDraft
+  draft = ''
+  assert.equal(fenceFill('我确认提交', {
+    formName: 'contact',
+    formState: {
+      contact: {
+        email: { value: 'a@b.c', componentType: 'Input' },
+        topic: { value: '咨询', componentType: 'Input' },
+      },
+      $other: 'ignored',
+    },
+  }), true)
+  assert.equal(setDraftCalls.at(-1), '我确认提交\nemail: a@b.c\ntopic: 咨询')
+  assert.equal(notifyCalls.length, 0)
+  assert.equal(fenceFill(''), false)
+
+  // Stable subscribe reference bound to form across useEnabled calls.
+  const useEnabled = slotEntries.find(({ options }) => options.name === 'conversation.chat.assistant-actions')
+    .options.inject('session-1').useEnabled
+  assert.equal(useEnabled(), true)
+  assert.equal(useEnabled(), true)
+  assert.equal(seenSubs.at(-1), seenSubs.at(-2))
+  seenSubs.at(-1)(() => {})
+  assert.equal(subscribeCalls >= 1, true)
+
+  // Dispose cleanup clears source-view store so nothing survives plugin reload.
+  storeRef.set('dispose-check', true)
+  assert.equal(storeRef.size, 1)
+  for (const cleanup of effectCleanups) cleanup()
+  assert.equal(storeRef.size, 0)
 })
 }
 
@@ -4471,6 +4935,47 @@ test('原生模态打开后支持键盘缩放、平移、退出，卸载时恢�
   assert.deepEqual(calls, ['show', 'dismiss', 'close', 'focus', 'disconnect', 'remove'])
 })
 
+test('原生模态支持大写 W 快捷键、忽略修饰键与输入态，下载按钮带原生 disabled 属性', () => {
+  const effects = []
+  let view, viewport = box
+  const react = {
+    createElement: (type, props, ...children) => ({ type, props, children }),
+    useRef: current => ({ current }), useLayoutEffect: fn => effects.push(fn), useEffect() {},
+    useState(initial) { return [initial, update => { view = update(view ?? initial) }] },
+  }
+  const { Preview } = vm.runInNewContext(outputFiles[0].text + '\npreview', {
+    require: () => react,
+    ResizeObserver: class { observe() {} disconnect() {} },
+  })
+  const modal = Preview({ image, t: key => key, onClose() {} })
+  modal.props.ref.current = {
+    ownerDocument: { body: {}, activeElement: null }, showModal() {}, close() {},
+  }
+  modal.children.find(child => child.props?.className === 'smm-preview-stage').props.ref.current = {
+    getBoundingClientRect: () => viewport, addEventListener() {}, removeEventListener() {},
+  }
+  const keyDown = (key, extra = {}) => modal.props.onKeyDown({ key, nativeEvent: {}, stopPropagation() {}, preventDefault() {}, ...extra })
+  keyDown('1')
+  assert.equal(view.scale, 1)
+  keyDown('W')
+  assert.equal(view.scale, 0.5)
+  keyDown('1')
+  keyDown('w', { ctrlKey: true })
+  assert.equal(view.scale, 1)
+  keyDown('W', { target: { tagName: 'INPUT' } })
+  assert.equal(view.scale, 1)
+
+  const bar = modal.children.find(child => child.props?.className === 'smm-preview-bar')
+  const downloads = bar.children.filter(child => ['downloadSvg', 'downloadPng'].includes(child.props?.['aria-label']))
+  assert.equal(downloads.length, 2)
+  for (const item of downloads) {
+    assert.equal(item.props['aria-disabled'], false)
+    assert.equal(item.props.disabled, undefined)
+  }
+  const previewSource = readFileSync(new URL('../packages/gen-ui-silicon-based/src/preview.js', import.meta.url), 'utf8')
+  assert.match(previewSource, /disabled: disabled \|\| undefined/)
+})
+
 test('PNG 默认双倍分辨率并限制最大边长和面积', () => {
   assert.deepEqual(pngSize(image), [1600, 800])
   assert.deepEqual(pngSize({ width: 10000, height: 10000 }), [4096, 4096])
@@ -4734,6 +5239,60 @@ test('Host 偏好：启动时读取 Host 文件并覆盖本地缓存，默认不
   assert.deepEqual(empty.requests, [['GET', name]])
   assert.equal(empty.files.has(name), false)
   assert.equal(g.storage.raw, undefined)
+})
+
+test('model 非空时连续 getSnapshot 引用恒等，深相等更新/Host 数据/Storage 事件不重复写或广播', async () => {
+  const savedModel = { provider: 'provider-a', model: 'model-b' }
+  const raw = JSON.stringify({ ...defaults, model: savedModel })
+  const f = fixture(raw)
+  const first = f.useSettings()
+  assert.equal(f.useSettings(), first)
+  assert.equal(first.model, f.useSettings().model)
+
+  const remove = f.mount()
+  let notified = 0
+  const stop = f.subscribe(() => { notified += 1 })
+  const modelRow = f.sections.getSnapshot()[0].rows.find(row => row.field === 'model')
+  modelRow.onChange({ provider: 'provider-a', model: 'model-b' })
+  assert.equal(notified, 0)
+  assert.equal(f.writes.length, 0)
+  assert.equal(f.useSettings(), first)
+
+  // Storage event carrying a freshly parsed but deep-equal model keeps snapshot reference.
+  f.change(key, JSON.stringify({ ...defaults, model: { ...savedModel } }))
+  assert.equal(notified, 0)
+  assert.equal(f.useSettings(), first)
+  stop()
+  remove()
+
+  // Host init applyHostSettings with deep-equal data must not rewrite cache or replace snapshot.
+  const host = hostFiles({ [name]: { ...defaults, model: { provider: 'provider-a', model: 'model-b' } } })
+  const h = fixture(raw, { boot: true, fetch: host.fetch })
+  const beforeHost = h.useSettings()
+  await flush()
+  assert.equal(h.useSettings(), beforeHost)
+  assert.equal(h.writes.length, 0)
+})
+
+test('genUiHostConfig.sync() 后端写入失败被捕获，不产生 unhandled rejection', async () => {
+  const unhandled = []
+  const onUnhandled = (reason) => { unhandled.push(reason) }
+  process.on('unhandledRejection', onUnhandled)
+  try {
+    const fetchImpl = async (_url, init) => {
+      if (!init) return { ok: true, json: async () => ({ ok: true, data: {}, revision: 1 }) }
+      return { ok: false, status: 503, json: async () => ({ ok: false, code: 'offline' }) }
+    }
+    const f = fixture(undefined, { boot: true, fetch: fetchImpl })
+    await flush()
+    f.mount()
+    f.controls()[0].onChange('source')
+    await flush()
+    await new Promise(resolve => setTimeout(resolve, 20))
+  } finally {
+    process.off('unhandledRejection', onUnhandled)
+  }
+  assert.deepEqual(unhandled, [])
 })
 }
 }

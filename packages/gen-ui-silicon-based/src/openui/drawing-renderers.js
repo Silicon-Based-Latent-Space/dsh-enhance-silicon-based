@@ -1,5 +1,6 @@
 import React from 'react'
 import { OPENUI_LIMITS } from './limits.js'
+import { OPENUI_FG_COLORS } from './components.js'
 import { useOpenUiColorScheme } from './chart.js'
 import {
   escapeMarkupAttr,
@@ -13,24 +14,7 @@ import { HTML_IFRAME_SANDBOX, buildHtmlSandboxDocument } from './html-sandbox.js
 
 const h = React.createElement
 
-const COLOR_VARS = Object.freeze({
-  ink: 'var(--dsw-alias-label-primary)',
-  muted: 'var(--dsw-alias-label-secondary)',
-  faint: 'var(--dsw-alias-label-tertiary)',
-  surface: 'var(--dsw-alias-label-secondary)',
-  info: 'var(--dsw-alias-state-business-primary)',
-  success: 'var(--dsw-alias-state-success-primary)',
-  warning: 'var(--dsw-alias-state-warn-primary)',
-  danger: 'var(--dsw-alias-state-error-primary)',
-  purple: 'var(--dsw-alias-brand-primary)',
-  pink: 'var(--dsw-alias-state-error-secondary)',
-  chart1: 'var(--dsw-alias-state-business-primary)',
-  chart2: 'var(--dsw-alias-state-success-primary)',
-  chart3: 'var(--dsw-alias-brand-primary)',
-  chart4: 'var(--dsw-alias-state-warn-primary)',
-  chart5: 'var(--dsw-alias-state-error-secondary)',
-  chart6: 'var(--dsw-alias-label-secondary)',
-})
+const COLOR_VARS = OPENUI_FG_COLORS
 
 const SHAPE_NAMES = new Set(['Circle', 'Ellipse', 'Rect', 'Line', 'Path', 'Polyline', 'Polygon', 'SvgText'])
 const SVG_PATH_PATTERN = /^[\d\s,.eE+-MmLlHhVvCcSsQqTtAaZz]*$/

@@ -1,5 +1,5 @@
 import React from 'react'
-import { createHostConfig } from '../../settings-silicon-based/src/host-config.js'
+import { createHostConfig } from '../../../shared/host-config.js'
 
 const storageKey = 'dsh.silicon-based.gen-ui.settings'
 const hostId = 'gen-ui-silicon-based'
@@ -65,6 +65,23 @@ function normalize(saved) {
   return next
 }
 
+function sameModel(a, b) {
+  const left = a ?? null
+  const right = b ?? null
+  if (left === right) return true
+  if (left === null || right === null || typeof left !== 'object' || typeof right !== 'object') return false
+  return left.provider === right.provider && left.model === right.model
+}
+
+function sameField(field, a, b) {
+  return field === 'model' ? sameModel(a, b) : a === b
+}
+
+function withPreservedModel(next, current) {
+  if (sameModel(current.model, next.model)) next.model = current.model
+  return next
+}
+
 function restore() {
   let raw
   try {
@@ -81,7 +98,9 @@ function restore() {
   const next = normalize(saved)
   memoryOnly = false
   // React compares snapshots by reference, including across a resubscription.
-  if (fields.some(field => snapshot[field] !== next[field])) snapshot = next
+  if (!fields.every(field => sameField(field, snapshot[field], next[field]))) {
+    snapshot = withPreservedModel(next, snapshot)
+  }
 }
 
 function getSnapshot() {
@@ -110,8 +129,8 @@ function subscribe(notify) {
 
 function update(field, value) {
   const next = field === 'model' ? normalizeModel(value) : value
-  if (next === undefined || snapshot[field] === next) return
-  snapshot = { ...snapshot, [field]: next }
+  if (next === undefined || sameField(field, snapshot[field], next)) return
+  snapshot = field === 'model' ? { ...snapshot, model: next } : { ...snapshot, [field]: next }
   try {
     window.localStorage.setItem(storageKey, JSON.stringify(snapshot))
     memoryOnly = false
@@ -120,15 +139,15 @@ function update(field, value) {
     memoryOnly = true
   }
   for (const notify of listeners) notify()
-  genUiHostConfig.sync()
+  genUiHostConfig.sync().catch(() => {})
 }
 
 function applyHostSettings(data) {
   if (!data || typeof data !== 'object') return
   const next = normalize(data)
-  if (fields.every(field => next[field] === snapshot[field])) return
+  if (fields.every(field => sameField(field, next[field], snapshot[field]))) return
   try { window.localStorage.setItem(storageKey, JSON.stringify(next)) } catch { /* cache stays in memory */ }
-  snapshot = next
+  snapshot = withPreservedModel(next, snapshot)
   memoryOnly = false
   for (const notify of listeners) notify()
 }

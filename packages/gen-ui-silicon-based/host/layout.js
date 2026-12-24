@@ -22,9 +22,14 @@ export const LAYOUT_SYSTEM_PROMPT = [
 ].join('\n')
 
 export function replyTag(text) {
-  let tag = 'reply'
-  for (let index = 1; text.includes(`<${tag}>`) || text.includes(`</${tag}>`); index++) tag = `reply-${index}`
-  return tag
+  const taken = new Set()
+  for (const match of text.matchAll(/<(\/?)reply(?:-(\d+))?>/g)) {
+    taken.add(match[2] === undefined ? '' : match[2])
+  }
+  if (!taken.has('')) return 'reply'
+  for (let index = 1; ; index++) {
+    if (!taken.has(String(index))) return `reply-${index}`
+  }
 }
 
 export function layoutMessage(text) {
@@ -123,6 +128,7 @@ export function createLayouter(ctx, config) {
     }
     const parts = []
     let deltas = ''
+    let keepDeltas = true
     let finish
     let toolCall = false
     try {
@@ -132,10 +138,16 @@ export function createLayouter(ctx, config) {
         messages: [{ role: 'user', content: [{ type: 'text', text: layoutMessage(text) }] }],
         signal,
       })) {
-        if (chunk.type === 'text-delta') deltas += chunk.text
-        else if (chunk.type === 'block-end') {
-          if (chunk.block?.type === 'text') parts.push(chunk.block.text)
-          else if (chunk.block?.type === 'tool-call') toolCall = true
+        if (chunk.type === 'text-delta') {
+          // Deltas are only a fallback for streams without block-end text; drop
+          // them as soon as the first text block completes so both are not kept.
+          if (keepDeltas) deltas += chunk.text
+        } else if (chunk.type === 'block-end') {
+          if (chunk.block?.type === 'text') {
+            parts.push(chunk.block.text)
+            keepDeltas = false
+            deltas = ''
+          } else if (chunk.block?.type === 'tool-call') toolCall = true
         } else if (chunk.type === 'finish') finish = chunk.reason
       }
     } catch (error) {
@@ -160,6 +172,42 @@ export function createLayouter(ctx, config) {
   }
 }
 
+const MAX_BODY_BYTES = MAX_BODY_CHARS * 4
+
+async function readBoundedBodyText(request) {
+  const declared = Number(request.headers.get('content-length'))
+  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
+    throw Object.assign(new Error('body too large'), { code: 'too-large' })
+  }
+  const reader = request.body && typeof request.body.getReader === 'function' ? request.body.getReader() : null
+  if (!reader) {
+    const raw = await request.text()
+    if (raw.length > MAX_BODY_CHARS) throw Object.assign(new Error('body too large'), { code: 'too-large' })
+    return raw
+  }
+  const decoder = new TextDecoder()
+  const chunks = []
+  let bytes = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      bytes += value?.byteLength ?? 0
+      if (bytes > MAX_BODY_BYTES) {
+        try { await reader.cancel() } catch { /* stream already closed */ }
+        throw Object.assign(new Error('body too large'), { code: 'too-large' })
+      }
+      chunks.push(decoder.decode(value, { stream: true }))
+    }
+    chunks.push(decoder.decode())
+    const raw = chunks.join('')
+    if (raw.length > MAX_BODY_CHARS) throw Object.assign(new Error('body too large'), { code: 'too-large' })
+    return raw
+  } finally {
+    reader.releaseLock?.()
+  }
+}
+
 export function route(run) {
   const json = (status, body) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
   return {
@@ -170,8 +218,7 @@ export function route(run) {
           || request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
           return json(400, { ok: false, code: 'invalid' })
         }
-        const raw = await request.text()
-        if (raw.length > MAX_BODY_CHARS) return json(413, { ok: false, code: 'too-large' })
+        const raw = await readBoundedBodyText(request)
         let body
         try { body = JSON.parse(raw) } catch { return json(400, { ok: false, code: 'invalid' }) }
         return json(200, { ok: true, ...await run(body, request.signal) })
