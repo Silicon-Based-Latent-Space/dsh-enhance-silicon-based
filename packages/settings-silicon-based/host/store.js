@@ -8,8 +8,8 @@ import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 
-export const BASE_DIR = 'silicon-based'
-export const CONFIG_DIR = 'settings-silicon-based'
+const BASE_DIR = 'silicon-based'
+const CONFIG_DIR = 'settings-silicon-based'
 const ID_RE = /^[a-z][a-z0-9-]*$/
 const MAX_BYTES = 4 * 1024 * 1024
 

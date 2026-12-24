@@ -30,7 +30,7 @@ export const EMPTY_META = Object.freeze({
  * Deliberately does NOT truncate to MAX_FOLDERS: historical over-limit data
  * must stay visible so the dialog can ask the user to trim it before saving.
  */
-export function normalizeFolders(value) {
+function normalizeFolders(value) {
   if (!Array.isArray(value)) return EMPTY_META.folders
   const folders = []
   const seen = new Set()

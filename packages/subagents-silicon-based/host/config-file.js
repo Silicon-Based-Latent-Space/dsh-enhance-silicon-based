@@ -7,18 +7,18 @@ import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 
-export const PLUGIN_ID = 'subagents-silicon-based'
+const PLUGIN_ID = 'subagents-silicon-based'
 const VERSION = 1
 
 function dshHome(home = process.env.DSH_HOME) {
   return typeof home === 'string' && home.trim() ? home.trim() : join(homedir(), '.dsh')
 }
 
-export function templatesConfigPath(home) {
+function templatesConfigPath(home) {
   return join(dshHome(home), 'silicon-based', `config-${PLUGIN_ID}.json`)
 }
 
-export function legacyTemplatesPath(home) {
+function legacyTemplatesPath(home) {
   return join(dshHome(home), 'storages', 'silicon_subagents.json')
 }
 

@@ -23,7 +23,7 @@ export function followAccountLauncher(slots, decorate) {
   return () => { stop(); remove?.() }
 }
 
-export const TEXT_SIZE_PRESETS = Object.freeze({ small: 13, default: 14, large: 16 })
+const TEXT_SIZE_PRESETS = Object.freeze({ small: 13, default: 14, large: 16 })
 
 export function appearanceGroups({
   theme, locale,

@@ -15,7 +15,7 @@ const modelPickerHostConfig = createHostConfig({
   apply: applyHostPickerPreferences,
 })
 
-export function syncModelPickerHost() {
+function syncModelPickerHost() {
   return modelPickerHostConfig.sync().catch(() => undefined)
 }
 

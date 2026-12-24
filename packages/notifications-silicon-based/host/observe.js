@@ -18,7 +18,7 @@ import {
 } from './content.js'
 
 /** Wait briefly so an answerer that settles immediately stays silent. */
-export const PENDING_DELAY_MS = 500
+const PENDING_DELAY_MS = 500
 
 /**
  * @param {object} ctx - Host context carrying the Cordis event bus.

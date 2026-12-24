@@ -67,7 +67,7 @@ async function coverage(ctx, session, cutoff, rows, events) {
 
 // Single source of truth for restore eligibility; replace() still rechecks
 // sandbox policy and file versions per path under TOCTOU protection.
-export function checkRestorePlan(view, token, skipConflicts, policy) {
+function checkRestorePlan(view, token, skipConflicts, policy) {
   if (!token || token !== view.token) throw fileError('files-stale')
   if (view.files.some(file => file.conflict) && skipConflicts !== true) throw fileError('files-conflict')
   if (!view.changes.length || policy?.mode === 'read-only') throw fileError('files-unavailable')

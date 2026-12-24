@@ -86,7 +86,7 @@ function foldersOf(data) {
   return out
 }
 
-function workspaceForSession(list, session) {
+function workspaceForSession(list, session, canonicalize = looseCanonical) {
   if (!session || !Array.isArray(list)) return undefined
   // 1. Live membership wins (a Session belongs to one Workspace only).
   const byMembership = list.find(item => Array.isArray(item?.sessionIds) && item.sessionIds.includes(session.id))
@@ -96,32 +96,67 @@ function workspaceForSession(list, session) {
   if (typeof cwd !== 'string' || !cwd) return undefined
   const exact = list.find(item => item?.path === cwd)
   if (exact) return exact
-  const cwdReal = looseCanonical(cwd)
-  return list.find(item => typeof item?.path === 'string' && looseCanonical(item.path) === cwdReal)
+  const cwdReal = canonicalize(cwd)
+  return list.find(item => typeof item?.path === 'string' && canonicalize(item.path) === cwdReal)
 }
+
+const RESOLVE_CACHE_TTL_MS = 10_000
 
 /**
  * Install the host-side source-folder behavior.
  * @param {object} ctx - settings host context.
  * @param {object} store - the settings plugin's unified config store.
+ * @param {object} [deps] - optional injectable clock/resolvers for tests.
  */
-export function installWorkspaceEditorHost(ctx, store) {
+export function installWorkspaceEditorHost(ctx, store, deps = {}) {
   const handle = store.ensure(PROJECT_ID)
+  const now = deps.now ?? (() => Date.now())
+  const resolveExtras = deps.resolveExtraFolders ?? resolveExtraFolders
+  const canonicalizeBase = deps.looseCanonical ?? looseCanonical
   let foldersByWorkspace = new Map()
   let agents = null
   let workspaceService = null
   let contextWorkspaceApi = null
   let sandboxPolicy = null
   const registrations = new Map()
+  const extrasCache = new Map()
+  const cwdCanonicalCache = new Map()
+
+  function looseCanonicalCached(value) {
+    if (typeof value !== 'string' || !value.trim()) return null
+    const at = now()
+    const hit = cwdCanonicalCache.get(value)
+    if (hit && at - hit.at < RESOLVE_CACHE_TTL_MS) return hit.value
+    if (cwdCanonicalCache.size >= 256) {
+      for (const [key, entry] of cwdCanonicalCache) {
+        if (at - entry.at >= RESOLVE_CACHE_TTL_MS) cwdCanonicalCache.delete(key)
+      }
+    }
+    const resolved = canonicalizeBase(value)
+    cwdCanonicalCache.set(value, { value: resolved, at })
+    return resolved
+  }
 
   function liveWorkspaces() {
     const api = workspaceService ?? contextWorkspaceApi
     try { return api?.list?.() ?? [] } catch { return [] }
   }
 
+  function extrasEntryForWorkspace(workspace) {
+    if (!workspace) return { extras: [], signature: '[]' }
+    const rawFolders = foldersByWorkspace.get(workspace.id)
+    const key = `${workspace.id}\n${workspace.path}\n${rawFolders ? JSON.stringify(rawFolders) : ''}`
+    const at = now()
+    const hit = extrasCache.get(key)
+    if (hit && at - hit.at < RESOLVE_CACHE_TTL_MS) return hit
+    const extras = resolveExtras(workspace.path, rawFolders)
+    const entry = { extras, signature: JSON.stringify(extras), at }
+    extrasCache.set(key, entry)
+    return entry
+  }
+
   function extrasForWorkspace(workspace) {
-    if (!workspace) return []
-    return resolveExtraFolders(workspace.path, foldersByWorkspace.get(workspace.id))
+    return extrasEntryForWorkspace(workspace).extras
   }
 
   function disposeSession(sessionId) {
@@ -135,13 +170,14 @@ export function installWorkspaceEditorHost(ctx, store) {
 
   function disposeAll() {
     for (const sessionId of [...registrations.keys()]) disposeSession(sessionId)
+    extrasCache.clear()
+    cwdCanonicalCache.clear()
   }
 
   function reconcileAgent(agent, list) {
     const session = agent?.session
     if (!session || !sandboxPolicy) return
-    const extras = extrasForWorkspace(workspaceForSession(list, session))
-    const signature = JSON.stringify(extras)
+    const { extras, signature } = extrasEntryForWorkspace(workspaceForSession(list, session, looseCanonicalCached))
     const current = registrations.get(session.id)
     if (current && current.signature === signature) return
     disposeSession(session.id)
@@ -173,6 +209,7 @@ export function installWorkspaceEditorHost(ctx, store) {
     // A transient read failure must keep the last known folders and grants.
     return handle.read().then(({ data }) => {
       foldersByWorkspace = foldersOf(data)
+      extrasCache.clear()
       reconcileAll()
     }, () => {})
   }
@@ -228,7 +265,7 @@ export function installWorkspaceEditorHost(ctx, store) {
         const session = assembly.agent?.session
         if (!session) return ''
         const list = (workspaceService ?? contextWorkspaceApi)?.list?.() ?? []
-        const workspace = workspaceForSession(list, session)
+        const workspace = workspaceForSession(list, session, looseCanonicalCached)
         if (!workspace) return ''
         const extras = extrasForWorkspace(workspace)
         if (extras.length === 0) return ''

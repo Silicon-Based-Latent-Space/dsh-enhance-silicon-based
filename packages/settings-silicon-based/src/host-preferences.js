@@ -16,7 +16,7 @@ function reportHostError(error, phase = 'sync') {
 }
 
 // One file for the settings plugin's own registered preferences.
-export const settingsHostConfig = createHostConfig({
+const settingsHostConfig = createHostConfig({
   id: 'settings-silicon-based',
   defaults: { menu: true, skipAutoReviewConfirmation: false, fontStyle: 'default' },
   onError: (error, phase) => reportHostError(error, phase),

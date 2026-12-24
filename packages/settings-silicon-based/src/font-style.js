@@ -1,9 +1,9 @@
 import { syncSettingsHost } from './host-preferences.js'
 
 export const FONT_STYLE_KEY = 'dsh.silicon-based.settings.fontStyle'
-export const DEFAULT_FONT_STYLE = 'default'
-export const FONT_STYLE_VALUES = ['default', 'source-han-serif', 'lxgw-wenkai']
-export const FONT_FAMILY_ALIASES = {
+const DEFAULT_FONT_STYLE = 'default'
+const FONT_STYLE_VALUES = ['default', 'source-han-serif', 'lxgw-wenkai']
+const FONT_FAMILY_ALIASES = {
   'source-han-serif': 'SBC Source Han Serif',
   'lxgw-wenkai': 'SBC LXGW WenKai',
 }
@@ -16,7 +16,7 @@ let snapshot = DEFAULT_FONT_STYLE
 let visualFallbackFor = null
 let memoryOnly = false
 
-export function normalizeFontStyle(value) {
+function normalizeFontStyle(value) {
   if (value === 'source-han-serif' || value === 'lxgw-wenkai') return value
   if (value === 'serif') return 'source-han-serif'
   return 'default'
@@ -65,7 +65,7 @@ export const fontStylePreferences = {
   },
 }
 
-export function getVisualFontStyle() {
+function getVisualFontStyle() {
   return visualFallbackFor !== null && visualFallbackFor === snapshot ? DEFAULT_FONT_STYLE : snapshot
 }
 

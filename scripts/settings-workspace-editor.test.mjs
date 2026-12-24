@@ -223,7 +223,7 @@ test('中英文文案键一致', () => {
 // ---- 审计回归：#14 Host 路径校验/实时归属/pre-step/读失败保留/disposer，#4 弹窗持久化与上限 ----
 const tick = (ms = 10) => new Promise(resolve => setTimeout(resolve, ms))
 
-function createWorkspaceHostFixture({ data = { version: 1, workspaces: {} }, workspaces = [], agents = [] } = {}) {
+function createWorkspaceHostFixture({ data = { version: 1, workspaces: {} }, workspaces = [], agents = [], deps } = {}) {
   let currentData = data
   let readShouldFail = false
   const listeners = []
@@ -274,7 +274,7 @@ function createWorkspaceHostFixture({ data = { version: 1, workspaces: {} }, wor
       else if (deps.includes('systemPrompt')) run(child({ workspaceRegistry, systemPrompt }))
     },
   }
-  installWorkspaceEditorHost(ctx, { ensure: id => { assert.equal(id, 'workspace-editor'); return handle } })
+  installWorkspaceEditorHost(ctx, { ensure: id => { assert.equal(id, 'workspace-editor'); return handle } }, deps)
 
   return {
     activeRegistrations,
@@ -450,6 +450,66 @@ test('host：readProjects 失败保留上一份成功配置与现有授权，不
   fixture.setData({ version: 1, workspaces: { w1: { folders: [extra2] } } })
   await tick()
   assert.deepEqual(fixture.activeRegistrations, [['s1', r2]])
+  await fixture.dispose()
+})
+
+test('host：pre-step 稳态 10s 缓存 extras 与 cwd canonical，readProjects 成功立即失效，TTL 到期兜底重解析', async t => {
+  const { base, mk } = makeDirs(t)
+  const primary = mk('primary'), extra1 = mk('extra1')
+  const cwdLink = join(base, 'cwd-link')
+  symlinkSync(primary, cwdLink)
+  const r1 = realpathSync(extra1)
+  const session = { id: 's1', header: { cwd: cwdLink } }
+  // 故意不放 sessionIds，让 workspaceForSession 走 cwd realpath 回退路径。
+  const workspaces = [{ id: 'w1', path: primary, sessionIds: [] }]
+  let clock = 100_000
+  let resolveCalls = 0
+  let canonicalCalls = 0
+  const fixture = createWorkspaceHostFixture({
+    data: { version: 1, workspaces: { w1: { folders: [extra1] } } },
+    workspaces,
+    agents: [{ session }],
+    deps: {
+      now: () => clock,
+      resolveExtraFolders(primaryPath, rawFolders) {
+        resolveCalls += 1
+        return resolveExtraFolders(primaryPath, rawFolders)
+      },
+      looseCanonical(value) {
+        canonicalCalls += 1
+        try { return realpathSync(value) } catch { return value }
+      },
+    },
+  })
+  await tick()
+  assert.deepEqual(fixture.activeRegistrations, [['s1', r1]])
+  const initialResolveCalls = resolveCalls
+  assert.ok(initialResolveCalls > 0)
+  assert.ok(canonicalCalls > 0)
+  const initialCanonicalCalls = canonicalCalls
+
+  fixture.runPreStep(() => 'a')
+  fixture.runPreStep(() => 'b')
+  assert.equal(resolveCalls, initialResolveCalls, '第二次 pre-step 0 次目录解析/realpath/stat')
+  assert.equal(canonicalCalls, initialCanonicalCalls, '稳态 cwd realpath 回退命中缓存，0 次 canonical 解析')
+  assert.deepEqual(fixture.activeRegistrations, [['s1', r1]], '签名相同不新增 registerWritableRoot')
+
+  // readProjects 成功立即清空 extras 缓存（不推进时钟也重新解析一次），随后回到稳态。
+  fixture.setData({ version: 1, workspaces: { w1: { folders: [extra1] } } })
+  await tick()
+  assert.equal(resolveCalls, initialResolveCalls + 1, '配置读取成功后立即失效重算 extras')
+  fixture.runPreStep(() => 'c')
+  assert.equal(resolveCalls, initialResolveCalls + 1, '失效重算后再次 pre-step 回到缓存命中')
+
+  // TTL 10s 到期后重新解析一次（含外部目录变化兜底），再次调用仍走缓存。
+  clock += 10_001
+  fixture.runPreStep(() => 'd')
+  assert.equal(resolveCalls, initialResolveCalls + 2, 'TTL 到期后重新解析 extras')
+  assert.ok(canonicalCalls > initialCanonicalCalls, 'TTL 到期后 cwd canonical 缓存同样过期')
+  const afterTtlResolve = resolveCalls
+  fixture.runPreStep(() => 'e')
+  assert.equal(resolveCalls, afterTtlResolve, 'TTL 重算后稳态不再解析')
+  assert.deepEqual(fixture.activeRegistrations, [['s1', r1]])
   await fixture.dispose()
 })
 
