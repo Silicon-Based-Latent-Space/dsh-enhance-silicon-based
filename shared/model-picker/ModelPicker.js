@@ -23,6 +23,7 @@ export function ModelPicker({
   locked, directory, load, select, t, useDocumentPortal, useDocumentViewport, useMobile, useMediaQuery,
   unsetLabel, variant = 'composer', labelText, hintId,
   multiple = false, selectedRoutes, onToggleRoute, multipleLabel,
+  renderSlot, sessionId,
 }) {
   const Portal = useDocumentPortal()
   const viewport = useDocumentViewport()
@@ -38,8 +39,12 @@ export function ModelPicker({
   const [railSel, setRailSel] = React.useState(null)
   const [query, setQuery] = React.useState('')
   const [highlight, setHighlight] = React.useState(null)
+  const [extraPane, setExtraPane] = React.useState(null)
+  const [extraError, setExtraError] = React.useState(null)
+  const extraErrorTimer = React.useRef(null)
   const triggerRef = React.useRef(null)
   const searchRef = React.useRef(null)
+  const backRef = React.useRef(null)
   const highlightedRef = React.useRef(null)
   const rootRef = React.useRef(null)
   const popRef = React.useRef(null)
@@ -87,13 +92,22 @@ export function ModelPicker({
     [selectedRoutes],
   )
 
-  React.useLayoutEffect(() => {
-    if (open && !mobile) searchRef.current?.focus()
-  }, [open, mobile])
+  const clearExtraErrorTimer = () => {
+    if (extraErrorTimer.current !== null) {
+      clearTimeout(extraErrorTimer.current)
+      extraErrorTimer.current = null
+    }
+  }
 
   React.useLayoutEffect(() => {
-    if (open) highlightedRef.current?.scrollIntoView({ block: 'nearest' })
-  }, [open, activeIndex, choices])
+    if (!open) return
+    if (extraPane !== null) backRef.current?.focus?.()
+    else if (!mobile) searchRef.current?.focus?.()
+  }, [open, mobile, extraPane !== null])
+
+  React.useLayoutEffect(() => {
+    if (open && extraPane === null) highlightedRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [open, extraPane === null, activeIndex, choices])
 
   React.useEffect(() => {
     if (!open) return undefined
@@ -103,22 +117,17 @@ export function ModelPicker({
       if (popRef.current && popRef.current.contains(target)) return
       setPanel(false)
     }
-    const onKey = (event) => {
-      if (event.key !== 'Escape' || isComposing(event) || event.defaultPrevented) return
-      event.preventDefault()
-      setPanel(false)
-      triggerRef.current?.focus()
-    }
-    document.addEventListener('keydown', onKey)
+    // Escape is handled on the trigger/popup React roots (onEscapeKey) so
+    // events outside this picker never close it or steal focus.
     document.addEventListener('pointerdown', onPointerDown)
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.removeEventListener('pointerdown', onPointerDown)
-    }
+    return () => { document.removeEventListener('pointerdown', onPointerDown) }
   }, [open])
+
+  React.useEffect(() => { setExtraPane(null) }, [sessionId])
 
   React.useEffect(() => () => {
     if (closeTimer.current !== null) clearTimeout(closeTimer.current)
+    if (extraErrorTimer.current !== null) clearTimeout(extraErrorTimer.current)
   }, [])
 
   /**
@@ -136,6 +145,9 @@ export function ModelPicker({
       setRailSel(null)
       setQuery('')
       setHighlight(null)
+      setExtraPane(null)
+      clearExtraErrorTimer()
+      setExtraError(null)
       clearError()
       load()
       setLeaving(false)
@@ -143,12 +155,34 @@ export function ModelPicker({
       return
     }
     cancelEffort()
+    clearExtraErrorTimer()
+    setExtraError(null)
     setOpen(false)
     setLeaving(true)
     closeTimer.current = setTimeout(() => {
       closeTimer.current = null
       setLeaving(false)
+      setExtraPane(null)
     }, 140)
+  }
+
+  const closeExtraPane = () => { setExtraPane(null) }
+  const onEscapeKey = (event) => {
+    if (event.key !== 'Escape' || isComposing(event) || event.defaultPrevented || !open) return
+    event.preventDefault?.()
+    event.stopPropagation?.()
+    if (extraPane !== null) { closeExtraPane(); return }
+    setPanel(false)
+    triggerRef.current?.focus?.()
+  }
+  const reportExtraFailure = (message) => {
+    if (message === undefined || message === null || message === '') return
+    clearExtraErrorTimer()
+    setExtraError(String(message))
+    extraErrorTimer.current = setTimeout(() => {
+      extraErrorTimer.current = null
+      setExtraError(null)
+    }, 4000)
   }
 
   const chooseModel = (index) => {
@@ -200,6 +234,7 @@ export function ModelPicker({
   const trigger = h(ModelTrigger, {
     currentModel, currentGroup, effortName, loading: state.status === 'loading', t,
     triggerRef, anchorName, locked, open, busy, setPanel, variant, labelText, hintId,
+    onKeyDown: onEscapeKey,
     placeholder: multiple
       ? multipleLabel
       : current === null ? unsetLabel : variant === 'setting' ? `${current.provider} · ${current.model}` : undefined,
@@ -210,6 +245,71 @@ export function ModelPicker({
   const problem = error ?? state.error
   const failures = activeRail === null ? state.failures : []
   const showEmpty = !initialLoading && !problem && (!failures.length || groups.length) && !choices.length
+  const hasExtraSlots = typeof renderSlot === 'function'
+  const detailMode = hasExtraSlots && extraPane !== null
+  const menuControls = {
+    locked: Boolean(locked || busy),
+    dismiss: () => { setPanel(false); triggerRef.current?.focus?.() },
+    reportFailure: reportExtraFailure,
+  }
+  const openExtraPane = (pane) => {
+    if (!pane || typeof pane.key !== 'string' || pane.key === '') return
+    setExtraError(null)
+    setExtraPane({ key: pane.key, title: pane.title ?? pane.key })
+  }
+  const renderExtraError = key => extraError !== null
+    ? h('div', { key, className: 'lmp-error', role: 'alert' }, extraError)
+    : null
+  const content = detailMode
+    ? [
+        h('div', { key: 'extra-head', className: 'lmp-detail-head' },
+          h('button', {
+            type: 'button', ref: backRef, className: 'lmp-back', 'aria-label': t('back'),
+            onClick: closeExtraPane,
+          },
+          h('svg', { width: 14, height: 14, viewBox: '0 0 16 16', fill: 'none', 'aria-hidden': true },
+            h('path', { d: 'M10 3.5L5.5 8l4.5 4.5', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' })),
+          h('span', null, t('back'))),
+          h('span', { className: 'lmp-detail-title' }, extraPane.title)),
+        renderExtraError('extra-error'),
+        h('div', { key: 'extra-body', className: 'lmp-detail-body' },
+          renderSlot('conversation.input.model.pane', menuControls, {
+            entryKey: extraPane.key,
+            fallback: h('div', { className: 'lmp-extra-fallback' }, t('paneUnavailable')),
+          })),
+      ]
+    : [
+        h('div', { key: 'search', className: 'lmp-search' },
+          h('span', { className: 'lmp-search-icon', 'aria-hidden': 'true' }, h(PickerSearchIcon)),
+          h('input', {
+            ref: searchRef, type: 'text', placeholder: t('search'), value: query, 'aria-label': t('search'),
+            role: 'combobox', 'aria-expanded': open, 'aria-autocomplete': 'list',
+            'aria-controls': `${anchorName}-models`,
+            'aria-activedescendant': activeIndex >= 0 ? `${anchorName}-row-${activeIndex}` : undefined,
+            onChange: event => { setQuery(event.target.value); setHighlight(0) },
+            onKeyDown: onSearchKey,
+          }),
+          busy ? h('span', { className: 'lmp-saving', role: 'status' }, t('saving')) : null),
+        problem ? h('div', { key: 'problem', className: 'lmp-error', role: 'alert' }, problem,
+          error === null ? h('button', { type: 'button', onClick: load }, t('retry')) : null) : null,
+        // A partial catalog is cached as ready. load() cannot retry it until
+        // the Host invalidates that cache, e.g. after a settings change.
+        failures.length ? h('div', { key: 'failures', className: 'lmp-error', role: 'status' }, t('providerFailure'), failures.map(failure =>
+          h('div', { key: failure.id }, `${failure.id === 'deepseek-account' ? accountName : failure.name} · ${failure.message}`))) : null,
+        renderExtraError('extra-error'),
+        h('div', { key: 'body', className: 'lmp-body' },
+          h(ProviderRail, { sizing, anchorName, groups, activeRail, chooseRail, t }),
+          h(ModelList, {
+            unsetLabel: showUnset ? unsetLabel : undefined,
+            visibleGroups, showHeadings, selectedIndex, activeIndex, highlight, highlightedRef,
+            anchorName, rowsBusy, chooseModel, initialLoading, showEmpty, hasProviders: groups.length > 0, t,
+            multiple, selectedKeys,
+          })),
+        slider ? h(EffortSlider, { ...slider, key: 'effort', t }) : null,
+        hasExtraSlots ? h('div', { key: 'extra-options', className: 'lmp-extra-options' },
+          renderSlot('conversation.input.model.options', { ...menuControls, openPane: openExtraPane })) : null,
+      ]
+
   const popup = h(
     'div',
     {
@@ -219,6 +319,7 @@ export function ModelPicker({
       'aria-label': t('title'),
       inert: leaving || undefined,
       'data-leaving': leaving ? '' : undefined,
+      onKeyDown: onEscapeKey,
       onBlur: event => {
         const next = event.relatedTarget
         if (next && !popRef.current?.contains(next) && !rootRef.current?.contains(next)) setPanel(false)
@@ -226,36 +327,7 @@ export function ModelPicker({
       style: { '--lmp-anchor': anchorName },
     },
     h('style', { key: 'lmp-css' }, MP_CSS),
-    h(
-      'div',
-      { className: 'lmp-search' },
-      h('span', { className: 'lmp-search-icon', 'aria-hidden': 'true' }, h(PickerSearchIcon)),
-      h('input', {
-        ref: searchRef, type: 'text', placeholder: t('search'), value: query, 'aria-label': t('search'),
-        role: 'combobox', 'aria-expanded': open, 'aria-autocomplete': 'list',
-        'aria-controls': `${anchorName}-models`,
-        'aria-activedescendant': activeIndex >= 0 ? `${anchorName}-row-${activeIndex}` : undefined,
-        onChange: event => { setQuery(event.target.value); setHighlight(0) },
-        onKeyDown: onSearchKey,
-      }),
-      busy ? h('span', { className: 'lmp-saving', role: 'status' }, t('saving')) : null,
-    ),
-    problem ? h('div', { className: 'lmp-error', role: 'alert' }, problem,
-      error === null ? h('button', { type: 'button', onClick: load }, t('retry')) : null) : null,
-    // A partial catalog is cached as ready. load() cannot retry it until
-    // the Host invalidates that cache, e.g. after a settings change.
-    failures.length ? h('div', { className: 'lmp-error', role: 'status' }, t('providerFailure'), failures.map(failure =>
-      h('div', { key: failure.id }, `${failure.id === 'deepseek-account' ? accountName : failure.name} · ${failure.message}`))) : null,
-    h('div', { className: 'lmp-body' },
-      h(ProviderRail, { sizing, anchorName, groups, activeRail, chooseRail, t }),
-      h(ModelList, {
-        unsetLabel: showUnset ? unsetLabel : undefined,
-        visibleGroups, showHeadings, selectedIndex, activeIndex, highlight, highlightedRef,
-        anchorName, rowsBusy, chooseModel, initialLoading, showEmpty, hasProviders: groups.length > 0, t,
-        multiple, selectedKeys,
-      }),
-    ),
-    slider ? h(EffortSlider, { ...slider, t }) : null,
+    ...content,
   )
 
   return h('div', root, trigger, h(Portal, null, popup))

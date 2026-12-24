@@ -19,6 +19,8 @@ export const MODEL_DICTIONARIES = {
     providerDefault: 'Default',
     all: 'All providers',
     resize: 'Drag or use the arrow keys to resize the provider list',
+    back: 'Back',
+    paneUnavailable: 'This menu panel is unavailable.',
   },
   zh: {
     title: '选择模型',
@@ -40,5 +42,7 @@ export const MODEL_DICTIONARIES = {
     providerDefault: '默认',
     all: '全部供应商',
     resize: '拖动或用左右方向键调整供应商栏宽度',
+    back: '返回',
+    paneUnavailable: '此菜单面板暂不可用。',
   },
 }

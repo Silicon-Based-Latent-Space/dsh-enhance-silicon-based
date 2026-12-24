@@ -18,7 +18,7 @@ const mpTriggerEffort = {
 
 export function ModelTrigger({
   currentModel, currentGroup, effortName, loading, t, triggerRef, anchorName, locked, open, busy, setPanel,
-  placeholder, variant = 'composer', labelText, hintId,
+  placeholder, variant = 'composer', labelText, hintId, onKeyDown,
 }) {
   const triggerModel = currentModel
     ? currentModel.name
@@ -47,6 +47,7 @@ export function ModelTrigger({
       'aria-busy': busy,
       title: triggerTitle,
       onClick: () => setPanel(!open),
+      onKeyDown,
     },
     h('span', { style: { display: 'var(--dsh-composer-model-icon-display, none)', width: 16, height: 16 } }, h(PlaceholderLogo)),
     h('span', { style: mpTriggerLabel }, triggerModel),

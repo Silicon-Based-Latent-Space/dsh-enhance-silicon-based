@@ -1,5 +1,5 @@
 import React from 'react'
-import { ModelPicker } from './ModelPicker.js'
+import { ModelPicker } from '../../../shared/model-picker/ModelPicker.js'
 import { MODEL_DICTIONARIES } from './locale.js'
 import { pickerPreferences, setShowModelIcons } from './preferences.js'
 
@@ -47,6 +47,15 @@ export default {
       // (the shipped one stays registered and returns if we unload).
       priority: -10,
       locale: MODEL_NS,
+      // Declare the shipped selector's child slots so registrations targeting
+      // the model menu (e.g. the agent-team toggle and pane) keep their slot
+      // tree when this picker shadows the default seat. `renderSlot` is passed
+      // to entry components via the standard slot kit and spread below.
+      children: {
+        'conversation.input.model.label': { kind: 'single', scope: 'session', inline: true },
+        'conversation.input.model.options': { kind: 'list', scope: 'session' },
+        'conversation.input.model.pane': { kind: 'keyed', scope: 'session' },
+      },
       inject: (sessionId) => {
         const address = pctx.sessions.subagentAddress(sessionId)
         if (address !== undefined && address.mode !== 'continuable') return { available: false }

@@ -21,9 +21,9 @@ var client = (() => {
   };
   var __copyProps = (to, from, except, desc) => {
     if (from && typeof from === "object" || typeof from === "function") {
-      for (let key2 of __getOwnPropNames(from))
-        if (!__hasOwnProp.call(to, key2) && key2 !== except)
-          __defProp(to, key2, { get: () => from[key2], enumerable: !(desc = __getOwnPropDesc(from, key2)) || desc.enumerable });
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
     }
     return to;
   };
@@ -44,10 +44,10 @@ var client = (() => {
   });
   var import_react11 = __toESM(__require("react"), 1);
 
-  // src/ModelPicker.js
+  // ../../shared/model-picker/ModelPicker.js
   var import_react10 = __toESM(__require("react"), 1);
 
-  // src/icons.js
+  // ../../shared/model-picker/icons.js
   var import_react = __toESM(__require("react"), 1);
   var h = import_react.default.createElement;
   function PickerCheckIcon() {
@@ -72,7 +72,7 @@ var client = (() => {
     );
   }
 
-  // src/keyboard.js
+  // ../../shared/model-picker/keyboard.js
   var isComposing = (event) => event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229;
   function stepEffort(event, nearestIndex, effortMax, commitEffort) {
     const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"];
@@ -87,28 +87,25 @@ var client = (() => {
     commitEffort(Math.max(0, Math.min(effortMax, next)));
   }
 
-  // src/ModelList.js
+  // ../../shared/model-picker/ModelList.js
   var import_react3 = __toESM(__require("react"), 1);
 
-  // src/ModelLogo.js
+  // ../../shared/model-picker/ModelLogo.js
   var import_react2 = __toESM(__require("react"), 1);
 
-  // src/logos.js
+  // ../../shared/model-picker/logos.js
   var MODEL_LOGOS = {
     // Only the circular mark from assets/stepfun-model-icon.svg, without the wordmark.
     stepfun: { viewBox: "0 0 36 36", color: null, paths: ["M18 0C8.05758 0 0 8.05758 0 18C0 27.9424 8.05758 36 18 36C27.9424 36 36 27.9424 36 18C36 8.05758 27.9424 0 18 0ZM13.1431 29.4208H6.56393V22.8417H13.1431V29.4208ZM21.2769 29.4208H14.6977V22.8417H21.2769V29.4208ZM21.2769 21.2921H14.6977V14.713H21.2769V21.2921ZM21.2769 13.1634H14.6977V6.58425H21.2769V13.1634ZM29.4107 13.1583H22.8315V6.57917H29.4107V13.1583Z"] },
     openai: { viewBox: "0 0 256 260", color: null, paths: ["M239.184 106.203a64.72 64.72 0 0 0-5.576-53.103C219.452 28.459 191 15.784 163.213 21.74A65.586 65.586 0 0 0 52.096 45.22a64.72 64.72 0 0 0-43.23 31.36c-14.31 24.602-11.061 55.634 8.033 76.74a64.67 64.67 0 0 0 5.525 53.102c14.174 24.65 42.644 37.324 70.446 31.36a64.72 64.72 0 0 0 48.754 21.744c28.481.025 53.714-18.361 62.414-45.481a64.77 64.77 0 0 0 43.229-31.36c14.137-24.558 10.875-55.423-8.083-76.483m-97.56 136.338a48.4 48.4 0 0 1-31.105-11.255l1.535-.87l51.67-29.825a8.6 8.6 0 0 0 4.247-7.367v-72.85l21.845 12.636c.218.111.37.32.409.563v60.367c-.056 26.818-21.783 48.545-48.601 48.601M37.158 197.93a48.35 48.35 0 0 1-5.781-32.589l1.534.921l51.722 29.826a8.34 8.34 0 0 0 8.441 0l63.181-36.425v25.221a.87.87 0 0 1-.358.665l-52.335 30.184c-23.257 13.398-52.97 5.431-66.404-17.803M23.549 85.38a48.5 48.5 0 0 1 25.58-21.333v61.39a8.29 8.29 0 0 0 4.195 7.316l62.874 36.272l-21.845 12.636a.82.82 0 0 1-.767 0L41.353 151.53c-23.211-13.454-31.171-43.144-17.804-66.405zm179.466 41.695l-63.08-36.63L161.73 77.86a.82.82 0 0 1 .768 0l52.233 30.184a48.6 48.6 0 0 1-7.316 87.635v-61.391a8.54 8.54 0 0 0-4.4-7.213m21.742-32.69l-1.535-.922l-51.619-30.081a8.39 8.39 0 0 0-8.492 0L99.98 99.808V74.587a.72.72 0 0 1 .307-.665l52.233-30.133a48.652 48.652 0 0 1 72.236 50.391zM88.061 139.097l-21.845-12.585a.87.87 0 0 1-.41-.614V65.685a48.652 48.652 0 0 1 79.757-37.346l-1.535.87l-51.67 29.825a8.6 8.6 0 0 0-4.246 7.367zm11.868-25.58L128.067 97.3l28.188 16.218v32.434l-28.086 16.218l-28.188-16.218z"] },
     claude: { viewBox: "0 0 24 24", color: "#D97757", paths: ["m4.714 15.956l4.718-2.648l.079-.23l-.08-.128h-.23l-.79-.048l-2.695-.073l-2.337-.097l-2.265-.122l-.57-.121l-.535-.704l.055-.353l.48-.321l.685.06l1.518.104l2.277.157l1.651.098l2.447.255h.389l.054-.158l-.133-.097l-.103-.098l-2.356-1.596l-2.55-1.688l-1.336-.972l-.722-.491L2 6.223l-.158-1.008l.656-.722l.88.06l.224.061l.893.686l1.906 1.476l2.49 1.833l.364.304l.146-.104l.018-.072l-.164-.274l-1.354-2.446l-1.445-2.49l-.644-1.032l-.17-.619a3 3 0 0 1-.103-.729L6.287.133L6.7 0l.995.134l.42.364l.619 1.415L9.735 4.14l1.555 3.03l.455.898l.243.832l.09.255h.159V9.01l.127-1.706l.237-2.095l.23-2.695l.08-.76l.376-.91l.747-.492l.583.28l.48.685l-.067.444l-.286 1.851l-.558 2.903l-.365 1.942h.213l.243-.242l.983-1.306l1.652-2.064l.728-.82l.85-.904l.547-.431h1.032l.759 1.129l-.34 1.166l-1.063 1.347l-.88 1.142l-1.263 1.7l-.79 1.36l.074.11l.188-.02l2.853-.606l1.542-.28l1.84-.315l.832.388l.09.395l-.327.807l-1.967.486l-2.307.462l-3.436.813l-.043.03l.049.061l1.548.146l.662.036h1.62l3.018.225l.79.522l.473.638l-.08.485l-1.213.62l-1.64-.389l-3.825-.91l-1.31-.329h-.183v.11l1.093 1.068l2.003 1.81l2.508 2.33l.127.578l-.321.455l-.34-.049l-2.204-1.657l-.85-.747l-1.925-1.62h-.127v.17l.443.649l2.343 3.521l.122 1.08l-.17.353l-.607.213l-.668-.122l-1.372-1.924l-1.415-2.168l-1.141-1.943l-.14.08l-.674 7.254l-.316.37l-.728.28l-.607-.461l-.322-.747l.322-1.476l.388-1.924l.316-1.53l.285-1.9l.17-.632l-.012-.042l-.14.018l-1.432 1.967l-2.18 2.945l-1.724 1.845l-.413.164l-.716-.37l.066-.662l.401-.589l2.386-3.036l1.439-1.882l.929-1.086l-.006-.158h-.055L4.138 18.56l-1.13.146l-.485-.456l.06-.746l.231-.243l1.907-1.312Z"] },
-    anthropic: { viewBox: "0 0 24 24", color: "#D97757", paths: ["M17.304 3.541h-3.672l6.696 16.918H24Zm-10.608 0L0 20.459h3.744l1.37-3.553h7.005l1.369 3.553h3.744L10.536 3.541Zm-.371 10.223L8.616 7.82l2.291 5.945Z"] },
     gemini: { viewBox: "0 0 24 24", color: "#4285F4", paths: ["M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68q.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58a12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68q-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96q2.19.93 3.81 2.55t2.55 3.81"] },
     deepseek: { viewBox: "0 0 24 24", color: "#4D6BFE", paths: ["M23.748 4.651c-.254-.124-.364.113-.512.233c-.051.04-.094.09-.137.137c-.372.397-.806.657-1.373.626c-.829-.046-1.537.214-2.163.848c-.133-.782-.575-1.248-1.247-1.548c-.352-.155-.708-.311-.955-.65c-.172-.24-.219-.509-.305-.774c-.055-.16-.11-.323-.293-.35c-.2-.031-.278.136-.356.276c-.313.572-.434 1.202-.422 1.84c.027 1.436.633 2.58 1.838 3.393c.137.094.172.187.129.323c-.082.28-.18.553-.266.833c-.055.179-.137.218-.328.14a5.5 5.5 0 0 1-1.737-1.179c-.857-.828-1.631-1.743-2.597-2.46a12 12 0 0 0-.689-.47c-.985-.957.13-1.743.387-1.836c.27-.098.094-.433-.778-.428c-.872.003-1.67.295-2.687.685a3 3 0 0 1-.465.136a9.6 9.6 0 0 0-2.883-.101c-1.885.21-3.39 1.1-4.497 2.622C.082 8.776-.231 10.854.152 13.02c.403 2.284 1.568 4.175 3.36 5.653c1.857 1.533 3.997 2.284 6.438 2.14c1.482-.085 3.132-.284 4.994-1.86c.47.234.962.328 1.78.398c.629.058 1.235-.031 1.705-.129c.735-.155.684-.836.418-.961c-2.155-1.004-1.682-.595-2.112-.926c1.095-1.295 2.768-3.598 3.284-6.733c.05-.346.115-.834.108-1.114c-.004-.171.035-.238.23-.257a4.2 4.2 0 0 0 1.545-.475c1.397-.763 1.96-2.016 2.093-3.517c.02-.23-.004-.467-.247-.588M11.58 18.168c-2.088-1.642-3.101-2.183-3.52-2.16c-.39.024-.32.472-.234.763c.09.288.207.487.371.74c.114.167.192.416-.113.603c-.673.416-1.842-.14-1.897-.168c-1.361-.801-2.5-1.86-3.301-3.306c-.775-1.393-1.225-2.888-1.299-4.482c-.02-.385.094-.522.477-.592a4.7 4.7 0 0 1 1.53-.038c2.131.311 3.946 1.264 5.467 2.774c.868.86 1.525 1.887 2.202 2.89c.72 1.066 1.494 2.082 2.48 2.915c.348.291.626.513.892.677c-.802.09-2.14.109-3.055-.615zm1.001-6.44a.306.306 0 0 1 .415-.287a.3.3 0 0 1 .113.074a.3.3 0 0 1 .086.214c0 .17-.136.307-.308.307a.303.303 0 0 1-.306-.307m3.11 1.596c-.2.081-.4.151-.591.16a1.25 1.25 0 0 1-.798-.254c-.274-.23-.47-.358-.551-.758a1.7 1.7 0 0 1 .015-.588c.07-.327-.007-.537-.238-.727c-.188-.156-.426-.199-.689-.199a.6.6 0 0 1-.254-.078a.253.253 0 0 1-.114-.358a1 1 0 0 1 .192-.21c.356-.202.767-.136 1.146.016c.352.144.618.408 1.001.782c.392.451.462.576.685.915c.176.264.336.536.446.848c.066.194-.02.353-.25.45"] },
     minimax: { viewBox: "0 0 24 24", color: "#E5484D", paths: ["M11.43 3.92a.86.86 0 1 0-1.718 0v14.236a1.999 1.999 0 0 1-3.997 0V9.022a.86.86 0 1 0-1.718 0v3.87a1.999 1.999 0 0 1-3.997 0V11.49a.57.57 0 0 1 1.139 0v1.404a.86.86 0 0 0 1.719 0V9.022a1.999 1.999 0 0 1 3.997 0v9.134a.86.86 0 0 0 1.719 0V3.92a1.998 1.998 0 1 1 3.996 0v11.788a.57.57 0 1 1-1.139 0zm10.572 3.105a2 2 0 0 0-1.999 1.997v7.63a.86.86 0 0 1-1.718 0V3.923a1.999 1.999 0 0 0-3.997 0v16.16a.86.86 0 0 1-1.719 0V18.08a.57.57 0 1 0-1.138 0v2a1.998 1.998 0 0 0 3.996 0V3.92a.86.86 0 0 1 1.719 0v12.73a1.999 1.999 0 0 0 3.996 0V9.023a.86.86 0 1 1 1.72 0v6.686a.57.57 0 0 0 1.138 0V9.022a2 2 0 0 0-1.998-1.997"] },
     kimi: { viewBox: "0 0 24 24", color: null, paths: ["M21.765.351C22.998.351 24 1.353 24 2.586S22.998 4.82 21.765 4.82h-1.974c-.15 0-.26-.12-.26-.26V2.586A2.237 2.237 0 0 1 21.765.35M9.41 13.388l8.447-8.377c.16-.16.07-.471-.14-.471h-4.55s-.1.02-.14.06l-9.099 9.029c-.14.14-.35.02-.35-.21V4.81c0-.15-.1-.27-.221-.27H.22c-.12 0-.22.12-.22.27v18.57c0 .15.1.27.22.27h3.137c.12 0 .22-.12.22-.27v-3.79c0-.08.03-.16.08-.21l2.826-2.796c.07-.07.16-.08.241-.03l7.546 5.551a8.9 8.9 0 0 0 4.018 1.493c.12.01.23-.11.23-.27V19.76c0-.14-.08-.25-.19-.26a5.8 5.8 0 0 1-2.355-.942l-6.533-4.73c-.14-.09-.15-.32-.03-.441"] },
-    moonshot: { viewBox: "0 0 24 24", color: null, paths: ["m1.053 16.91l9.538 2.55a21 20.981 0 0 0 .06 2.031l5.956 1.592a12 11.99 0 0 1-15.554-6.172m-1.02-5.79l11.352 3.035a21 20.981 0 0 0-.469 2.01l10.817 2.89a12 11.99 0 0 1-1.845 2.004L.658 15.918a12 11.99 0 0 1-.625-4.796m1.593-5.146L13.573 9.17a21 20.981 0 0 0-1.01 1.874l11.297 3.02a21 20.981 0 0 1-.67 2.362l-11.55-3.087L.125 10.26a12 11.99 0 0 1 1.499-4.285ZM6.067 1.58l11.285 3.016a21 20.981 0 0 0-1.688 1.719l7.824 2.091a21 20.981 0 0 1 .513 2.664L2.107 5.218a12 11.99 0 0 1 3.96-3.638M21.68 4.866L7.222 1.003A12 11.99 0 0 1 21.68 4.866"] },
     qwen: { viewBox: "0 0 24 24", color: "#615CED", paths: ["M23.919 14.545L20.817 9.17l1.47-2.544a.56.56 0 0 0 0-.566l-1.633-2.83a.57.57 0 0 0-.49-.283h-6.207L12.487.402a.57.57 0 0 0-.49-.284H8.732a.56.56 0 0 0-.49.284L5.139 5.775h-2.94a.56.56 0 0 0-.49.284L.077 8.887a.56.56 0 0 0 0 .567L3.18 14.83l-1.47 2.545a.56.56 0 0 0 0 .566l1.634 2.83a.57.57 0 0 0 .49.283h6.205l1.47 2.545a.57.57 0 0 0 .49.284h3.266a.57.57 0 0 0 .49-.284l3.104-5.375h2.94a.57.57 0 0 0 .49-.283l1.634-2.828a.55.55 0 0 0-.004-.568M8.733.686l1.634 2.828l-1.634 2.828H21.8L20.164 9.17H7.425L5.63 6.06Zm1.306 19.801l-6.205-.002l1.634-2.83h3.265L2.201 6.344h3.267q3.182 5.517 6.367 11.032zm10.124-5.66L18.53 12l-6.532 11.315l-1.634-2.83c2.129-3.673 4.25-7.351 6.373-11.028h3.592l3.102 5.374z"] },
     mistral: { viewBox: "0 0 24 24", color: "#FA520F", paths: ["M17.143 3.429v3.428h-3.429v3.429h-3.428V6.857H6.857V3.43H3.43v13.714H0v3.428h10.286v-3.428H6.857v-3.429h3.429v3.429h3.429v-3.429h3.428v3.429h-3.428v3.428H24v-3.428h-3.43V3.429z"] },
     grok: { viewBox: "0 0 256 246", color: null, paths: ["M63.83 56.843c27.469-27.48 67.635-34.865 101.712-21.87l2.314.917c7.645 2.844 14.309 6.89 19.507 10.651l-28.857 13.342c-26.869-11.286-57.649-3.609-76.435 15.2c-25.405 25.414-30.539 69.484-.764 97.96L0 245.764c4.296-5.923 9.457-11.573 14.75-17.178l5.815-6.13l2.608-2.774c15.53-16.655 28.81-33.77 20.496-56.709l-.766-1.98c-14.592-35.497-6.094-77.096 20.928-104.15m156.956-21.587L256 0l-10.128 14.069c-21.094 29.716-30.456 48.424-21.11 88.659l-.065-.065c7.23 30.728-.503 64.803-25.472 89.802c-31.478 31.538-81.852 38.558-123.336 10.17l28.923-13.407c26.476 10.41 55.442 5.839 76.26-15.003c20.818-20.844 25.493-51.2 15.03-76.462c-1.989-4.79-7.952-5.992-12.125-2.909L98.87 157.755L220.786 35.147z"] },
-    meta: { viewBox: "0 0 256 171", color: "#0081FB", paths: ["M27.651 112.136c0 9.775 2.146 17.28 4.95 21.82c3.677 5.947 9.16 8.466 14.751 8.466c7.211 0 13.808-1.79 26.52-19.372c10.185-14.092 22.186-33.874 30.26-46.275l13.675-21.01c9.499-14.591 20.493-30.811 33.1-41.806C161.196 4.985 172.298 0 183.47 0c18.758 0 36.625 10.87 50.3 31.257C248.735 53.584 256 81.707 256 110.729c0 17.253-3.4 29.93-9.187 39.946c-5.591 9.686-16.488 19.363-34.818 19.363v-27.616c15.695 0 19.612-14.422 19.612-30.927c0-23.52-5.484-49.623-17.564-68.273c-8.574-13.23-19.684-21.313-31.907-21.313c-13.22 0-23.859 9.97-35.815 27.75c-6.356 9.445-12.882 20.956-20.208 33.944l-8.066 14.289c-16.203 28.728-20.307 35.271-28.408 46.07c-14.2 18.91-26.324 26.076-42.287 26.076c-18.935 0-30.91-8.2-38.325-20.556C2.973 139.413 0 126.202 0 111.148z", "M21.802 33.206C34.48 13.666 52.774 0 73.757 0C85.91 0 97.99 3.597 110.605 13.897c13.798 11.261 28.505 29.805 46.853 60.368l6.58 10.967c15.881 26.459 24.917 40.07 30.205 46.49c6.802 8.243 11.565 10.7 17.752 10.7c15.695 0 19.612-14.422 19.612-30.927l24.393-.766c0 17.253-3.4 29.93-9.187 39.946c-5.591 9.686-16.488 19.363-34.818 19.363c-11.395 0-21.49-2.475-32.654-13.007c-8.582-8.083-18.615-22.443-26.334-35.352l-22.96-38.352C118.528 64.08 107.96 49.73 101.845 43.23c-6.578-6.988-15.036-15.428-28.532-15.428c-10.923 0-20.2 7.666-27.963 19.39z", "M73.312 27.802c-10.923 0-20.2 7.666-27.963 19.39c-10.976 16.568-17.698 41.245-17.698 64.944c0 9.775 2.146 17.28 4.95 21.82L9.027 149.482C2.973 139.413 0 126.202 0 111.148C0 83.772 7.514 55.24 21.802 33.206C34.48 13.666 52.774 0 73.757 0z"] },
     llama: { viewBox: "0 0 24 24", color: "#0866FF", paths: ["M10.73.032c-1.333 0-2.032 1.016-2.032 2.285c0 2.223 2.127 4.953 4.318 4.953c1.301 0 2-.953 2-2.254c0-2.254-2.095-4.984-4.286-4.984m8.413 2.984c-1.968 0-3.397 2.73-3.397 4.825c0 1.556.794 3.016 2.254 3.016c2 0 3.365-2.762 3.365-4.794c0-1.523-.762-3.047-2.222-3.047M4.857 4.159c-1.968 0-3.778 1.016-3.778 2.54c0 1.65 2.16 2.793 4.254 2.793c1.873 0 3.778-.92 3.778-2.508c0-1.682-2.159-2.825-4.254-2.825m-.222 6.476C2.413 10.635 0 13.175 0 15.397c0 1.301.825 2.159 2.095 2.159c2.19 0 4.603-2.508 4.603-4.794c0-1.27-.761-2.127-2.063-2.127m16.667.698c-2.223 0-5.016 1.62-5.016 3.651c0 1.238 1.047 2.19 2.698 2.19c2.159 0 5.016-1.587 5.016-3.682c0-1.302-1.08-2.159-2.698-2.159M7.619 16c-1.524 0-2.38 1.746-2.38 3.429c0 2.063 1.269 4.54 3.047 4.54c1.524 0 2.38-1.81 2.38-3.461C10.667 18.57 9.46 16 7.62 16m6.571 1.016c-1.333 0-2.476.667-2.476 2.032c0 2.095 2.667 4.063 4.92 4.063c1.366 0 2.54-.73 2.54-2.063c0-2.032-2.698-4.032-4.984-4.032"] },
     cohere: { viewBox: "0 0 256 263", color: "#4E8B72", paths: ["M82.937 156.277c6.89 0 20.596-.389 39.541-8.385c22.077-9.32 66.001-26.238 97.685-43.615c22.16-12.154 31.874-28.23 31.874-49.877c0-30.044-23.754-54.4-53.056-54.4H76.209C34.119 0 0 34.984 0 78.138s31.946 78.139 82.937 78.139", "M103.707 210.119c0-21.154 12.42-40.227 31.476-48.336l38.664-16.451C212.955 128.69 256 158.157 256 201.572c0 33.636-26.599 60.9-59.405 60.891l-41.86-.011c-28.184-.007-51.028-23.435-51.028-52.333", "M43.932 166.556C19.669 166.556 0 186.723 0 211.6v5.835c0 24.877 19.669 45.043 43.932 45.043s43.932-20.166 43.932-45.043V211.6c0-24.877-19.669-45.044-43.932-45.044"] },
     perplexity: { viewBox: "0 0 24 24", color: "#20808D", paths: ["M22.398 7.09h-2.31V.068l-7.51 6.354V.158h-1.156v6.196L4.49 0v7.09H1.602v10.397H4.49V24l6.933-6.36v6.201h1.155v-6.047l6.932 6.181v-6.488h2.888zm-3.466-4.531v4.53h-5.355zm-13.286.067l4.869 4.464h-4.87zM2.758 16.332V8.245h7.847L4.49 14.36v1.972zm2.888 5.04v-6.534l5.776-5.776v7.011zm12.708.025l-5.776-5.15V9.061l5.776 5.776zm2.889-5.065H19.51V14.36l-6.115-6.115h7.848z"] },
@@ -123,7 +120,7 @@ var client = (() => {
     xiaohuanxiong: { viewBox: "0.0725729 0.78125 54 32", color: null, paths: ["M30.68 20.2585C30.8802 20.0822 31.0221 19.8489 31.0868 19.5896C31.1515 19.3303 31.1359 19.0574 31.042 18.8072C30.9482 18.557 30.7806 18.3415 30.5615 18.1894C30.3425 18.0374 30.0824 17.9559 29.8161 17.9559H24.3293C24.063 17.9559 23.8029 18.0374 23.5839 18.1894C23.3648 18.3415 23.1972 18.557 23.1034 18.8072C23.0095 19.0574 22.9939 19.3303 23.0586 19.5896C23.1233 19.8489 23.2652 20.0822 23.4654 20.2585L25.3604 21.9241C25.8339 22.3414 26.4425 22.5716 27.0727 22.5716C27.7029 22.5716 28.3115 22.3414 28.785 21.9241L30.68 20.2585Z", "M46.0628 7.80094L46.8431 2.0243C46.8658 1.86997 46.8551 1.71253 46.8116 1.56274C46.7682 1.41295 46.693 1.27433 46.5913 1.15634C46.4896 1.03835 46.3638 0.94377 46.2223 0.879054C46.0809 0.814337 45.9272 0.781008 45.7717 0.781342H41.6907C41.4742 0.778513 41.2618 0.841021 41.0812 0.960764C40.9005 1.08051 40.7598 1.25196 40.6774 1.4529C40.5949 1.65383 40.5746 1.87499 40.6189 2.08769C40.6632 2.30038 40.7702 2.49482 40.9259 2.64578L46.0628 7.80094Z", "M8.06417 7.80094L13.2011 2.64578C13.3568 2.49482 13.4638 2.30038 13.5081 2.08769C13.5524 1.87499 13.532 1.65383 13.4496 1.4529C13.3672 1.25196 13.2265 1.08051 13.0458 0.960764C12.8651 0.841021 12.6528 0.778513 12.4363 0.781342H8.35523C8.19994 0.781525 8.0465 0.815199 7.9053 0.880084C7.76411 0.944969 7.63846 1.03955 7.53686 1.15742C7.43527 1.27529 7.3601 1.41369 7.31645 1.56325C7.27281 1.71282 7.2617 1.87005 7.28388 2.0243L8.06417 7.80094Z", "M53.3205 19.5966L40.1888 6.44301C39.7594 6.01227 39.2496 5.67064 38.6885 5.43764C38.1275 5.20465 37.5262 5.08485 36.919 5.08508H31.5778C30.666 5.08531 29.7803 5.39036 29.0604 5.95205L27.7631 6.96506C27.5657 7.11927 27.3227 7.203 27.0726 7.203C26.8224 7.203 26.5795 7.11927 26.3821 6.96506L25.0847 5.95205C24.3649 5.39036 23.4791 5.08531 22.5673 5.08508H17.2261C16.6189 5.08485 16.0177 5.20465 15.4566 5.43764C14.8956 5.67064 14.3858 6.01227 13.9563 6.44301L0.824607 19.5966C0.343017 20.0812 0.0725729 20.7377 0.0725729 21.4222C0.0725729 22.1066 0.343017 22.7631 0.824607 23.2478L9.73288 32.1784C9.92305 32.3696 10.1489 32.5212 10.3976 32.6247C10.6463 32.7281 10.9128 32.7813 11.182 32.7813H18.3408L13.1884 27.6106C12.9948 27.4164 12.8412 27.1858 12.7364 26.932C12.6317 26.6782 12.5777 26.4062 12.5777 26.1314C12.5777 25.8567 12.6317 25.5847 12.7364 25.3309C12.8412 25.0771 12.9948 24.8465 13.1884 24.6523L25.4036 12.3999C25.8466 11.9562 26.4468 11.7071 27.0726 11.7071C27.6984 11.7071 28.2986 11.9562 28.7415 12.3999L38.4889 22.1788L27.921 32.7813H32.4572L40.7555 24.4534L40.9567 24.6523C41.1503 24.8465 41.3039 25.0771 41.4087 25.3309C41.5135 25.5847 41.5674 25.8567 41.5674 26.1314C41.5674 26.4062 41.5135 26.6782 41.4087 26.932C41.3039 27.1858 41.1503 27.4164 40.9567 27.6106L35.8044 32.7813H42.9694C43.2385 32.7813 43.5051 32.7281 43.7537 32.6247C44.0024 32.5212 44.2283 32.3696 44.4185 32.1784L53.3205 23.2478C53.8021 22.7631 54.0726 22.1066 54.0726 21.4222C54.0726 20.7377 53.8021 20.0812 53.3205 19.5966ZM17.2756 14.8765C16.94 14.8765 16.612 14.7766 16.3329 14.5895C16.0539 14.4024 15.8364 14.1364 15.708 13.8253C15.5796 13.5141 15.546 13.1717 15.6114 12.8414C15.6769 12.5111 15.8385 12.2077 16.0758 11.9695C16.3131 11.7314 16.6155 11.5692 16.9446 11.5035C17.2738 11.4378 17.6149 11.4715 17.925 11.6004C18.235 11.7293 18.5 11.9475 18.6865 12.2276C18.8729 12.5076 18.9725 12.8368 18.9725 13.1736C18.9716 13.625 18.7926 14.0576 18.4746 14.3768C18.1565 14.696 17.7254 14.8757 17.2756 14.8765ZM36.8695 14.8765C36.5339 14.8765 36.2058 14.7766 35.9268 14.5895C35.6478 14.4024 35.4303 14.1364 35.3018 13.8253C35.1734 13.5141 35.1398 13.1717 35.2053 12.8414C35.2708 12.5111 35.4324 12.2077 35.6697 11.9695C35.907 11.7314 36.2093 11.5692 36.5385 11.5035C36.8676 11.4378 37.2088 11.4715 37.5188 11.6004C37.8289 11.7293 38.0939 11.9475 38.2804 12.2276C38.4668 12.5076 38.5663 12.8368 38.5663 13.1736C38.5663 13.6252 38.3875 14.0584 38.0693 14.3777C37.7511 14.6971 37.3195 14.8765 36.8695 14.8765Z"] }
   };
 
-  // src/ModelLogo.js
+  // ../../shared/model-picker/ModelLogo.js
   var h2 = import_react2.default.createElement;
   var STEP_BRAND = /^(?:step(?:[-_ ]?fun(?:[-_ ]?ai)?)?|阶跃星辰)$/i;
   var MODEL_LOGO_RULES = [
@@ -200,170 +197,176 @@ var client = (() => {
     );
   }
 
-  // ../settings-silicon-based/src/host-config.js
-  var API = "api/settings-silicon-based/config";
-  function createHostConfig({ id, collect, apply, defaults = {}, fetchImpl, force = false }) {
-    const enabled = force || Boolean(globalThis.window?.__DSH_BOOT__);
-    const doFetch = fetchImpl ?? ((...args) => globalThis.fetch(...args));
-    let revision = 0;
-    let initialized = false;
-    let writing = false;
-    let queued = false;
-    async function request(method, body) {
-      const res = await doFetch(
-        method === "GET" ? `${API}?id=${encodeURIComponent(id)}` : API,
-        method === "GET" ? void 0 : {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(body)
-        }
-      );
-      const data = await res.json();
-      if (!res.ok || data?.ok !== true) throw Object.assign(new Error("config request failed"), { code: data?.code });
-      return data;
-    }
-    const isDefault = (data) => JSON.stringify(data) === JSON.stringify(defaults);
-    async function push() {
-      if (!enabled) return;
-      if (writing) {
-        queued = true;
-        return;
-      }
-      writing = true;
-      try {
-        const data = await request("POST", { id, data: collect(), revision });
-        revision = data.revision ?? revision;
-      } catch (error) {
-        if (error?.code === "conflict") {
-          try {
-            const fresh = await request("GET");
-            revision = fresh.revision ?? revision;
-            if (fresh.data) apply(fresh.data);
-          } catch {
-          }
-        }
-      } finally {
-        writing = false;
-        if (queued) {
-          queued = false;
-          void push();
-        }
-      }
-    }
-    async function init() {
-      if (!enabled || initialized) return;
-      initialized = true;
-      try {
-        const data = await request("GET");
-        revision = data.revision ?? 0;
-        if (data.absent) {
-          if (!isDefault(collect())) await push();
-        } else if (data.data) {
-          apply(data.data);
-        }
-      } catch {
-      }
-    }
-    void init();
-    return {
-      sync() {
-        void push();
-      },
-      reload() {
-        initialized = false;
-        return init();
-      }
-    };
-  }
-
-  // src/preferences.js
-  var key = "dsh.silicon-based.model-picker.show-icons";
+  // ../../shared/model-picker/preferences.js
+  var ICONS_KEY = "dsh.silicon-based.model-picker.show-icons";
   var RAIL_WIDTH_KEY = "dsh.silicon-based.model-picker.rail-width";
-  var listeners = /* @__PURE__ */ new Set();
+  var RAIL_WIDTH_DEFAULT = 176;
+  var RAIL_WIDTH_MIN = 110;
+  var RAIL_WIDTH_MAX = 360;
+  var clampRailWidth = (value) => Math.min(RAIL_WIDTH_MAX, Math.max(RAIL_WIDTH_MIN, value));
   var snapshot = { showModelIcons: true };
+  var railWidth = RAIL_WIDTH_DEFAULT;
+  var railWidthStored = null;
   var memoryOnly = false;
-  function restore() {
+  var memoryRailOnly = false;
+  var listeners = /* @__PURE__ */ new Set();
+  var railListeners = /* @__PURE__ */ new Set();
+  var userChangeListeners = /* @__PURE__ */ new Set();
+  function emit(set) {
+    for (const notify of [...set]) notify();
+  }
+  function emitUserChange(field) {
+    for (const fn of [...userChangeListeners]) fn(field);
+  }
+  function readRailFromStorage() {
     try {
-      const showModelIcons = window.localStorage.getItem(key) !== "false";
+      const raw = window.localStorage?.getItem(RAIL_WIDTH_KEY);
+      const value = raw === null || raw === void 0 || raw === "" ? Number.NaN : Number(raw);
+      return Number.isFinite(value) ? clampRailWidth(value) : null;
+    } catch {
+      return railWidthStored;
+    }
+  }
+  function restoreFromStorage() {
+    try {
+      const showModelIcons = window.localStorage.getItem(ICONS_KEY) !== "false";
       if (showModelIcons !== snapshot.showModelIcons) snapshot = { showModelIcons };
+      const nextRail = readRailFromStorage();
+      railWidthStored = nextRail;
+      railWidth = nextRail ?? RAIL_WIDTH_DEFAULT;
       memoryOnly = false;
+      memoryRailOnly = false;
     } catch {
     }
   }
   function onStorage(event) {
-    if (event.key !== key && event.key !== null) return;
-    const previous = snapshot;
-    restore();
-    if (snapshot !== previous) for (const notify of listeners) notify();
+    if (event.key === null || event.key === ICONS_KEY) {
+      const prevIcons = snapshot;
+      try {
+        const next = window.localStorage.getItem(ICONS_KEY) !== "false";
+        if (next !== snapshot.showModelIcons) snapshot = { showModelIcons: next };
+        if (snapshot !== prevIcons) emit(listeners);
+      } catch {
+      }
+    }
+    if (event.key === null || event.key === RAIL_WIDTH_KEY) {
+      const nextRail = event.newValue === null ? null : Number(event.newValue);
+      railWidthStored = nextRail !== null && Number.isFinite(nextRail) ? clampRailWidth(nextRail) : null;
+      const nextW = railWidthStored ?? RAIL_WIDTH_DEFAULT;
+      if (nextW !== railWidth) {
+        railWidth = nextW;
+        emit(railListeners);
+      }
+    }
+  }
+  var attached = false;
+  function syncWindowAttachment() {
+    const need = listeners.size > 0 || railListeners.size > 0;
+    if (need && !attached) {
+      attached = true;
+      try {
+        window.addEventListener("storage", onStorage);
+      } catch {
+      }
+    } else if (!need && attached) {
+      attached = false;
+      try {
+        window.removeEventListener("storage", onStorage);
+      } catch {
+      }
+    }
   }
   var pickerPreferences = {
     getSnapshot() {
-      if (!listeners.size && !memoryOnly) restore();
+      if (!listeners.size && !memoryOnly) {
+        try {
+          const showModelIcons = window.localStorage.getItem(ICONS_KEY) !== "false";
+          if (showModelIcons !== snapshot.showModelIcons) snapshot = { showModelIcons };
+        } catch {
+        }
+      }
       return snapshot;
     },
     subscribe(notify) {
-      if (!listeners.size) {
-        window.addEventListener("storage", onStorage);
-        if (!memoryOnly) restore();
-      }
+      const wasEmpty = listeners.size === 0;
       listeners.add(notify);
+      syncWindowAttachment();
+      if (wasEmpty) {
+        try {
+          restoreFromStorage();
+        } catch {
+        }
+        emit(railListeners);
+      }
+      let active = true;
       return () => {
+        if (!active) return;
+        active = false;
         listeners.delete(notify);
-        if (!listeners.size) window.removeEventListener("storage", onStorage);
+        syncWindowAttachment();
       };
     }
   };
-  function setShowModelIcons(showModelIcons) {
-    if (showModelIcons === snapshot.showModelIcons) return;
-    snapshot = { showModelIcons };
+  function setShowModelIcons(value, { fromHost = false } = {}) {
+    const next = value !== false;
+    if (next !== snapshot.showModelIcons) snapshot = { showModelIcons: next };
     try {
-      window.localStorage.setItem(key, String(showModelIcons));
+      window.localStorage.setItem(ICONS_KEY, String(next));
       memoryOnly = false;
     } catch {
       memoryOnly = true;
     }
-    for (const notify of listeners) notify();
-    syncModelPickerHost();
+    emit(listeners);
+    if (!fromHost) emitUserChange("showModelIcons");
   }
-  function readRailWidth() {
+  function getRailWidthSnapshot() {
+    return railWidth;
+  }
+  function getStoredRailWidth() {
+    return railWidthStored;
+  }
+  function subscribeRailWidth(notify) {
+    const wasEmpty = railListeners.size === 0;
+    railListeners.add(notify);
+    syncWindowAttachment();
+    if (wasEmpty && !memoryRailOnly) restoreFromStorage();
+    let active = true;
+    return () => {
+      if (!active) return;
+      active = false;
+      railListeners.delete(notify);
+      syncWindowAttachment();
+    };
+  }
+  function setRailWidth(value, { fromHost = false } = {}) {
+    const clamped = Number.isFinite(value) ? clampRailWidth(value) : RAIL_WIDTH_DEFAULT;
+    railWidthStored = clamped;
+    if (clamped !== railWidth) railWidth = clamped;
     try {
-      const raw = window.localStorage.getItem(RAIL_WIDTH_KEY);
-      const value = raw === null ? Number.NaN : Number(raw);
-      return Number.isFinite(value) ? value : null;
+      window.localStorage?.setItem(RAIL_WIDTH_KEY, String(clamped));
+      memoryRailOnly = false;
     } catch {
-      return null;
+      memoryRailOnly = true;
     }
+    emit(railListeners);
+    if (!fromHost) emitUserChange("railWidth");
   }
-  function applyHostPreferences(data) {
+  function applyHostPickerPreferences(data) {
     if (!data || typeof data !== "object") return;
-    if (typeof data.showModelIcons === "boolean" && data.showModelIcons !== snapshot.showModelIcons) {
-      snapshot = { showModelIcons: data.showModelIcons };
-      try {
-        window.localStorage.setItem(key, String(data.showModelIcons));
-        memoryOnly = false;
-      } catch {
-        memoryOnly = true;
-      }
-      for (const notify of listeners) notify();
+    if (typeof data.showModelIcons === "boolean" && data.showModelIcons !== pickerPreferences.getSnapshot().showModelIcons) {
+      setShowModelIcons(data.showModelIcons, { fromHost: true });
     }
     if (typeof data.railWidth === "number" && Number.isFinite(data.railWidth)) {
-      try {
-        window.localStorage.setItem(RAIL_WIDTH_KEY, String(data.railWidth));
-      } catch {
-      }
+      const next = clampRailWidth(data.railWidth);
+      if (next !== railWidth || data.railWidth !== railWidthStored) setRailWidth(next, { fromHost: true });
     }
   }
-  var modelPickerHostConfig = createHostConfig({
-    id: "model-picker-silicon-based",
-    defaults: { showModelIcons: true, railWidth: null },
-    collect: () => ({ showModelIcons: getSnapshot().showModelIcons, railWidth: readRailWidth() }),
-    apply: applyHostPreferences
-  });
-  function syncModelPickerHost() {
-    modelPickerHostConfig.sync();
+  function onPickerUserChange(listener) {
+    userChangeListeners.add(listener);
+    return () => userChangeListeners.delete(listener);
   }
 
-  // src/ModelList.js
+  // ../../shared/model-picker/ModelList.js
   var h3 = import_react3.default.createElement;
   function ModelList({
     visibleGroups,
@@ -429,7 +432,7 @@ var client = (() => {
     );
   }
 
-  // src/ModelTrigger.js
+  // ../../shared/model-picker/ModelTrigger.js
   var import_react4 = __toESM(__require("react"), 1);
   var h4 = import_react4.default.createElement;
   var mpTrigger = {
@@ -470,7 +473,8 @@ var client = (() => {
     placeholder,
     variant = "composer",
     labelText,
-    hintId
+    hintId,
+    onKeyDown
   }) {
     const triggerModel = currentModel ? currentModel.name : placeholder ?? (loading ? t("loading") : t("select"));
     const triggerTitle = [currentModel && currentGroup.displayName, triggerModel, effortName].filter(Boolean).join(" · ");
@@ -501,7 +505,8 @@ var client = (() => {
         "aria-describedby": hintId,
         "aria-busy": busy,
         title: triggerTitle,
-        onClick: () => setPanel(!open)
+        onClick: () => setPanel(!open),
+        onKeyDown
       },
       h4("span", { style: { display: "var(--dsh-composer-model-icon-display, none)", width: 16, height: 16 } }, h4(PlaceholderLogo)),
       h4("span", { style: mpTriggerLabel }, triggerModel),
@@ -514,52 +519,29 @@ var client = (() => {
     );
   }
 
-  // src/ProviderRail.js
+  // ../../shared/model-picker/ProviderRail.js
   var import_react5 = __toESM(__require("react"), 1);
   var h5 = import_react5.default.createElement;
-  var RAIL_WIDTH_KEY2 = "dsh.silicon-based.model-picker.rail-width";
-  var RAIL_WIDTH_DEFAULT = 176;
-  var RAIL_WIDTH_MIN = 110;
-  var RAIL_WIDTH_MAX = 360;
-  var clampRailWidth = (value) => Math.min(RAIL_WIDTH_MAX, Math.max(RAIL_WIDTH_MIN, value));
-  var readRailWidth2 = () => {
-    try {
-      const raw = window.localStorage?.getItem(RAIL_WIDTH_KEY2);
-      const value = raw === null || raw === void 0 ? Number.NaN : Number(raw);
-      return Number.isFinite(value) ? clampRailWidth(value) : RAIL_WIDTH_DEFAULT;
-    } catch {
-      return RAIL_WIDTH_DEFAULT;
-    }
-  };
-  var writeRailWidth = (value) => {
-    try {
-      window.localStorage?.setItem(RAIL_WIDTH_KEY2, String(clampRailWidth(value)));
-    } catch {
-    }
-    syncModelPickerHost();
-  };
+  var writeRailWidth = (value) => setRailWidth(value);
   function useRailWidth(viewportWidth) {
-    const [railW, setRailW] = import_react5.default.useState(readRailWidth2);
+    const stored = import_react5.default.useSyncExternalStore(subscribeRailWidth, getRailWidthSnapshot);
+    const [dragW, setDragW] = import_react5.default.useState(null);
     const resize = import_react5.default.useRef(null);
     import_react5.default.useEffect(() => {
-      const onStorage2 = (event) => {
-        if (event.key !== RAIL_WIDTH_KEY2) return;
-        const next = event.newValue === null ? RAIL_WIDTH_DEFAULT : Number(event.newValue);
-        if (Number.isFinite(next)) setRailW(clampRailWidth(next));
-      };
-      window.addEventListener("storage", onStorage2);
-      return () => window.removeEventListener("storage", onStorage2);
-    }, []);
+      setDragW(null);
+    }, [stored]);
+    const railW = dragW ?? stored;
+    const setRailW = (next) => setDragW(clampRailWidth(next));
     const panelWidth = Math.max(0, Math.min(520, viewportWidth - 24));
     const railMax = Math.round(Math.max(panelWidth * 0.35, panelWidth - 160));
     const railMin = Math.min(RAIL_WIDTH_MIN, railMax);
-    const railWidth = Math.min(railW, railMax);
+    const railWidth2 = Math.min(railW, railMax);
     const canResize = railMin < railMax;
     const boundWidth = (width) => Math.max(railMin, Math.min(railMax, width));
-    return { railWidth, railMin, railMax, canResize, setRailW, resize, boundWidth };
+    return { railWidth: railWidth2, railMin, railMax, canResize, setRailW, resize, boundWidth };
   }
   function ProviderRail({ sizing, anchorName, groups, activeRail, chooseRail, t }) {
-    const { railWidth, railMin, railMax, canResize, setRailW, resize, boundWidth } = sizing;
+    const { railWidth: railWidth2, railMin, railMax, canResize, setRailW, resize, boundWidth } = sizing;
     const providerButton = (id, label) => h5("button", {
       key: JSON.stringify(id),
       type: "button",
@@ -574,7 +556,7 @@ var client = (() => {
       null,
       h5(
         "div",
-        { className: "lmp-rail", id: `${anchorName}-rail`, role: "group", "aria-label": t("all"), style: { flex: `0 0 ${railWidth}px` } },
+        { className: "lmp-rail", id: `${anchorName}-rail`, role: "group", "aria-label": t("all"), style: { flex: `0 0 ${railWidth2}px` } },
         providerButton(null, t("all")),
         groups.map((group) => providerButton(group.id, group.displayName))
       ),
@@ -589,10 +571,10 @@ var client = (() => {
         "aria-disabled": !canResize,
         "aria-valuemin": railMin,
         "aria-valuemax": railMax,
-        "aria-valuenow": railWidth,
+        "aria-valuenow": railWidth2,
         onKeyDown: (event) => {
           if (!canResize || isComposing(event)) return;
-          let next = railWidth;
+          let next = railWidth2;
           if (event.key === "ArrowLeft") next -= 10;
           else if (event.key === "ArrowRight") next += 10;
           else if (event.key === "Home") next = railMin;
@@ -601,7 +583,7 @@ var client = (() => {
           event.preventDefault();
           event.stopPropagation();
           next = boundWidth(next);
-          if (next === railWidth) return;
+          if (next === railWidth2) return;
           setRailW(next);
           writeRailWidth(next);
         },
@@ -609,7 +591,7 @@ var client = (() => {
           if (!canResize || event.button !== 0) return;
           event.preventDefault();
           event.currentTarget.setPointerCapture(event.pointerId);
-          resize.current = { pointerId: event.pointerId, x: event.clientX, width: railWidth };
+          resize.current = { pointerId: event.pointerId, x: event.clientX, width: railWidth2 };
         },
         onPointerMove: (event) => {
           const drag = resize.current;
@@ -627,7 +609,7 @@ var client = (() => {
     );
   }
 
-  // src/search.js
+  // ../../shared/model-picker/search.js
   function providerRank(id) {
     return id === "deepseek-account" ? 0 : id === "deepseek-official" ? 1 : 2;
   }
@@ -678,15 +660,15 @@ var client = (() => {
     }
     return true;
   }
-  function fuzzyNameScore(term, key2) {
-    if (!inOrder(term, key2.folded)) return void 0;
+  function fuzzyNameScore(term, key) {
+    if (!inOrder(term, key.folded)) return void 0;
     let best;
-    for (const start of key2.starts) {
-      if (key2.folded[start] !== term[0]) continue;
+    for (const start of key.starts) {
+      if (key.folded[start] !== term[0]) continue;
       let matched = 0;
       let last = start;
-      for (let index = start; index < key2.folded.length && matched < term.length; index += 1) {
-        if (key2.folded[index] === term[matched]) {
+      for (let index = start; index < key.folded.length && matched < term.length; index += 1) {
+        if (key.folded[index] === term[matched]) {
           matched += 1;
           last = index;
         }
@@ -707,12 +689,12 @@ var client = (() => {
     const take = (score) => {
       if (best === void 0 || score > best) best = score;
     };
-    for (const key2 of fuzzy) {
-      const at = key2.folded.indexOf(term);
+    for (const key of fuzzy) {
+      const at = key.folded.indexOf(term);
       if (at === 0) take(FUZZY_PREFIX);
       else if (at > 0) take(FUZZY_SUBSTRING);
       else {
-        const score = fuzzyNameScore(term, key2);
+        const score = fuzzyNameScore(term, key);
         if (score !== void 0) take(FUZZY_SUBSEQUENCE + Math.min(score, 0.99));
       }
     }
@@ -746,7 +728,7 @@ var client = (() => {
     return ranked.map((entry) => entry.model);
   }
 
-  // src/selection.js
+  // ../../shared/model-picker/selection.js
   var import_react6 = __toESM(__require("react"), 1);
   var sameModel = (selection, provider, model) => selection?.provider === provider && selection.model === model;
   var isSaving = (state) => state.pending !== null || state.status === "selecting";
@@ -792,10 +774,10 @@ var client = (() => {
     return { state, current, busy, error, submit, clearError: () => setError(null) };
   }
 
-  // src/effort/EffortSlider.js
+  // ../../shared/model-picker/effort/EffortSlider.js
   var import_react8 = __toESM(__require("react"), 1);
 
-  // src/effort/particles.js
+  // ../../shared/model-picker/effort/particles.js
   var import_react7 = __toESM(__require("react"), 1);
   var h6 = import_react7.default.createElement;
   var EFFORT_PARTICLES = [
@@ -835,7 +817,7 @@ var client = (() => {
     );
   }
 
-  // src/effort/EffortSlider.js
+  // ../../shared/model-picker/effort/EffortSlider.js
   var h7 = import_react8.default.createElement;
   function effortColor(index, count) {
     if (index < 0) return "var(--dsw-alias-label-secondary)";
@@ -946,7 +928,7 @@ var client = (() => {
     );
   }
 
-  // src/effort/useEffort.js
+  // ../../shared/model-picker/effort/useEffort.js
   var import_react9 = __toESM(__require("react"), 1);
   function useEffort({
     state,
@@ -1053,13 +1035,13 @@ var client = (() => {
     };
   }
 
-  // src/styles/picker.css
-  var picker_default = ".lmp-trigger {\n  anchor-name: var(--lmp-anchor);\n}\n\n.lmp-pop {\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--lmp-anchor);\n  right: anchor(right, 12px);\n  bottom: calc(anchor(top, 88px) + 8px);\n  left: 12px;\n  top: max(12px, var(--dsh-frame-overlay-top,12px));\n  align-self: safe end;\n  justify-self: safe end;\n  margin: 0;\n  z-index: 1100;\n  display: flex;\n  flex-direction: column;\n  width: min(520px, calc(100vw - 24px));\n  height: min(384px, calc(100dvh - 96px));\n  /* The effort halo spreads past the rounded bottom-right corner of the panel.\n     Keep it a true circle instead of letting the card clip it into a\n     rounded rectangle; the scrolling panes clip their own content. */\n  overflow: visible;\n  border: 0;\n  border-radius: var(--dsw-radius-panel,16px);\n  background: var(--dsw-alias-bg-layer-1);\n  box-shadow: var(--dsw-elevation-prominent);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2);\n  transform-origin: 100% 100%;\n  animation: lmp-in .18s cubic-bezier(.16, 1, .3, 1) both;\n}\n\n.lmp-pop[data-leaving] {\n  animation: lmp-out .14s cubic-bezier(.4, 0, 1, 1) both;\n  pointer-events: none;\n}\n\n@keyframes lmp-in {\n  from {\n    opacity: 0;\n    transform: translateY(6px) scale(.97);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n@keyframes lmp-out {\n  from {\n    opacity: 1;\n    transform: none;\n  }\n  to {\n    opacity: 0;\n    transform: translateY(4px) scale(.98);\n  }\n}\n\n.lmp-search {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px;\n  border-bottom: 1px solid var(--dsw-alias-border-l1);\n}\n\n.lmp-search-icon {\n  flex: none;\n  display: flex;\n  align-items: center;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-search-icon svg {\n  width: 15px;\n  height: 15px;\n  display: block;\n}\n\n.lmp-search input {\n  flex: 1;\n  min-width: 0;\n  border: none;\n  outline: none;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n}\n\n.lmp-body {\n  display: flex;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: hidden;\n}\n\n.lmp-rail {\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 8px;\n  min-width: 0;\n  overflow-y: auto;\n}\n\n.lmp-pnav {\n  flex: none;\n  box-sizing: border-box;\n  display: block;\n  width: 100%;\n  padding: 7px 10px;\n  border: none;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 18px;\n  text-align: left;\n  cursor: pointer;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n@media (hover: hover) {\n  .lmp-pnav:hover {\n    background: var(--dsw-alias-bg-layer-2);\n  }\n}\n\n.lmp-pnav[data-active] {\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font-weight: 600;\n}\n\n.lmp-resizer {\n  flex: 0 0 5px;\n  width: 5px;\n  cursor: col-resize;\n  border-left: 1px solid var(--dsw-alias-border-l1);\n  background: transparent;\n  touch-action: none;\n}\n\n.lmp-resizer[aria-disabled=true] {\n  cursor: default;\n}\n\n@media (hover: hover) {\n  .lmp-resizer:hover {\n    background: var(--dsw-alias-bg-layer-2);\n    border-left-color: var(--dsw-alias-border-l2);\n  }\n}\n\n.lmp-resizer:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-list {\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 8px;\n}\n\n.lmp-group {\n  padding: 12px 12px 4px;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-row {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  padding: 8px 12px;\n  border: none;\n  border-radius: 9px;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n  text-align: left;\n  cursor: pointer;\n  transition: background .12s ease;\n}\n\n@media (hover: hover) {\n  .lmp-row:hover {\n    background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n  }\n}\n\n.lmp-row:active {\n  background: var(--dsw-alias-interactive-bg-hover-solid,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-row[data-sel] {\n  background: var(--dsw-alias-bg-module-platform);\n}\n\n.lmp-row[data-sel]:hover {\n  background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-pop:has(.lmp-search input:focus) .lmp-row[data-highlight] {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-row:disabled {\n  cursor: default;\n  opacity: .6;\n}\n\n.lmp-saving {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.lmp-name {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-logo {\n  flex: 0 0 16px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 16px;\n  height: 16px;\n  margin-right: -3px;\n  color: var(--dsw-alias-label-secondary);\n  opacity: .92;\n}\n\n.lmp-logo svg {\n  width: 100%;\n  height: 100%;\n  display: block;\n}\n\n.lmp-logo[data-generic] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-check {\n  flex: 0 0 auto;\n  display: flex;\n  color: var(--dsw-alias-brand-primary);\n}\n\n.lmp-status {\n  padding: 14px 12px;\n  font-size: 13px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-error {\n  margin: 4px 8px;\n  padding: 6px 10px;\n  max-height: 64px;\n  overflow: auto;\n  overflow-wrap: anywhere;\n  border-radius: 8px;\n  background: var(--dsw-alias-interactive-bg-hover-danger);\n  color: var(--dsw-alias-state-error-primary);\n  font-size: 12px;\n  line-height: 18px;\n}\n\n.lmp-error button {\n  margin-left: 8px;\n  border: none;\n  background: none;\n  color: inherit;\n  text-decoration: underline;\n  cursor: pointer;\n}\n\n@media (pointer: coarse) {\n  .lmp-search input {\n    font-size: 16px;\n  }\n}\n\n@media (max-width: 420px) {\n  .lmp-rail,\n  .lmp-list {\n    padding: 4px;\n  }\n  .lmp-pnav,\n  .lmp-row,\n  .lmp-group {\n    padding-inline: 6px;\n  }\n  .lmp-row {\n    gap: 6px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .lmp-pop,\n  .lmp-pop[data-leaving] {\n    animation-duration: 1ms;\n  }\n}\n";
+  // ../../shared/model-picker/styles/picker.css
+  var picker_default = ".lmp-trigger {\n  anchor-name: var(--lmp-anchor);\n}\n\n.lmp-pop {\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--lmp-anchor);\n  right: anchor(right, 12px);\n  bottom: calc(anchor(top, 88px) + 8px);\n  left: 12px;\n  top: max(12px, var(--dsh-frame-overlay-top,12px));\n  align-self: safe end;\n  justify-self: safe end;\n  margin: 0;\n  z-index: 1100;\n  display: flex;\n  flex-direction: column;\n  width: min(520px, calc(100vw - 24px));\n  height: min(384px, calc(100dvh - 96px));\n  /* The effort halo spreads past the rounded bottom-right corner of the panel.\n     Keep it a true circle instead of letting the card clip it into a\n     rounded rectangle; the scrolling panes clip their own content. */\n  overflow: visible;\n  border: 0;\n  border-radius: var(--dsw-radius-panel,16px);\n  background: var(--dsw-alias-bg-layer-1);\n  box-shadow: var(--dsw-elevation-prominent);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb:var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover:var(--dsw-alias-scrollbar-hover-l2);\n  transform-origin: 100% 100%;\n  animation: lmp-in .18s cubic-bezier(.16, 1, .3, 1) both;\n}\n\n.lmp-pop[data-leaving] {\n  animation: lmp-out .14s cubic-bezier(.4, 0, 1, 1) both;\n  pointer-events: none;\n}\n\n@keyframes lmp-in {\n  from {\n    opacity: 0;\n    transform: translateY(6px) scale(.97);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n@keyframes lmp-out {\n  from {\n    opacity: 1;\n    transform: none;\n  }\n  to {\n    opacity: 0;\n    transform: translateY(4px) scale(.98);\n  }\n}\n\n.lmp-search {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 12px;\n  border-bottom: 1px solid var(--dsw-alias-border-l1);\n}\n\n.lmp-search-icon {\n  flex: none;\n  display: flex;\n  align-items: center;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-search-icon svg {\n  width: 15px;\n  height: 15px;\n  display: block;\n}\n\n.lmp-search input {\n  flex: 1;\n  min-width: 0;\n  border: none;\n  outline: none;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n}\n\n.lmp-body {\n  display: flex;\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow: hidden;\n}\n\n.lmp-rail {\n  box-sizing: border-box;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  padding: 8px;\n  min-width: 0;\n  overflow-y: auto;\n}\n\n.lmp-pnav {\n  flex: none;\n  box-sizing: border-box;\n  display: block;\n  width: 100%;\n  padding: 7px 10px;\n  border: none;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 18px;\n  text-align: left;\n  cursor: pointer;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n@media (hover: hover) {\n  .lmp-pnav:hover {\n    background: var(--dsw-alias-bg-layer-2);\n  }\n}\n\n.lmp-pnav[data-active] {\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-label-primary);\n  font-weight: 600;\n}\n\n.lmp-resizer {\n  flex: 0 0 5px;\n  width: 5px;\n  cursor: col-resize;\n  border-left: 1px solid var(--dsw-alias-border-l1);\n  background: transparent;\n  touch-action: none;\n}\n\n.lmp-resizer[aria-disabled=true] {\n  cursor: default;\n}\n\n@media (hover: hover) {\n  .lmp-resizer:hover {\n    background: var(--dsw-alias-bg-layer-2);\n    border-left-color: var(--dsw-alias-border-l2);\n  }\n}\n\n.lmp-resizer:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-list {\n  flex: 1;\n  min-width: 0;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 8px;\n}\n\n.lmp-group {\n  padding: 12px 12px 4px;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: .04em;\n  text-transform: uppercase;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-row {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  padding: 8px 12px;\n  border: none;\n  border-radius: 9px;\n  background: transparent;\n  color: inherit;\n  font-size: 14px;\n  line-height: 20px;\n  text-align: left;\n  cursor: pointer;\n  transition: background .12s ease;\n}\n\n@media (hover: hover) {\n  .lmp-row:hover {\n    background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n  }\n}\n\n.lmp-row:active {\n  background: var(--dsw-alias-interactive-bg-hover-solid,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-row[data-sel] {\n  background: var(--dsw-alias-bg-module-platform);\n}\n\n.lmp-row[data-sel]:hover {\n  background: var(--dsw-alias-interactive-bg-hover,var(--dsw-alias-bg-layer-2));\n}\n\n.lmp-pop:has(.lmp-search input:focus) .lmp-row[data-highlight] {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-row:disabled {\n  cursor: default;\n  opacity: .6;\n}\n\n.lmp-saving {\n  font-size: 12px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.lmp-extra-options {\n  flex: none;\n  padding: 6px 8px 8px;\n  border-top: 0.5px solid var(--dsw-alias-border-l1);\n  border-radius: 0 0 var(--dsw-radius-panel,16px) var(--dsw-radius-panel,16px);\n}\n\n.lmp-detail-head {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 8px 12px;\n  border-bottom: 0.5px solid var(--dsw-alias-border-l1);\n}\n\n.lmp-back {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 28px;\n  padding: 0 8px;\n  border: none;\n  border-radius: var(--dsw-radius-sm,8px);\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 20px;\n  cursor: pointer;\n}\n\n@media (hover: hover) {\n  .lmp-back:hover {\n    background: var(--dsw-alias-bg-layer-2);\n    color: var(--dsw-alias-label-primary);\n  }\n}\n\n.lmp-back:focus-visible {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-back svg {\n  flex: none;\n  width: 14px;\n  height: 14px;\n  display: block;\n}\n\n.lmp-detail-title {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  font-weight: 600;\n  line-height: 20px;\n}\n\n.lmp-detail-body {\n  flex: 1 1 auto;\n  min-height: 0;\n  overflow-y: auto;\n  padding: 6px 8px 10px;\n}\n\n.lmp-extra-fallback {\n  padding: 14px 12px;\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 13px;\n  line-height: 20px;\n}\n\n.lmp-name {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-logo {\n  flex: 0 0 16px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 16px;\n  height: 16px;\n  margin-right: -3px;\n  color: var(--dsw-alias-label-secondary);\n  opacity: .92;\n}\n\n.lmp-logo svg {\n  width: 100%;\n  height: 100%;\n  display: block;\n}\n\n.lmp-logo[data-generic] {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-check {\n  flex: 0 0 auto;\n  display: flex;\n  color: var(--dsw-alias-brand-primary);\n}\n\n.lmp-status {\n  padding: 14px 12px;\n  font-size: 13px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.lmp-error {\n  margin: 4px 8px;\n  padding: 6px 10px;\n  max-height: 64px;\n  overflow: auto;\n  overflow-wrap: anywhere;\n  border-radius: 8px;\n  background: var(--dsw-alias-interactive-bg-hover-danger);\n  color: var(--dsw-alias-state-error-primary);\n  font-size: 12px;\n  line-height: 18px;\n}\n\n.lmp-error button {\n  margin-left: 8px;\n  border: none;\n  background: none;\n  color: inherit;\n  text-decoration: underline;\n  cursor: pointer;\n}\n\n@media (pointer: coarse) {\n  .lmp-search input {\n    font-size: 16px;\n  }\n}\n\n@media (max-width: 420px) {\n  .lmp-rail,\n  .lmp-list {\n    padding: 4px;\n  }\n  .lmp-pnav,\n  .lmp-row,\n  .lmp-group {\n    padding-inline: 6px;\n  }\n  .lmp-row {\n    gap: 6px;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .lmp-pop,\n  .lmp-pop[data-leaving] {\n    animation-duration: 1ms;\n  }\n}\n";
 
-  // src/styles/effort.css
+  // ../../shared/model-picker/styles/effort.css
   var effort_default = '.lmp-effort {\n  --lmp-low:var(--dsw-alias-state-success-primary);\n  --lmp-blue:oklch(from var(--dsw-alias-brand-primary) clamp(.6,l,.72) .19 258);\n  --lmp-violet:oklch(from var(--lmp-blue) l .21 298);\n  --lmp-indigo:color-mix(in oklch,var(--lmp-blue),var(--lmp-violet));\n  --lmp-light:light-dark(var(--dsw-alias-bg-layer-1),var(--dsw-alias-label-primary));\n  --lmp-sheen:color-mix(in oklab,var(--lmp-indigo) 68%,var(--lmp-light));\n  --lmp-ramp:var(--lmp-blue),var(--lmp-indigo),var(--lmp-violet);\n  --lmp-gradient:linear-gradient(90deg,var(--lmp-ramp));\n  --lmp-fade:220ms ease;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 10px 14px 12px;\n  border-top: 1px solid var(--dsw-alias-border-l1);\n}\n\n.lmp-effort-head {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n}\n\n.lmp-effort-label {\n  flex: none;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.lmp-effort-value {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  position: relative;\n  min-width: 0;\n  padding: 0 7px;\n  border-radius: 6px;\n  font-size: 13px;\n  line-height: 20px;\n  font-weight: 600;\n  color: color-mix(in oklab, var(--lmp-tone) 56%, var(--dsw-alias-label-primary));\n  background-color: color-mix(in srgb, var(--lmp-tone) 10%, transparent);\n  transition: color var(--lmp-fade), background-color var(--lmp-fade);\n}\n\n.lmp-effort-value::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  pointer-events: none;\n  background:\n    linear-gradient(\n      90deg,\n      var(--lmp-blue),\n      transparent);\n  opacity: 0;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-value[data-max]::before {\n  opacity: .12;\n}\n\n.lmp-effort-name {\n  position: relative;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.lmp-effort-spark {\n  flex: none;\n  color: var(--lmp-violet);\n}\n\n@media (prefers-reduced-motion: no-preference) {\n  .lmp-effort-name {\n    animation: lmp-effort-enter 160ms ease-out;\n  }\n}\n\n@keyframes lmp-effort-enter {\n  from {\n    opacity: .72;\n    transform: translateY(2px);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n\n.lmp-effort-bar {\n  --lmp-inset:18px;\n  /* The knob gets 1px of overshoot at each end so its round edge always\n     covers the rounded cap of the bar instead of exposing a hairline of track. */\n  --lmp-thumb-inset:17px;\n  --lmp-slide:120ms;\n  position: relative;\n  height: 28px;\n  border-radius: 999px;\n  corner-shape: round;\n  background: color-mix(in srgb, var(--dsw-alias-label-secondary) 13%, var(--dsw-alias-bg-layer-1));\n  box-shadow: inset 0 0 0 .5px var(--dsw-alias-border-l1);\n}\n\n.lmp-effort-bar:has(:focus-visible) {\n  outline: 2px solid var(--dsw-alias-brand-primary);\n  outline-offset: -2px;\n}\n\n.lmp-effort-bar[data-dragging] {\n  --lmp-slide:0ms;\n}\n\n.lmp-effort-fill {\n  position: absolute;\n  inset: 0 auto 0 0;\n  border-radius: inherit;\n  width: var(--lmp-fill-width,0);\n  pointer-events: none;\n  overflow: hidden;\n  background-color: var(--lmp-tone);\n  transition: width var(--lmp-slide) ease, background-color var(--lmp-fade);\n}\n\n.lmp-effort-fill::before {\n  content: "";\n  position: absolute;\n  inset: 0;\n  background: var(--lmp-gradient);\n  opacity: 0;\n  transition: opacity var(--lmp-fade);\n}\n\n/* The max-level bloom is a round halo pinned to the thumb. A pill-shaped\n   glow along the track reads as a rounded rectangle around the round knob,\n   so this glow keeps a true circle however wide the track is. */\n.lmp-effort-glow {\n  position: absolute;\n  top: 50%;\n  left: calc(var(--lmp-thumb-inset) + (100% - 2 * var(--lmp-thumb-inset)) * var(--lmp-frac,0));\n  width: 64px;\n  height: 64px;\n  border-radius: 50%;\n  corner-shape: round;\n  transform: translate(-50%, -50%);\n  background:\n    radial-gradient(\n      circle,\n      color-mix(in oklab, var(--lmp-indigo) 55%, transparent) 0%,\n      color-mix(in oklab, var(--lmp-indigo) 26%, transparent) 46%,\n      transparent 74%);\n  filter: blur(2px);\n  opacity: 0;\n  pointer-events: none;\n  z-index: 2;\n  transition: left var(--lmp-slide) ease, opacity var(--lmp-fade);\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-fill::before {\n  opacity: 1;\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-glow {\n  opacity: .55;\n}\n\n/* One-shot bloom when the slider first reaches the top level: the circular\n   halo scales up from the knob instead of sweeping a track-shaped pill. */\n.lmp-effort-bar[data-peak] .lmp-effort-glow {\n  animation: lmp-bloom 640ms cubic-bezier(.16, 1, .3, 1) 80ms 1;\n}\n\n.lmp-effort-dots {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  z-index: 2;\n  transition: opacity var(--lmp-fade);\n}\n\n.lmp-effort-bar[data-max] .lmp-effort-dots {\n  opacity: 0;\n}\n\n.lmp-effort-dot {\n  position: absolute;\n  top: 50%;\n  width: 4px;\n  height: 4px;\n  border-radius: 50%;\n  corner-shape: round;\n  transform: translate(-50%, -50%);\n  background: var(--dsw-alias-label-secondary);\n  opacity: .5;\n  transition: background-color var(--lmp-fade), opacity var(--lmp-fade);\n}\n\n.lmp-effort-dot[data-on] {\n  background: var(--lmp-light);\n  opacity: .62;\n}\n\n.lmp-effort-thumb {\n  position: absolute;\n  top: 50%;\n  left: calc(var(--lmp-thumb-inset) + (100% - 2 * var(--lmp-thumb-inset)) * var(--lmp-frac,0));\n  width: 36px;\n  height: 36px;\n  border-radius: 50%;\n  corner-shape: round;\n  transform: translate(-50%, -50%);\n  /* Shrink toward the track end, so a pressed knob still covers the rounded\n     cap of the bar instead of letting a sliver of the track peek out. */\n  transform-origin: calc(var(--lmp-frac,0) * 100%) 50%;\n  background: var(--lmp-light);\n  box-shadow: inset 0 0 0 2px var(--lmp-tone), 0 1px 5px var(--dsw-alias-border-l2);\n  pointer-events: none;\n  z-index: 3;\n  transition: left var(--lmp-slide) ease, box-shadow var(--lmp-fade), transform 120ms ease;\n}\n\n/* Shrink slightly while the pointer holds the slider, then return on release. */\n.lmp-effort-bar[data-dragging] .lmp-effort-thumb {\n  transform: translate(-50%, -50%) scale(.92);\n}\n\n.lmp-effort-particles {\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n}\n\n.lmp-effort-particle {\n  position: absolute;\n  left: var(--lmp-x);\n  top: var(--lmp-y);\n  width: var(--lmp-size);\n  height: var(--lmp-size);\n  margin-left: calc(var(--lmp-size) / -2);\n  margin-top: calc(var(--lmp-size) / -2);\n  border-radius: 50%;\n  corner-shape: round;\n  background: var(--lmp-light);\n  opacity: var(--lmp-opacity);\n  animation: lmp-drift var(--lmp-duration) linear var(--lmp-delay) infinite;\n}\n\n@keyframes lmp-drift {\n  0% {\n    transform: translateX(30px) scale(1);\n    opacity: 0;\n  }\n  10%, 78% {\n    opacity: var(--lmp-opacity);\n  }\n  100% {\n    transform: translateX(-52px) scale(.55);\n    opacity: 0;\n  }\n}\n\n.lmp-effort-bar[data-peak] .lmp-effort-thumb::after {\n  content: "";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  opacity: 0;\n  box-shadow: 0 0 0 1.5px var(--lmp-violet), 0 0 7px 3px var(--lmp-indigo);\n  animation: lmp-ripple 640ms ease-out 80ms 1;\n}\n\n@keyframes lmp-bloom {\n  from {\n    transform: translate(-50%, -50%) scale(.55);\n    opacity: 0;\n  }\n  35% {\n    opacity: .7;\n  }\n  to {\n    transform: translate(-50%, -50%) scale(1);\n    opacity: .55;\n  }\n}\n\n/* The outer thirds match. Move at a steady speed and fade once across both passes. */\n.lmp-effort-bar[data-peak] .lmp-effort-fill::after {\n  --lmp-pass:1200ms;\n  content: "";\n  position: absolute;\n  inset: 0 -200% 0 0;\n  opacity: 0;\n  background:\n    linear-gradient(\n      90deg,\n      var(--lmp-ramp),\n      var(--lmp-sheen),\n      var(--lmp-ramp));\n  animation: lmp-sweep var(--lmp-pass) linear 80ms 2, lmp-sheen-fade calc(2 * var(--lmp-pass)) ease-in-out 80ms;\n}\n\n@keyframes lmp-ripple {\n  0% {\n    transform: scale(.92);\n    opacity: 0;\n  }\n  15% {\n    opacity: .8;\n  }\n  100% {\n    transform: scale(1.55);\n    opacity: 0;\n  }\n}\n\n@keyframes lmp-sweep {\n  from {\n    transform: translateX(0);\n  }\n  to {\n    transform: translateX(-66.667%);\n  }\n}\n\n@keyframes lmp-sheen-fade {\n  0%, 100% {\n    opacity: 0;\n  }\n  20% {\n    opacity: .9;\n  }\n  66% {\n    opacity: .8;\n  }\n}\n\n.lmp-effort-input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  padding: 0;\n  -webkit-appearance: none;\n  appearance: none;\n  background: transparent;\n  border: 0;\n  outline: none;\n  opacity: 0;\n  cursor: pointer;\n  z-index: 5;\n}\n\n.lmp-effort-input:disabled {\n  cursor: default;\n}\n\n.lmp-effort-input::-webkit-slider-runnable-track {\n  height: 28px;\n  background: transparent;\n  border: 0;\n}\n\n.lmp-effort-input::-webkit-slider-thumb {\n  -webkit-appearance: none;\n  appearance: none;\n  width: 36px;\n  height: 36px;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round;\n  background: transparent;\n  box-shadow: none;\n}\n\n.lmp-effort-input::-moz-range-track {\n  height: 28px;\n  background: transparent;\n  border: 0;\n}\n\n.lmp-effort-input::-moz-range-thumb {\n  width: 36px;\n  height: 36px;\n  border: 0;\n  border-radius: 50%;\n  corner-shape: round;\n  background: transparent;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .lmp-effort *,\n  .lmp-effort-fill::before,\n  .lmp-effort-value::before {\n    transition: none;\n  }\n  .lmp-effort-particle {\n    animation: none;\n  }\n}\n';
 
-  // src/ModelPicker.js
+  // ../../shared/model-picker/ModelPicker.js
   var h8 = import_react10.default.createElement;
   var MP_CSS = picker_default + "\n" + effort_default;
   function ModelPicker({
@@ -1079,7 +1061,9 @@ var client = (() => {
     multiple = false,
     selectedRoutes,
     onToggleRoute,
-    multipleLabel
+    multipleLabel,
+    renderSlot,
+    sessionId
   }) {
     const Portal = useDocumentPortal();
     const viewport = useDocumentViewport();
@@ -1093,8 +1077,12 @@ var client = (() => {
     const [railSel, setRailSel] = import_react10.default.useState(null);
     const [query, setQuery] = import_react10.default.useState("");
     const [highlight, setHighlight] = import_react10.default.useState(null);
+    const [extraPane, setExtraPane] = import_react10.default.useState(null);
+    const [extraError, setExtraError] = import_react10.default.useState(null);
+    const extraErrorTimer = import_react10.default.useRef(null);
     const triggerRef = import_react10.default.useRef(null);
     const searchRef = import_react10.default.useRef(null);
+    const backRef = import_react10.default.useRef(null);
     const highlightedRef = import_react10.default.useRef(null);
     const rootRef = import_react10.default.useRef(null);
     const popRef = import_react10.default.useRef(null);
@@ -1142,12 +1130,20 @@ var client = (() => {
       () => new Set((selectedRoutes ?? []).map((route) => `${route.provider}\0${route.model}`)),
       [selectedRoutes]
     );
+    const clearExtraErrorTimer = () => {
+      if (extraErrorTimer.current !== null) {
+        clearTimeout(extraErrorTimer.current);
+        extraErrorTimer.current = null;
+      }
+    };
     import_react10.default.useLayoutEffect(() => {
-      if (open && !mobile) searchRef.current?.focus();
-    }, [open, mobile]);
+      if (!open) return;
+      if (extraPane !== null) backRef.current?.focus?.();
+      else if (!mobile) searchRef.current?.focus?.();
+    }, [open, mobile, extraPane !== null]);
     import_react10.default.useLayoutEffect(() => {
-      if (open) highlightedRef.current?.scrollIntoView({ block: "nearest" });
-    }, [open, activeIndex, choices]);
+      if (open && extraPane === null) highlightedRef.current?.scrollIntoView({ block: "nearest" });
+    }, [open, extraPane === null, activeIndex, choices]);
     import_react10.default.useEffect(() => {
       if (!open) return void 0;
       const onPointerDown = (event) => {
@@ -1156,21 +1152,17 @@ var client = (() => {
         if (popRef.current && popRef.current.contains(target)) return;
         setPanel(false);
       };
-      const onKey = (event) => {
-        if (event.key !== "Escape" || isComposing(event) || event.defaultPrevented) return;
-        event.preventDefault();
-        setPanel(false);
-        triggerRef.current?.focus();
-      };
-      document.addEventListener("keydown", onKey);
       document.addEventListener("pointerdown", onPointerDown);
       return () => {
-        document.removeEventListener("keydown", onKey);
         document.removeEventListener("pointerdown", onPointerDown);
       };
     }, [open]);
+    import_react10.default.useEffect(() => {
+      setExtraPane(null);
+    }, [sessionId]);
     import_react10.default.useEffect(() => () => {
       if (closeTimer.current !== null) clearTimeout(closeTimer.current);
+      if (extraErrorTimer.current !== null) clearTimeout(extraErrorTimer.current);
     }, []);
     const setPanel = (next) => {
       if (next === open || next && locked) return;
@@ -1182,6 +1174,9 @@ var client = (() => {
         setRailSel(null);
         setQuery("");
         setHighlight(null);
+        setExtraPane(null);
+        clearExtraErrorTimer();
+        setExtraError(null);
         clearError();
         load();
         setLeaving(false);
@@ -1189,12 +1184,38 @@ var client = (() => {
         return;
       }
       cancelEffort();
+      clearExtraErrorTimer();
+      setExtraError(null);
       setOpen(false);
       setLeaving(true);
       closeTimer.current = setTimeout(() => {
         closeTimer.current = null;
         setLeaving(false);
+        setExtraPane(null);
       }, 140);
+    };
+    const closeExtraPane = () => {
+      setExtraPane(null);
+    };
+    const onEscapeKey = (event) => {
+      if (event.key !== "Escape" || isComposing(event) || event.defaultPrevented || !open) return;
+      event.preventDefault?.();
+      event.stopPropagation?.();
+      if (extraPane !== null) {
+        closeExtraPane();
+        return;
+      }
+      setPanel(false);
+      triggerRef.current?.focus?.();
+    };
+    const reportExtraFailure = (message) => {
+      if (message === void 0 || message === null || message === "") return;
+      clearExtraErrorTimer();
+      setExtraError(String(message));
+      extraErrorTimer.current = setTimeout(() => {
+        extraErrorTimer.current = null;
+        setExtraError(null);
+      }, 4e3);
     };
     const chooseModel = (index) => {
       if (rowsBusy || isSaving(directory.getSnapshot())) return;
@@ -1257,6 +1278,7 @@ var client = (() => {
       variant,
       labelText,
       hintId,
+      onKeyDown: onEscapeKey,
       placeholder: multiple ? multipleLabel : current === null ? unsetLabel : variant === "setting" ? `${current.provider} · ${current.model}` : void 0
     });
     const root = { ref: rootRef, style: { position: "relative", minWidth: 0 } };
@@ -1264,25 +1286,57 @@ var client = (() => {
     const problem = error ?? state.error;
     const failures = activeRail === null ? state.failures : [];
     const showEmpty = !initialLoading && !problem && (!failures.length || groups.length) && !choices.length;
-    const popup = h8(
-      "div",
-      {
-        ref: popRef,
-        className: "lmp-pop",
-        role: "dialog",
-        "aria-label": t("title"),
-        inert: leaving || void 0,
-        "data-leaving": leaving ? "" : void 0,
-        onBlur: (event) => {
-          const next = event.relatedTarget;
-          if (next && !popRef.current?.contains(next) && !rootRef.current?.contains(next)) setPanel(false);
-        },
-        style: { "--lmp-anchor": anchorName }
+    const hasExtraSlots = typeof renderSlot === "function";
+    const detailMode = hasExtraSlots && extraPane !== null;
+    const menuControls = {
+      locked: Boolean(locked || busy),
+      dismiss: () => {
+        setPanel(false);
+        triggerRef.current?.focus?.();
       },
-      h8("style", { key: "lmp-css" }, MP_CSS),
+      reportFailure: reportExtraFailure
+    };
+    const openExtraPane = (pane) => {
+      if (!pane || typeof pane.key !== "string" || pane.key === "") return;
+      setExtraError(null);
+      setExtraPane({ key: pane.key, title: pane.title ?? pane.key });
+    };
+    const renderExtraError = (key) => extraError !== null ? h8("div", { key, className: "lmp-error", role: "alert" }, extraError) : null;
+    const content = detailMode ? [
       h8(
         "div",
-        { className: "lmp-search" },
+        { key: "extra-head", className: "lmp-detail-head" },
+        h8(
+          "button",
+          {
+            type: "button",
+            ref: backRef,
+            className: "lmp-back",
+            "aria-label": t("back"),
+            onClick: closeExtraPane
+          },
+          h8(
+            "svg",
+            { width: 14, height: 14, viewBox: "0 0 16 16", fill: "none", "aria-hidden": true },
+            h8("path", { d: "M10 3.5L5.5 8l4.5 4.5", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" })
+          ),
+          h8("span", null, t("back"))
+        ),
+        h8("span", { className: "lmp-detail-title" }, extraPane.title)
+      ),
+      renderExtraError("extra-error"),
+      h8(
+        "div",
+        { key: "extra-body", className: "lmp-detail-body" },
+        renderSlot("conversation.input.model.pane", menuControls, {
+          entryKey: extraPane.key,
+          fallback: h8("div", { className: "lmp-extra-fallback" }, t("paneUnavailable"))
+        })
+      )
+    ] : [
+      h8(
+        "div",
+        { key: "search", className: "lmp-search" },
         h8("span", { className: "lmp-search-icon", "aria-hidden": "true" }, h8(PickerSearchIcon)),
         h8("input", {
           ref: searchRef,
@@ -1305,16 +1359,17 @@ var client = (() => {
       ),
       problem ? h8(
         "div",
-        { className: "lmp-error", role: "alert" },
+        { key: "problem", className: "lmp-error", role: "alert" },
         problem,
         error === null ? h8("button", { type: "button", onClick: load }, t("retry")) : null
       ) : null,
       // A partial catalog is cached as ready. load() cannot retry it until
       // the Host invalidates that cache, e.g. after a settings change.
-      failures.length ? h8("div", { className: "lmp-error", role: "status" }, t("providerFailure"), failures.map((failure) => h8("div", { key: failure.id }, `${failure.id === "deepseek-account" ? accountName : failure.name} · ${failure.message}`))) : null,
+      failures.length ? h8("div", { key: "failures", className: "lmp-error", role: "status" }, t("providerFailure"), failures.map((failure) => h8("div", { key: failure.id }, `${failure.id === "deepseek-account" ? accountName : failure.name} · ${failure.message}`))) : null,
+      renderExtraError("extra-error"),
       h8(
         "div",
-        { className: "lmp-body" },
+        { key: "body", className: "lmp-body" },
         h8(ProviderRail, { sizing, anchorName, groups, activeRail, chooseRail, t }),
         h8(ModelList, {
           unsetLabel: showUnset ? unsetLabel : void 0,
@@ -1335,7 +1390,31 @@ var client = (() => {
           selectedKeys
         })
       ),
-      slider ? h8(EffortSlider, { ...slider, t }) : null
+      slider ? h8(EffortSlider, { ...slider, key: "effort", t }) : null,
+      hasExtraSlots ? h8(
+        "div",
+        { key: "extra-options", className: "lmp-extra-options" },
+        renderSlot("conversation.input.model.options", { ...menuControls, openPane: openExtraPane })
+      ) : null
+    ];
+    const popup = h8(
+      "div",
+      {
+        ref: popRef,
+        className: "lmp-pop",
+        role: "dialog",
+        "aria-label": t("title"),
+        inert: leaving || void 0,
+        "data-leaving": leaving ? "" : void 0,
+        onKeyDown: onEscapeKey,
+        onBlur: (event) => {
+          const next = event.relatedTarget;
+          if (next && !popRef.current?.contains(next) && !rootRef.current?.contains(next)) setPanel(false);
+        },
+        style: { "--lmp-anchor": anchorName }
+      },
+      h8("style", { key: "lmp-css" }, MP_CSS),
+      ...content
     );
     return h8("div", root, trigger, h8(Portal, null, popup));
   }
@@ -1361,7 +1440,9 @@ var client = (() => {
       providerAccount: "DeepSeek Account",
       providerDefault: "Default",
       all: "All providers",
-      resize: "Drag or use the arrow keys to resize the provider list"
+      resize: "Drag or use the arrow keys to resize the provider list",
+      back: "Back",
+      paneUnavailable: "This menu panel is unavailable."
     },
     zh: {
       title: "选择模型",
@@ -1382,9 +1463,202 @@ var client = (() => {
       providerAccount: "DeepSeek 账号",
       providerDefault: "默认",
       all: "全部供应商",
-      resize: "拖动或用左右方向键调整供应商栏宽度"
+      resize: "拖动或用左右方向键调整供应商栏宽度",
+      back: "返回",
+      paneUnavailable: "此菜单面板暂不可用。"
     }
   };
+
+  // ../../shared/host-config.js
+  var API = "/api/settings-silicon-based/config";
+  var MAX_CONFLICT_RETRIES = 5;
+  function clone(value) {
+    if (value === void 0 || value === null) return value;
+    return JSON.parse(JSON.stringify(value));
+  }
+  function deepEqual(a, b) {
+    if (a === b) return true;
+    if (typeof a !== typeof b || a === null || b === null) return false;
+    if (typeof a !== "object") return false;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    if (Array.isArray(a)) {
+      return a.length === b.length && a.every((item, i) => deepEqual(item, b[i]));
+    }
+    const ka = Object.keys(a), kb = Object.keys(b);
+    return ka.length === kb.length && ka.every((k) => Object.prototype.hasOwnProperty.call(b, k) && deepEqual(a[k], b[k]));
+  }
+  function createHostConfig({ id, collect, apply, defaults = {}, fetchImpl, force = false, onError }) {
+    const enabled = force || Boolean(globalThis.window?.__DSH_BOOT__);
+    const doFetch = fetchImpl ?? ((...args) => globalThis.fetch(...args));
+    const instanceToken = Math.random().toString(36).slice(2);
+    let revision = 0;
+    let serverData = {};
+    let lastSynced;
+    let disposed = false;
+    let chain = Promise.resolve();
+    let openBatch = null;
+    let localEdits = 0;
+    function applyAndRecord(data) {
+      apply(data);
+      lastSynced = clone(collect());
+    }
+    const useChannel = typeof fetchImpl !== "function" && typeof globalThis.window !== "undefined" && typeof globalThis.BroadcastChannel === "function";
+    let channel = null;
+    if (useChannel) {
+      try {
+        channel = new globalThis.BroadcastChannel("dsh-silicon-host-config");
+        channel.onmessage = (event) => {
+          const msg = event?.data;
+          if (disposed || !msg || msg.type !== "config-written" || msg.id !== id || msg.senderId === instanceToken) return;
+          if (typeof msg.revision === "number" && msg.revision > revision) revision = msg.revision;
+          if (!openBatch && msg.data && typeof msg.data === "object") {
+            serverData = clone(msg.data);
+            applyAndRecord({ ...defaults, ...serverData });
+          }
+        };
+      } catch {
+        channel = null;
+      }
+    }
+    async function request(method, body) {
+      const res = await doFetch(
+        method === "GET" ? `${API}?id=${encodeURIComponent(id)}` : API,
+        method === "GET" ? void 0 : {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body)
+        }
+      );
+      const data = await res.json().catch(() => null);
+      if (!res.ok || data?.ok !== true) {
+        throw Object.assign(new Error(data?.message || `config ${method} failed (${res.status})`), {
+          code: data?.code ?? "http",
+          status: res.status
+        });
+      }
+      return data;
+    }
+    async function pushLoop() {
+      let attempts = 0;
+      while (true) {
+        const payload = { ...defaults, ...serverData, ...collect() };
+        try {
+          const res = await request("POST", { id, data: payload, revision });
+          revision = res.revision ?? revision + 1;
+          serverData = clone(res.data && typeof res.data === "object" ? res.data : payload);
+          lastSynced = clone(collect());
+          try {
+            channel?.postMessage({ type: "config-written", id, revision, data: serverData, senderId: instanceToken });
+          } catch {
+          }
+          return { ok: true, data: serverData };
+        } catch (error) {
+          if (error?.code !== "conflict" || attempts >= MAX_CONFLICT_RETRIES) throw error;
+          attempts += 1;
+          const fresh = await request("GET");
+          revision = fresh.revision ?? 0;
+          serverData = fresh.data && typeof fresh.data === "object" ? clone(fresh.data) : {};
+          const localNow = collect();
+          const merged = { ...defaults, ...serverData };
+          if (lastSynced === void 0) {
+            for (const key of Object.keys(localNow)) merged[key] = clone(localNow[key]);
+          } else {
+            for (const key of Object.keys(localNow)) {
+              if (!deepEqual(localNow[key], lastSynced[key])) merged[key] = clone(localNow[key]);
+            }
+          }
+          applyAndRecord(merged);
+        }
+      }
+    }
+    function runBatch(batch) {
+      if (openBatch === batch) openBatch = null;
+      pushLoop().then(batch.resolve, batch.reject).catch(() => {
+      });
+    }
+    function sync() {
+      if (!enabled) return Promise.resolve({ ok: true, localOnly: true });
+      if (disposed) return Promise.reject(Object.assign(new Error("config bridge disposed"), { code: "closed" }));
+      localEdits += 1;
+      if (openBatch) return openBatch.promise;
+      let resolveFn, rejectFn;
+      const promise = new Promise((resolve, reject) => {
+        resolveFn = resolve;
+        rejectFn = reject;
+      });
+      const batch = { resolve: resolveFn, reject: rejectFn };
+      openBatch = batch;
+      const task = chain.then(() => runBatch(batch), () => runBatch(batch));
+      chain = task.catch(() => {
+      });
+      return promise;
+    }
+    function init() {
+      if (!enabled || disposed) return Promise.resolve({ ok: false });
+      const editsAtStart = localEdits;
+      const task = chain.then(async () => {
+        try {
+          const data = await request("GET");
+          revision = data.revision ?? 0;
+          serverData = data.data && typeof data.data === "object" ? clone(data.data) : {};
+          if (data.absent) {
+            if (openBatch) return { ok: true, deferredToQueuedPush: true };
+            if (localEdits > editsAtStart || !deepEqual(collect(), defaults)) {
+              return await pushLoop();
+            }
+            lastSynced = clone(collect());
+            return { ok: true, seeded: false };
+          }
+          if (localEdits === editsAtStart && !openBatch) {
+            applyAndRecord({ ...defaults, ...serverData });
+            return { ok: true, seeded: false };
+          }
+          if (!openBatch) return await pushLoop();
+          return { ok: true, deferredToQueuedPush: true };
+        } catch (error) {
+          try {
+            onError?.(error, "init");
+          } catch {
+          }
+          return { ok: false, error };
+        }
+      });
+      chain = task.catch(() => {
+      });
+      return task;
+    }
+    const ready = init();
+    return {
+      sync,
+      ready,
+      reload: () => init(),
+      dispose() {
+        disposed = true;
+        try {
+          channel?.close();
+        } catch {
+        }
+        channel = null;
+      }
+    };
+  }
+
+  // src/preferences.js
+  var modelPickerHostConfig = createHostConfig({
+    id: "model-picker-silicon-based",
+    defaults: { showModelIcons: true, railWidth: null },
+    collect: () => ({
+      showModelIcons: pickerPreferences.getSnapshot().showModelIcons,
+      railWidth: getStoredRailWidth()
+    }),
+    apply: applyHostPickerPreferences
+  });
+  function syncModelPickerHost() {
+    return modelPickerHostConfig.sync().catch(() => void 0);
+  }
+  onPickerUserChange(() => {
+    void syncModelPickerHost();
+  });
 
   // src/main.js
   var h9 = import_react11.default.createElement;
@@ -1419,6 +1693,15 @@ var client = (() => {
         // (the shipped one stays registered and returns if we unload).
         priority: -10,
         locale: MODEL_NS,
+        // Declare the shipped selector's child slots so registrations targeting
+        // the model menu (e.g. the agent-team toggle and pane) keep their slot
+        // tree when this picker shadows the default seat. `renderSlot` is passed
+        // to entry components via the standard slot kit and spread below.
+        children: {
+          "conversation.input.model.label": { kind: "single", scope: "session", inline: true },
+          "conversation.input.model.options": { kind: "list", scope: "session" },
+          "conversation.input.model.pane": { kind: "keyed", scope: "session" }
+        },
         inject: (sessionId) => {
           const address = pctx.sessions.subagentAddress(sessionId);
           if (address !== void 0 && address.mode !== "continuable") return { available: false };

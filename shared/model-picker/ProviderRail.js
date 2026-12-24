@@ -1,50 +1,23 @@
 import React from 'react'
 import { isComposing } from './keyboard.js'
-import { syncModelPickerHost } from './preferences.js'
+import {
+  RAIL_WIDTH_DEFAULT, RAIL_WIDTH_MIN, RAIL_WIDTH_MAX,
+  clampRailWidth, getRailWidthSnapshot, setRailWidth, subscribeRailWidth,
+} from './preferences.js'
 
 const h = React.createElement
 
-/* The provider rail's width is a user preference: keep it in localStorage,
- * the same place DSH stores its own UI state, so it survives reopening the
- * panel and restarting the app. Values are clamped to the drag limits. */
-const RAIL_WIDTH_KEY = 'dsh.silicon-based.model-picker.rail-width'
-const RAIL_WIDTH_DEFAULT = 176
-const RAIL_WIDTH_MIN = 110
-const RAIL_WIDTH_MAX = 360
-const clampRailWidth = (value) => Math.min(RAIL_WIDTH_MAX, Math.max(RAIL_WIDTH_MIN, value))
-const readRailWidth = () => {
-  try {
-    const raw = window.localStorage?.getItem(RAIL_WIDTH_KEY)
-    const value = raw === null || raw === undefined ? Number.NaN : Number(raw)
-    return Number.isFinite(value) ? clampRailWidth(value) : RAIL_WIDTH_DEFAULT
-  } catch {
-    return RAIL_WIDTH_DEFAULT
-  }
-}
-const writeRailWidth = (value) => {
-  try {
-    window.localStorage?.setItem(RAIL_WIDTH_KEY, String(clampRailWidth(value)))
-  } catch {
-    // Storage can be unavailable in a sandboxed realm; the current run still keeps the width.
-  }
-  syncModelPickerHost()
-}
+const writeRailWidth = (value) => setRailWidth(value)
 
-// The width preference stays subscribed even while the popup is closed.
+// The width preference stays subscribed even while the popup is closed, and
+// Host/localStorage updates flow through the shared store's notifications.
 export function useRailWidth(viewportWidth) {
-  const [railW, setRailW] = React.useState(readRailWidth)
+  const stored = React.useSyncExternalStore(subscribeRailWidth, getRailWidthSnapshot)
+  const [dragW, setDragW] = React.useState(null)
   const resize = React.useRef(null)
-
-  // Another DSH window may change the same preference: follow its value.
-  React.useEffect(() => {
-    const onStorage = (event) => {
-      if (event.key !== RAIL_WIDTH_KEY) return
-      const next = event.newValue === null ? RAIL_WIDTH_DEFAULT : Number(event.newValue)
-      if (Number.isFinite(next)) setRailW(clampRailWidth(next))
-    }
-    window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
-  }, [])
+  React.useEffect(() => { setDragW(null) }, [stored])
+  const railW = dragW ?? stored
+  const setRailW = (next) => setDragW(clampRailWidth(next))
 
   // Keep the stored preference intact when the layout viewport narrows.
   // The separator announces the same effective bounds that it enforces.

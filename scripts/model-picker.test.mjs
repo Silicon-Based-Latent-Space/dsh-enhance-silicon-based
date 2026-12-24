@@ -2,7 +2,7 @@
  * model-picker 插件测试:选择器槽位回调(多选、图标、搜索、键盘、分栏)与强度滑条动效。
  * 运行:node --test scripts/model-picker.test.mjs
   *
- * 用例索引（23，供快速定位）：
+ * 用例索引（27，供快速定位）：
  *   1. 多选模式：行勾选就地切换、面板保持打开，listbox 标记可多选
  *   2. 多选模式：已选路由显示勾选，触发器显示计数文案
  *   3. StepFun 按型号、路由和供应商匹配随主题变色的圆标，保留原图五处镂空
@@ -26,6 +26,10 @@
  *  21. 连续调档合并至最新选择，支持在写入中回到原值，不产生重试定时器
  *  22. 保存失败会撤销预览和排队值，后续允许手动重试
  *  23. 锁定、外部切换模型或修改档位顺序后，旧选择作废
+ *  24. 声明官方模型菜单子槽位并透传 renderSlot，支持扩展入口与详情面板往返及重开复位
+ *  25. 无 renderSlot 的嵌入场景结构不变，外部 Escape 不关闭弹层也不抢焦点
+ *  26. 清理未引用的品牌 SVG 死数据，关键词仍命中现有图标规则
+ *  27. Host 配置回写 railWidth 经共享 store 立即更新滑栏且不触发回环 POST，collect 数值已 clamp
  */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -44,7 +48,7 @@ const groups = [
   { id: 'empty', name: 'Empty', models: [] },
 ]
 
-function fixture(overrides = {}, { localStorage, withSettings = false, pickerProps = {} } = {}) {
+function fixture(overrides = {}, { localStorage, withSettings = false, pickerProps = {}, hostFetch, boot = false } = {}) {
   let state = { current: route, pending: null, groups, status: 'ready', failures: [], error: null, ...overrides }
   const calls = []
   let settle, loads = 0
@@ -75,8 +79,9 @@ function fixture(overrides = {}, { localStorage, withSettings = false, pickerPro
   }
   let definition, registration, seat, settingsTab
   vm.runInNewContext(source, {
-    window: { ...events, localStorage, __ModuleLoader__: { load(value) { definition = value } } },
+    window: { ...events, localStorage, __DSH_BOOT__: boot, __ModuleLoader__: { load(value) { definition = value } } },
     document: events,
+    ...(hostFetch ? { fetch: hostFetch } : {}),
     setTimeout(fn) { timers.add(fn); return fn },
     clearTimeout(fn) { timers.delete(fn) },
   })
@@ -155,9 +160,9 @@ function fixture(overrides = {}, { localStorage, withSettings = false, pickerPro
     }
     assert.fail('callback state did not settle')
   }
-  const all = cls => nodes.filter(node => node.props?.className === `lmp-${cls}`)
+  const all = cls => nodes.filter(node => typeof node.props?.className === 'string' && node.props.className.split(' ').includes(`lmp-${cls}`))
   const one = cls => all(cls)[0]?.props
-  const search = () => nodes.find(node => node.props?.role === 'combobox').props
+  const search = () => nodes.find(node => node.props?.role === 'combobox')?.props
   const key = (name, target = search(), extra = {}) => {
     target.onKeyDown({ key: name, preventDefault() {}, stopPropagation() {}, ...extra })
     refresh()
@@ -166,8 +171,19 @@ function fixture(overrides = {}, { localStorage, withSettings = false, pickerPro
   one('trigger').onClick()
   refresh()
   return {
-    calls, slot, props, key, all, one, search, refresh, timers, listeners, settingsTab,
+    calls, slot, seat, registration, props, key, all, one, search, refresh, timers, listeners, settingsTab,
     css: () => nodes.find(node => node.type === 'style').children[0],
+    escape(target = one('pop'), extra = {}) {
+      const flags = { prevented: false, stopped: false }
+      target?.onKeyDown?.({
+        key: 'Escape',
+        preventDefault() { flags.prevented = true },
+        stopPropagation() { flags.stopped = true },
+        ...extra,
+      })
+      refresh()
+      return flags
+    },
     loads: () => loads,
     query(value) { search().onChange({ target: { value } }); refresh() },
     rail(title) { all('pnav').find(node => node.props.title === title).props.onClick(); refresh() },
@@ -420,18 +436,24 @@ test('只读子代理隐藏选择器，Esc 关闭后重开复位，卸载清理�
   const f = fixture()
   assert.equal(f.slot('one-shot'), null)
   assert.ok(f.slot('continuable'))
+  assert.equal(f.listeners.get('keydown'), undefined, '不在 document 上注册全局 Escape 监听')
   f.rail('Proxy')
   f.query('mini')
-  const escape = () => f.listeners.get('keydown')({ key: 'Escape', preventDefault() {} })
-  escape()
-  f.refresh()
+  const flags = f.escape()
+  assert.equal(flags.prevented && flags.stopped, true)
   assert.equal(f.one('trigger')['aria-expanded'], false)
   f.one('trigger').onClick()
   f.refresh()
   assert.equal(f.search().value, '')
   assert.equal(f.all('row').length, 3)
   assert.equal(f.timers.size, 0)
-  escape()
+  // 触发器上的 Escape 同样只关弹层
+  f.escape(f.one('trigger'))
+  assert.equal(f.one('trigger')['aria-expanded'], false)
+  f.one('trigger').onClick()
+  f.refresh()
+  assert.equal(f.listeners.get('keydown'), undefined)
+  f.escape()
   f.dispose()
   assert.equal(f.timers.size, 0)
   assert.equal(f.listeners.size, 0)
@@ -615,8 +637,7 @@ test('已在最高档时打开、重复按 End、筛选恢复或取消拖动均�
   f.query('mini')
   f.query('')
   assert.equal(peak(), undefined)
-  f.listeners.get('keydown')({ key: 'Escape', preventDefault() {} })
-  f.refresh()
+  f.escape()
   f.one('trigger').onClick()
   f.refresh()
   assert.equal(peak(), undefined)
@@ -689,4 +710,178 @@ test('锁定、外部切换模型或修改档位顺序后，旧选择作废', as
     await f.settle()
     assert.equal(f.calls.length, 1, change)
   }
+})
+
+test('声明官方模型菜单子槽位并透传 renderSlot，支持扩展入口与详情面板往返及重开复位', () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(f_registrationProbe())), {
+    'conversation.input.model.label': { kind: 'single', scope: 'session', inline: true },
+    'conversation.input.model.options': { kind: 'list', scope: 'session' },
+    'conversation.input.model.pane': { kind: 'keyed', scope: 'session' },
+  })
+  function f_registrationProbe() {
+    const probe = fixture({}, { pickerProps: { renderSlot: () => null } })
+    const seatNode = probe.seat({
+      sessionId: 'main', ...probe.registration.inject('main'), renderSlot: probe.props.renderSlot,
+    })
+    assert.equal(seatNode.props.renderSlot, probe.props.renderSlot, 'seat 必须把宿主 renderSlot 透传给 ModelPicker')
+    return probe.registration.children
+  }
+
+  const slotCalls = []
+  let paneExists = true
+  const renderSlot = (key, owner, opts) => {
+    slotCalls.push({ key, owner, opts })
+    if (key === 'conversation.input.model.options') {
+      return { type: 'button', props: { className: 'lmp-team-entry', onClick: () => owner.openPane({ key: 'agent-team', title: '团队协作' }) }, children: [] }
+    }
+    if (key === 'conversation.input.model.pane') {
+      return paneExists ? { type: 'div', props: { className: 'lmp-team-pane-body' }, children: [] } : opts?.fallback
+    }
+    return null
+  }
+  const f = fixture({}, { pickerProps: { renderSlot } })
+  const optCall = () => slotCalls.filter(call => call.key === 'conversation.input.model.options').at(-1)
+  const paneCall = () => slotCalls.filter(call => call.key === 'conversation.input.model.pane').at(-1)
+  assert.ok(f.one('extra-options'), '根视图渲染菜单扩展区')
+  assert.ok(f.all('team-entry').length, '扩展区包含宿主 options 内容')
+  assert.equal(paneCall(), undefined)
+  const rootOwner = optCall().owner
+  assert.equal(typeof rootOwner.openPane, 'function')
+  assert.equal(typeof rootOwner.dismiss, 'function')
+  assert.equal(typeof rootOwner.reportFailure, 'function')
+  assert.equal(rootOwner.locked, false)
+
+  // openPane 进入详情页：隐藏搜索、列表与滑条，渲染返回栏与 keyed pane。
+  f.one('team-entry').onClick()
+  f.refresh()
+  assert.ok(f.one('detail-head') && f.one('back') && f.one('detail-body'))
+  assert.equal(f.one('detail-title') && f.all('detail-title')[0].children[0], '团队协作')
+  assert.equal(f.search(), undefined)
+  assert.equal(f.one('body'), undefined)
+  assert.equal(f.one('effort-input'), undefined)
+  assert.equal(f.one('extra-options'), undefined)
+  assert.equal(paneCall().opts.entryKey, 'agent-team')
+  assert.ok(paneCall().opts.fallback, 'keyed 子槽位提供缺失 fallback')
+  assert.equal(typeof paneCall().owner.reportFailure, 'function')
+  assert.ok(f.all('team-pane-body').length)
+
+  // 详情页 reportFailure 显示行内 alert 而不关面板；返回按钮回主面板。
+  paneCall().owner.reportFailure('团队协作切换失败')
+  f.refresh()
+  assert.equal(f.all('error').find(n => n.props.role === 'alert').children[0], '团队协作切换失败')
+  assert.equal(f.one('trigger')['aria-expanded'], true)
+  f.one('back').onClick()
+  f.refresh()
+  assert.equal(f.one('detail-head'), undefined)
+  assert.ok(f.search(), '返回后恢复搜索框')
+
+  // Escape 在详情页只退回主面板（不关闭弹层），在主面板才关闭弹层。
+  f.one('team-entry').onClick()
+  f.refresh()
+  const backFlags = f.escape()
+  assert.equal(backFlags.prevented && backFlags.stopped, true)
+  assert.equal(f.one('detail-head'), undefined)
+  assert.ok(f.search())
+  assert.equal(f.one('trigger')['aria-expanded'], true)
+
+  // 关闭再重开回到主面板，不停留在详情页。
+  f.one('team-entry').onClick()
+  f.refresh()
+  assert.ok(f.one('detail-head'))
+  paneCall().owner.dismiss()
+  f.refresh()
+  assert.equal(f.one('trigger')['aria-expanded'], false)
+  assert.equal(f.one('error'), undefined, 'dismiss 关闭时清理 reportFailure 提示')
+  f.one('trigger').onClick()
+  f.refresh()
+  assert.equal(f.one('detail-head'), undefined)
+  assert.ok(f.search())
+
+  // keyed entry 不存在时渲染 fallback 且保留返回栏；会话切换重置详情页。
+  paneExists = false
+  slotCalls.at(-1)
+  const paneOwnerRef = optCall().owner
+  paneOwnerRef.openPane({ key: 'agent-team', title: '团队协作' })
+  f.refresh()
+  assert.equal(f.all('extra-fallback')[0].children[0], 'paneUnavailable')
+  assert.ok(f.one('back'))
+  f.props.sessionId = 'another-session'
+  f.refresh()
+  assert.equal(f.one('detail-head'), undefined)
+  assert.match(f.css(), /\.lmp-extra-options\s*\{[^}]*0\.5px solid var\(--dsw-alias-/)
+  assert.match(f.css(), /\.lmp-back:hover/) // hover rule present inside media query below
+  assert.match(f.css(), /@media \(hover: hover\)\s*\{\s*\.lmp-back:hover/)
+  f.dispose()
+})
+
+test('无 renderSlot 的嵌入场景结构不变，外部 Escape 不关闭弹层也不抢焦点', () => {
+  for (const extraProps of [{}, { variant: 'setting', unsetLabel: 'Follow' }]) {
+    const f = fixture({}, { pickerProps: extraProps })
+    assert.equal(f.one('extra-options'), undefined)
+    assert.equal(f.one('detail-head'), undefined)
+    assert.ok(f.search() && f.one('body'))
+    const popNode = f.all('pop')[0]
+    const directChildren = popNode.children.filter(Boolean)
+    assert.equal(directChildren.length, 4,
+      '未传 renderSlot 时弹层直接子节点不新增包裹层或占位区')
+    assert.equal(f.listeners.get('keydown'), undefined, 'document 上没有 Escape 监听器')
+    // 弹层外按下 Escape 不会触达弹层/触发器的 React onKeyDown，弹层保持打开。
+    assert.equal(f.one('trigger')['aria-expanded'], true)
+    // 输入法合成中或已被其他组件 preventDefault 的 Escape 不处理。
+    f.escape(f.one('pop'), { nativeEvent: { isComposing: true } })
+    assert.equal(f.one('trigger')['aria-expanded'], true)
+    f.escape(f.one('pop'), { defaultPrevented: true })
+    assert.equal(f.one('trigger')['aria-expanded'], true)
+    f.dispose()
+  }
+})
+
+test('清理未引用的品牌 SVG 死数据，关键词仍命中现有图标规则', () => {
+  const logosSrc = readFileSync(new URL('../shared/model-picker/logos.js', import.meta.url), 'utf8')
+  const rulesSrc = readFileSync(new URL('../shared/model-picker/ModelLogo.js', import.meta.url), 'utf8')
+  const keys = [...logosSrc.matchAll(/^  (\w+): \{/gm)].map(m => m[1])
+  const ruleSlugs = new Set([...rulesSrc.matchAll(/\['(\w+)',\s*\//g)].map(m => m[1]))
+  assert.equal(keys.length, 22)
+  for (const dead of ['anthropic', 'moonshot', 'meta']) {
+    assert.ok(!keys.includes(dead), `${dead} 不应残留在 MODEL_LOGOS`)
+  }
+  for (const key of keys) assert.ok(ruleSlugs.has(key), `logo ${key} 必须有匹配规则引用`)
+  const f = fixture({ groups: [{ id: 'p', name: 'P', models: [
+    { id: 'a', name: 'anthropic claude-4' },
+    { id: 'b', name: 'moonshot kimi-k2' },
+    { id: 'c', name: 'llama-3 meta' },
+  ] }] })
+  assert.equal(f.all('logo').length, 3)
+  assert.ok(f.all('logo').every(n => !('data-generic' in n.props)), '三个模型仍分别命中 claude/kimi/llama 图标')
+})
+
+test('Host 配置回写 railWidth 经共享 store 立即更新滑栏且不触发回环 POST，collect 数值已 clamp', async () => {
+  const runCase = async (hostRail, expectedRail) => {
+    const saved = new Map()
+    const localStorage = { getItem: k => saved.get(k) ?? null, setItem: (k, v) => saved.set(k, String(v)) }
+    const posts = []
+    const hostFetch = async (url, init) => {
+      if (!init) return { ok: true, json: async () => ({ ok: true, revision: 1, data: { railWidth: hostRail, showModelIcons: true } }) }
+      const body = JSON.parse(init.body)
+      posts.push(body)
+      return { ok: true, json: async () => ({ ok: true, revision: 2, data: body.data }) }
+    }
+    const f = fixture({}, { localStorage, hostFetch, boot: true })
+    for (let i = 0; i < 8; i++) await new Promise(resolve => setImmediate(resolve))
+    f.refresh()
+    assert.equal(f.one('rail').style.flex, `0 0 ${expectedRail}px`)
+    assert.equal(f.one('resizer')['aria-valuenow'], expectedRail)
+    assert.equal(Number(localStorage.getItem('dsh.silicon-based.model-picker.rail-width')), expectedRail)
+    assert.equal(posts.length, 0, 'Host apply 不得通过 onPickerUserChange 回环 POST')
+
+    // 用户调整宽度后 collect() 上报数值类型且已 clamp 的 railWidth。
+    f.key('ArrowLeft', f.one('resizer'))
+    for (let i = 0; i < 8; i++) await new Promise(resolve => setImmediate(resolve))
+    assert.equal(posts.length, 1, '用户改动触发一次 Host 同步')
+    assert.equal(typeof posts[0].data.railWidth, 'number')
+    assert.equal(posts[0].data.railWidth, Math.max(110, expectedRail - 10))
+    f.dispose()
+  }
+  await runCase(300, 300)
+  await runCase(999, 360)
 })
