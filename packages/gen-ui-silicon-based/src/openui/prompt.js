@@ -2,7 +2,7 @@ import { generateSystemPrompt } from '@openuidev/react-lang'
 
 export const OPENUI_PREAMBLE = `You may include a compact OpenUI Lang program inside a fenced openui code block when structured layout or data presentation clearly improves the answer. OpenUI is optional: ordinary Markdown, code blocks and Mermaid remain first-class choices.`
 
-export const OPENUI_RULES = [
+const OPENUI_RULES = [
   'Use OpenUI only when structure or data presentation clearly improves readability. Do not put every paragraph in a card and do not add a chart for its own sake.',
   'Keep short answers, explanations, code changes, commands and troubleshooting in normal Markdown. Put code, commands, patches and terminal output in normal Markdown code blocks.',
   'Never fabricate numbers, facts, sources, links, media URLs or chart data. Use only values and facts present in the answer or supplied context.',
@@ -50,7 +50,7 @@ form = Form([Input($email, "Email", "text", "you@example.com", {required: true})
   },
 ]
 
-export const OPENUI_EXAMPLES = OPENUI_EXAMPLE_PROGRAMS.map(
+const OPENUI_EXAMPLES = OPENUI_EXAMPLE_PROGRAMS.map(
   (example) => `Example: ${example.title}:\n\n${example.code}`,
 )
 
@@ -78,7 +78,7 @@ flowchart LR
 \`\`\`
 `
 
-export const OPENUI_PROMPT_OPTIONS = Object.freeze({
+const OPENUI_PROMPT_OPTIONS = Object.freeze({
   preamble: OPENUI_PREAMBLE,
   bindings: true,
   toolCalls: false,

@@ -210,7 +210,7 @@ export function chartAccessibleName(model) {
   return fields ? `${base}: ${fields}` : base
 }
 
-export function formatChartNumber(value) {
+function formatChartNumber(value) {
   if (typeof value !== 'number' || !Number.isFinite(value)) return ''
   return value.toLocaleString('en-US', { maximumFractionDigits: 2 })
 }
@@ -349,7 +349,7 @@ export function readChartPalette(container) {
 
 let chartRuntimePromise = null
 
-export function loadOpenUiChartRuntime() {
+function loadOpenUiChartRuntime() {
   if (!chartRuntimePromise) {
     chartRuntimePromise = Promise.all([import('@antv/g2'), import('@antv/g-svg')])
       .then(([g2, gsvg]) => ({ Chart: g2.Chart, Renderer: gsvg.Renderer }))
@@ -452,7 +452,7 @@ const OpenUiThemeContext = React.createContext(null)
 
 let themeSource = null
 
-export function configureOpenUiTheme(source) {
+function configureOpenUiTheme(source) {
   if (source == null) {
     themeSource = null
     return
@@ -478,7 +478,7 @@ export function OpenUiThemeProvider({ useTheme, children }) {
   return h(OpenUiThemeContext.Provider, { value: scheme }, children)
 }
 
-export function readOpenUiColorScheme() {
+function readOpenUiColorScheme() {
   if (themeSource?.read) {
     try {
       const value = themeSource.read()

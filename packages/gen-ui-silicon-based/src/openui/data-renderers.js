@@ -154,7 +154,7 @@ function isOpenUiElement(value) {
   return value != null && typeof value === 'object' && value.type === 'element' && typeof value.typeName === 'string'
 }
 
-export function clampText(value, max) {
+function clampText(value, max) {
   const text = String(value ?? '')
   if (text.length <= max) return text
   if (max <= 1) return text.slice(0, Math.max(0, max))
@@ -171,7 +171,7 @@ function isNumericCell(value) {
   return false
 }
 
-export function normalizeTableProps(props = {}, limits = OPENUI_LIMITS) {
+function normalizeTableProps(props = {}, limits = OPENUI_LIMITS) {
   const rawColumns = Array.isArray(props.columns) ? props.columns : []
   const columns = rawColumns
     .slice(0, limits.tableColumns)

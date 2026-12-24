@@ -3182,21 +3182,20 @@ test('原文切换返回 props.children 且再次点击恢复渲染视图', () =
   button.props.onClick()
   const second = fake.render(block.type, block.props, first.instance)
   const renderedChildren = second.output.props.children
-  assert.equal(renderedChildren[1], native)
-  // No frame: the shell only wraps the content and a trailing source toggle.
-  assert.equal(renderedChildren.length, 3)
-  assert.equal(renderedChildren[2].props.className, 'sbo-toggle')
+  assert.equal(renderedChildren[0], native)
+  // Shared styles live in the single main.js style tag, not per block.
+  assert.equal(renderedChildren.length, 2)
+  assert.equal(renderedChildren[1].props.className, 'sbo-toggle')
   const secondButton = fake.find(second.output, (node) => node.type === Button)
   assert.equal(secondButton.props.children, 'View rendered')
   assert.equal(secondButton.props['aria-pressed'], true)
   secondButton.props.onClick()
   const third = fake.render(block.type, block.props, first.instance)
-  const body = third.output.props.children[1]
+  const body = third.output.props.children[0]
   assert.notEqual(body, native)
   assert.equal(body.type, 'div')
   assert.equal(body.props.className, 'sbo-render')
-  const styleElement = fake.find(first.output, (node) => node.type === 'style')
-  assert.ok(styleElement?.props?.children?.includes('prefers-reduced-motion'))
+  assert.ok(!fake.find(first.output, (node) => node.type === 'style'))
 })
 
 test('@ToAssistant 填入草稿成功后显示自动消失的 Toast，填入失败不显示', () => {
@@ -3293,11 +3292,13 @@ test('手动排版入口按开关与消息渲染，排版视图按回合显示�
   const action = renderAction(true, entries)
   assert.match(action, /class="sbm-action"/)
   assert.match(action, /aria-label="layoutAction"/)
-  // The action row is rendered before any layout panel exists, so the button
-  // must carry its own action-row styles and sit after the branch button.
-  assert.match(action, /\.sbm-action\[data-layout-action\]/)
-  assert.match(action, /order: 1;/)
-  assert.match(action, /\[data-clock='end'\]:has\(\[data-layout-action\]\) > span:last-child/)
+  // Action-row CSS is mounted once globally by main.js (manual.css), while the
+  // button itself sits in the action row with data-layout-action.
+  assert.doesNotMatch(action, /<style/)
+  const actionCss = readFileSync(new URL('../packages/gen-ui-silicon-based/src/openui/manual.css', import.meta.url), 'utf8')
+  assert.match(actionCss, /\.sbm-action\[data-layout-action\]/)
+  assert.match(actionCss, /order: 1;/)
+  assert.match(actionCss, /\[data-clock='end'\]:has\(\[data-layout-action\]\) > span:last-child/)
   assert.match(action, /data-layout-action=""/)
   const withText = (text) => [{
     type: 'event',
@@ -5296,3 +5297,90 @@ test('genUiHostConfig.sync() 后端写入失败被捕获，不产生 unhandled r
 })
 }
 }
+
+test('共享样式在 main.js 激活时只挂一份到 document.head，停用移除且多次激活不重复', () => {
+  const pkgDir = fileURLToPath(new URL('../packages/gen-ui-silicon-based/', import.meta.url))
+  const mainBundle = buildSync({
+    absWorkingDir: pkgDir,
+    stdin: { contents: `export { default } from './src/main.js'`, resolveDir: pkgDir, loader: 'js' },
+    bundle: true, write: false, format: 'cjs', platform: 'node',
+    external: ['react', 'react/jsx-runtime', PRIMITIVES_ID, '@openuidev/react-lang', 'zod/v4', 'dompurify'],
+    loader: { '.css': 'text', '.worker.js': 'text' },
+    logLevel: 'silent',
+  }).outputFiles[0].text
+  const req = createRequire(import.meta.url)
+  const headChildren = []
+  const mockDocument = {
+    head: {
+      appendChild(node) { headChildren.push(node); node.parentNode = mockDocument.head },
+    },
+    createElement(tag) {
+      return {
+        tagName: tag.toUpperCase(), attributes: {}, textContent: '',
+        setAttribute(k, v) { this.attributes[k] = v },
+        remove() { const i = headChildren.indexOf(this); if (i >= 0) headChildren.splice(i, 1) },
+      }
+    },
+  }
+  const mod = { exports: {} }
+  vm.runInNewContext(mainBundle, {
+    module: mod, exports: mod.exports, document: mockDocument,
+    require: (id) => {
+      if (id === 'react') return React
+      if (id === PRIMITIVES_ID) return primitivesStub
+      return req(id)
+    },
+    console, setTimeout, clearTimeout, AbortController, URL,
+  })
+  const cleanups = []
+  const makeCtx = () => ({
+    effect(fn) { const c = fn(); if (typeof c === 'function') cleanups.push(c) },
+    locale: { register: () => () => {}, bind: () => (key) => key },
+    configForms: { get: () => ({ subscribe: () => () => {}, getSnapshot: () => ({}) }) },
+    inject() {}, slots: { inject: () => {}, register: () => () => {} },
+  })
+  mod.exports.default.apply(makeCtx())
+  mod.exports.default.apply(makeCtx())
+  assert.equal(headChildren.length, 1)
+  assert.equal(headChildren[0].attributes['data-sb-gen-ui-styles'], '')
+  const text = headChildren[0].textContent
+  assert.ok(text.includes('prefers-reduced-motion'))
+  assert.ok(text.includes('.sbo-shell'))
+  assert.ok(text.includes('.smm-card'))
+  assert.ok(text.includes('.sbm-action[data-layout-action]'))
+  // Remove only the style cleanups; run them once each and verify refcount.
+  const styleCleanups = cleanups.filter(fn => fn.toString().includes('sharedStyleRefs'))
+  assert.equal(styleCleanups.length, 2)
+  styleCleanups[0]()
+  assert.equal(headChildren.length, 1)
+  styleCleanups[1]()
+  assert.equal(headChildren.length, 0)
+})
+
+test('流式控制器默认自适应节流：短文本 80ms，超 16KB 长文本放宽到 180ms', () => {
+  const clock = { now: 1000 }
+  const queue = []
+  let nextId = 1
+  const timers = {
+    setTimeout(fn, ms) { const id = nextId++; queue.push({ id, fn, ms }); return id },
+    clearTimeout(id) { const i = queue.findIndex(t => t.id === id); if (i >= 0) queue.splice(i, 1) },
+  }
+  const runAll = () => { while (queue.length) queue.shift().fn() }
+  const controller = createOpenUiController({
+    code: 'a', streaming: true, now: () => clock.now,
+    setTimeout: timers.setTimeout, clearTimeout: timers.clearTimeout,
+    inspect: () => ({ status: 'ok' }),
+  })
+  clock.now = 1010
+  controller.update('short-code', true)
+  assert.equal(queue[0].ms, 70)
+  runAll()
+  runAll() // evaluated at clock 1010 -> lastEvaluatedAt = 1010
+  clock.now = 1020 // 10ms elapsed: short -> 70ms, long -> 170ms
+  const longCode = 'x'.repeat(17 * 1024)
+  controller.update(longCode + 'a', true)
+  assert.equal(queue.length, 1)
+  assert.equal(queue[0].ms, 170)
+  runAll()
+  controller.dispose()
+})

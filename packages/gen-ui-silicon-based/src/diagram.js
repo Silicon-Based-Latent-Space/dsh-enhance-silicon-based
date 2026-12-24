@@ -7,7 +7,6 @@ import { InlineDiagram } from './inline.js'
 import { useActions } from './actions.js'
 import { useSettings } from './settings.js'
 import { icon } from './icons.js'
-import css from './diagram.css'
 
 const h = React.createElement
 
@@ -74,7 +73,6 @@ export function Diagram({ t, code, children, useTheme }) {
   const tab = key => h('button', { type: 'button', 'aria-pressed': view === key,
     onClick: () => setSelection(key) }, t(key))
   return h('div', { className: 'smm-card' },
-    h('style', null, css),
     h('div', { className: 'smm-bar' },
       h('span', { className: 'smm-brand' }, 'Mermaid'),
       h('div', { className: 'smm-tabs' }, tab('diagram'), tab('source')),

@@ -223,6 +223,3 @@ export function createOpenUiActionHandler(callbacks = {}) {
   })
 }
 
-export function handleOpenUiAction(input, callbacks = {}, options = {}) {
-  return createOpenUiActionHandler(callbacks).handle(input, options)
-}

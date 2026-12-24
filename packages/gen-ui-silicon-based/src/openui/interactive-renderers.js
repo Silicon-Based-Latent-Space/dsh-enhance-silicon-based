@@ -152,7 +152,7 @@ function useOpenUiFieldId(label, statementId) {
   return { id: generated, name }
 }
 
-export const OPENUI_PATTERN_RULE_ERROR = 'Invalid format'
+const OPENUI_PATTERN_RULE_ERROR = 'Invalid format'
 
 function isSafeParsedRule(rule) {
   if (rule?.type !== 'pattern') return true

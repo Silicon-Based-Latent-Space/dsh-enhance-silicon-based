@@ -72,7 +72,7 @@ export function openUiBlockSourceKey(sessionId, instanceId) {
   return `${sessionId || 'local'}\u0000instance:${instanceId}`
 }
 
-export function openUiReplySourceKey(sessionId, messageId) {
+function openUiReplySourceKey(sessionId, messageId) {
   return `${sessionId || 'local'}\u0000message:${messageId}`
 }
 

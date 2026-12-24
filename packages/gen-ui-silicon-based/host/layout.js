@@ -80,7 +80,7 @@ export function layoutControls(controls, info, text) {
 
 const reasonsAllowed = /^[A-Z][A-Z0-9_]{0,63}$/
 
-export class LayoutError extends Error {
+class LayoutError extends Error {
   constructor(code, reason) {
     super(code)
     this.code = code
@@ -92,7 +92,7 @@ function validRoutePart(value) {
   return typeof value === 'string' && value.length > 0 && value.length <= 512 && !/[\0-\x1f]/.test(value)
 }
 
-export function readLayoutRequest(body) {
+function readLayoutRequest(body) {
   if (body === null || typeof body !== 'object' || Array.isArray(body)
     || Object.keys(body).some(key => !['text', 'provider', 'model'].includes(key))) {
     throw new LayoutError('invalid')

@@ -8,17 +8,47 @@ import { formatFormDraftFields } from './openui/form-draft.js'
 import { LayoutAction, LayoutPanel } from './openui/manual-view.js'
 import { layoutStore, runLayout } from './openui/manual.js'
 import { registerSettings, preferences } from './settings.js'
+import openUiCss from './openui/openui.css'
+import dataCss from './openui/data.css'
+import manualCss from './openui/manual.css'
+import diagramCss from './diagram.css'
+import { openUiInteractiveCss } from './openui/interactive-renderers.js'
 
 const name = 'gen-ui-silicon-based'
 const slot = 'conversation.chat.markdown.fence'
 const actionSlot = 'conversation.chat.assistant-actions'
 const tailSlot = 'conversation.chat.turnTail'
 
+// Styles used by many blocks/cards are mounted once per plugin activation on
+// document.head instead of duplicating a <style> node inside every diagram block.
+const SHARED_PLUGIN_CSS = [openUiCss, openUiInteractiveCss, dataCss, manualCss, diagramCss].join('\n')
+let sharedStyleTag = null
+let sharedStyleRefs = 0
+function acquireSharedStyles() {
+  if (typeof document === 'undefined' || !document.head) return undefined
+  if (!sharedStyleTag) {
+    sharedStyleTag = document.createElement('style')
+    sharedStyleTag.setAttribute('data-sb-gen-ui-styles', '')
+    sharedStyleTag.textContent = SHARED_PLUGIN_CSS
+    document.head.appendChild(sharedStyleTag)
+  }
+  sharedStyleRefs += 1
+  return () => {
+    sharedStyleRefs -= 1
+    if (sharedStyleRefs <= 0 && sharedStyleTag) {
+      sharedStyleTag.remove()
+      sharedStyleTag = null
+      sharedStyleRefs = 0
+    }
+  }
+}
+
 export default {
   name,
   inject: ['slots', 'locale', 'configForms', 'sessions', 'conversation', 'modelDirectories'],
   apply(ctx) {
     ctx.effect(() => ctx.locale.register(name, dictionaries))
+    ctx.effect(acquireSharedStyles, 'gen-ui: shared styles')
     ctx.effect(() => disposeDiagrams)
     ctx.effect(() => () => {
       layoutStore.clear()

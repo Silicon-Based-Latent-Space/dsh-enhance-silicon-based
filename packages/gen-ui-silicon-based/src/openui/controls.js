@@ -82,7 +82,7 @@ import {
 import { configureOpenUiControls } from './components.js'
 
 // Lucide names mapped onto the official icon set; several names share one icon.
-export const OPENUI_BADGE_ICONS = Object.freeze({
+const OPENUI_BADGE_ICONS = Object.freeze({
   check: IconCheckOutlineRegular,
   'circle-check': IconCheckCircleOutlineRegular,
   'check-circle': IconCheckCircleOutlineRegular,
@@ -179,5 +179,5 @@ export const OPENUI_BADGE_ICONS = Object.freeze({
   wrap: IconWrapLinesOutlineRegular,
 })
 
-export const openUiControls = Object.freeze({ Tag, Button, icons: OPENUI_BADGE_ICONS })
+const openUiControls = Object.freeze({ Tag, Button, icons: OPENUI_BADGE_ICONS })
 configureOpenUiControls(openUiControls)

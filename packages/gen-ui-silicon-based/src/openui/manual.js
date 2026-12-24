@@ -4,7 +4,7 @@ import { OPENUI_LIBRARY_VERSION } from './library.js'
 export const NS = 'gen-ui-silicon-based'
 export const HEADER = 'x-dsh-gen-ui'
 export const TIMEOUT_MS = 120_000
-export const LAYOUT_CACHE_LIMIT = 24
+const LAYOUT_CACHE_LIMIT = 24
 
 export class LayoutFailure extends Error {
   constructor(code, reason) {
@@ -64,7 +64,7 @@ export async function resolveModel(preference, directory, signal, timeoutMs = TI
   }
 }
 
-export async function requestLayout({
+async function requestLayout({
   text, provider, model, signal, fetchImpl = globalThis.fetch, timeoutMs = TIMEOUT_MS,
 }) {
   if (typeof text !== 'string' || !text.trim()) throw new LayoutFailure('invalid')

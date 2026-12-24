@@ -1,10 +1,10 @@
 import DOMPurify from 'dompurify'
 import { OPENUI_LIMITS } from './limits.js'
 
-export const OPENUI_HTML_MAX_NODES = 4000
-export const OPENUI_SVG_DEPTH_MAX = 32
-export const OPENUI_HTML_DEPTH_MAX = 64
-export const OPENUI_SANITIZE_MARKUP_MAX = 256 * 1024
+const OPENUI_HTML_MAX_NODES = 4000
+const OPENUI_SVG_DEPTH_MAX = 32
+const OPENUI_HTML_DEPTH_MAX = 64
+const OPENUI_SANITIZE_MARKUP_MAX = 256 * 1024
 
 const FAIL = Symbol('openui-sanitize-fail')
 
@@ -22,7 +22,7 @@ const NAMED_ENTITIES = Object.freeze({
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0',
 })
 
-export function decodeEntities(value) {
+function decodeEntities(value) {
   if (typeof value !== 'string' || value.indexOf('&') === -1) return value ?? ''
   return value.replace(/&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z][a-zA-Z0-9]+);/g, (match, body) => {
     if (body[0] === '#') {
@@ -160,7 +160,7 @@ function resolvePurifier(options) {
 // ---------------------------------------------------------------------------
 // SVG sanitization
 
-export const SVG_ALLOWED_TAGS = Object.freeze([
+const SVG_ALLOWED_TAGS = Object.freeze([
   'svg', 'g', 'circle', 'ellipse', 'rect', 'line', 'path', 'polyline', 'polygon', 'text', 'tspan',
 ])
 const SVG_ALLOWED_TAG_SET = new Set(SVG_ALLOWED_TAGS)
@@ -541,7 +541,7 @@ export function sanitizeSvgMarkup(markup, options = {}) {
 
 const CSS_FORBIDDEN = /(?:@import|@charset|@namespace|@font-face|url\s*\(|expression\s*\(|behavior\s*:|-moz-binding|javascript\s*:|vbscript\s*:|data\s*:|image-set\s*\(|element\s*\(|cross-fade\s*\(|<\s*\/?\s*(?:script|style))/i
 
-export function isSafeCss(css, maxChars = OPENUI_LIMITS.htmlChars) {
+function isSafeCss(css, maxChars = OPENUI_LIMITS.htmlChars) {
   if (typeof css !== 'string') return false
   if (css.length > maxChars) return false
   if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f<\\]/.test(css)) return false
@@ -550,7 +550,7 @@ export function isSafeCss(css, maxChars = OPENUI_LIMITS.htmlChars) {
   return true
 }
 
-export const HTML_ALLOWED_TAGS = Object.freeze([
+const HTML_ALLOWED_TAGS = Object.freeze([
   'div', 'span', 'p', 'br', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
   'ul', 'ol', 'li', 'dl', 'dt', 'dd',
   'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'colgroup', 'col',

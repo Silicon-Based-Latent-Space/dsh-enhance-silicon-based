@@ -286,7 +286,7 @@ const Polygon = standalone('Polygon')
 const SvgText = standalone('SvgText')
 const G = standalone('G')
 
-export const OPENUI_HTML_DEFAULT_HEIGHT = 200
+const OPENUI_HTML_DEFAULT_HEIGHT = 200
 
 function htmlFallback(source, reason, limits) {
   return h('div', { className: 'sbo-html-fallback', role: 'status' },

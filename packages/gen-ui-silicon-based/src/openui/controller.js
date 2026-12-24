@@ -1,6 +1,10 @@
 import { inspectOpenUi } from './validation.js'
 
-export const OPENUI_THROTTLE_MS = 80
+const OPENUI_THROTTLE_MS = 80
+// Larger streaming programs cost more to parse; lengthen their throttle slightly
+// so a long OpenUI response does fewer full parses per generated kilobyte.
+const OPENUI_LONG_THROTTLE_MS = 180
+const OPENUI_LONG_SOURCE_CHARS = 16 * 1024
 
 const FALLBACK = Object.freeze({ mode: 'fallback', code: null, isStreaming: false, reason: null })
 
@@ -10,7 +14,7 @@ function keyOf(code, streaming) {
 
 export function createOpenUiController(options = {}) {
   const inspect = options.inspect ?? inspectOpenUi
-  const throttleMs = options.throttleMs ?? OPENUI_THROTTLE_MS
+  const fixedThrottleMs = options.throttleMs
   const now = options.now ?? (() => Date.now())
   const setTimer = options.setTimeout ?? ((fn, ms) => globalThis.setTimeout(fn, ms))
   const clearTimer = options.clearTimeout ?? ((id) => globalThis.clearTimeout(id))
@@ -84,6 +88,8 @@ export function createOpenUiController(options = {}) {
       evaluateNow(code, streaming)
       return
     }
+    const throttleMs = fixedThrottleMs
+      ?? (code.length >= OPENUI_LONG_SOURCE_CHARS ? OPENUI_LONG_THROTTLE_MS : OPENUI_THROTTLE_MS)
     const elapsed = now() - lastEvaluatedAt
     if (timer === null && elapsed >= throttleMs) {
       evaluateNow(code, streaming)

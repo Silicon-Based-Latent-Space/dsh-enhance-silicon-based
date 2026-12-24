@@ -1,14 +1,11 @@
 import React from 'react'
 import { Toast } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { Renderer } from '@openuidev/react-lang'
-import css from './openui.css'
-import dataCss from './data.css'
 import { openUiLibrary } from './library.js'
 import { createOpenUiActionHandler } from './actions.js'
 import { OpenUiThemeProvider } from './chart.js'
 import { createOpenUiController } from './controller.js'
 import { getOpenUiControls } from './components.js'
-import { openUiInteractiveCss } from './interactive-renderers.js'
 import {
   OPENUI_SOURCE_VIEW_LIMIT, createSourceViewRegistry, createSourceViewStore, openUiBlockSourceKey,
 } from './source-view.js'
@@ -122,7 +119,6 @@ export function OpenUiBlock(props) {
     openUiSourceViewStore.set(instanceKey, !source)
   }
   return h('div', { className: 'sbo-shell', ref: shellRef },
-    h('style', null, css + openUiInteractiveCss + dataCss),
     source
       ? props.children
       : h('div', { className: 'sbo-render' },

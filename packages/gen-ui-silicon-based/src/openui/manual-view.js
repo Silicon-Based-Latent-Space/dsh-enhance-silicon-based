@@ -9,7 +9,6 @@ import {
   failureLabelKey, findAssistantMessage, hashText, layoutStore, renderedOpenUiBlocks, runLayout,
 } from './manual.js'
 import { openUiSourceViewStore, openUiSourceViewTargets, subscribeOpenUiSourceView } from './fence.js'
-import css from './manual.css'
 
 const h = React.createElement
 const EMPTY_ENTRIES = Object.freeze([])
@@ -87,10 +86,8 @@ function LayoutActionControl({ sessionId, messageId, message, t, startLayout, no
       if (abortRef.current === controller) abortRef.current = null
     })
   }
+  // Shared action-row styles live in the single global style tag mounted by main.js.
   return h(React.Fragment, null,
-    // The panel that owns this action is not mounted yet, so the shared
-    // action-row styles must come with the button itself.
-    h('style', null, css),
     h(Tooltip, { label, side: 'bottom' },
       h('button', {
         ref: buttonRef,
@@ -141,7 +138,6 @@ function OpenUiLayoutView({ sessionId, turn, text, t, useTheme, fillDraft, openU
     return h('div', { className: 'sbm-fence' }, block)
   }, [t, useTheme, fillDraft, openUrl, notify, labels])
   return h('section', { ref: panelRef, className: 'sbm-panel', 'aria-label': t('layoutTitle') },
-    h('style', null, css),
     h('header', { className: 'sbm-panel-head' },
       h('span', { className: 'sbm-panel-title' }, t('layoutTitle')),
       h('button', {
