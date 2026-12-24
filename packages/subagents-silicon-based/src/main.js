@@ -17,7 +17,7 @@ function SubagentsIcon({ size }) {
 
 export default {
   name,
-  inject: ['slots', 'locale', 'configForms', 'remote', 'remote.models'],
+  inject: ['slots', 'locale', 'configForms', 'remote', 'remote:models'],
   apply(ctx) {
     ctx.effect(() => ctx.locale.register(name, dictionaries))
     const t = ctx.locale.bind(name)

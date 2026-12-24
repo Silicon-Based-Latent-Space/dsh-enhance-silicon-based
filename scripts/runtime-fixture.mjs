@@ -11,7 +11,7 @@ import { basename, dirname, join } from 'node:path'
 /** Isolated real DSH services, no profile, provider, HTTP listener, or user storage. */
 export async function withRuntime(run, { compression = 'zstd' } = {}) {
   const requireDsh = createRequire(join(process.env.DSH_INSTALL_DIR, 'package.json'))
-  assert.equal(requireDsh('@deepseek-ai/dsh/package.json').version, '0.3.0-rc.4')
+  assert.equal(requireDsh('@deepseek-ai/dsh/package.json').version, '0.4.0-alpha.1')
   const { Context } = requireDsh('@deepseek-ai/cordis')
   const ctx = new Context()
   const parent = await realpath(tmpdir())

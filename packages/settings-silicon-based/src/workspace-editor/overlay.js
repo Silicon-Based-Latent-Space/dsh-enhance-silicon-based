@@ -16,10 +16,8 @@ function useWorkspaceList(workspaces) {
   return React.useSyncExternalStore(subscribe, getSnapshot)
 }
 
-/** The single shell.overlay entry: sidebar decoration plus the active editor. */
-export function WorkspaceEditorOverlay({
-  t, requests, metaStore, workspaces, pickDirectory, checkDirectory,
-}) {
+/** The single shell.overlay entry: sidebar decoration plus the active appearance editor. */
+export function WorkspaceEditorOverlay({ t, requests, metaStore, workspaces }) {
   const request = React.useSyncExternalStore(requests.subscribe, requests.getSnapshot)
   const meta = React.useSyncExternalStore(metaStore.subscribe, metaStore.getSnapshot)
   const list = useWorkspaceList(workspaces)
@@ -30,12 +28,8 @@ export function WorkspaceEditorOverlay({
       key: request.seq,
       request,
       t,
-      workspaces,
-      list,
       initialMeta: metaStore.get(request.workspaceId),
       metaStore,
-      pickDirectory,
-      checkDirectory,
       onClose: requests.close,
     }),
   )

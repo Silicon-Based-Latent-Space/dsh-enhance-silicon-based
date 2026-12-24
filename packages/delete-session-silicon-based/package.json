@@ -34,7 +34,7 @@
     "delete-session"
   ],
   "engines": {
-    "dsh": "^0.3.0-rc.2"
+    "dsh": "^0.4.0-alpha.1"
   },
   "dsh": {
     "bundle": {

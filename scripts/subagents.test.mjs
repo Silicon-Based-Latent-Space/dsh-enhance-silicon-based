@@ -46,7 +46,7 @@
  *  40. 会话树保留容量和诊断行，消息和中断传递真实发起者
  *  41. 等待收件箱不消费消息，一次程序调用不重复唤醒，超时释放监听
  *  42. 取消、销毁和卸载均结束等待且清除监听
- *  43. DSH 0.3.0-rc.4 真实注册表和预设的加载、执行与卸载
+ *  43. DSH 0.4.0-alpha.1 真实注册表和预设的加载、执行与卸载
  *  44. 实际子会话启动、权限、模型、日志和续聊
  */
 import assert from 'node:assert/strict'
@@ -109,7 +109,7 @@ function setup() {
   const ctx = {
     configForms: { get: ns => scopes[ns] },
     remote,
-    get: name => (name === 'remote.models' ? remote.models : undefined),
+    get: name => (name === 'remote:models' ? remote.models : undefined),
   }
   return { controller: createSettingsController(ctx), limits, models, remote }
 }
@@ -1245,7 +1245,7 @@ const require = createRequire(import.meta.url)
 const load = name => require(require.resolve(`@deepseek-ai/${name}`, { paths: [process.env.DSH_INSTALL_DIR] }))
 const skip = !process.versions.electron || !process.env.DSH_INSTALL_DIR
 
-test('DSH 0.3.0-rc.4 真实注册表和预设的加载、执行与卸载', { skip }, async t => {
+test('DSH 0.4.0-alpha.1 真实注册表和预设的加载、执行与卸载', { skip }, async t => {
   const { Context } = load('cordis')
   const { createScope, bindScopeParent } = load('dsh-scope')
   const root = new Context()

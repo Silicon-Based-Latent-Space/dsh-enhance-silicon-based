@@ -22,7 +22,7 @@ export function svgMaskDataUrl(svg) {
 
 /**
  * @param {object} input
- * @param {Record<string, {icon: string|null, color: string|null, folders: readonly string[]}>} input.meta
+ * @param {Record<string, {icon: string|null, color: string|null}>} input.meta
  * @param {{ items?: readonly { workspaceId: string }[] } | undefined} input.workspaces
  * @param {(glyph: string) => string | null} input.maskFor
  * @returns {string} rules, or an empty string when no workspace is decorated

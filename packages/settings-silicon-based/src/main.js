@@ -34,9 +34,11 @@ function SettingsIcon({ size }) {
 function SettingsMain({ tabs, sections, modelCatalog, ...props }) {
   const inset = props.useMobile() ? 20 : 'max(clamp(24px, 4vw, 48px), (100% - 960px) / 2)'
   return h('div', { className: 'sbc-main' },
+    h('header', { className: 'sbc-main-head', 'data-window-drag': '', style: { paddingInline: inset } },
+      h('h1', { className: 'sbc-main-title' }, props.t('title'))),
     h('div', { className: 'sbc-main-body', style: { paddingInline: inset } },
       h(SettingsPage, {
-        tabs, sections, modelCatalog, t: props.t,
+        tabs, sections, modelCatalog, t: props.t, hideTitle: true,
         useMediaQuery: props.useMediaQuery, useDocumentPortal: props.useDocumentPortal,
         useDocumentViewport: props.useDocumentViewport, useMobile: props.useMobile,
       })))
@@ -48,9 +50,9 @@ export default {
   apply(ctx) {
     ctx.effect(() => ctx.locale.register(name, settingsDictionaries), `${name}: dictionaries`)
     const t = ctx.locale.bind(name)
-    // Workspace editing is part of this plugin, but it only installs when the
-    // web client has the optional workspace/context-menu services.
-    ctx.inject(['slots', 'locale', 'contextMenus', 'workspaces', 'remote', 'uiWorkspace'], child => {
+    // Workspace appearance is part of this plugin, but it only installs when
+    // the web client has the optional workspace/context-menu services.
+    ctx.inject(['slots', 'locale', 'contextMenus', 'workspaces'], child => {
       installWorkspaceEditor(child, { name, t })
     })
     ctx.inject(['theme'], child => child.effect(() => installAppearance(child, t)))
@@ -64,7 +66,7 @@ export default {
     installAutoReview(ctx, sections, t)
     // Optional at the call site so older config hosts still load without a
     // model catalogue. ctx.get bypasses the provider's property access guard.
-    const modelCatalog = createModelCatalog(() => ctx.get('remote.models'))
+    const modelCatalog = createModelCatalog(() => ctx.get('remote:models'))
     ctx.provide('siliconSettings', {
       registerTab: tabs.register,
       registerGeneralSection: sections.register,

@@ -102,7 +102,7 @@ export function pickerGroups(groups, retained, unavailable, allowed = null) {
 export function createSettingsController(ctx) {
   const limits = ctx.configForms.get(LIMITS_NS)
   const models = ctx.configForms.get(MODELS_NS)
-  const catalog = createCatalog(() => ctx.get('remote.models'))
+  const catalog = createCatalog(() => ctx.get('remote:models'))
   const listeners = new Set()
   let limitDraft, modelDraft, cached
   let saving = false

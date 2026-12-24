@@ -1,4 +1,4 @@
-/** One open editor request at a time; the overlay is mounted for the plugin's lifetime. */
+/** One open appearance editor at a time; the overlay is mounted for the plugin's lifetime. */
 export function createRequestStore() {
   let current = null
   let seq = 0
@@ -12,12 +12,7 @@ export function createRequestStore() {
 
   return {
     open(target) {
-      current = {
-        seq: ++seq,
-        workspaceId: target.workspaceId,
-        path: target.path ?? '',
-        displayTitle: target.displayTitle ?? '',
-      }
+      current = { seq: ++seq, workspaceId: target.workspaceId }
       emit()
     },
     close() {

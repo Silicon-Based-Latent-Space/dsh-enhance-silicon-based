@@ -4,7 +4,7 @@
 > 日期：2026-12-21  
 > 插件名：[硅基]生成式 UI  
 > 包 ID：`gen-ui-silicon-based`  
-> 当前兼容基线：DSH `0.3.0-rc.4`
+> 当前兼容基线：DSH `0.4.0-alpha.1`
 > 测试入口：原先按功能拆分的 gen-ui 测试已合并到 `scripts/gen-ui.test.mjs`，下文历史条目中的旧文件名仅作记录。
 > 2026-12-22 精简：OpenUI 目录从官方 52 个组件中移除 12 个——Box、Carousel、Popover、Spacer（结构冗余），Timer、YouTube、Celebration（演示型），以及 Code、Markdown、Math、Quote、Link（与 DSH 原生 Markdown 重复）——当前 40 个；下文涉及这些组件的历史条目仅作记录。
 
@@ -341,7 +341,7 @@ OpenUI 排版开关属于 Host 配置，通过配置页的 `form` + `switches` �
 
 ### 真实 DSH 验收
 
-必须在真实 DSH `0.3.0-rc.4` 中核对：
+必须在真实 DSH `0.4.0-alpha.1` 中核对：
 
 - 浅色、深色、窄屏、长文案和中英文。
 - 键盘焦点、方向键、Esc、焦点恢复和减少动态效果。
@@ -467,7 +467,7 @@ OpenUI 排版开关属于 Host 配置，通过配置页的 `form` + `switches` �
 ### 第 1 步：基线与兼容性（已完成并复核）
 
 - 基线 `npm test`：213 tests / 201 pass / 12 skip / 0 fail；Mermaid 31/31 pass。
-- 已从本机 DSH `0.3.0-rc.4` 的 app.asar 抽取权威源码，确认同一 fence slot 支持 `[key, id]` 维度的多 key 注册，`mermaid` / `openui` 可分离；assistant action 的 owner 为 `messageId`，session 信息由运行时 props 提供。
+- 已从本机 DSH `0.4.0-alpha.1` 的 app.asar 抽取权威源码，确认同一 fence slot 支持 `[key, id]` 维度的多 key 注册，`mermaid` / `openui` 可分离；assistant action 的 owner 为 `messageId`，session 信息由运行时 props 提供。
 - `systemPrompt.section` 支持静态/函数文本、`interpolate:false`、精确 disposer 和 retirement；根 Host 注册会被子智能体继承，第 6 步必须排除子智能体或采用合适 agent 作用域。
 - OpenUI 开关需要 `.volatile()`；volatile 配置更新不 remount，Host 需监听 `loader/volatile-update`。
 - DSH 共享 React 为 19.3.1。固定验证版本：`@openuidev/lang-core` / `react-lang` 1.3.1、`intelligent-ui-library` 0.0.6、Zod 4.6.7；G2 5.4.9、g-svg 2.1.3、marked 18.4.2、DOMPurify 3.5.1、KaTeX 0.18.7、highlight.js 11.13.0。

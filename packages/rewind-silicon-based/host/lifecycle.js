@@ -5,14 +5,14 @@ import { createRequire } from 'node:module'
 const effect = Symbol.for('cordis.effect')
 const original = Symbol.for('cordis.original')
 const ACTIVE = 2
-const version = '0.3.0-rc.4'
+const version = '0.4.0-alpha.1'
 
 function supported(ctx) {
   try {
     const fromHost = createRequire(ctx.get('profileContext').installAnchor)
     return fromHost('@deepseek-ai/dsh-app-boot/package.json').version === version &&
       fromHost('@deepseek-ai/dsh-agent-loop/package.json').version === version &&
-      fromHost('@deepseek-ai/cordis/package.json').version === '4.2.1'
+      fromHost('@deepseek-ai/cordis/package.json').version === '4.2.2-alpha.3'
   } catch {
     return false
   }

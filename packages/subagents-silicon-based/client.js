@@ -463,7 +463,7 @@ var client = (() => {
   function createSettingsController(ctx) {
     const limits = ctx.configForms.get(LIMITS_NS);
     const models = ctx.configForms.get(MODELS_NS);
-    const catalog = createCatalog(() => ctx.get("remote.models"));
+    const catalog = createCatalog(() => ctx.get("remote:models"));
     const listeners2 = /* @__PURE__ */ new Set();
     let limitDraft, modelDraft, cached;
     let saving = false;
@@ -3032,7 +3032,7 @@ var client = (() => {
   }
   var main_default = {
     name,
-    inject: ["slots", "locale", "configForms", "remote", "remote.models"],
+    inject: ["slots", "locale", "configForms", "remote", "remote:models"],
     apply(ctx) {
       ctx.effect(() => ctx.locale.register(name, dictionaries));
       const t = ctx.locale.bind(name);

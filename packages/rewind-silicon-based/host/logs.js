@@ -3,7 +3,7 @@ import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { requireState } from './boundary.js'
 
-// DSH 0.3.0-rc.4 JSONL paths. Refuse other backends, unexpected generations,
+// DSH 0.4 JSONL paths. Refuse other backends, unexpected generations,
 // linked files and directories with any content we do not own.
 const logName = /^session(?:\.v[1-4])?\.jsonl(?:\.zstd)?$/
 function encoded(value) {

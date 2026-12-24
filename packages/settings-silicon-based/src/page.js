@@ -9,7 +9,7 @@ import { text } from './registry.js'
 const h = React.createElement
 
 export function SettingsPage({
-  tabs, sections, t, useMediaQuery, useDocumentPortal, useDocumentViewport, useMobile, modelCatalog,
+  tabs, sections, t, useMediaQuery, useDocumentPortal, useDocumentViewport, useMobile, modelCatalog, hideTitle = false,
 }) {
   const plugins = React.useSyncExternalStore(tabs.subscribe, tabs.getSnapshot)
   const groups = React.useSyncExternalStore(sections.subscribe, sections.getSnapshot)
@@ -70,7 +70,7 @@ export function SettingsPage({
 
   return h('section', { className: 'sbc-page' },
     h('style', null, css + '\n' + menuCss),
-    h('h2', null, t('title')),
+    hideTitle ? null : h('h2', null, t('title')),
     h(SegmentedTabs, {
       className: 'sbc-plugins', label: t('plugins'), value: current?.id ?? '', items: tabItems,
       onChange: value => select(value === '' ? null : plugins.find(item => item.id === value) ?? null),

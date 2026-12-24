@@ -73,7 +73,7 @@ import { Button, Switch, SegmentedTabs } from '@deepseek-ai/dsh-client-ui-primit
 
 - subagents 试点：`Switch`（模型开关）、`SegmentedTabs`（设置/模板分页）、页面级 `Button`（保存/丢弃/新建/编辑/删除/重试）。
 - settings 配置页：`Switch`、`SegmentedTabs`、选项行 `Menu`（[menu.js](../packages/settings-silicon-based/src/menu.js) 只负责受控开关）；数字输入沿用 `Input`。分组/行布局对照 `GeneralSection`、`DeveloperToolsRow`、`DesktopChannelRow` 对齐了标题节奏、间距和行样式。
-- settings 工作区编辑：编辑对话框使用官方 `Modal`、`Button`、`Input`、`Tag` 与图标；容器宽度通过 `Modal` 的 `className` 调整。源文件夹行与图标/颜色瓦片是插件自有的复合控件，只使用宿主语义 token，颜色瓦片保存用户选择的固定色值。
+- settings 工作区外观：编辑对话框使用官方 `Modal`、`Button` 与图标；容器宽度通过 `Modal` 的 `className` 调整。图标/颜色瓦片是插件自有的复合控件，只使用宿主语义 token，颜色瓦片保存用户选择的固定色值。工作区名称与文件夹由 DSH 官方的「编辑工作区…」对话框管理。
 
 已修正的样式违规（全插件审计）：
 

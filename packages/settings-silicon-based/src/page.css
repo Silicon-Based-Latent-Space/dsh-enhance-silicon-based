@@ -112,8 +112,20 @@
   color: var(--dsw-alias-label-primary);
 }
 
+.sbc-main-head {
+  box-sizing: border-box;
+  padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px));
+  padding-bottom: 8px;
+}
+
+.sbc-main-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+}
+
 .sbc-main-body {
-  padding-top: calc(20px + var(--dsh-frame-top-clearance, 0px));
   padding-bottom: 40px;
   container-type: inline-size;
 }

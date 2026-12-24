@@ -11,7 +11,6 @@
 
 import { createConfigStore, configRoute } from './host/store.js'
 import { fontRoute } from './host/fonts.js'
-import { installWorkspaceEditorHost } from './host/workspace-editor.js'
 
 export const inject = ['connection']
 
@@ -23,5 +22,4 @@ export function apply(ctx) {
   ctx.effect(() => () => store.dispose(), 'settings-silicon-based: config store')
   ctx.effect(() => ctx.connection.fetch.register(configRoute(store)), 'settings-silicon-based: config API')
   ctx.effect(() => ctx.connection.fetch.register(fontRoute()), 'settings-silicon-based: font API')
-  installWorkspaceEditorHost(ctx, store)
 }

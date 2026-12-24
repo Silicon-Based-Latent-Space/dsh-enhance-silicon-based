@@ -52,7 +52,7 @@ var client = (() => {
   var import_client2 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
 
   // src/page.css
-  var page_default = ".sbc-page {\n  display: flex;\n  flex-direction: column;\n  gap: 28px;\n  min-width: 0;\n  width: 100%;\n  padding: 8px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n/* Same title rhythm as GeneralSection: 24px to the first child. */\n.sbc-page h2 {\n  margin: 0 0 -4px;\n  font-size: 18px;\n  line-height: 28px;\n  font-weight: 500;\n}\n\n/* SegmentedTabs owns its surface and geometry; only constrain its width here. */\n.sbc-plugins {\n  width: fit-content;\n  max-width: 100%;\n}\n\n.sbc-panel {\n  display: flex;\n  flex-direction: column;\n  gap: 28px;\n  min-width: 0;\n}\n.sbc-panel[hidden] { display: none; }\n\n.sbc-section {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  min-width: 0;\n}\n\n.sbc-section h3 {\n  margin: 0;\n  font-size: 13px;\n  line-height: 22px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-empty {\n  margin: 0;\n  padding: 16px 0;\n  font-size: 14px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-card {\n  min-width: 0;\n  padding: 0 16px;\n  border: 0.5px solid var(--dsw-alias-settings-card-stroke);\n  border-radius: var(--dsw-radius-xl);\n  background: var(--dsw-alias-settings-card-fill);\n}\n\n.sbc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 24px;\n  padding: 16px 0;\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 400;\n}\n\n.sbc-row[data-control='choice'] { gap: 8px; line-height: 22px; }\n.sbc-row[data-control='model'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-row[data-control='number'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-text { min-width: 0; overflow-wrap: anywhere; }\n.sbc-text [role='alert'] { margin-top: 4px; font-size: 12px; color: var(--dsw-alias-state-error-primary); }\n.sbc-row[data-control='choice'] .sbc-text { flex: 1; min-width: 0; padding-inline-end: 48px; }\n.sbc-row[data-control='model'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-row[data-control='number'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-model-field { flex: 1 1 220px; min-width: 0; max-width: 100%; display: flex; justify-content: flex-end; }\n.sbc-number-field { flex: 1 1 120px; min-width: 0; display: flex; justify-content: flex-end; }\n.sbc-number-input { width: 112px; }\n@media (max-width: 767px) {\n  html:not([data-windows-titlebar]):not([data-platform='darwin']) .sbc-row[data-control='choice'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='model'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='number'] .sbc-text { padding-inline-end: 16px; }\n}\n.sbc-card > * + .sbc-row { border-top: 0.5px solid var(--dsw-alias-border-l2); }\n.sbc-row[data-control='switch'] small { color: var(--dsw-alias-label-secondary); }\n\n.sbc-row small {\n  display: block;\n  margin-top: 4px;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-page :is(.sbc-select, [role='tabpanel']):focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n\n/* Main-column host for the same page, opened from the sidebar entry below Subagents. */\n.sbc-main {\n  box-sizing: border-box;\n  height: 100%;\n  min-width: 0;\n  overflow-y: auto;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-main-body {\n  padding-top: calc(20px + var(--dsh-frame-top-clearance, 0px));\n  padding-bottom: 40px;\n  container-type: inline-size;\n}\n";
+  var page_default = ".sbc-page {\n  display: flex;\n  flex-direction: column;\n  gap: 28px;\n  min-width: 0;\n  width: 100%;\n  padding: 8px 0;\n  color: var(--dsw-alias-label-primary);\n}\n\n/* Same title rhythm as GeneralSection: 24px to the first child. */\n.sbc-page h2 {\n  margin: 0 0 -4px;\n  font-size: 18px;\n  line-height: 28px;\n  font-weight: 500;\n}\n\n/* SegmentedTabs owns its surface and geometry; only constrain its width here. */\n.sbc-plugins {\n  width: fit-content;\n  max-width: 100%;\n}\n\n.sbc-panel {\n  display: flex;\n  flex-direction: column;\n  gap: 28px;\n  min-width: 0;\n}\n.sbc-panel[hidden] { display: none; }\n\n.sbc-section {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  min-width: 0;\n}\n\n.sbc-section h3 {\n  margin: 0;\n  font-size: 13px;\n  line-height: 22px;\n  font-weight: 500;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-empty {\n  margin: 0;\n  padding: 16px 0;\n  font-size: 14px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-card {\n  min-width: 0;\n  padding: 0 16px;\n  border: 0.5px solid var(--dsw-alias-settings-card-stroke);\n  border-radius: var(--dsw-radius-xl);\n  background: var(--dsw-alias-settings-card-fill);\n}\n\n.sbc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 24px;\n  padding: 16px 0;\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 400;\n}\n\n.sbc-row[data-control='choice'] { gap: 8px; line-height: 22px; }\n.sbc-row[data-control='model'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-row[data-control='number'] { flex-wrap: wrap; gap: 8px; line-height: 22px; }\n.sbc-text { min-width: 0; overflow-wrap: anywhere; }\n.sbc-text [role='alert'] { margin-top: 4px; font-size: 12px; color: var(--dsw-alias-state-error-primary); }\n.sbc-row[data-control='choice'] .sbc-text { flex: 1; min-width: 0; padding-inline-end: 48px; }\n.sbc-row[data-control='model'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-row[data-control='number'] .sbc-text { flex: 1 1 180px; padding-inline-end: 24px; }\n.sbc-model-field { flex: 1 1 220px; min-width: 0; max-width: 100%; display: flex; justify-content: flex-end; }\n.sbc-number-field { flex: 1 1 120px; min-width: 0; display: flex; justify-content: flex-end; }\n.sbc-number-input { width: 112px; }\n@media (max-width: 767px) {\n  html:not([data-windows-titlebar]):not([data-platform='darwin']) .sbc-row[data-control='choice'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='model'] .sbc-text { padding-inline-end: 16px; }\n  .sbc-row[data-control='number'] .sbc-text { padding-inline-end: 16px; }\n}\n.sbc-card > * + .sbc-row { border-top: 0.5px solid var(--dsw-alias-border-l2); }\n.sbc-row[data-control='switch'] small { color: var(--dsw-alias-label-secondary); }\n\n.sbc-row small {\n  display: block;\n  margin-top: 4px;\n  font-size: 12px;\n  line-height: 18px;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.sbc-page :is(.sbc-select, [role='tabpanel']):focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 2px;\n}\n\n/* Main-column host for the same page, opened from the sidebar entry below Subagents. */\n.sbc-main {\n  box-sizing: border-box;\n  height: 100%;\n  min-width: 0;\n  overflow-y: auto;\n  color: var(--dsw-alias-label-primary);\n}\n\n.sbc-main-head {\n  box-sizing: border-box;\n  padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px));\n  padding-bottom: 8px;\n}\n\n.sbc-main-title {\n  margin: 0;\n  font-size: 20px;\n  font-weight: 500;\n  line-height: 28px;\n}\n\n.sbc-main-body {\n  padding-bottom: 40px;\n  container-type: inline-size;\n}\n";
 
   // src/menu.css
   var menu_default = ".sbc-select {\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  height: 36px;\n  max-width: 100%;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-module-platform);\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n}\n\n.sbc-select:disabled { opacity: 0.5; cursor: default; }\n.sbc-select svg { flex: none; }\n\n@media (hover: hover) {\n  .sbc-select:enabled:hover { background: var(--dsw-alias-interactive-bg-hover); }\n}\n";
@@ -1761,7 +1761,8 @@ var client = (() => {
     useDocumentPortal,
     useDocumentViewport,
     useMobile,
-    modelCatalog
+    modelCatalog,
+    hideTitle = false
   }) {
     const plugins = import_react13.default.useSyncExternalStore(tabs.subscribe, tabs.getSnapshot);
     const groups = import_react13.default.useSyncExternalStore(sections.subscribe, sections.getSnapshot);
@@ -1828,7 +1829,7 @@ var client = (() => {
       "section",
       { className: "sbc-page" },
       h11("style", null, page_default + "\n" + menu_default),
-      h11("h2", null, t("title")),
+      hideTitle ? null : h11("h2", null, t("title")),
       h11(import_client2.SegmentedTabs, {
         className: "sbc-plugins",
         label: t("plugins"),
@@ -2158,18 +2159,10 @@ var client = (() => {
   // src/workspace-editor/locale.js
   var dictionaries2 = {
     zh: {
-      action: "编辑工作区",
-      title: "编辑工作区",
+      action: "编辑工作区外观",
+      title: "工作区外观",
       close: "关闭",
-      sources: "源文件夹",
-      addFolder: "添加",
-      primary: "主要",
-      secondary: "次要",
-      removeFolder: "移除 {name}",
-      foldersHint: "主要文件夹用于会话工作目录；次要文件夹会提供给模型，并在工作区写入模式下可写。",
-      name: "工作区名称",
-      nameRequired: "工作区名称不能为空。",
-      nameDuplicate: "已有同名工作区。",
+      lede: "选择工作区图标和颜色。名称与文件夹由 DSH 的「编辑工作区…」管理。",
       icon: "工作区图标",
       color: "工作区颜色",
       systemIcon: "系统默认图标",
@@ -2179,18 +2172,6 @@ var client = (() => {
       save: "保存",
       saving: "保存中…",
       saveFailed: "未能保存到 Host，更改尚未同步，请重试。",
-      renameFailed: "无法修改工作区名称，请重试。",
-      pickFailed: "无法选择文件夹。",
-      folderPathLabel: "额外源文件夹路径",
-      folderPathPlaceholder: "粘贴绝对路径后回车，或点击添加选择",
-      folderEmpty: "文件夹路径不能为空。",
-      folderTooLong: "路径超过 4096 个字符的上限。",
-      folderNotAbsolute: "请输入绝对路径。",
-      folderIsPrimary: "主要文件夹无需重复添加。",
-      folderDuplicate: "该文件夹已在列表中。",
-      foldersLimitHint: "最多可添加 {max} 个次要源文件夹。",
-      foldersTooMany: "次要源文件夹超过 {max} 个上限，请删减到上限内再保存。",
-      folderMissing: "目录不可用",
       "icon.folder": "文件夹",
       "icon.code": "代码",
       "icon.terminal": "终端",
@@ -2208,18 +2189,10 @@ var client = (() => {
       "icon.personalization": "个性化"
     },
     en: {
-      action: "Edit workspace",
-      title: "Edit workspace",
+      action: "Edit workspace appearance",
+      title: "Workspace appearance",
       close: "Close",
-      sources: "Source folders",
-      addFolder: "Add",
-      primary: "Primary",
-      secondary: "Secondary",
-      removeFolder: "Remove {name}",
-      foldersHint: "The primary folder is the session working directory; secondary folders are available to the model and writable in workspace-write mode.",
-      name: "Workspace name",
-      nameRequired: "Enter a workspace name.",
-      nameDuplicate: "A workspace with this name already exists.",
+      lede: "Choose the workspace icon and color. DSH's Edit workspace… dialog manages the name and folders.",
       icon: "Workspace icon",
       color: "Workspace color",
       systemIcon: "System folder",
@@ -2229,18 +2202,6 @@ var client = (() => {
       save: "Save",
       saving: "Saving…",
       saveFailed: "Could not save to the Host. Changes are not synced yet; try again.",
-      renameFailed: "Could not rename the workspace. Try again.",
-      pickFailed: "Could not choose a folder.",
-      folderPathLabel: "Extra source folder path",
-      folderPathPlaceholder: "Paste an absolute path and press Enter, or click Add to browse",
-      folderEmpty: "Folder path cannot be empty.",
-      folderTooLong: "Path exceeds the 4096-character limit.",
-      folderNotAbsolute: "Enter an absolute path.",
-      folderIsPrimary: "The primary folder is already included.",
-      folderDuplicate: "That folder is already in the list.",
-      foldersLimitHint: "You can add up to {max} secondary source folders.",
-      foldersTooMany: "More than {max} secondary source folders; remove some to get within the limit before saving.",
-      folderMissing: "Directory unavailable",
       "icon.folder": "Folder",
       "icon.code": "Code",
       "icon.terminal": "Terminal",
@@ -2492,33 +2453,16 @@ var client = (() => {
   // src/workspace-editor/meta.js
   var META_STORAGE_KEY = ["dsh", "silicon", "workspace-editor", "v1"].join(".");
   var META_VERSION = 1;
-  var MAX_FOLDERS = 32;
-  var MAX_FOLDER_LENGTH = 4096;
   var EMPTY_META = Object.freeze({
     icon: null,
-    color: null,
-    folders: Object.freeze([])
+    color: null
   });
-  function normalizeFolders(value) {
-    if (!Array.isArray(value)) return EMPTY_META.folders;
-    const folders = [];
-    const seen = /* @__PURE__ */ new Set();
-    for (const item of value) {
-      if (typeof item !== "string") continue;
-      const path = item.trim();
-      if (path === "" || path.length > MAX_FOLDER_LENGTH || seen.has(path)) continue;
-      seen.add(path);
-      folders.push(path);
-    }
-    return Object.freeze(folders);
-  }
   function normalizeMeta(value) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return EMPTY_META;
     const icon2 = isIconId(value.icon) && value.icon !== DEFAULT_ICON_ID ? value.icon : null;
     const color = normalizeColor(value.color);
-    const folders = normalizeFolders(value.folders);
-    if (icon2 === null && color === null && folders.length === 0) return EMPTY_META;
-    return Object.freeze({ icon: icon2, color, folders });
+    if (icon2 === null && color === null) return EMPTY_META;
+    return Object.freeze({ icon: icon2, color });
   }
   function normalizeAll(value) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return Object.freeze({});
@@ -2652,12 +2596,7 @@ var client = (() => {
     }
     return {
       open(target) {
-        current = {
-          seq: ++seq,
-          workspaceId: target.workspaceId,
-          path: target.path ?? "",
-          displayTitle: target.displayTitle ?? ""
-        };
+        current = { seq: ++seq, workspaceId: target.workspaceId };
         emit2();
       },
       close() {
@@ -2709,7 +2648,7 @@ var client = (() => {
   // src/workspace-editor/styles.js
   var styles = `
 .wsed-dialog.wsed-dialog {
-  width: min(640px, 100%);
+  width: min(560px, 100%);
   max-height: 100%;
 }
 
@@ -2726,19 +2665,18 @@ var client = (() => {
   padding-bottom: 4px;
 }
 
+.wsed-lede {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dsw-alias-label-secondary);
+}
+
 .wsed-section {
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
-}
-
-.wsed-section-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 28px;
 }
 
 .wsed-section-title {
@@ -2747,91 +2685,6 @@ var client = (() => {
   line-height: 20px;
   font-weight: 500;
   color: var(--dsw-alias-label-primary);
-}
-
-.wsed-folder-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.wsed-folder {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  box-sizing: border-box;
-  min-height: 44px;
-  padding: 0 12px 0 14px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
-  border-radius: var(--dsw-radius-lg);
-  background: var(--dsw-alias-bg-layer-1);
-}
-
-.wsed-folder-icon {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  color: var(--dsw-alias-label-tertiary);
-}
-
-.wsed-folder-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--dsw-alias-label-primary);
-}
-
-.wsed-folder-tag {
-  flex: none;
-}
-
-.wsed-folder-remove {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--dsw-radius-sm);
-  background: transparent;
-  color: var(--dsw-alias-label-tertiary);
-  cursor: pointer;
-}
-
-.wsed-hint {
-  margin: 0;
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--dsw-alias-label-tertiary);
-}
-
-.wsed-add-row {
-  display: flex;
-  gap: 8px;
-  min-width: 0;
-}
-
-.wsed-folder-input {
-  flex: 1;
-  min-width: 0;
-}
-
-.wsed-folder-missing {
-  flex: none;
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--dsw-alias-state-warn-primary);
-}
-
-.wsed-name {
-  width: 100%;
 }
 
 .wsed-icon-grid,
@@ -2916,23 +2769,16 @@ var client = (() => {
   .wsed-icon-choice[aria-pressed='true']:hover {
     color: var(--wsed-choice-color, var(--dsw-alias-state-business-primary));
   }
-
-  .wsed-folder-remove:hover {
-    background: var(--dsw-alias-interactive-bg-hover);
-    color: var(--dsw-alias-label-primary);
-  }
 }
 
 .wsed-icon-choice:focus-visible,
-.wsed-color-choice:focus-visible,
-.wsed-folder-remove:focus-visible {
+.wsed-color-choice:focus-visible {
   outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
   outline-offset: 2px;
 }
 
 .wsed-icon-choice:disabled,
-.wsed-color-choice:disabled,
-.wsed-folder-remove:disabled {
+.wsed-color-choice:disabled {
   opacity: 0.5;
   cursor: default;
 }
@@ -2948,178 +2794,35 @@ var client = (() => {
   .wsed-form {
     gap: 20px;
   }
-
-  .wsed-folder {
-    padding-inline: 10px;
-  }
 }
 `;
 
   // src/workspace-editor/dialog.js
   var h12 = import_react15.default.createElement;
-  function folderLabel(path) {
-    const clean = String(path).replace(/[\\/]+$/, "");
-    const parts = clean.split(/[\\/]/);
-    return parts[parts.length - 1] || clean;
-  }
-  function isAbsolutePath(path) {
-    return path.startsWith("/") || /^[A-Za-z]:[\\/]/.test(path);
-  }
-  function WorkspaceEditorDialog({
-    request,
-    t,
-    workspaces,
-    list,
-    initialMeta,
-    metaStore,
-    pickDirectory,
-    checkDirectory,
-    onClose
-  }) {
+  function WorkspaceEditorDialog({ request, t, initialMeta, metaStore, onClose }) {
     const workspaceId = request.workspaceId;
-    const current = list.items.find((item) => item.workspaceId === workspaceId);
-    const primary = current?.path ?? request.path;
     const baseMeta = initialMeta ?? EMPTY_META;
-    const [name2, setName] = import_react15.default.useState(
-      () => request.displayTitle || current?.title || ""
-    );
     const [icon2, setIcon] = import_react15.default.useState(() => baseMeta.icon ?? DEFAULT_ICON_ID);
     const [color, setColor] = import_react15.default.useState(() => baseMeta.color ?? null);
-    const [folders, setFolders] = import_react15.default.useState(
-      () => baseMeta.folders.filter((path) => path !== primary)
-    );
-    const [folderDraft, setFolderDraft] = import_react15.default.useState("");
-    const [missing, setMissing] = import_react15.default.useState(() => ({}));
-    const [picking, setPicking] = import_react15.default.useState(false);
     const [saving, setSaving] = import_react15.default.useState(false);
     const [error, setError] = import_react15.default.useState(null);
     const savingRef = import_react15.default.useRef(false);
-    const renamedToRef = import_react15.default.useRef(null);
-    const busy = picking || saving;
-    const trimmed = name2.trim();
-    const duplicate = trimmed !== "" && list.items.some((item) => item.workspaceId !== workspaceId && item.title === trimmed);
-    const nameError = trimmed === "" ? t("nameRequired") : duplicate ? t("nameDuplicate") : null;
-    const invalid = nameError !== null;
-    const foldersOverLimit = folders.length > MAX_FOLDERS;
-    const foldersAtLimit = folders.length >= MAX_FOLDERS;
     const inputId = import_react15.default.useId();
-    const nameErrorId = `${inputId}-error`;
-    import_react15.default.useEffect(() => {
-      if (list.phase === "ready" && current === void 0) onClose();
-    }, [list.phase, current, onClose]);
-    const foldersKey = JSON.stringify(folders);
-    import_react15.default.useEffect(() => {
-      if (typeof checkDirectory !== "function") return void 0;
-      let cancelled = false;
-      const targets = [...new Set([primary, ...folders].filter((path) => typeof path === "string" && path !== ""))];
-      void Promise.all(targets.map(async (path) => {
-        let ok = null;
-        try {
-          ok = await checkDirectory(path);
-        } catch {
-          ok = null;
-        }
-        return [path, ok === false];
-      })).then((entries) => {
-        if (cancelled) return;
-        const next = {};
-        for (const [path, isMissing] of entries) if (isMissing) next[path] = true;
-        setMissing(next);
-      });
-      return () => {
-        cancelled = true;
-      };
-    }, [checkDirectory, primary, foldersKey]);
-    function validateCandidate(path) {
-      if (!path) return t("folderEmpty");
-      if (path.length > MAX_FOLDER_LENGTH) return t("folderTooLong");
-      if (!isAbsolutePath(path)) return t("folderNotAbsolute");
-      if (path === primary) return t("folderIsPrimary");
-      if (folders.includes(path)) return t("folderDuplicate");
-      if (folders.length >= MAX_FOLDERS) return t("foldersTooMany", { max: MAX_FOLDERS });
-      return null;
-    }
-    async function addFolder(inputPath) {
-      if (busy) return false;
-      const manual = inputPath !== void 0 || folderDraft !== "";
-      const raw = inputPath !== void 0 ? inputPath : folderDraft;
-      if (manual) {
-        const path = typeof raw === "string" ? raw.trim() : "";
-        const problem = validateCandidate(path);
-        if (problem !== null) {
-          setError(problem);
-          return false;
-        }
-        setFolders((previous) => previous.includes(path) ? previous : [...previous, path]);
-        if (inputPath === void 0) setFolderDraft("");
-        setError(null);
-        return true;
-      }
-      if (foldersAtLimit) {
-        setError(t("foldersTooMany", { max: MAX_FOLDERS }));
-        return false;
-      }
-      setPicking(true);
-      setError(null);
-      try {
-        const picked = await pickDirectory();
-        if (picked === null || picked === void 0 || picked === "") return false;
-        const path = typeof picked === "string" ? picked.trim() : "";
-        const problem = validateCandidate(path);
-        if (problem !== null) {
-          setError(problem);
-          return false;
-        }
-        setFolders((previous) => previous.includes(path) ? previous : [...previous, path]);
-        return true;
-      } catch {
-        setError(t("pickFailed"));
-        return false;
-      } finally {
-        setPicking(false);
-      }
-    }
     async function save() {
-      if (savingRef.current || busy) return false;
-      if (invalid) {
-        setError(nameError);
-        return false;
-      }
-      if (foldersOverLimit) {
-        setError(t("foldersTooMany", { max: MAX_FOLDERS }));
-        return false;
-      }
-      if (current === void 0) {
-        onClose();
-        return false;
-      }
+      if (savingRef.current) return false;
       savingRef.current = true;
       setSaving(true);
       setError(null);
       try {
-        if (trimmed !== current.title && trimmed !== renamedToRef.current) {
-          if (!workspaces?.rename) throw Object.assign(new Error("rename"), { stage: "rename" });
-          try {
-            await workspaces.rename(workspaceId, trimmed);
-          } catch (reason) {
-            throw Object.assign(new Error("rename"), { stage: "rename", cause: reason });
-          }
-          renamedToRef.current = trimmed;
-        }
-        try {
-          await metaStore.set(workspaceId, {
-            icon: icon2 === DEFAULT_ICON_ID ? null : icon2,
-            color,
-            folders
-          });
-        } catch (reason) {
-          throw Object.assign(new Error("host"), { stage: "host", cause: reason });
-        }
+        await metaStore.set(workspaceId, {
+          icon: icon2 === DEFAULT_ICON_ID ? null : icon2,
+          color
+        });
         onClose();
         return true;
-      } catch (reason) {
+      } catch {
         setSaving(false);
-        setError(t(reason?.stage === "rename" ? "renameFailed" : "saveFailed"));
+        setError(t("saveFailed"));
         return false;
       } finally {
         savingRef.current = false;
@@ -3131,18 +2834,17 @@ var client = (() => {
         void save();
       }
     }
-    const sourceFolders = [primary, ...folders].filter((path) => typeof path === "string" && path !== "");
     const footer = h12(
       import_react15.default.Fragment,
       null,
       h12(import_client4.Button, {
         variant: "outline",
-        disabled: busy,
+        disabled: saving,
         onClick: onClose
       }, t("cancel")),
       h12(import_client4.Button, {
         variant: "primary",
-        disabled: busy || invalid,
+        disabled: saving,
         onClick: () => {
           void save();
         }
@@ -3153,7 +2855,7 @@ var client = (() => {
       {
         open: true,
         onClose: () => {
-          if (!busy) onClose();
+          if (!saving) onClose();
         },
         title: t("title"),
         closeLabel: t("close"),
@@ -3165,99 +2867,7 @@ var client = (() => {
       h12(
         "div",
         { className: "wsed-form", onKeyDown },
-        h12(
-          "section",
-          { className: "wsed-section", "aria-labelledby": `${inputId}-sources` },
-          h12(
-            "div",
-            { className: "wsed-section-head" },
-            h12("h3", { className: "wsed-section-title", id: `${inputId}-sources` }, t("sources")),
-            h12(import_client4.Button, {
-              variant: "ghost",
-              size: "sm",
-              icon: h12(import_client4.IconPlusOutlineRegular, { size: 14 }),
-              disabled: busy || foldersAtLimit,
-              onClick: () => {
-                void addFolder();
-              }
-            }, t("addFolder"))
-          ),
-          h12(
-            "div",
-            { className: "wsed-add-row" },
-            h12(import_client4.Input, {
-              className: "wsed-folder-input",
-              value: folderDraft,
-              disabled: busy,
-              placeholder: t("folderPathPlaceholder"),
-              "aria-label": t("folderPathLabel"),
-              onChange: (event) => {
-                setFolderDraft(event.target.value);
-                setError(null);
-              },
-              onKeyDown: (event) => {
-                if (event.key === "Enter" && !event.isComposing) {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  void addFolder();
-                }
-              }
-            })
-          ),
-          h12(
-            "div",
-            { className: "wsed-folder-list" },
-            sourceFolders.map((path, index) => {
-              const primaryRow = path === primary && index === 0;
-              const label = folderLabel(path);
-              return h12(
-                "div",
-                {
-                  key: primaryRow ? "primary" : `extra:${path}`,
-                  className: "wsed-folder"
-                },
-                h12("span", { className: "wsed-folder-icon" }, h12(import_client4.IconFolderCloseRegular, { size: 16 })),
-                h12("span", { className: "wsed-folder-name", title: path }, label),
-                primaryRow ? h12(import_client4.Tag, { tone: "info", className: "wsed-folder-tag" }, t("primary")) : h12(
-                  import_react15.default.Fragment,
-                  null,
-                  h12(import_client4.Tag, { tone: "neutral", className: "wsed-folder-tag" }, t("secondary")),
-                  missing[path] === true && h12("span", { className: "wsed-folder-missing" }, t("folderMissing")),
-                  h12("button", {
-                    type: "button",
-                    className: "wsed-folder-remove",
-                    "aria-label": t("removeFolder", { name: label }),
-                    disabled: busy,
-                    onClick: () => {
-                      setFolders((previous) => previous.filter((item) => item !== path));
-                    }
-                  }, h12(import_client4.IconCloseOutlineRegular, { size: 14 }))
-                )
-              );
-            })
-          ),
-          foldersOverLimit ? h12("p", { className: "wsed-error", role: "alert" }, t("foldersTooMany", { max: MAX_FOLDERS })) : foldersAtLimit ? h12("p", { className: "wsed-hint" }, t("foldersLimitHint", { max: MAX_FOLDERS })) : folders.length > 0 && h12("p", { className: "wsed-hint" }, t("foldersHint"))
-        ),
-        h12(
-          "div",
-          { className: "wsed-section" },
-          h12("label", { className: "wsed-section-title", htmlFor: inputId }, t("name")),
-          h12(import_client4.Input, {
-            id: inputId,
-            className: "wsed-name",
-            value: name2,
-            disabled: saving,
-            "data-modal-autofocus": "",
-            "aria-invalid": invalid || void 0,
-            "aria-describedby": nameError ? nameErrorId : void 0,
-            onFocus: (event) => event.target.select(),
-            onChange: (event) => {
-              setName(event.target.value);
-              setError(null);
-            }
-          }),
-          nameError !== null && h12("p", { className: "wsed-error", id: nameErrorId, role: "alert" }, nameError)
-        ),
+        h12("p", { className: "wsed-lede" }, t("lede")),
         h12(
           "div",
           { className: "wsed-section" },
@@ -3386,14 +2996,7 @@ var client = (() => {
     );
     return import_react17.default.useSyncExternalStore(subscribe, getSnapshot);
   }
-  function WorkspaceEditorOverlay({
-    t,
-    requests,
-    metaStore,
-    workspaces,
-    pickDirectory,
-    checkDirectory
-  }) {
+  function WorkspaceEditorOverlay({ t, requests, metaStore, workspaces }) {
     const request = import_react17.default.useSyncExternalStore(requests.subscribe, requests.getSnapshot);
     const meta = import_react17.default.useSyncExternalStore(metaStore.subscribe, metaStore.getSnapshot);
     const list = useWorkspaceList(workspaces);
@@ -3405,12 +3008,8 @@ var client = (() => {
         key: request.seq,
         request,
         t,
-        workspaces,
-        list,
         initialMeta: metaStore.get(request.workspaceId),
         metaStore,
-        pickDirectory,
-        checkDirectory,
         onClose: requests.close
       })
     );
@@ -3454,36 +3053,10 @@ var client = (() => {
     const wt = (key3, values) => t(`workspaceEditor.${key3}`, values);
     const requests = createRequestStore();
     const workspaces = ctx.get("workspaces");
-    const remote = ctx.get("remote");
-    const uiWorkspace = ctx.get("uiWorkspace");
-    const remoteAccess = ctx.get("remoteAccess");
-    async function pickDirectory() {
-      const desktopPicker = globalThis.__DSH_DIRECTORY_PICKER__;
-      if (typeof desktopPicker?.pick === "function") return desktopPicker.pick();
-      if (typeof uiWorkspace?.pickDirectory === "function") return uiWorkspace.pickDirectory();
-      const result = await remote?.directoryPicker?.pick?.();
-      if (!result?.ok) throw new Error(result?.error?.message ?? wt("pickFailed"));
-      return result.value ?? null;
-    }
     ctx.slots.inject("contextMenu.icon", () => ctx.slots.register({
       name: "contextMenu.icon",
       key: `${name2}.workspace-editor.edit`
     }, import_client6.IconEditOutlineRegular));
-    async function checkDirectory(path) {
-      if (typeof path !== "string" || !path.trim() || path.length > MAX_FOLDER_LENGTH) return false;
-      try {
-        if (typeof uiWorkspace?.listDirectory === "function") {
-          await uiWorkspace.listDirectory(path);
-          return true;
-        }
-        if (typeof remote?.directoryPicker?.list !== "function") return null;
-        const result = await remote.directoryPicker.list(path);
-        if (result && typeof result === "object" && "ok" in result) return result.ok === true;
-        return result !== null && typeof result === "object";
-      } catch {
-        return false;
-      }
-    }
     ctx.slots.inject("shell.overlay", () => ctx.slots.register({
       name: "shell.overlay",
       id: `${name2}-workspace-editor`,
@@ -3492,35 +3065,23 @@ var client = (() => {
       t: wt,
       requests,
       metaStore,
-      workspaces,
-      pickDirectory,
-      checkDirectory
+      workspaces
     })));
     ctx.effect(() => ctx.contextMenus.register({
       id: `${name2}.workspace-editor`,
       target: "workspace",
-      // The built-in Rename action uses order 100; Edit sits before it.
-      order: 80,
+      order: 110,
       observe: () => [ctx.locale],
       resolve: (target) => {
         if (!target?.workspaceId) return [];
-        try {
-          const access = remoteAccess?.source?.("workspace", target.workspaceId, "workspace/rename");
-          if (access && access.getSnapshot?.() === false) return [];
-        } catch {
-        }
         return [{
-          id: "edit-workspace",
+          id: "edit-workspace-appearance",
           label: wt("action"),
           icon: { key: `${name2}.workspace-editor.edit` },
-          run: () => requests.open({
-            workspaceId: target.workspaceId,
-            path: target.path ?? "",
-            displayTitle: target.displayTitle ?? ""
-          })
+          run: () => requests.open({ workspaceId: target.workspaceId })
         }];
       }
-    }), `${name2}: edit workspace menu`);
+    }), `${name2}: workspace appearance menu`);
   }
 
   // src/appearance.js
@@ -4795,7 +4356,7 @@ var client = (() => {
   }
   function installAutoReview(ctx, sections, t) {
     ctx.inject(
-      ["commandUi", "sessions", "connection", "remote", "remote.permissionPresets"],
+      ["commandUi", "sessions", "connection", "remote", "remote:permissionPresets"],
       (child) => {
         const directory = createPermissionCatalog(child);
         child.effect(() => () => {
@@ -4863,6 +4424,11 @@ var client = (() => {
       "div",
       { className: "sbc-main" },
       h16(
+        "header",
+        { className: "sbc-main-head", "data-window-drag": "", style: { paddingInline: inset } },
+        h16("h1", { className: "sbc-main-title" }, props.t("title"))
+      ),
+      h16(
         "div",
         { className: "sbc-main-body", style: { paddingInline: inset } },
         h16(SettingsPage, {
@@ -4870,6 +4436,7 @@ var client = (() => {
           sections,
           modelCatalog,
           t: props.t,
+          hideTitle: true,
           useMediaQuery: props.useMediaQuery,
           useDocumentPortal: props.useDocumentPortal,
           useDocumentViewport: props.useDocumentViewport,
@@ -4884,7 +4451,7 @@ var client = (() => {
     apply(ctx) {
       ctx.effect(() => ctx.locale.register(name, settingsDictionaries), `${name}: dictionaries`);
       const t = ctx.locale.bind(name);
-      ctx.inject(["slots", "locale", "contextMenus", "workspaces", "remote", "uiWorkspace"], (child) => {
+      ctx.inject(["slots", "locale", "contextMenus", "workspaces"], (child) => {
         installWorkspaceEditor(child, { name, t });
       });
       ctx.inject(["theme"], (child) => child.effect(() => installAppearance(child, t)));
@@ -4898,7 +4465,7 @@ var client = (() => {
         rows: [{ field: "menu", label: () => t("menuLabel"), hint: () => t("menuHint"), onChange: setSiliconMenu }]
       }));
       installAutoReview(ctx, sections, t);
-      const modelCatalog = createModelCatalog(() => ctx.get("remote.models"));
+      const modelCatalog = createModelCatalog(() => ctx.get("remote:models"));
       ctx.provide("siliconSettings", {
         registerTab: tabs.register,
         registerGeneralSection: sections.register

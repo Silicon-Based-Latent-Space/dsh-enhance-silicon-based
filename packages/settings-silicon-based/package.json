@@ -1,7 +1,7 @@
 {
   "name": "settings-silicon-based",
   "version": "1.12.0",
-  "description": "DSH 硅基配置，集中管理已接入插件的设置，并提供工作区编辑。",
+  "description": "DSH 硅基配置，集中管理已接入插件的设置，并提供工作区图标与颜色编辑。",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -35,7 +35,7 @@
     "settings"
   ],
   "engines": {
-    "dsh": "^0.3.0-rc.3"
+    "dsh": "^0.4.0-alpha.1"
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "3.20.1"

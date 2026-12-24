@@ -45,7 +45,7 @@ function AutoReviewConfirmation({ popup }) {
  */
 export function installAutoReview(ctx, sections, t) {
   ctx.inject(
-    ['commandUi', 'sessions', 'connection', 'remote', 'remote.permissionPresets'],
+    ['commandUi', 'sessions', 'connection', 'remote', 'remote:permissionPresets'],
     child => {
       const directory = createPermissionCatalog(child)
       child.effect(() => () => { directory.dispose() }, 'settings-silicon-based: auto-review permission catalog')

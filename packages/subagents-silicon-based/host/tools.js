@@ -174,10 +174,10 @@ function inheritedTools(ctx, agent) {
     throw error
   }
   const byName = new Map(entries.map(tool => [tool.name, tool]))
-  // A PTC root exposes only run_code. rc.4's scoped registration lookup
-  // sees the bindings after restrictions. Never guess them if unavailable.
-  if (byName.size === 1 && byName.has('run_code') && typeof ctx.tools.registered === 'function') {
-    return name => byName.get(name) ?? ctx.tools.registered(name, agent)
+  // A PTC root exposes only run_code. The scoped registration lookup sees the
+  // bindings after restrictions. Never guess them if unavailable.
+  if (byName.size === 1 && byName.has('run_code') && typeof ctx.tools.getRegistration === 'function') {
+    return name => byName.get(name) ?? ctx.tools.getRegistration(name, agent)
   }
   return name => byName.get(name)
 }
@@ -185,16 +185,17 @@ function inheritedTools(ctx, agent) {
 // Own-layer registrations are exempt from tools.restrict() in DSH, whereas
 // inherited preset tools are filtered by every restriction layer on the scope
 // chain (including the viewing scope's own restrict() calls). Filter our
-// replacement definitions out of `visible` and `registered` the same way so
-// they behave like the inherited preset tools they replace. Root lookups and
-// dispatch resolve through `registrations.get`/`getAll` (calling these instance
-// methods), constraining model schemas, lookups and tool calls. Cleaned on unload.
+// replacement definitions out of `visible` and `getRegistration` the same way
+// so they behave like the inherited preset tools they replace. A native root
+// includes the service's `registrations` view, and that view reads exactly
+// these two methods: `visible` for listings and `getRegistration` for lookups
+// and dispatch. Cleaned on unload.
 function applyRestrictionFilter(ctx, ownedDefinitions) {
   const service = ctx.tools
-  if (!service || typeof service.visible !== 'function' || typeof service.registered !== 'function'
+  if (!service || typeof service.visible !== 'function' || typeof service.getRegistration !== 'function'
     || typeof service.layers?.chainLayers !== 'function' || typeof service.layers.peek !== 'function') return () => {}
   const visibleOrig = service.visible
-  const registeredOrig = service.registered
+  const registrationOrig = service.getRegistration
   const admitted = (name, scope) => service.layers.chainLayers(scope).every(layer => layer.admits(name))
   const visible = function (scope) {
     const result = visibleOrig.call(this, scope)
@@ -203,15 +204,15 @@ function applyRestrictionFilter(ctx, ownedDefinitions) {
     }
     return result
   }
-  const registered = function (name, scope) {
-    const entry = registeredOrig.call(this, name, scope)
+  const getRegistration = function (name, scope) {
+    const entry = registrationOrig.call(this, name, scope)
     return entry !== undefined && ownedDefinitions.has(entry) && !admitted(name, scope) ? undefined : entry
   }
   service.visible = visible
-  service.registered = registered
+  service.getRegistration = getRegistration
   return () => {
     if (service.visible === visible) delete service.visible
-    if (service.registered === registered) delete service.registered
+    if (service.getRegistration === getRegistration) delete service.getRegistration
   }
 }
 
