@@ -33,7 +33,7 @@ export const dictionaries = {
     disabled: '回溯已关闭。', cleanup: '对话已回溯，部分关联数据尚未清理。', invalid: '回溯信息无效，请重新选择消息。',
     fillBlocked: '未能填入原消息，请复制保存。',
     previewFailed: '无法获取回溯预览，请检查连接。', failed: '操作失败，请检查会话及工作区。',
-    unconfirmed: '无法确认操作结果。请先刷新并核对会话和文件。',
+    unconfirmed: '操作已取消或连接中断，未确认替换完成。请刷新会话列表核对：若原会话仍在，则未执行替换。',
     refreshFailed: '操作已完成。会话列表未同步，请刷新。', switchFailed: '回溯已完成。请从侧边栏重新打开会话。',
   },
   en: {
@@ -71,7 +71,7 @@ export const dictionaries = {
     disabled: 'Rewind is disabled.', cleanup: 'Conversation rewound. Some associated data still needs cleanup.', invalid: 'Invalid rewind details. Select a message again.',
     fillBlocked: 'Couldn’t fill in the original message. Copy it to keep it.',
     previewFailed: 'Preview unavailable. Check your connection.', failed: 'Action failed. Check your session and workspace.',
-    unconfirmed: 'Could not confirm the result. Refresh and check the conversation and files.',
+    unconfirmed: 'Cancelled or disconnected before confirmation. Refresh the session list: if the original session is still there, nothing was replaced.',
     refreshFailed: 'Action complete. Refresh the session list.', switchFailed: 'Rewind complete. Reopen the session from the sidebar.',
   },
 }

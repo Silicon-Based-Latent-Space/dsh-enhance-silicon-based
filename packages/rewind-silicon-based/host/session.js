@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { closeSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { requireState, retainedSeed } from './boundary.js'
 import { checkLog, eraseClosed } from './logs.js'
@@ -28,17 +28,23 @@ export async function checkActivity(ctx, agent, seq, allowJobs = false) {
   return active
 }
 
-export async function stopJobs(ctx, sessionId) {
+export async function stopJobs(ctx, sessionId, signal) {
+  signal?.throwIfAborted()
   await ctx.parallel('workspace/session-stop', { sessionId })
+  signal?.throwIfAborted()
   const jobs = ctx.get('jobs')
   if (jobs) {
-    for (const job of jobs.list(sessionId)) {
-      if (job.owner === sessionId && (job.status === 'running' || job.status === 'stopping')) {
-        await jobs.wait(job.id, 30_000, sessionId)
-      }
-    }
+    const running = jobs.list(sessionId).filter(job =>
+      job.owner === sessionId && (job.status === 'running' || job.status === 'stopping'))
+    const results = await Promise.allSettled(running.map(job => jobs.wait(job.id, 30_000, sessionId, signal)))
+    // Caller cancellation must propagate as abort (and release the working lock),
+    // never get swallowed into a later 'busy' verdict.
+    signal?.throwIfAborted()
+    const aborted = results.find(result => result.status === 'rejected' && result.reason?.name === 'AbortError')
+    if (aborted) throw aborted.reason
   }
   const active = await ctx.waterfall('workspace/session-activity', { sessionId }, async () => [])
+  signal?.throwIfAborted()
   requireState(Array.isArray(active) && active.length === 0, 'busy')
 }
 
@@ -57,15 +63,67 @@ function fingerprint(events) {
   return hash.digest('hex')
 }
 
-// Bind recovery to the exact data we wrote, without storing a transcript.
-function journal(root, old, next, atSeq, staged) {
+// Temporary swap targets carry an unmistakable prefix and header origin. Only a
+// journal file with an exact matching name may ever claim one for deletion.
+export const isTemporaryTarget = value => typeof value === 'string' &&
+  /^rewind-tmp-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value)
+
+function fsyncDirectory(path) {
+  if (process.platform === 'win32') return
+  try {
+    const fd = openSync(path, 'r')
+    try { fsyncSync(fd) } finally { closeSync(fd) }
+  } catch { /* Directory fsync is best-effort on filesystems that refuse it. */ }
+}
+
+// Publish journal records atomically via temp + fsync + rename so readers never
+// observe a half-written JSON document at the final name.
+function writeAtomicJournal(path, record) {
+  const tmp = `${path}.${process.pid}.${randomUUID()}.tmp`
+  let fd
+  try {
+    fd = openSync(tmp, 'wx', 0o600)
+    writeFileSync(fd, JSON.stringify(record), 'utf8')
+    fsyncSync(fd)
+    closeSync(fd)
+    fd = undefined
+    renameSync(tmp, path)
+    fsyncDirectory(dirname(path))
+  } catch (error) {
+    if (fd !== undefined) { try { closeSync(fd) } catch {} }
+    try { unlinkSync(tmp) } catch {}
+    throw error
+  }
+}
+
+function createSwapJournal(root, old, target, created, atSeq, seed) {
   mkdirSync(root, { recursive: true, mode: 0o700 })
   requireState(realpathSync(root) === resolve(root), 'unsupported')
-  const path = join(root, `swap-${next.id}.json`)
-  const record = { source: old.id, sourceCreated: old.header.createdAt, target: next.id,
-    created: next.header.createdAt, atSeq, fingerprint: fingerprint(staged) }
-  writeFileSync(path, JSON.stringify(record), { mode: 0o600, flag: 'wx', flush: true })
-  return () => unlinkSync(path)
+  const path = join(root, `swap-${target}.json`)
+  const base = { version: 1, source: old.id, sourceCreated: old.header.createdAt,
+    target, created, reservedAt: Date.now(), atSeq }
+  return {
+    // Intent is durable BEFORE sessionData.create can persist any candidate log.
+    reserve: () => writeAtomicJournal(path, { ...base, state: 'reserved',
+      seedLength: seed.length, seedFingerprint: fingerprint(seed) }),
+    stage: staged => writeAtomicJournal(path, { ...base, state: 'staged', fingerprint: fingerprint(staged) }),
+    remove() { try { unlinkSync(path) } catch (error) { if (error.code !== 'ENOENT') throw error } },
+  }
+}
+
+function validJournalRecord(record, name) {
+  if (!record || typeof record !== 'object' || Array.isArray(record) || record.version !== 1) return false
+  const { state, source, target, sourceCreated, created, reservedAt, atSeq } = record
+  if (state !== 'reserved' && state !== 'staged') return false
+  if (typeof source !== 'string' || !source || source === target) return false
+  if (!isTemporaryTarget(target) || `swap-${target}.json` !== name) return false
+  if (!Number.isSafeInteger(sourceCreated) || sourceCreated < 0 ||
+    !Number.isSafeInteger(created) || created < 0 ||
+    !Number.isSafeInteger(reservedAt) || reservedAt < 0 ||
+    !Number.isSafeInteger(atSeq) || atSeq < -1) return false
+  if (state === 'staged') return typeof record.fingerprint === 'string' && /^[0-9a-f]{64}$/.test(record.fingerprint)
+  return Number.isSafeInteger(record.seedLength) && record.seedLength >= 0 &&
+    typeof record.seedFingerprint === 'string' && /^[0-9a-f]{64}$/.test(record.seedFingerprint)
 }
 
 async function forget(ctx, id) {
@@ -85,50 +143,71 @@ async function finish(ctx, files, source, target, atSeq) {
   await forget(ctx, source)
 }
 
+function quarantineJournal(path) {
+  renameSync(path, `${path}.corrupt-${Date.now()}-${randomUUID().slice(0, 8)}`)
+}
+
 export async function recover(ctx, files, root) {
   const store = ctx.get('sessionPersistence')
   if (!store || !lstatSync(root, { throwIfNoEntry: false })) return
   requireState(realpathSync(root) === resolve(root), 'unsupported')
   for (const name of readdirSync(root)) {
-    if (!/^swap-session-[a-f0-9-]{36}\.json$/.test(name)) continue
     const path = join(root, name)
-    const stat = lstatSync(path)
-    if (!stat.isFile() || stat.nlink !== 1 || stat.size > 16384) continue
+    const stat = lstatSync(path, { throwIfNoEntry: false })
+    if (!stat) continue
+    // Leftover temp files from an interrupted atomic publication are never live records.
+    if (name.endsWith('.tmp')) {
+      if (stat.isFile() && stat.nlink === 1) unlinkSync(path)
+      continue
+    }
+    if (!name.startsWith('swap-') || !name.endsWith('.json')) continue
+    if (!stat.isFile() || stat.nlink !== 1) continue
+    if (stat.size > 16384) { quarantineJournal(path); continue }
     let record
-    try { record = JSON.parse(readFileSync(path, 'utf8')) } catch { continue }
-    const { source, target, sourceCreated, created, atSeq } = record ?? {}
-    if (`swap-${target}.json` !== name || source === target || !source || typeof source !== 'string' ||
-      !Number.isSafeInteger(atSeq) || atSeq < -1 || !Number.isSafeInteger(created)) continue
+    try { record = JSON.parse(readFileSync(path, 'utf8')) } catch { quarantineJournal(path); continue }
+    if (!validJournalRecord(record, name)) { quarantineJournal(path); continue }
+    const { source, target, sourceCreated, created, atSeq, state } = record
     const old = await store.stat(source)
     const next = await store.stat(target)
     if (old?.header.createdAt === sourceCreated && old) {
-      // The source was never removed. Discard only the exact unused temporary
-      // copy. A published copy with further edits is deliberately left alone.
+      // The source was never removed. Discard only the exact temporary copy we
+      // own, and only while it is neither open nor edited beyond our own writes.
       if (next) {
-        if (next.header.createdAt !== created || ctx.get('sessions').get(target)) continue
-        const staged = await (await ctx.get('sessionData').open(target, { mode: 'read' })).readEvents()
-        if (fingerprint(staged) !== record.fingerprint) continue
+        if (next.header.createdAt !== created || next.header.origin !== 'rewind' ||
+          ctx.get('sessions').get(target) || ctx.get('agents').get(target)) continue
+        const handle = await ctx.get('sessionData').open(target, { mode: 'read' })
+        let staged
+        try { staged = await handle.readEvents() } finally { await handle.close?.() }
+        const intact = state === 'staged'
+          ? fingerprint(staged) === record.fingerprint
+          : staged.length >= record.seedLength &&
+            fingerprint(staged.slice(0, record.seedLength)) === record.seedFingerprint &&
+            staged.slice(record.seedLength).every(e => e.type === 'session/end-seed')
+        if (!intact) continue
         await eraseClosed(ctx, next.header, staged, () => {})
       }
       await forget(ctx, target)
-    } else {
-      if (old || ctx.get('sessions').get(source) || next?.header.createdAt !== created) continue
+    } else if (state === 'staged') {
+      if (old || ctx.get('sessions').get(source) ||
+        next?.header.createdAt !== created || next.header.origin !== 'rewind') continue
       await finish(ctx, files, source, target, atSeq)
-    }
-    unlinkSync(path)
+    } else continue
+    try { unlinkSync(path) } catch (error) { if (error.code !== 'ENOENT') throw error }
   }
 }
 
-async function prepare(ctx, id, source, seed, staged) {
+async function prepare(ctx, id, source, seed, created, staged) {
   const { cwd, agentPreset } = source.header
   const inherited = seed.findLast(e => e.type === 'session/end-seed' && e.data.inherited)
   const data = await ctx.get('sessionData').create(id, {
     cwd, ...(agentPreset && { agentPreset }), isSeeded: Boolean(inherited),
+    createdAt: created, origin: 'rewind',
   }, { seed, inheritedEventCount: inherited?.seq ?? 0 })
   try {
     const candidate = ctx.get('sessions').prepare(data, { mode: 'create' })
-    staged(candidate, await candidate.readEvents())
+    const stagedEvents = await candidate.readEvents()
     await data.flush()
+    await staged(candidate, stagedEvents)
   } finally { await data.close() }
   // Use the controller's regular preset + model resolution. It owns this
   // agent, so disabling Rewind later cannot close the user's conversation.
@@ -165,12 +244,14 @@ export async function replaceSession(ctx, { agent, events, point, files, root, r
   const { session, id } = agent
   const registry = ctx.get('workspaceRegistry')
   const workspace = registry.list().find(w => w.sessionIds.includes(id))
-  const target = `session-${randomUUID()}`
+  const target = `rewind-tmp-${randomUUID()}`
   const seed = retainedSeed(events, point, agent.model.current())
+  const created = Date.now()
   const seq = events.length
   const close = findDisposer(ctx, agent)
   requireState(close && point.turns > 0, 'unsupported')
-  let tx, done, next, warning, closing = false
+  const swap = createSwapJournal(root, session, target, created, point.atSeq, seed)
+  let tx, next, warning, closing = false, reserved = false
   try {
     // Do not hold maintenance while awaiting the disposer: the loop waits for
     // maintenance to settle before it releases its persistence writer.
@@ -179,9 +260,9 @@ export async function replaceSession(ctx, { agent, events, point, files, root, r
       checkIdle(ctx, agent, seq)
       requireState(await ctx.get('sessions').flush(session), 'failed')
       requireState(await canReplace(ctx, agent), 'unsupported')
-      next = await prepare(ctx, target, session, seed, (candidate, staged) => {
-        done = journal(root, session, candidate, point.atSeq, staged)
-      })
+      swap.reserve()
+      reserved = true
+      next = await prepare(ctx, target, session, seed, created, (_candidate, staged) => swap.stage(staged))
       targetSeq = next.session.seq
       if (workspace) {
         await workspace.attachSession(target)
@@ -215,16 +296,16 @@ export async function replaceSession(ctx, { agent, events, point, files, root, r
       // Never erase the only verified readable copy.
       requireState(result?.agent, 'cleanup')
     }
-    if (done) await discardCandidate(ctx, target, seed).catch(e => failures.push(e))
+    if (reserved) await discardCandidate(ctx, target, seed).catch(e => failures.push(e))
     if (failures.length) throw failures.find(e => e.code === 'files-rollback') ?? Object.assign(new Error('cleanup'), { code: 'cleanup' })
-    done?.()
+    if (reserved) swap.remove()
     throw error
   }
   // Past this point the original no longer exists. Never roll back its file
   // changes or suggest retrying a destructive operation on a different id.
   try {
     await finish(ctx, files, id, target, point.atSeq)
-    done()
+    swap.remove()
   } catch { warning = true }
   return { sessionId: target, ...(warning && { notice: 'cleanup' }) }
 }

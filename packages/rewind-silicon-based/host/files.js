@@ -65,6 +65,14 @@ async function coverage(ctx, session, cutoff, rows, events) {
   return { untracked, untrackedFiles: [...names] }
 }
 
+// Single source of truth for restore eligibility; replace() still rechecks
+// sandbox policy and file versions per path under TOCTOU protection.
+export function checkRestorePlan(view, token, skipConflicts, policy) {
+  if (!token || token !== view.token) throw fileError('files-stale')
+  if (view.files.some(file => file.conflict) && skipConflicts !== true) throw fileError('files-conflict')
+  if (!view.changes.length || policy?.mode === 'read-only') throw fileError('files-unavailable')
+}
+
 /** Local, content-addressed history shared by the message preview and restore operations. */
 export function createFileHistory(ctx, { root, settings }) {
   let db
@@ -196,9 +204,7 @@ export function createFileHistory(ctx, { root, settings }) {
 
   const restore = (id, cutoff, token, skipConflicts = false, session = ctx.sessions.get(id)) => queue(async () => {
     const view = await plan(id, cutoff, session)
-    if (!token || token !== view.token) throw fileError('files-stale')
-    if (view.files.some(file => file.conflict) && skipConflicts !== true) throw fileError('files-conflict')
-    if (!view.changes.length) throw fileError('files-unavailable')
+    checkRestorePlan(view, token, skipConflicts, ctx.get('sandboxPolicy')?.resolve({ session }))
     const storage = store()
     storage.begin(id, cutoff, view.changes)
     const transaction = Symbol()
@@ -236,6 +242,11 @@ export function createFileHistory(ctx, { root, settings }) {
       const { files, token, incomplete, rows = [] } = await plan(id, cutoff, session)
       const warning = tracking() ? await coverage(ctx, session, cutoff, rows, events) : {}
       return { files, token, incomplete, ...warning }
+    }),
+    // Read-only eligibility check shared with restore(); safe to run before stopJobs.
+    preflight: (id, cutoff, token, skipConflicts = false, session = ctx.sessions.get(id)) => queue(async () => {
+      const view = await plan(id, cutoff, session)
+      checkRestorePlan(view, token, skipConflicts, ctx.get('sandboxPolicy')?.resolve({ session }))
     }),
     restore,
     rewind: (source, target, cutoff) => queue(() => {

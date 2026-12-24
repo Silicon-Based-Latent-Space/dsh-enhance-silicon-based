@@ -3,7 +3,7 @@
  * 运行:node --test scripts/rewind.test.mjs;运行时用例另需
  * ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --test scripts/rewind.test.mjs
   *
- * 用例索引（42，供快速定位）：
+ * 用例索引（60，供快速定位；末段 43-60 为 #8/#11/#12 审计回归用例）：
  *   1. 仅注册两种消息操作和弹窗，不注册历史选择器、命令或快捷键
  *   2. 弹窗仅保留两种回溯，按操作显示风险和文件差异
  *   3. 拒绝角色不匹配、缺少权限字段或令牌的预览
@@ -48,6 +48,7 @@
  *  42. other session activity still blocks rewind as busy
  */
 import assert from 'node:assert/strict'
+import { createHash, randomUUID } from 'node:crypto'
 import { chmodSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -61,7 +62,7 @@ import { locate, retainedSeed } from '../packages/rewind-silicon-based/host/boun
 import { createFileHistory } from '../packages/rewind-silicon-based/host/files.js'
 import { findDisposer } from '../packages/rewind-silicon-based/host/lifecycle.js'
 import { createRewind, route } from '../packages/rewind-silicon-based/host/rewind.js'
-import { recover } from '../packages/rewind-silicon-based/host/session.js'
+import { isTemporaryTarget, recover, stopJobs } from '../packages/rewind-silicon-based/host/session.js'
 import { Config, readSettings, registerHostSettings } from '../packages/rewind-silicon-based/host/settings.js'
 import { applyBody, createFlow, fileImpact, finish, MODES, NS, unavailable, validPreview } from '../packages/rewind-silicon-based/src/flow.js'
 import { dictionaries, impactLabel, successLabel } from '../packages/rewind-silicon-based/src/locale.js'
@@ -953,6 +954,7 @@ test('stale selection and cancellation during combined restore preserve the orig
   const abort = new AbortController()
   let rolledBack = false
   files.preview = async () => ({ files: [{}], token: 'file' })
+  files.preflight = async () => {}
   files.restore = async () => {
     abort.abort()
     return { async rollback() { rolledBack = true } }
@@ -1190,4 +1192,614 @@ test('restart after deletion finalizes checkpoint migration without replaying an
     assert.equal(ctx.agents.get(agent.id), agent)
     await dispose()
   }))
+}
+
+// ---- 审计修复回归：#8 文件预检先于停任务、#11 并行等待与取消、#12 原子 journal 与恢复 ----
+{
+const runtimeSkip = !process.env.DSH_INSTALL_DIR || !process.versions.electron
+function localAddTurn(s, turn, queued = false) {
+  const user = { role: 'user', id: `input-${turn}`, content: [{ type: 'text', text: `input-${turn}` }], source: { kind: 'user' } }
+  const message = { role: 'assistant', id: `reply-${turn}`, content: [{ type: 'text', text: `reply-${turn}` }], source: { kind: 'model', provider: 'test', model: 'local' } }
+  const position = { turn, step: 1 }
+  if (!queued) s.append('agent/inbox/spliced', { target: 'next-turn', start: 0, inserted: [user] })
+  s.append('turn/start', { turn })
+  s.append('agent/inbox/spliced', { target: 'next-turn', start: 0, removedCount: 1, inserted: [] })
+  s.append('step/start', position)
+  s.append('user/message', user, { surfaceOp: 'append' })
+  if (turn === 1) s.append('agent/inbox/spliced', { target: 'next-turn', start: 0, inserted: [{ ...user, id: 'input-2' }] })
+  s.append('assistant/message', { ...position, message, stream: [] }, { surfaceOp: 'append' })
+  s.append('step/end', position)
+  s.append('turn/end', { turn, reason: { kind: 'completed' } })
+}
+async function runtimeSetup({ ctx, mount, root, create }) {
+  await mount('session-projection-cache', { writeEveryEvents: 50, writeIntervalMs: 5000 })
+  ctx.provide('sessionController')
+  ctx.set('sessionController', { resolveAgent: resumeId => ctx.agents.resume({ resumeSessionId: resumeId }) })
+  const { agent } = await create('source')
+  const settings = () => ({ enabled: true, showButton: true, refill: true, trackFiles: true })
+  const options = { root: join(root, 'rewind'), settings }
+  const files = createFileHistory(ctx, options)
+  const run = createRewind(ctx, { ...options, files })
+  ctx.sessionTitle.rename(agent.session, 'Example')
+  localAddTurn(agent.session, 1)
+  localAddTurn(agent.session, 2, true)
+  await ctx.sessions.flush(agent.session)
+  await ctx.workspaceRegistry.pinSession(agent.id)
+  return { run, agent, files }
+}
+const eventHash = events => {
+  const hash = createHash('sha256')
+  for (const event of events) hash.update(JSON.stringify(event)).update('\n')
+  return hash.digest('hex')
+}
+const journalBase = (sourceCreated, target, created, atSeq) => ({
+  version: 1, source: 'source', sourceCreated, target, created,
+  reservedAt: Date.now(), atSeq,
+})
+
+function tempFolder(t, prefix) {
+  const base = realpathSync(mkdtempSync(join(tmpdir(), prefix)))
+  t.after(() => {
+    assert.equal(dirname(base), realpathSync(tmpdir()))
+    assert.ok(basename(base).startsWith(prefix))
+    chmodSync(base, 0o700)
+    rmSync(base, { recursive: true, force: true })
+  })
+  return base
+}
+
+// Lightweight local provider for driving real createFileHistory in any runtime.
+function simpleFs(cwd) {
+  const stat = ({ targetKey }) => {
+    const info = statSync(targetKey, { throwIfNoEntry: false, bigint: true })
+    if (info) return { type: 'file', version: `${info.ino}:${info.ctimeNs}:${info.size}` }
+  }
+  return {
+    resolve: path => ({ displayPath: path, targetKey: existsSync(path) ? realpathSync(path) : path }),
+    processPath: target => target.targetKey,
+    stat,
+    readBytes: target => readFileSync(target.targetKey),
+    writeBytes(target, data, expected) {
+      assert.equal(expected.version, stat(target)?.version)
+      writeFileSync(target.targetKey, data, { flag: expected.kind === 'createIfAbsent' ? 'wx' : 'w' })
+      return stat(target)
+    },
+    deleteFile(target, expected) {
+      assert.equal(expected.version, stat(target).version)
+      unlinkSync(target.targetKey)
+    },
+  }
+}
+
+function rewindUnitFixture(t, { autoSettle = true } = {}) {
+  const base = tempFolder(t, 'rewind-pf-')
+  const cwd = join(base, 'work')
+  mkdirSync(cwd)
+  const fs = simpleFs(cwd)
+  const hooks = new Map()
+  const services = { workspaceRegistry: { archivedSessionIds: [], list: () => [] } }
+  const events = []
+  for (const turn of [1, 2]) {
+    const push = (type, data) => events.push({ type, seq: events.length, time: 1, data })
+    push('turn/start', { turn })
+    push('step/start', { turn, step: 1 })
+    push('user/message', { role: 'user', id: `input-${turn}`, content: [{ type: 'text', text: `m${turn}` }], source: { kind: 'user' } })
+    push('assistant/message', { turn, step: 1, message: { role: 'assistant', id: `reply-${turn}`, content: [{ type: 'text', text: `r${turn}` }], source: { kind: 'model', provider: 'p', model: 'm' } } })
+    push('step/end', { turn, step: 1 })
+    push('turn/end', { turn, reason: { kind: 'completed' } })
+  }
+  const session = { id: 'main', header: { id: 'main', cwd, createdAt: 1000 }, seq: 30, readEvents: async () => events }
+  const agent = { id: 'main', session, status: 'idle', phase: { kind: 'idle' }, inbox: { hasPending: false, nextTurn: [], nextStep: [] } }
+  services.agents = new Map([['main', agent]])
+  services.sessions = new Map([['main', session]])
+  const jobList = [{ id: 'job-1', owner: 'main', status: 'running', label: 'dev server', cancelCalls: 0 }]
+  const waitCalls = []
+  services.jobs = {
+    list: owner => jobList.filter(job => job.owner === owner),
+    wait(id, timeoutMs, caller, signal) {
+      waitCalls.push({ id, timeoutMs, caller, signal })
+      const job = jobList.find(item => item.id === id)
+      if (['completed', 'killed', 'failed'].includes(job.status)) return Promise.resolve({ id, status: job.status })
+      return new Promise((resolve, reject) => {
+        const onAbort = () => reject(Object.assign(new Error('wait aborted'), { name: 'AbortError' }))
+        job.finish = status => {
+          signal?.removeEventListener('abort', onAbort)
+          job.status = status
+          resolve({ id, status })
+        }
+        if (signal?.aborted) onAbort()
+        else signal?.addEventListener('abort', onAbort, { once: true })
+      })
+    },
+  }
+  const counters = { parallelCalls: 0, stopJobsCalls: 0 }
+  let closeHistory
+  const ctx = {
+    fs,
+    sessions: services.sessions,
+    get: key => services[key],
+    on: (name, fn) => hooks.set(name, fn),
+    effect: fn => { closeHistory = fn() },
+    parallel: async (name, { sessionId }) => {
+      assert.equal(name, 'workspace/session-stop')
+      counters.parallelCalls++
+      for (const job of jobList) {
+        if (job.owner === sessionId && (job.status === 'running' || job.status === 'stopping')) {
+          job.cancelCalls++
+          job.status = 'stopping'
+          if (autoSettle) {
+            events.push({ type: 'job/settled', seq: events.length, time: 2, data: { id: job.id } })
+            session.seq++
+            job.status = 'killed'
+            job.finish?.('killed')
+          }
+        }
+      }
+    },
+    waterfall: async (name, payload, next) => {
+      const rest = await next()
+      if (name !== 'workspace/session-activity') return rest
+      const running = jobList.filter(job => job.owner === payload.sessionId && (job.status === 'running' || job.status === 'stopping'))
+      return [...(running.length ? [{ kind: 'job', items: running.map(job => ({ id: job.id, label: job.label })) }] : []), ...rest]
+    },
+  }
+  t.after(async () => { await closeHistory?.() })
+  const settings = () => ({ enabled: true, showButton: true, refill: true, trackFiles: true })
+  const files = createFileHistory(ctx, { root: join(base, 'private'), settings })
+  const historyReplaceSession = { calls: [] }
+  const run = createRewind(ctx, {
+    settings, files, root: join(base, 'swaps'),
+    ops: {
+      canReplace: async () => true,
+      stopJobs: async (context, id, signal) => {
+        counters.stopJobsCalls++
+        return stopJobs(context, id, signal)
+      },
+      replaceSession: async (_context, args) => {
+        historyReplaceSession.calls.push(args)
+        if (historyReplaceSession.impl) return historyReplaceSession.impl(args)
+        if (args.restore) {
+          const tx = await args.restore()
+          await tx.commit()
+        }
+        return { sessionId: 'replacement' }
+      },
+    },
+  })
+  const mutate = async (name, text, { external = false } = {}) => {
+    if (external) { writeFileSync(join(cwd, name), text); return }
+    const target = await fs.resolve(join(cwd, name))
+    const info = await fs.stat(target)
+    const verb = text === null ? 'delete' : info ? 'edit' : 'write'
+    const guard = info ? { version: info.version } : { kind: 'createIfAbsent' }
+    const actor = { agent, name: 'write' }
+    await hooks.get(`fs/${verb}-intent`)(target, actor, () => guard)
+    let observation = { kind: 'absent' }
+    if (text === null) await fs.deleteFile(target, guard)
+    else {
+      const result = await fs.writeBytes(target, Buffer.from(text), info ? { kind: 'replaceIfVersion', ...guard } : guard)
+      observation = { kind: 'present', version: result.version }
+    }
+    hooks.get('fs/observed')(target, observation, actor)
+    session.seq++
+    await hooks.get('tools/post-execute')(actor, {}, () => undefined)
+  }
+  return { base, cwd, fs, session, agent, events, jobList, waitCalls, services, counters,
+    historyReplaceSession, files, run, mutate }
+}
+
+for (const scenario of [
+  { name: '沙箱 read-only', code: 'files-unavailable' },
+  { name: 'preview 后外部修改导致 files-stale', code: 'files-stale' },
+  { name: '未跳过 files-conflict', code: 'files-conflict' },
+  { name: '跳过全部冲突后无可恢复项 files-unavailable', code: 'files-unavailable' },
+]) {
+  test(`#8 文件预检拦截（${scenario.name}）时绝不调用 stopJobs，后台任务与日志保留`, async t => {
+    const f = rewindUnitFixture(t)
+    if (scenario.code !== 'files-unavailable' || scenario.name.startsWith('跳过')) {
+      if (scenario.code === 'files-conflict' || scenario.name.startsWith('跳过')) {
+        await f.mutate('a.txt', 'one')
+        writeFileSync(join(f.cwd, 'a.txt'), 'external')
+        await f.mutate('a.txt', 'two')
+      } else await f.mutate('a.txt', 'changed')
+    } else await f.mutate('a.txt', 'changed')
+    const { preview } = await f.run({ action: 'preview', sessionId: 'main', messageId: 'input-1' })
+    if (scenario.code === 'files-stale') writeFileSync(join(f.cwd, 'a.txt'), 'changed after preview')
+    if (scenario.name.startsWith('沙箱')) f.services.sandboxPolicy = { resolve: () => ({ mode: 'read-only' }) }
+    const skipConflicts = scenario.name.startsWith('跳过') ? true : undefined
+    const eventsBefore = f.events.length
+    await assert.rejects(f.run({ action: 'apply', sessionId: 'main', messageId: 'input-1',
+      mode: 'both', token: preview.token, skipConflicts }), { code: scenario.code })
+    assert.equal(f.counters.stopJobsCalls, 0)
+    assert.equal(f.counters.parallelCalls, 0)
+    assert.equal(f.jobList[0].status, 'running')
+    assert.equal(f.jobList[0].cancelCalls, 0)
+    assert.equal(f.events.length, eventsBefore)
+    assert.equal(f.events.some(event => event.type === 'job/settled'), false)
+    assert.equal(f.historyReplaceSession.calls.length, 0)
+    assert.equal(f.jobList[0] && f.services.jobs.list('main').length, 1)
+  })
+}
+
+test('#8 mode: conversation 不受只读沙箱或文件冲突误拦，正常停止后台任务并完成回溯', async t => {
+  const f = rewindUnitFixture(t)
+  await f.mutate('a.txt', 'one')
+  writeFileSync(join(f.cwd, 'a.txt'), 'external')
+  await f.mutate('a.txt', 'two')
+  f.services.sandboxPolicy = { resolve: () => ({ mode: 'read-only' }) }
+  const { preview } = await f.run({ action: 'preview', sessionId: 'main', messageId: 'input-1' })
+  const result = await f.run({ action: 'apply', sessionId: 'main', messageId: 'input-1', mode: 'conversation', token: preview.token })
+  assert.equal(result.sessionId, 'replacement')
+  assert.equal(f.counters.stopJobsCalls, 1)
+  assert.equal(f.jobList[0].status, 'killed')
+  assert.equal(f.events.filter(event => event.type === 'job/settled').length, 1)
+  assert.equal(f.historyReplaceSession.calls.length, 1)
+  assert.equal(f.historyReplaceSession.calls[0].restore, undefined)
+})
+
+test('#8 mode: both 预检通过后正常恢复文件并停止后台任务；预检后 signal abort 则不停止任务', async t => {
+  const f = rewindUnitFixture(t)
+  await f.mutate('created.txt', 'from tool')
+  const { preview } = await f.run({ action: 'preview', sessionId: 'main', messageId: 'input-1' })
+  const result = await f.run({ action: 'apply', sessionId: 'main', messageId: 'input-1', mode: 'both', token: preview.token })
+  assert.equal(result.sessionId, 'replacement')
+  assert.equal(existsSync(join(f.cwd, 'created.txt')), false)
+  assert.equal(f.counters.stopJobsCalls, 1)
+  assert.equal(f.jobList[0].status, 'killed')
+
+  const aborted = rewindUnitFixture(t)
+  await aborted.mutate('a.txt', 'tracked')
+  const first = await aborted.run({ action: 'preview', sessionId: 'main', messageId: 'input-1' })
+  const controller = new AbortController()
+  const realPreflight = aborted.files.preflight.bind(aborted.files)
+  aborted.files.preflight = async (...args) => { await realPreflight(...args); controller.abort() }
+  await assert.rejects(aborted.run({ action: 'apply', sessionId: 'main', messageId: 'input-1',
+    mode: 'both', token: first.preview.token }, controller.signal), { name: 'AbortError' })
+  assert.equal(aborted.counters.stopJobsCalls, 0)
+  assert.equal(aborted.counters.parallelCalls, 0)
+  assert.equal(aborted.jobList[0].status, 'running')
+  assert.equal(aborted.events.some(event => event.type === 'job/settled'), false)
+})
+
+test('#8 请求进入时 signal 已取消则不调用 stopJobs', async t => {
+  const f = rewindUnitFixture(t)
+  await f.mutate('a.txt', 'tracked')
+  const { preview } = await f.run({ action: 'preview', sessionId: 'main', messageId: 'input-1' })
+  const controller = new AbortController()
+  controller.abort()
+  await assert.rejects(f.run({ action: 'apply', sessionId: 'main', messageId: 'input-1', mode: 'both', token: preview.token }, controller.signal), { name: 'AbortError' })
+  assert.equal(f.counters.stopJobsCalls, 0)
+  assert.equal(f.counters.parallelCalls, 0)
+  assert.equal(f.jobList[0].status, 'running')
+})
+
+test('#11 stopJobs 并行发起全部 jobs.wait 并传入 signal，总等待上限约 30s 而非 N×30s', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const sessionId = 'main'
+  const controller = new AbortController()
+  const calls = []
+  const started = []
+  const jobs = {
+    list: () => [
+      ...Array.from({ length: 5 }, (_, i) => ({ id: `job-${i}`, owner: sessionId, status: 'running' })),
+      { id: 'other-owner', owner: 'someone-else', status: 'running' },
+      { id: 'done-job', owner: sessionId, status: 'completed' },
+    ],
+    wait: (id, timeoutMs, caller, signal) => {
+      calls.push({ id, timeoutMs, caller, signal })
+      started.push(id)
+      return new Promise(resolve => setTimeout(() => resolve({ id, status: 'running' }), timeoutMs))
+    },
+  }
+  let busyAfterTimeout = 0
+  const ctx = {
+    get: key => key === 'jobs' ? jobs : undefined,
+    parallel: async () => {},
+    waterfall: async () => { busyAfterTimeout++; return [] },
+  }
+  let settled = false
+  const pending = stopJobs(ctx, sessionId, controller.signal).then(() => { settled = true })
+  await new Promise(setImmediate)
+  assert.equal(calls.length, 5, '所有 running job 的 wait 必须同步并行发起')
+  for (const call of calls) {
+    assert.equal(call.timeoutMs, 30_000)
+    assert.equal(call.caller, sessionId)
+    assert.equal(call.signal, controller.signal)
+  }
+  t.mock.timers.tick(29_999)
+  await Promise.resolve()
+  assert.equal(settled, false)
+  t.mock.timers.tick(1)
+  await pending
+  assert.equal(settled, true, '30s 后所有并行 wait 同时超时返回，而非 5×30s')
+  assert.equal(busyAfterTimeout, 1)
+})
+
+test('#11 外部 signal abort 立即打断 stopJobs（后台任务不响应 cancel）并释放全局 working 锁', async t => {
+  const f = rewindUnitFixture(t, { autoSettle: false })
+  const { preview } = await f.run({ action: 'preview', sessionId: 'main', messageId: 'input-1' })
+  f.jobList.push({ id: 'job-2', owner: 'main', status: 'running', label: 'second', cancelCalls: 0 })
+  const controller = new AbortController()
+  const applying = f.run({ action: 'apply', sessionId: 'main', messageId: 'input-1',
+    mode: 'conversation', token: preview.token }, controller.signal)
+  const guard = setTimeout(() => controller.abort(), 2_000)
+  // Give stopJobs a tick to issue session-stop and enter jobs.wait.
+  await new Promise(resolve => setTimeout(resolve, 20))
+  assert.equal(f.jobList.filter(job => job.status === 'running' || job.status === 'stopping').length, 2)
+  const began = Date.now()
+  controller.abort()
+  await assert.rejects(applying, error => error?.name === 'AbortError' && error?.code !== 'busy')
+  clearTimeout(guard)
+  assert.ok(Date.now() - began < 1_000, 'abort 后 stopJobs 必须立即拒绝而不是继续等待 30s')
+  assert.equal(f.counters.stopJobsCalls, 1)
+
+  // The global working flag must already be released: a new preview is not busy.
+  const nextPreview = await f.run({ action: 'preview', sessionId: 'main', messageId: 'input-1' })
+  assert.ok(nextPreview.preview.token)
+  // Once jobs settle, an apply on the same unlocked coordinator succeeds.
+  for (const job of f.jobList) job.finish?.('killed')
+  const after = await f.run({ action: 'apply', sessionId: 'main', messageId: 'input-1',
+    mode: 'conversation', token: nextPreview.preview.token })
+  assert.equal(after.sessionId, 'replacement')
+})
+
+test('#11 后台任务 30s 超时后仍在运行则报 busy 而不是继续回溯', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const sessionId = 'main'
+  let waited = 0
+  const jobs = {
+    list: () => [{ id: 'stubborn', owner: sessionId, status: 'running' }],
+    wait: () => { waited++; return new Promise(resolve => setTimeout(() => resolve({ status: 'running' }), 30_000)) },
+  }
+  const ctx = {
+    get: key => key === 'jobs' ? jobs : undefined,
+    parallel: async () => {},
+    waterfall: async () => [{ kind: 'job', items: [{ id: 'stubborn', label: 'still running' }] }],
+  }
+  const pending = assert.rejects(stopJobs(ctx, sessionId), { code: 'busy' })
+  await new Promise(setImmediate)
+  t.mock.timers.tick(30_000)
+  await pending
+  assert.equal(waited, 1)
+})
+
+function unitRecoverCtx({ snapshots = {}, sessions = new Map(), agents = new Map() } = {}) {
+  const opened = []
+  const cacheDeleted = []
+  const workspaces = []
+  const ctx = {
+    get: key => ({
+      sessionPersistence: {
+        stat: async id => snapshots[id],
+        open: async () => { opened.push('persistence.open'); throw Error('must not erase unowned session') },
+      },
+      sessions,
+      agents,
+      workspaceRegistry: { list: () => workspaces, unpinSession: async () => {} },
+      sessionProjectionCache: { table: { delete: async id => { cacheDeleted.push(id) } } },
+      sessionData: { open: async id => { opened.push(id); throw Error('unexpected sessionData.open') } },
+    })[key],
+  }
+  return { ctx, opened, cacheDeleted }
+}
+
+test('#12 recover 隔离损坏/结构非法 journal，清理残留 .tmp，绝不误删普通会话', async t => {
+  const root = tempFolder(t, 'rewind-recover-')
+  const goodTarget = `rewind-tmp-${randomUUID()}`
+  const userTarget = `rewind-tmp-${randomUUID()}`
+  const created = Date.now()
+  const corruptName = `swap-rewind-tmp-${randomUUID()}.json`
+  const nonTmpName = 'swap-session-not-ours.json'
+  writeFileSync(join(root, corruptName), '{"version":1,"source":')
+  writeFileSync(join(root, nonTmpName), JSON.stringify({ version: 1, state: 'staged',
+    ...journalBase(1000, 'session-normal-user', created, 1), fingerprint: '0'.repeat(64) }))
+  writeFileSync(join(root, `swap-${goodTarget}.json`), 'not json either')
+  writeFileSync(join(root, `swap-${goodTarget}.json.123.abc.tmp`), '{"partial":')
+  writeFileSync(join(root, '.stray.1.xyz.tmp'), 'partial')
+  writeFileSync(join(root, 'keep.sqlite'), 'untouched')
+
+  // A valid-looking staged journal pointing at a session that is NOT our rewind copy
+  // (wrong createdAt / missing rewind origin) must never trigger deletion.
+  const mismatchedName = `swap-${userTarget}.json`
+  writeFileSync(join(root, mismatchedName), JSON.stringify({ ...journalBase(1000, userTarget, created, 1),
+    state: 'staged', fingerprint: eventHash([{ type: 'turn/start' }]) }))
+  const userSession = { id: 'source', header: { id: 'source', createdAt: 1000 } }
+  const { ctx, opened } = unitRecoverCtx({ snapshots: {
+    source: { header: userSession.header },
+    [userTarget]: { header: { id: userTarget, createdAt: created + 1, origin: 'rewind' } },
+  } })
+
+  await recover(ctx, { rewind: async () => { throw Error('must not finish from corrupt journal') } }, root)
+  const names = readdirSync(root)
+  assert.equal(names.includes(corruptName), false)
+  assert.equal(names.includes(`swap-${goodTarget}.json`), false)
+  assert.equal(names.includes(nonTmpName), false)
+  assert.ok(names.filter(name => name.includes('.corrupt-')).length >= 3, '损坏与非法 journal 必须改名隔离而非永久留在原位')
+  assert.equal(names.some(name => name.endsWith('.tmp')), false, '.tmp 残留必须被清理')
+  assert.equal(names.includes('keep.sqlite'), true)
+  assert.ok(names.includes(mismatchedName), '归属校验不匹配的有效结构 journal 保留且不误删')
+  assert.deepEqual(opened, [], '绝不打开或擦除非本插件创建的会话日志')
+})
+
+test('#12 recover 对未创建成功的 reserved journal 直接清理 journal，对归属不符的 target 不动', async t => {
+  const root = tempFolder(t, 'rewind-reserved-')
+  const missingTarget = `rewind-tmp-${randomUUID()}`
+  const created = Date.now()
+  writeFileSync(join(root, `swap-${missingTarget}.json`), JSON.stringify({ ...journalBase(1000, missingTarget, created, 1),
+    state: 'reserved', seedLength: 1, seedFingerprint: 'a'.repeat(64) }))
+  const { ctx, opened } = unitRecoverCtx({ snapshots: { source: { header: { id: 'source', createdAt: 1000 } } } })
+  await recover(ctx, {}, root)
+  assert.deepEqual(readdirSync(root), [])
+  assert.deepEqual(opened, [])
+})
+
+// ---- 以下需要真实 DSH 运行时 ----
+test('#12 候选会话写 journal 阶段失败：原子 journal 无半截文件、无孤儿 target 残留', { skip: runtimeSkip }, () => withRuntime(async runtime => {
+  const { ctx, root, workspace } = runtime
+  const { run, agent } = await runtimeSetup(runtime)
+  const folder = join(root, 'rewind')
+  const input = { sessionId: agent.id, messageId: 'input-2' }
+  const { preview } = await run({ ...input, action: 'preview' })
+
+  const sessionData = ctx.sessionData
+  const originalCreate = sessionData.create.bind(sessionData)
+  let createdId, targetSnapshot
+  // Inject a real rename/open failure only for the staged journal update, then
+  // restore directory permissions during data.close() so normal rollback can run.
+  sessionData.create = async (id, ...rest) => {
+    const handle = await originalCreate(id, ...rest)
+    createdId = id
+    chmodSync(folder, 0o500)
+    const originalClose = handle.close.bind(handle)
+    handle.close = async () => {
+      chmodSync(folder, 0o700)
+      return originalClose()
+    }
+    return handle
+  }
+  try {
+    await assert.rejects(run({ ...input, action: 'apply', mode: 'conversation', token: preview.token }))
+  } finally {
+    chmodSync(folder, 0o700)
+    sessionData.create = originalCreate
+  }
+  assert.ok(createdId && isTemporaryTarget(createdId), '候选 target 使用了专属临时前缀')
+  targetSnapshot = await ctx.sessionPersistence.stat(createdId)
+  assert.equal(targetSnapshot, undefined, '写 staged journal 失败后候选会话不得成为孤儿残留')
+  assert.deepEqual(workspace.sessionIds, ['source'])
+  assert.ok(await ctx.sessionPersistence.stat(agent.id), '原会话日志完整保留')
+  const leftovers = readdirSync(folder).filter(name => name.endsWith('.json') || name.endsWith('.tmp'))
+  assert.deepEqual(leftovers, [], '失败路径不得留下无主的最终 journal 或半截 tmp 文件')
+}))
+
+test('#12 recover 认领 reserved 状态残留的 target，但绝不删除仍在 sessions 中打开的会话', { skip: runtimeSkip }, () => withRuntime(async runtime => {
+  const { ctx, root } = runtime
+  const { files, agent } = await runtimeSetup(runtime)
+  const folder = join(root, 'rewind')
+  mkdirSync(folder, { recursive: true })
+  const sourceCreated = agent.session.header.createdAt
+  const sourceEvents = await agent.session.readEvents()
+  const point = locate(sourceEvents, 'input-2')
+  const seed = retainedSeed(sourceEvents, point)
+
+  // Case 1: reserved journal + persisted target (crashed before staged update), target NOT open.
+  const orphanId = `rewind-tmp-${randomUUID()}`
+  const orphanCreated = Date.now()
+  const data = await ctx.sessionData.create(orphanId, { cwd: agent.session.header.cwd, createdAt: orphanCreated, origin: 'rewind', isSeeded: false },
+    { seed, inheritedEventCount: 0 })
+  await data.flush()
+  await data.close()
+  assert.ok(await ctx.sessionPersistence.stat(orphanId))
+  const reservedPath = join(folder, `swap-${orphanId}.json`)
+  writeFileSync(reservedPath, JSON.stringify({ ...journalBase(sourceCreated, orphanId, orphanCreated, 0),
+    source: agent.id, state: 'reserved', seedLength: seed.length, seedFingerprint: eventHash(seed) }))
+
+  // Case 2: corrupt journal + real user session must leave that session intact.
+  const normalId = `rewind-tmp-${randomUUID()}`
+  const normalCreated = Date.now()
+  const normalData = await ctx.sessionData.create(normalId, { cwd: agent.session.header.cwd, createdAt: normalCreated, isSeeded: false },
+    { seed, inheritedEventCount: 0 })
+  await normalData.flush()
+  await normalData.close()
+  writeFileSync(join(folder, `swap-${normalId}.json`), '{"corrupted":')
+  writeFileSync(join(folder, 'orphan.tmp'), 'partial json')
+  // Case 3: reserved journal for a target that never reached sessionData.create.
+  const neverCreatedId = `rewind-tmp-${randomUUID()}`
+  writeFileSync(join(folder, `swap-${neverCreatedId}.json`), JSON.stringify({ ...journalBase(sourceCreated, neverCreatedId, orphanCreated, 0),
+    source: agent.id, state: 'reserved', seedLength: seed.length, seedFingerprint: eventHash(seed) }))
+
+  await recover(ctx, files, folder)
+  assert.equal(await ctx.sessionPersistence.stat(orphanId), undefined, 'reserved 残留临时会话已被清理')
+  assert.equal(existsSync(reservedPath), false)
+  assert.ok(await ctx.sessionPersistence.stat(normalId), '损坏 journal 对应的真实会话不被误删')
+  assert.equal(await ctx.sessionPersistence.stat(neverCreatedId), undefined)
+  assert.equal(readdirSync(folder).filter(name => name.endsWith('.json') || name.endsWith('.tmp')).length, 0)
+
+  // Case 4: an OPEN reserved target must not be erased while open in sessions.
+  const openId = `rewind-tmp-${randomUUID()}`
+  const openCreated = Date.now()
+  const openData = await ctx.sessionData.create(openId, { cwd: agent.session.header.cwd, createdAt: openCreated, origin: 'rewind', isSeeded: false },
+    { seed, inheritedEventCount: 0 })
+  await openData.flush()
+  await openData.close()
+  const { agent: openAgent } = await ctx.sessionController.resolveAgent(openId)
+  assert.ok(ctx.sessions.get(openId))
+  const openPath = join(folder, `swap-${openId}.json`)
+  writeFileSync(openPath, JSON.stringify({ ...journalBase(sourceCreated, openId, openCreated, 0),
+    source: agent.id, state: 'reserved', seedLength: seed.length, seedFingerprint: eventHash(seed) }))
+  await recover(ctx, files, folder)
+  assert.ok(await ctx.sessionPersistence.stat(openId), '打开的会话不得被 recover 删除')
+  assert.equal(existsSync(openPath), true)
+  await findDisposer(ctx, openAgent)()
+  await recover(ctx, files, folder)
+  assert.equal(await ctx.sessionPersistence.stat(openId), undefined, '关闭后 reserved 临时会话可被安全回收')
+  assert.equal(existsSync(openPath), false)
+}))
+
+test('#12 正常回溯全程原子发布 staged journal，结束后无 tmp/journal 残留', { skip: runtimeSkip }, () => withRuntime(async runtime => {
+  const { ctx, root, workspace } = runtime
+  const { run, agent } = await runtimeSetup(runtime)
+  const folder = join(root, 'rewind')
+  const input = { sessionId: agent.id, messageId: 'input-2' }
+  const { preview } = await run({ ...input, action: 'preview' })
+  const seen = []
+  const stop = ctx.on('workspace/session-activity', async ({ sessionId }, next) => {
+    if (sessionId !== agent.id && isTemporaryTarget(sessionId)) {
+      const names = readdirSync(folder)
+      assert.equal(names.some(name => name.endsWith('.tmp')), false, 'staging 完成后目录中不应再有 tmp 文件')
+      const journalName = names.find(name => name === `swap-${sessionId}.json`)
+      assert.ok(journalName)
+      const stat = statSync(join(folder, journalName))
+      if (process.platform !== 'win32') assert.equal(stat.mode & 0o777, 0o600)
+      const record = JSON.parse(readFileSync(join(folder, journalName), 'utf8'))
+      seen.push(record)
+    }
+    return next()
+  })
+  try {
+    const result = await run({ ...input, action: 'apply', mode: 'conversation', token: preview.token })
+    assert.ok(isTemporaryTarget(result.sessionId))
+    assert.equal(seen.length, 1)
+    assert.equal(seen[0].state, 'staged')
+    assert.equal(seen[0].origin, undefined)
+    assert.equal(seen[0].source, agent.id)
+    assert.deepEqual(workspace.sessionIds, [result.sessionId])
+    const committed = await ctx.sessionPersistence.stat(result.sessionId)
+    assert.equal(committed.header.origin, 'rewind')
+    assert.equal(committed.header.createdAt, seen[0].created)
+    assert.equal(readdirSync(folder).some(name => name.startsWith('swap-') || name.endsWith('.tmp')), false)
+  } finally { await stop() }
+}))
+
+test('#8 真机后台任务：文件预检失败时 job 仍在运行，修复条件后回溯正常停止 job', { skip: runtimeSkip }, () => withRuntime(async runtime => {
+  const { ctx, cwd, mount } = runtime
+  await mount('jobs-local', {})
+  await mount('fs-local', { cwd, diffBasisMaxBytes: 65536 })
+  const { run, agent } = await runtimeSetup(runtime)
+  ctx.jobs.attachController('test')
+  let settle
+  const outcome = new Promise(resolve => { settle = resolve })
+  ctx.jobs.start({
+    kind: 'bash', label: 'long dev task', owner: agent.id,
+    run: () => ({ cancel: () => settle({ status: 'killed' }), done: outcome }),
+  })
+  const actor = { agent, name: 'write' }
+  const target = await ctx.fs.resolve(join(cwd, 'tracked.txt'))
+  const guard = await ctx.waterfall('fs/write-intent', target, actor, () => ({ kind: 'createIfAbsent' }))
+  const written = await ctx.fs.writeBytes(target, Buffer.from('tool bytes'), guard)
+  ctx.emit('fs/observed', target, { kind: 'present', version: written.version }, actor)
+  const input = { sessionId: agent.id, messageId: 'input-2' }
+  const { preview } = await run({ ...input, action: 'preview' })
+  assert.ok(preview.jobs.length === 1 && preview.files.length === 1)
+  ctx.provide('sandboxPolicy')
+  ctx.set('sandboxPolicy', { resolve: () => ({ mode: 'read-only' }) })
+  await assert.rejects(run({ ...input, action: 'apply', mode: 'both', token: preview.token }), { code: 'files-unavailable' })
+  assert.equal(ctx.jobs.list(agent.id)[0].status, 'running')
+  assert.equal((await agent.session.readEvents()).some(event => event.type === 'job/settled'), false)
+
+  const { preview: fresh } = await run({ ...input, action: 'preview' })
+  const result = await run({ ...input, action: 'apply', mode: 'conversation', token: fresh.token })
+  assert.ok(result.sessionId)
+  assert.equal(ctx.jobs.list(agent.id).length, 0)
+}))
 }

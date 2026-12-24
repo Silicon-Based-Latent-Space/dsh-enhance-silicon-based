@@ -14,7 +14,8 @@ function validate(input) {
     (input.skipConflicts === undefined || typeof input.skipConflicts === 'boolean'), 'invalid')
 }
 
-export function createRewind(ctx, { settings, files, root }) {
+export function createRewind(ctx, { settings, files, root, ops = {} }) {
+  const sessionOps = { canReplace, checkActivity, stopJobs, replaceSession, ...ops }
   const previews = new Map()
   let working = false
   const startup = recover(ctx, files, root).then(() => true, () => false)
@@ -43,13 +44,9 @@ export function createRewind(ctx, { settings, files, root }) {
     let seq = session.seq
     if (!preview) requireState(ticket.session.deref() === session && ticket.seq === seq)
     requireState(!agent.phase || agent.phase.kind === 'idle', 'busy')
-    const active = await checkActivity(ctx, agent, seq, true)
-    if (!preview && active.length) {
-      await stopJobs(ctx, sessionId)
-      seq = session.seq
-    }
-    const events = await session.readEvents()
-    const point = locate(events, messageId)
+    const active = await sessionOps.checkActivity(ctx, agent, seq, true)
+    let events = await session.readEvents()
+    let point = locate(events, messageId)
     checkIdle(ctx, agent, seq)
     signal.throwIfAborted()
     if (preview) {
@@ -58,7 +55,7 @@ export function createRewind(ctx, { settings, files, root }) {
         return { files: [], incomplete: true }
       })
       const { token: fileToken, ...view } = data
-      const canRewind = point.turns > 0 && await canReplace(ctx, agent)
+      const canRewind = point.turns > 0 && await sessionOps.canReplace(ctx, agent)
       checkIdle(ctx, agent, seq)
       const key = randomUUID()
       if (previews.size >= 100) previews.delete(previews.keys().next().value)
@@ -69,12 +66,28 @@ export function createRewind(ctx, { settings, files, root }) {
         canRewind, token: key,
         jobs: active.flatMap(entry => entry.items ?? []).map(item => ({ id: item.id, label: item.label })) } }
     }
+    // Finish every non-destructive check (including file restore eligibility)
+    // before killing background jobs, which cannot be undone on rollback.
+    requireState(ticket.canRewind && point.turns > 0, 'unsupported')
+    if (mode === 'both') {
+      requireState(config.trackFiles && ticket.fileToken, 'files-unavailable')
+      await files.preflight(sessionId, point.atSeq, ticket.fileToken, input.skipConflicts, session)
+    }
+    signal.throwIfAborted()
+    checkIdle(ctx, agent, seq)
+    if (active.length) {
+      await sessionOps.stopJobs(ctx, sessionId, signal)
+      seq = session.seq
+      signal.throwIfAborted()
+      events = await session.readEvents()
+      point = locate(events, messageId)
+      checkIdle(ctx, agent, seq)
+    }
     const restore = () => {
       requireState(config.trackFiles && ticket.fileToken, 'files-unavailable')
       return files.restore(sessionId, point.atSeq, ticket.fileToken, input.skipConflicts, session)
     }
-    requireState(ticket.canRewind, 'unsupported')
-    const result = await replaceSession(ctx, { agent, events, point, root, files, signal,
+    const result = await sessionOps.replaceSession(ctx, { agent, events, point, root, files, signal,
       restore: mode === 'both' ? restore : undefined })
     if (config.refill && point.role === 'user') result.draft = point.text
     return result
