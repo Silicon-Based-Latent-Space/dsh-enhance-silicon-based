@@ -1,6 +1,6 @@
 {
   "name": "settings-silicon-based",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "description": "DSH 硅基配置，集中管理已接入插件的设置，并接管「编辑工作区」提供名称、目录、图标和颜色编辑。",
   "license": "MIT",
   "repository": {
