@@ -7,13 +7,16 @@ import { OpenUiFence, clearOpenUiSourceView } from './openui/fence.js'
 import { formatFormDraftFields } from './openui/form-draft.js'
 import { LayoutAction, LayoutPanel } from './openui/manual-view.js'
 import { layoutStore, runLayout } from './openui/manual.js'
-import { registerSettings, preferences } from './settings.js'
+import { preferences, setPreference } from './settings.js'
+import { PluginSettings } from './plugin-settings.js'
+import { createModelCatalog } from '../../../shared/model-catalog.js'
 import openUiCss from './openui/openui.css'
 import dataCss from './openui/data.css'
 import manualCss from './openui/manual.css'
 import diagramCss from './diagram.css'
 import { openUiInteractiveCss } from './openui/interactive-renderers.js'
 
+const h = React.createElement
 const name = 'gen-ui-silicon-based'
 const slot = 'conversation.chat.markdown.fence'
 const actionSlot = 'conversation.chat.assistant-actions'
@@ -54,7 +57,13 @@ export default {
       layoutStore.clear()
       clearOpenUiSourceView()
     }, 'gen-ui: layout cache')
-    registerSettings(ctx, name)
+    const modelCatalog = createModelCatalog(() => ctx.get('remote:models'))
+    ctx.slots.inject('plugins.bundle.settings', () => ctx.slots.register({
+      name: 'plugins.bundle.settings', id: name, order: 10, locale: name,
+      inject: () => ({ form: ctx.configForms.get(name), preferences, setPreference, catalog: modelCatalog }),
+    }, props => props.subject?.kind === 'bundle' && props.subject.pkg?.name === name
+      ? h(PluginSettings, props)
+      : null))
     const t = ctx.locale.bind(name)
     const form = ctx.configForms.get(name)
     const subscribeForm = form.subscribe.bind(form)

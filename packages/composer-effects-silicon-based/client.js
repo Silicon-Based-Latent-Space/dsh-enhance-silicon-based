@@ -1109,27 +1109,104 @@ var client = (() => {
     }
   };
 
-  // src/setting.js
-  function environmentSettings(t) {
-    const snapshots = /* @__PURE__ */ new Map();
-    const snapshotFor = (id, seasonal2) => {
-      const key = `${id}:${seasonal2}`;
-      if (!snapshots.has(key)) snapshots.set(key, { environment: id });
-      return snapshots.get(key);
-    };
-    return {
-      store: {
-        subscribe: subscribeComposerEffect,
-        getSnapshot: () => snapshotFor(readComposerEffect().id, isHolidayShowing())
-      },
-      rows: [{
-        field: "environment",
-        label: () => t("label"),
-        hint: ({ reducedMotion }) => t(reducedMotion ? "reduced" : isHolidayShowing() ? "seasonal" : "description"),
-        onChange: writeComposerEffect,
-        options: effects.map(({ id }) => ({ id, label: () => t(`option.${id}`) }))
-      }]
-    };
+  // src/plugin-settings.js
+  var import_react8 = __toESM(__require("react"), 1);
+  var import_client = __require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+  // src/plugin-settings.css
+  var plugin_settings_default = ".ce-row {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px 24px;\n  padding: 12px 0;\n}\n\n.ce-row + .ce-row {\n  border-top: 0.5px solid var(--dsw-alias-border-l2);\n}\n\n.ce-text {\n  flex: 1 1 240px;\n  min-width: 0;\n}\n\n.ce-label {\n  display: block;\n  font-size: 13px;\n  font-weight: 500;\n  line-height: 1.5;\n  color: var(--dsw-alias-label-primary);\n}\n\n.ce-hint {\n  margin: 4px 0 0;\n  font-size: 12px;\n  line-height: 1.5;\n  color: var(--dsw-alias-label-tertiary);\n}\n\n.ce-select-wrap {\n  flex: 0 0 200px;\n  width: 200px;\n  max-width: 100%;\n  display: flex;\n  justify-content: flex-end;\n}\n\n.ce-select {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  box-sizing: border-box;\n  width: 100%;\n  height: 36px;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-module-platform);\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n}\n\n.ce-select:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n\n.ce-select svg {\n  flex: none;\n}\n\n@media (hover: hover) {\n  .ce-select:enabled:hover {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n";
+
+  // src/plugin-settings.js
+  var h8 = import_react8.default.createElement;
+  var environmentSnapshots = /* @__PURE__ */ new Map();
+  function environmentSnapshot() {
+    const id = readComposerEffect().id;
+    const seasonal2 = isHolidayShowing();
+    const key = `${id}:${seasonal2}`;
+    if (!environmentSnapshots.has(key)) environmentSnapshots.set(key, { environment: id });
+    return environmentSnapshots.get(key);
+  }
+  function PluginSettings({ form, t, useMediaQuery }) {
+    const subscribe = import_react8.default.useCallback((listener) => form.subscribe(listener), [form]);
+    const getSnapshot = import_react8.default.useCallback(() => form.getSnapshot(), [form]);
+    const holiday = import_react8.default.useSyncExternalStore(subscribe, getSnapshot);
+    const environment = import_react8.default.useSyncExternalStore(subscribeComposerEffect, environmentSnapshot);
+    const [busy, setBusy] = import_react8.default.useState(false);
+    const [menuOpen, setMenuOpen] = import_react8.default.useState(false);
+    const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+    const holidayValue = holiday.value?.holiday !== false;
+    const writable = holiday.status === "ready" && holiday.writable && !busy;
+    const hint = reducedMotion ? t("reduced") : isHolidayShowing() ? t("seasonal") : t("description");
+    const options = effects.map((effect) => ({ id: effect.id, label: t(`option.${effect.id}`) }));
+    const selected = options.find((option) => option.id === environment.environment);
+    async function toggleHoliday(next) {
+      if (!writable) return;
+      setBusy(true);
+      try {
+        await form.set("holiday", next);
+      } catch {
+      } finally {
+        setBusy(false);
+      }
+    }
+    return h8(
+      import_react8.default.Fragment,
+      null,
+      h8("style", null, plugin_settings_default),
+      h8(
+        "div",
+        { className: "ce-row", "data-control": "switch" },
+        h8(
+          "div",
+          { className: "ce-text" },
+          h8("span", { className: "ce-label" }, t("holiday")),
+          h8("p", { className: "ce-hint" }, t("holidayHint"))
+        ),
+        h8(import_client.Switch, {
+          checked: holidayValue,
+          onChange: (next) => {
+            void toggleHoliday(next);
+          },
+          label: t("holiday"),
+          disabled: !writable
+        })
+      ),
+      h8(
+        "div",
+        { className: "ce-row", "data-control": "choice" },
+        h8(
+          "div",
+          { className: "ce-text" },
+          h8("span", { className: "ce-label" }, t("label")),
+          h8("p", { className: "ce-hint" }, hint)
+        ),
+        h8(
+          "div",
+          { className: "ce-select-wrap" },
+          h8(import_client.Menu, {
+            open: menuOpen,
+            onClose: () => setMenuOpen(false),
+            onSelect: (next) => {
+              setMenuOpen(false);
+              writeComposerEffect(next);
+            },
+            portal: true,
+            align: "end",
+            selectedId: environment.environment,
+            items: options,
+            anchor: h8("button", {
+              type: "button",
+              className: "ce-select",
+              disabled: busy,
+              "aria-label": `${t("label")} ${selected?.label ?? ""}`,
+              "aria-haspopup": "menu",
+              "aria-expanded": menuOpen,
+              onClick: () => setMenuOpen((open) => !open)
+            }, selected?.label ?? "—", h8(import_client.IconChevronDownOutlineRegular, { size: 14 }))
+          })
+        )
+      )
+    );
   }
 
   // src/main.js
@@ -1141,18 +1218,21 @@ var client = (() => {
       ctx.effect(() => ctx.locale.register(name, dictionaries), `${name}: dictionaries`);
       const form = ctx.configForms.get(name);
       ctx.effect(() => connectHolidaySettings(form), `${name}: holiday preference`);
-      ctx.inject(["siliconSettings"], (child) => {
-        const t = ctx.locale.bind(name);
-        const { registerGeneralSection } = child.siliconSettings;
-        child.effect(() => registerGeneralSection({
-          id: name,
-          order: 10,
-          title: () => t("title"),
+      ctx.slots.inject("plugins.bundle.config", () => ctx.slots.register({
+        name: "plugins.bundle.config",
+        key: name,
+        locale: name,
+        inject: () => ({
           form,
-          switches: [{ field: "holiday", label: () => t("holiday"), hint: () => t("holidayHint") }],
-          ...environmentSettings(t)
-        }));
-      });
+          environment: {
+            effects,
+            read: readComposerEffect,
+            write: writeComposerEffect,
+            subscribe: subscribeComposerEffect,
+            isHolidayShowing
+          }
+        })
+      }, PluginSettings));
       ctx.slots.inject("conversation.input.overlay", () => ctx.slots.register({
         name: "conversation.input.overlay",
         id: name,

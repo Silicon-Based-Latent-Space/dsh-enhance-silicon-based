@@ -1,0 +1,77 @@
+.po-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 12px 0;
+}
+
+.po-row + .po-row {
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.po-text {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.po-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--dsw-alias-label-primary);
+}
+
+.po-hint {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.po-model {
+  flex: 0 1 280px;
+  width: 280px;
+  max-width: 100%;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.po-model > div {
+  width: 100%;
+}
+
+.po-model button.lmp-trigger-setting {
+  width: 100%;
+  max-width: 100%;
+  justify-content: flex-start;
+}
+
+.po-model button.lmp-trigger-setting > svg:last-child {
+  margin-inline-start: auto;
+}
+
+.po-number-control {
+  flex: 0 0 120px;
+  width: 120px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.po-number.po-number {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.po-error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dsw-alias-state-error-primary);
+}

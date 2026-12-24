@@ -656,68 +656,48 @@ test('配置模型选择器读取共享目录、保存偏好和恢复跟随当�
   assert.equal(normalizeModel({ provider: '', model: 'b' }), null)
 })
 
-test('客户端注册按钮、模型配置行和当前会话模型访问权，不替换原生输入', async () => {
+test('客户端注册按钮、插件页设置入口和当前会话模型访问权，不替换原生输入', async () => {
   const source = readFileSync(new URL('../packages/prompt-optimizer-silicon-based/client.js', import.meta.url), 'utf8')
   let definition
   vm.runInNewContext(source, { window: { __ModuleLoader__: { load(value) { definition = value } } } })
   const react = { createElement: (type, props, ...children) => ({ type, props, children }) }
   const plugin = definition.factory(id => (id === PRIMITIVES_ID ? primitivesStub : react))
   const registered = []
-  const settings = []
   const notices = []
   const directory = { store: { getSnapshot: () => ({ current: { provider: 'current', model: 'm' } }) }, load: async () => {} }
   const ctx = {
     locale: { register: (ns, dictionaries) => { assert.equal(ns, 'prompt-optimizer-silicon-based'); assert.equal(dictionaries.zh.button, '优化提示词') }, bind: () => key => key },
-    effect: run => run(), inject: (deps, fn) => { assert.equal(deps.length, 1); assert.equal(deps[0], 'siliconSettings'); fn({ effect: run => run(), siliconSettings: { registerGeneralSection: row => settings.push(row) } }) },
+    effect: run => run(), inject() {},
     slots: { inject: (name, fn) => fn(), register: (options, component) => { registered.push({ options, component }); return () => {} } },
     modelDirectories: { directoryFor: id => { assert.equal(id, 's1'); return directory } },
     sessions: { scope: id => { assert.equal(id, 's1'); return { id } } },
     conversation: { input: { for: scope => ({ notify: (...args) => notices.push([scope.id, ...args]) }) } },
   }
   plugin.apply(ctx)
-  assert.equal(registered.length, 1)
-  assert.equal(registered[0].options.name, 'conversation.input.right')
-  assert.equal(registered[0].options.id, 'prompt-optimizer-silicon-based')
-  assert.equal(registered[0].options.order, 20)
-  assert.equal(registered[0].options.priority, undefined, 'list slot must not use single-slot priority')
-  const injectFace = registered[0].options.inject('s1')
+  assert.equal(registered.length, 2)
+  const buttonEntry = registered.find(entry => entry.options.name === 'conversation.input.right')
+  const settingsEntry = registered.find(entry => entry.options.name === 'plugins.bundle.settings')
+  assert.ok(buttonEntry)
+  assert.equal(buttonEntry.options.id, 'prompt-optimizer-silicon-based')
+  assert.equal(buttonEntry.options.order, 20)
+  assert.equal(buttonEntry.options.priority, undefined, 'list slot must not use single-slot priority')
+  const injectFace = buttonEntry.options.inject('s1')
   assert.equal(injectFace.modelDirectory.getSnapshot().current.model, 'm')
   await injectFace.modelDirectory.load()
   assert.equal(typeof injectFace.readContext, 'function')
   injectFace.notify('error', 'test notice')
   assert.deepEqual(notices, [['s1', 'error', 'test notice']])
-  const wrapper = registered[0].component({ sessionId: 's1', title: 'test' })
+  const wrapper = buttonEntry.component({ sessionId: 's1', title: 'test' })
   assert.equal(wrapper.props.key, 's1')
   assert.equal(typeof wrapper.type, 'function')
-  assert.equal(settings.length, 1)
-  assert.equal(settings[0].title(), 'settingTitle')
-  assert.equal(settings[0].rows.length, 4)
-  assert.deepEqual(
-    JSON.parse(JSON.stringify(settings[0].rows.map(row => row.field))),
-    ['model', 'injectContext', 'contextTurns', 'contextMaxChars'],
-  )
-  assert.equal(settings[0].rows[0].control, 'model')
-  assert.equal(settings[0].rows[2].control, 'number')
-  assert.equal(settings[0].rows[2].min, CONTEXT_TURNS_MIN)
-  assert.equal(settings[0].rows[2].max, CONTEXT_TURNS_MAX)
-  assert.equal(settings[0].rows[3].max, CONTEXT_MAX_CHARS_MAX)
-  assert.equal(settings[0].rows[2].when({ injectContext: false }), false)
-  assert.equal(settings[0].rows[2].when({ injectContext: true }), true)
-  assert.equal(settings[0].rows[3].when({ injectContext: false }), false)
-  assert.equal(settings[0].rows[1].onChange(true), true)
-  assert.equal(settings[0].store.getSnapshot().injectContext, true)
-  assert.equal(settings[0].rows[2].onChange(6), true)
-  assert.equal(settings[0].store.getSnapshot().contextTurns, 6)
-  assert.equal(settings[0].rows[2].onChange(0), false)
-  assert.equal(settings[0].rows[3].onChange(9000), true)
-  assert.equal(settings[0].store.getSnapshot().contextMaxChars, 9000)
-  settings[0].rows[1].onChange(false)
-  settings[0].rows[2].onChange(3)
-  settings[0].rows[3].onChange(4000)
-  settings[0].store.set({ provider: 'chosen', model: 'model' })
-  assert.deepEqual(JSON.parse(JSON.stringify(settings[0].store.getSnapshot())), {
-    ...DEFAULT_PREFERENCES, model: { provider: 'chosen', model: 'model' },
-  })
+  assert.equal(settingsEntry.options.id, 'prompt-optimizer-silicon-based')
+  assert.equal(settingsEntry.options.locale, 'prompt-optimizer-silicon-based')
+  const settingsFace = settingsEntry.options.inject()
+  assert.equal(typeof settingsFace.preferences.getSnapshot, 'function')
+  assert.equal(typeof settingsFace.catalog.load, 'function')
+  assert.deepEqual(JSON.parse(JSON.stringify(settingsFace.preferences.getSnapshot())), DEFAULT_PREFERENCES)
+  assert.equal(settingsFace.preferences.setInjectContext(true), true)
+  assert.equal(settingsFace.preferences.getSnapshot().injectContext, true)
 })
 
 test('按钮尊重锁定态、保留编辑器焦点，成功仅写回草稿', async () => {
@@ -727,8 +707,7 @@ test('按钮尊重锁定态、保留编辑器焦点，成功仅写回草稿', as
   let beforeReply = () => {}
   let dispose
   const bodies = []
-  const sections = []
-  vm.runInNewContext(source, {
+    vm.runInNewContext(source, {
     window: { __ModuleLoader__: { load(value) { definition = value } } },
     AbortController, setTimeout, clearTimeout,
     fetch: async (_url, init) => {
@@ -752,19 +731,20 @@ test('按钮尊重锁定态、保留编辑器焦点，成功仅写回草稿', as
   const ctx = {
     locale: { register: () => () => {}, bind: () => key => key },
     effect: run => run(),
-    inject: (deps, fn) => fn({
-      effect: run => run(),
-      siliconSettings: { registerGeneralSection: section => { sections.push(section); return () => {} } },
-    }),
+    inject() {},
     slots: { inject: (name, fn) => fn(), register: (options, component) => { registered.push({ options, component }); return () => {} } },
     modelDirectories: { directoryFor: () => ({ store: { getSnapshot: () => ({ current: null }) }, load: async () => {} }) },
     sessions: { scope: id => ({ id }) },
     conversation: { input: { for: () => shell } },
   }
   plugin.apply(ctx)
-  const injected = registered[0].options.inject('s1')
+  const buttonEntry = registered.find(entry => entry.options.name === 'conversation.input.right')
+  const settingsEntry = registered.find(entry => entry.options.name === 'plugins.bundle.settings')
+  assert.ok(buttonEntry && settingsEntry)
+  const preferences = settingsEntry.options.inject().preferences
+  const injected = buttonEntry.options.inject('s1')
   const render = extra => {
-    const wrapper = registered[0].component({ sessionId: 's1', t: key => key, useInput: fn => fn(plain), ...injected, ...extra })
+    const wrapper = buttonEntry.component({ sessionId: 's1', t: key => key, useInput: fn => fn(plain), ...injected, ...extra })
     const tip = wrapper.type(wrapper.props).children.find(child => child.type === primitivesStub.Tooltip)
     assert.ok(tip, '魔法棒外层包裹官方 Tooltip')
     assert.equal(tip.props.side, 'top')
@@ -798,9 +778,9 @@ test('按钮尊重锁定态、保留编辑器焦点，成功仅写回草稿', as
   ])
   assert.equal(bodies[0].context, undefined)
   calls.length = 0
-  sections[0].store.setInjectContext(true)
-  sections[0].store.setContextTurns(2)
-  sections[0].store.setContextMaxChars(500)
+  preferences.setInjectContext(true)
+  preferences.setContextTurns(2)
+  preferences.setContextMaxChars(500)
   const contextCalls = []
   const contextMessages = [{ role: 'user', text: '上一轮问题' }, { role: 'assistant', text: '上一轮回答' }]
   const contextButton = render({
@@ -814,7 +794,7 @@ test('按钮尊重锁定态、保留编辑器焦点，成功仅写回草稿', as
     ['insert', '更好的提示词', { start: 0, end: 2, draftRev: 1 }],
     ['persist'],
   ])
-  sections[0].store.setInjectContext(false)
+  preferences.setInjectContext(false)
   calls.length = 0
   beforeReply = () => { plain = { ...plain, attachmentIds: ['image'] } }
   await contextButton.props.onClick()

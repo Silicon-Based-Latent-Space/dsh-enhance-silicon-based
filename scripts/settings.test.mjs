@@ -12,7 +12,7 @@
  *   7. 账户入口延迟挂载、撤销和重载时只保留一个外观入口，卸载后恢复原菜单
  *   8. 配置项按插件排序，重复注册被拒绝，旧清理函数不移除新面板
  *   9. 仓库插件通过配置页声明设置，不再自绘 Content 或覆盖共享样式
- *  10. 氛围在通用分栏，生成式 UI 使用独立标签，设置控件互不影响
+ *  10. 生成式 UI 与氛围设置都由各自插件页承载，不再进入通用分栏
  *  11. 左下角菜单开关默认使用 DSH 硅基菜单，可切回原版菜单
  *  12. 分栏和独立标签均拒绝自绘入口，标题、说明与菜单只能显示纯文本
  *  13. 选项函数在渲染时取值，空列表是加载态，失效值仍可改选，非法返回被拒绝
@@ -491,36 +491,14 @@ test('仓库插件通过配置页声明设置，不再自绘 Content 或覆盖�
   }
 })
 
-test('氛围在通用分栏，生成式 UI 使用独立标签，设置控件互不影响', () => {
-  const { mount, render, writes } = fixture()
-  mount('composer-effects')
+test('生成式 UI 与氛围设置不再出现在通用分栏', () => {
+  const { mount, render } = fixture()
   const remove = mount('gen-ui')
   const general = render()
-  assert.deepEqual(general.tabs.map(tab => tab.children[0]), ['通用', '生成式 UI'])
-  assert.deepEqual(general.headings, ['氛围', '菜单'])
-  assert.equal(general.nodes.filter(node => node.type === 'style').length, 1)
-  assert.equal(general.nodes.filter(node => node.type === 'select').length, 0)
-  assert.match(general.dropdown.props['aria-label'], /^环境氛围 /)
-
-  general.tabs[1].props.onClick()
-  const genUi = render()
-  assert.deepEqual(genUi.headings, [])
-  assert.deepEqual(genUi.dropdowns.map(node => node.children[0]), ['图表', '跟随 DSH'])
-  assert.equal(genUi.nodes.filter(node => node.props?.['data-control'] === 'model').length, 1)
-  genUi.dropdowns[1].props.onClick()
-  const open = render()
-  assert.deepEqual(open.choices.map(n => n.children[0]), ['跟随 DSH', '浅色', '深色'])
-  assert.deepEqual(open.choices.map(n => n.props['data-selected']), [true, false, false])
-  open.choices[2].props.onClick()
-  assert.deepEqual(render().dropdowns.map(n => n.children[0]), ['图表', '深色'])
-  // Local preferences never touch the Host form; only the OpenUI switch does.
-  assert.equal(render().switches.length, 4)
-  render().switches[1].props.onClick()
-  assert.deepEqual(writes, [])
-  render().switches[0].props.onClick()
-  assert.deepEqual(writes, [['enabled', true]])
+  assert.deepEqual(general.tabs.map(tab => tab.children[0]), ['通用'])
+  assert.deepEqual(general.headings, ['菜单'])
   remove()
-  assert.deepEqual(render().headings, ['氛围', '菜单'])
+  assert.deepEqual(render().headings, ['菜单'])
 })
 
 test('左下角菜单开关默认使用 DSH 硅基菜单，可切回原版菜单', () => {
@@ -726,9 +704,7 @@ test('通用固定在首位，同一插件可同时注册独立标签和分栏�
 })
 
 test('分段标签用方向键循环切换，Home 和 End 跳到首尾，导航不写入设置', () => {
-  const { render, mount, writes, service } = fixture()
-  mount('gen-ui')
-  mount('composer-effects')
+  const { render, writes, service } = fixture()
   service.registerTab({ id: 'extra', title: () => '测试插件', order: 30 })
   function press(key) {
     const active = render().tabs.find(tab => tab.props.tabIndex === 0)
@@ -745,7 +721,7 @@ test('分段标签用方向键循环切换，Home 和 End 跳到首尾，导航�
   press('ArrowRight')
   assert.equal(render().active, '通用')
   press('ArrowRight')
-  assert.equal(render().active, '生成式 UI')
+  assert.equal(render().active, '测试插件')
   press('End')
   assert.equal(render().active, '测试插件')
   press('Home')
@@ -753,70 +729,22 @@ test('分段标签用方向键循环切换，Home 和 End 跳到首尾，导航�
   assert.deepEqual(writes, [])
 })
 
-test('环境菜单由官方 Menu 控制开合，取消不改选择，选中后收起并写入', () => {
-  const { mount, render, writes } = fixture()
+test('氛围设置不再注册到 DSH 硅基配置分栏', () => {
+  const { mount, render } = fixture()
   mount('composer-effects')
-  const { dropdown } = render()
-  assert.equal(dropdown.type, 'button')
-  assert.equal(dropdown.props['aria-expanded'], false)
-  dropdown.props.onClick()
-  const open = render()
-  assert.equal(open.dropdown.props['aria-expanded'], true)
-  assert.ok(open.menu)
-  assert.deepEqual(open.choices.map(row => row.children[0]), ['关闭', '落雪与冰霜', '下雨'])
-  assert.deepEqual(open.choices.map(row => row.props['data-selected']), [false, true, false])
-  open.menu.props.onClose()
-  assert.equal(render().menu, undefined)
-  assert.equal(render().dropdown.children[0], '落雪与冰霜')
-  render().dropdown.props.onClick()
-  const next = render()
-  next.choices[2].props.onClick()
-  assert.equal(render().dropdown.children[0], '下雨')
-  assert.equal(render().menu, undefined)
-  assert.deepEqual(writes, [])
+  const view = render()
+  assert.deepEqual(view.headings, ['菜单'])
+  assert.equal(view.dropdown, undefined)
 })
 
-test('模型选择器只作为通用分栏，切换图标不写入宿主表单', async () => {
-  const { render, mount, snapshot, writes, slots } = fixture()
-  const removePicker = mount('model-picker')
-  const removeEffects = mount('composer-effects')
-  let view = render()
-  const find = label => view.switches.find(node => node.props['aria-label'] === label)
+test('模型选择器设置移到自己的插件页，不再注册到 DSH 硅基配置分栏', () => {
+  const { render, mount, slots } = fixture()
+  mount('model-picker')
+  const view = render()
   assert.deepEqual(view.tabs.map(tab => tab.children[0]), ['通用'])
-  assert.deepEqual(view.headings, ['氛围', '模型选择器', '菜单'])
-  const holiday = find('节日氛围')
-  const icons = find('自动匹配并显示模型图标')
-  assert.ok(holiday)
-  assert.ok(icons)
-  assert.equal(holiday.props['aria-label'], '节日氛围')
-  assert.ok(holiday.props['aria-describedby'], '说明自动出现的日期范围')
-  assert.equal(slots.has('settings.general.item'), false)
-  assert.equal(icons.props['aria-checked'], true)
-  assert.match(view.status, /模型名称前/)
-  icons.props.onClick()
-  view = render()
-  assert.equal(find('自动匹配并显示模型图标').props['aria-checked'], false)
-  assert.deepEqual(writes, [])
-  snapshot.writable = false
-  view = render()
-  assert.equal(find('节日氛围').props.disabled, true)
-  assert.match(view.status, /开关.*只读/)
-  snapshot.status = 'unavailable'
-  view = render()
-  assert.match(view.status, /无法读取开关状态/)
-  snapshot.status = 'ready'
-  snapshot.writable = true
-  view = render()
-  await find('节日氛围').props.onClick()
-  assert.deepEqual(writes, [['holiday', false]])
-
-  removeEffects()
-  view = render()
-  assert.deepEqual(view.headings, ['模型选择器', '菜单'])
-  removePicker()
-  view = render()
   assert.deepEqual(view.headings, ['菜单'])
-  assert.equal(writes.length, 1)
+  assert.equal(view.switches.some(node => node.props['aria-label'] === '自动匹配并显示模型图标'), false)
+  assert.equal(slots.has('plugins.bundle.settings'), true, '模型选择器在自身插件页注册设置')
 })
 
 test('registry 拒绝非 local 携带 options/min/max/step，数字行 onChange false 或越界回退并提示', () => {
@@ -994,7 +922,7 @@ function mount({ accept = () => true } = {}) {
   const remote = { models: { catalog: async () => ({ ok: true, value: { default: groups[1].models[0], groups, failures: [] } }) } }
   const context = {
     locale, effect,
-    get: name => name === 'remote.models' ? remote.models : undefined,
+    get: name => name === 'remote:models' ? remote.models : undefined,
     configForms: { get: () => form },
     slots: {
       inject: (_, run) => {
@@ -1055,139 +983,6 @@ function mount({ accept = () => true } = {}) {
     },
   }
 }
-
-test('配置页用模型选择器保存优化模型，并可恢复跟随当前模型', async () => {
-  const f = mount()
-  assert.equal(f.classes('sbc-page').length, 1)
-  assert.equal(f.classes('sbc-model-field').length, 1)
-  assert.equal(f.classes('sbc-section').length, 2)
-  await f.settle()
-  assert.match(f.trigger().props['aria-label'], /modelLabel.*modelFollow/)
-  assert.ok(f.trigger().props['aria-describedby'])
-  assert.equal(f.trigger().props['aria-haspopup'], 'dialog')
-  assert.equal(f.trigger().props['aria-expanded'], false)
-  f.trigger().props.onClick()
-  f.refresh()
-  await f.settle()
-  assert.equal(f.trigger().props['aria-expanded'], true)
-  assert.equal(f.dialog().props.role, 'dialog')
-  assert.equal(f.rows().length, 3)
-  const second = f.rows().find(row => row.props['aria-label']?.includes('Second Model'))
-  assert.ok(second)
-  second.props.onClick()
-  await f.settle()
-  assert.deepEqual(JSON.parse(JSON.stringify(f.section.store.getSnapshot())), {
-    model: { provider: 'other', model: 'second' }, injectContext: false, contextTurns: 3, contextMaxChars: 4000,
-  })
-  assert.deepEqual(JSON.parse(f.storage.get('dsh.silicon-based.prompt-optimizer.preferences')), {
-    model: { provider: 'other', model: 'second' }, injectContext: false, contextTurns: 3, contextMaxChars: 4000,
-  })
-  assert.equal(f.trigger().props['aria-expanded'], false)
-  f.flushTimers()
-  f.refresh()
-  assert.equal(f.dialog(), undefined)
-  assert.match(f.trigger().props['aria-label'], /modelLabel.*Other.*Second Model/)
-  f.trigger().props.onClick()
-  f.refresh()
-  await f.settle()
-  assert.equal(f.rows()[0].props['role'], 'option')
-  assert.equal(f.rows()[0].props['aria-selected'], false)
-  f.rows()[0].props.onClick()
-  await f.settle()
-  assert.equal(f.section.store.getSnapshot().model, null)
-  assert.equal(f.storage.has('dsh.silicon-based.prompt-optimizer.preferences'), false)
-  assert.match(f.trigger().props['aria-label'], /modelLabel.*modelFollow/)
-  f.dispose()
-})
-
-test('提示词优化的上下文设置默认关闭并隐藏从属项，开启后可设置轮数和字符上限', async () => {
-  const f = mount()
-  assert.equal(f.section.store.getSnapshot().injectContext, false)
-  const contextSwitch = f.all().find(node => node.props?.role === 'switch' && node.props['aria-label'] === 'contextLabel')
-  assert.ok(contextSwitch)
-  assert.equal(contextSwitch.props['aria-checked'], false)
-  assert.equal(f.inputs().length, 0)
-
-  contextSwitch.props.onClick()
-  f.refresh()
-  assert.equal(f.section.store.getSnapshot().injectContext, true)
-
-  let inputs = f.inputs()
-  assert.equal(inputs.length, 2)
-  let turns = inputs.find(node => node.props['aria-label'] === 'contextTurnsLabel')
-  let chars = inputs.find(node => node.props['aria-label'] === 'contextMaxCharsLabel')
-  assert.equal(turns.props.type, 'number')
-  assert.equal(turns.props.value, '3')
-  assert.equal(turns.props.min, 1)
-  assert.equal(turns.props.max, 20)
-  assert.equal(chars.props.value, '4000')
-  assert.equal(chars.props.min, 200)
-  assert.equal(chars.props.max, 20000)
-
-  turns.props.onChange({ target: { value: '6' } })
-  f.refresh()
-  turns = f.inputs().find(node => node.props['aria-label'] === 'contextTurnsLabel')
-  assert.equal(turns.props.value, '6')
-  turns.props.onBlur({ target: { value: '6' } })
-  f.refresh()
-  assert.equal(f.section.store.getSnapshot().contextTurns, 6)
-
-  chars = f.inputs().find(node => node.props['aria-label'] === 'contextMaxCharsLabel')
-  chars.props.onChange({ target: { value: '9000' } })
-  chars.props.onBlur({ target: { value: '9000' } })
-  f.refresh()
-  assert.equal(f.section.store.getSnapshot().contextMaxChars, 9000)
-
-  turns = f.inputs().find(node => node.props['aria-label'] === 'contextTurnsLabel')
-  turns.props.onChange({ target: { value: '0' } })
-  turns.props.onBlur({ target: { value: '0' } })
-  f.refresh()
-  assert.equal(f.section.store.getSnapshot().contextTurns, 6)
-  turns = f.inputs().find(node => node.props['aria-label'] === 'contextTurnsLabel')
-  assert.equal(turns.props.value, '6')
-  const saved = JSON.parse(f.storage.get('dsh.silicon-based.prompt-optimizer.preferences'))
-  assert.equal(saved.injectContext, true)
-  assert.equal(saved.contextTurns, 6)
-  assert.equal(saved.contextMaxChars, 9000)
-  f.all().find(node => node.props?.role === 'switch' && node.props['aria-label'] === 'contextLabel').props.onClick()
-  f.refresh()
-  assert.equal(f.inputs().length, 0)
-  f.dispose()
-})
-
-test('方向键可恢复跟随模型，拒绝清除时保留选择和菜单，搜索结果可正常提交', async () => {
-  let allowClear = false
-  const f = mount({ accept: value => value !== null || allowClear })
-  const key = name => {
-    f.search().props.onKeyDown({ key: name, preventDefault() {}, stopPropagation() {} })
-    f.refresh()
-  }
-  await f.settle()
-  f.trigger().props.onClick()
-  await f.settle()
-  assert.equal(f.search().props['aria-activedescendant'], f.rows()[0].props.id)
-  f.search().props.onChange({ target: { value: 'flash' } })
-  f.refresh()
-  assert.equal(f.rows().length, 1)
-  key('Enter')
-  await f.settle()
-  assert.equal(f.section.store.getSnapshot().model.model, 'flash')
-  f.trigger().props.onClick()
-  await f.settle()
-  key('ArrowUp')
-  assert.equal(f.search().props['aria-activedescendant'], f.rows()[0].props.id)
-  key('Enter')
-  await f.settle()
-  assert.equal(f.trigger().props['aria-expanded'], true)
-  assert.equal(f.classes('lmp-error')[0].children[0], 'modelFailed')
-  assert.equal(f.section.store.getSnapshot().model.model, 'flash')
-  allowClear = true
-  key('Enter')
-  await f.settle()
-  assert.equal(f.trigger().props['aria-expanded'], false)
-  assert.equal(f.section.store.getSnapshot().model, null)
-  f.dispose()
-})
 
 test('目录返回失败、拒绝或同步抛错时能重试，并保留上次成功的目录', async () => {
   const { createModelCatalog } = await import('../shared/model-catalog.js')

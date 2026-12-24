@@ -17,6 +17,8 @@
  */
 import React from 'react';
 import { createHostConfig } from '../../../shared/host-config.js';
+import { createModelCatalog } from '../../../shared/model-catalog.js';
+import { PluginSettings } from './plugin-settings.js';
 const h = React.createElement;
 
 const NS = 'composer-predict-silicon-based';
@@ -46,6 +48,27 @@ const zh = {
   'settings.modelHint': '默认跟随当前会话。指定模型后，近期对话文本会发送给该模型，仅用于预测。',
   'settings.context': '上下文条数',
   'settings.contextHint': '只取最近的用户和助手纯文本消息；数值越大，每次预测消耗的 token 越多。',
+  'settings.modelFollow': '跟随当前会话',
+  'settings.modelLoadFailed': '模型目录加载失败。',
+  'settings.contextInvalid': '请输入 2 到 50 之间的整数。',
+  'picker.title': '选择输入预测模型',
+  'picker.search': '搜索模型…',
+  'picker.saving': '保存中…',
+  'picker.empty': '没有可用模型',
+  'picker.noResults': '没有匹配的模型',
+  'picker.reasoning': '推理强度',
+  'picker.loading': '加载模型…',
+  'picker.retry': '重试',
+  'picker.providerFailure': '部分模型加载失败',
+  'picker.failed': '模型加载失败',
+  'picker.inUse': '当前使用',
+  'picker.select': '选择模型',
+  'picker.providerAccount': 'DeepSeek 账号',
+  'picker.providerDefault': '默认',
+  'picker.all': '全部',
+  'picker.resize': '调整宽度',
+  'picker.back': '返回',
+  'picker.paneUnavailable': '此设置暂不可用',
 };
 const en = {
   'prediction.pressTabToAccept': 'Press Tab to accept',
@@ -56,6 +79,27 @@ const en = {
   'settings.modelHint': 'Defaults to the session model. Selecting another model sends recent conversation text to it for predictions.',
   'settings.context': 'Context messages',
   'settings.contextHint': 'Only recent plain user and assistant messages are included; a larger value costs more tokens per prediction.',
+  'settings.modelFollow': 'Follow the current session',
+  'settings.modelLoadFailed': 'Could not load the model catalog.',
+  'settings.contextInvalid': 'Enter an integer from 2 to 50.',
+  'picker.title': 'Choose a prediction model',
+  'picker.search': 'Search models…',
+  'picker.saving': 'Saving…',
+  'picker.empty': 'No models available',
+  'picker.noResults': 'No matching models',
+  'picker.reasoning': 'Reasoning effort',
+  'picker.loading': 'Loading models…',
+  'picker.retry': 'Retry',
+  'picker.providerFailure': 'Some models failed to load',
+  'picker.failed': 'Could not load models',
+  'picker.inUse': 'In use',
+  'picker.select': 'Choose model',
+  'picker.providerAccount': 'DeepSeek account',
+  'picker.providerDefault': 'Default',
+  'picker.all': 'All',
+  'picker.resize': 'Resize',
+  'picker.back': 'Back',
+  'picker.paneUnavailable': 'This setting is unavailable',
 };
 
 function readFlag(key) {
@@ -218,6 +262,7 @@ function createPreferences(discardPredictions) {
       commit({ ...atom.get(), messages }, true);
       return true;
     },
+    persist: () => host?.sync() ?? Promise.resolve(),
     dispose: () => window.removeEventListener?.('storage', onStorage),
   };
 }
@@ -735,6 +780,7 @@ function apply(ctx) {
 
   const prediction = createPredictionStore();
   const preferences = createPreferences(() => prediction.discard());
+  const modelCatalog = createModelCatalog(() => ctx.get('remote:models'));
   const predict = (payload, signal) => requestPrediction(payload, signal);
   // Version stamp of a Session row in the Host session list (activity time +
   // blankness). Null when the catalog row is not present yet.
@@ -754,25 +800,17 @@ function apply(ctx) {
     inject: () => ({ predict, prediction, preferences, getSessionVersion }),
   }, PredictionDock));
 
-  ctx.inject(['siliconSettings'], child => {
-    const t = ctx.locale.bind(NS);
-    child.effect(() => child.siliconSettings.registerGeneralSection({
-      id: NS, order: 60, title: () => t('settings.section'),
-      store: { subscribe: preferences.subscribe, getSnapshot: preferences.getSnapshot },
-      rows: [{
-        field: 'enabled', label: () => t('settings.title'),
-        hint: () => t('settings.description'), onChange: preferences.set,
-      }, {
-        field: 'model', control: 'model', label: () => t('settings.model'),
-        hint: () => t('settings.modelHint'), onChange: preferences.setModel,
-      }, {
-        field: 'messages', control: 'number', min: MIN_CONTEXT_MESSAGES, max: MAX_CONTEXT_MESSAGES, step: 1,
-        when: snapshot => snapshot.enabled === true,
-        label: () => t('settings.context'), hint: () => t('settings.contextHint'),
-        onChange: preferences.setMessages,
-      }],
-    }));
-  });
+  // The bundle's own Plugins page settings section. DSH renders this slot on
+  // every bundle page, so the contribution renders only for this package.
+  ctx.slots.inject('plugins.bundle.settings', () => ctx.slots.register({
+    name: 'plugins.bundle.settings',
+    id: NS,
+    order: 10,
+    locale: NS,
+    inject: () => ({ preferences, catalog: modelCatalog }),
+  }, props => props.subject?.kind === 'bundle' && props.subject.pkg?.name === NS
+    ? h(PluginSettings, props)
+    : null));
 
   return () => {
     preferences.dispose();

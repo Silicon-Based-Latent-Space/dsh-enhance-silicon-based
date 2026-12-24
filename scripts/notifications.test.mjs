@@ -463,7 +463,7 @@ test('8. 真实 Cordis waterfall 中 prepend 观察者先于会认领请求的�
   await ctx.fiber.dispose()
 })
 
-test('9. 客户端在顶部注册通知标签页、五个开关和声音下拉框', async () => {
+test('9. 客户端在通知插件页注册五个开关和声音下拉框', async () => {
   const source = readFileSync(new URL('../packages/notifications-silicon-based/client.js', import.meta.url), 'utf8')
   let definition
   const context = vm.createContext({
@@ -472,12 +472,28 @@ test('9. 客户端在顶部注册通知标签页、五个开关和声音下拉�
   })
   new vm.Script(source, { filename: 'notifications-silicon-based/client.js' }).runInContext(context)
   assert.equal(definition.id, 'notifications-silicon-based')
-  const mod = definition.factory(() => ({}))
+  const h = (type, props, ...children) => ({ type, props: props ?? {}, children })
+  const React = {
+    createElement: h,
+    Fragment: Symbol('Fragment'),
+    useCallback: fn => fn,
+    useSyncExternalStore: (_subscribe, read) => read(),
+    useState: initial => [typeof initial === 'function' ? initial() : initial, () => {}],
+    useRef: current => ({ current }),
+    useEffect() {},
+    useMemo: fn => fn(),
+  }
+  const primitives = {
+    IconChevronDownOutlineRegular: 'IconChevronDownOutlineRegular',
+    Menu: 'Menu',
+    Switch: 'Switch',
+  }
+  const mod = definition.factory(id => id === 'react' ? React : id === '@deepseek-ai/dsh-client-ui-primitives/client' ? primitives : ({}))
   assert.equal(typeof mod.apply, 'function')
 
   let dictionaries
   let language = 'zh'
-  let section
+  let entry
   const setCalls = []
   const formSnapshot = { status: 'ready', value: { sound: 'system' } }
   const form = {
@@ -501,46 +517,54 @@ test('9. 客户端在顶部注册通知标签页、五个开关和声音下拉�
         return form
       },
     },
-    inject(services, run) {
-      assert.deepEqual(Array.from(services), ['siliconSettings'])
-      run({
-        effect(fn) { return fn() },
-        siliconSettings: {
-          registerTab(panel) {
-            section = panel
-            return () => {}
-          },
-          registerGeneralSection() {
-            assert.fail('通知设置应使用独立标签页，而不是通用设置分组')
-          },
-        },
-      })
+    slots: {
+      inject(name, install) {
+        assert.equal(name, 'plugins.bundle.settings')
+        install()
+      },
+      register(options, component) {
+        entry = { options, component }
+        return () => {}
+      },
     },
   }
   mod.apply(ctx)
-  assert.equal(section.id, 'notifications-silicon-based')
-  assert.equal(section.order, 0)
-  assert.equal(section.form, form)
-  assert.equal(section.title(), '通知')
-  assert.deepEqual(Array.from(section.switches, item => item.field),
-    ['enabled', 'completed', 'input', 'errors', 'whenFocused'])
-  assert.deepEqual(Array.from(section.switches, item => item.label()), [
-    '启用通知', '智能体任务完成', '智能体需要输入', '任务出错', '聚焦时通知',
-  ])
-  assert.equal(section.rows.length, 1)
-  assert.equal(section.rows[0].field, 'sound')
-  assert.equal(section.rows[0].label(), '播放提示音')
-  assert.deepEqual(Array.from(section.rows[0].options, item => item.label()),
-    ['关闭', '系统默认值', '硅基'])
-  assert.equal(section.store.getSnapshot().sound, 'system')
-  assert.equal(section.store.getSnapshot(), section.store.getSnapshot())
-  await section.rows[0].onChange('silicon')
+  assert.equal(entry.options.name, 'plugins.bundle.settings')
+  assert.equal(entry.options.id, 'notifications-silicon-based')
+  assert.equal(entry.options.order, 10)
+  assert.equal(entry.options.locale, 'notifications-silicon-based')
+  assert.equal(entry.options.inject().form, form)
+  assert.equal(entry.component({ subject: { kind: 'bundle', pkg: { name: 'other' } } }), null)
+
+  const render = () => {
+    const view = entry.component({
+      subject: { kind: 'bundle', pkg: { name: 'notifications-silicon-based' } },
+      form, t: key => dictionaries[language][key],
+    })
+    const nodes = []
+    const visit = node => {
+      if (Array.isArray(node)) return node.forEach(visit)
+      if (!node || typeof node !== 'object') return
+      nodes.push(node)
+      visit(node.children)
+    }
+    visit(view.type(view.props))
+    return nodes
+  }
+
+  const nodes = render()
+  assert.deepEqual(nodes.filter(node => node.type === 'Switch').map(node => node.props.label),
+    ['启用通知', '智能体任务完成', '智能体需要输入', '任务出错', '聚焦时通知'])
+  const menu = nodes.find(node => node.type === 'Menu')
+  assert.equal(menu.props.selectedId, 'system')
+  assert.deepEqual(Array.from(menu.props.items, item => item.label), ['关闭', '系统默认值', '硅基'])
+  menu.props.onSelect('silicon')
+  await Promise.resolve()
   assert.deepEqual(setCalls, [['sound', 'silicon']])
-  assert.equal(section.switches[0].hint, undefined)
   language = 'en'
-  assert.equal(section.title(), 'Notifications')
-  assert.equal(section.switches[0].label(), 'Enable notifications')
-  assert.deepEqual(Array.from(section.rows[0].options, item => item.label()),
+  const english = render()
+  assert.equal(english.filter(node => node.type === 'Switch')[0].props.label, 'Enable notifications')
+  assert.deepEqual(Array.from(english.find(node => node.type === 'Menu').props.items, item => item.label),
     ['Off', 'System default', 'Silicon-based'])
 })
 

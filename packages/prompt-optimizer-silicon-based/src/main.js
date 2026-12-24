@@ -1,13 +1,10 @@
 import React from 'react'
+import { createModelCatalog } from '../../../shared/model-catalog.js'
 import { dictionaries } from './locale.js'
+import { PluginSettings } from './plugin-settings.js'
 import { PromptOptimizerButton } from './PromptOptimizerButton.js'
-import {
-  optimizerPreferences, setContextMaxChars, setContextTurns, setInjectContext, setOptimizerModel,
-} from './preferences.js'
+import { optimizerPreferences } from './preferences.js'
 import { readConversationContext } from './context.js'
-import {
-  CONTEXT_MAX_CHARS_MAX, CONTEXT_MAX_CHARS_MIN, CONTEXT_TURNS_MAX, CONTEXT_TURNS_MIN,
-} from './context-limits.js'
 
 const name = 'prompt-optimizer-silicon-based'
 // Registered in the right-hand list inside .standardControls; CSS `order: 1`
@@ -21,34 +18,16 @@ export default {
   inject: ['slots', 'locale', 'modelDirectories', 'sessions', 'conversation'],
   apply(ctx) {
     ctx.effect(() => ctx.locale.register(name, dictionaries))
-    ctx.inject(['siliconSettings'], child => {
-      const t = ctx.locale.bind(name)
-      child.effect(() => child.siliconSettings.registerGeneralSection({
-        id: name, order: 50, title: () => t('settingTitle'),
-        store: optimizerPreferences,
-        rows: [{
-          field: 'model', control: 'model',
-          label: () => t('modelLabel'), hint: () => t('modelHint'),
-          onChange: setOptimizerModel,
-        }, {
-          field: 'injectContext',
-          label: () => t('contextLabel'), hint: () => t('contextHint'),
-          onChange: setInjectContext,
-        }, {
-          field: 'contextTurns', control: 'number',
-          when: snapshot => snapshot.injectContext === true,
-          min: CONTEXT_TURNS_MIN, max: CONTEXT_TURNS_MAX, step: 1,
-          label: () => t('contextTurnsLabel'), hint: () => t('contextTurnsHint'),
-          onChange: setContextTurns,
-        }, {
-          field: 'contextMaxChars', control: 'number',
-          when: snapshot => snapshot.injectContext === true,
-          min: CONTEXT_MAX_CHARS_MIN, max: CONTEXT_MAX_CHARS_MAX, step: 100,
-          label: () => t('contextMaxCharsLabel'), hint: () => t('contextMaxCharsHint'),
-          onChange: setContextMaxChars,
-        }],
-      }))
-    })
+    const modelCatalog = createModelCatalog(() => ctx.get('remote:models'))
+    ctx.slots.inject('plugins.bundle.settings', () => ctx.slots.register({
+      name: 'plugins.bundle.settings',
+      id: name,
+      order: 10,
+      locale: name,
+      inject: () => ({ preferences: optimizerPreferences, catalog: modelCatalog }),
+    }, props => props.subject?.kind === 'bundle' && props.subject.pkg?.name === name
+      ? h(PluginSettings, props)
+      : null))
     ctx.slots.inject(slot, () => ctx.slots.register({
       name: slot, id: name, order: 20, locale: name,
       inject: sessionId => {

@@ -3804,7 +3804,18 @@ test('真实 main.js apply 集成：fillDraft 拼接表单字段、保持单参�
     modelDirectories: { directoryFor: () => ({ store: { getSnapshot: () => ({}) }, load: async () => {} }) },
   })
 
-  assert.equal(slotEntries.length, 4)
+  assert.equal(slotEntries.length, 5)
+  const settingsEntry = slotEntries.find(({ options }) => options.name === 'plugins.bundle.settings')
+  const settingsNode = settingsEntry.component({
+    subject: { kind: 'bundle', pkg: { name: 'gen-ui-silicon-based' } },
+    ...settingsEntry.options.inject('session-1'),
+    t: key => key,
+    useDocumentPortal: () => null,
+    useDocumentViewport: () => ({ width: 1024, height: 768 }),
+    useMobile: () => false,
+    useMediaQuery: () => false,
+  })
+  assert.equal(typeof settingsNode.type, 'function')
   const tailEntry = slotEntries.find(({ options }) => options.name === 'conversation.chat.turnTail')
   const fenceEntry = slotEntries.find(({ options }) => options.key === 'openui')
   assert.equal(tailEntry.options.children, undefined)

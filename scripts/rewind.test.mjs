@@ -133,16 +133,17 @@ function fixture(t, { text = '', otherText = '', attachmentIds = [], respond } =
 }
 
 test('仅注册两种消息操作和弹窗，不注册历史选择器、命令或快捷键', async () => {
-  const bundle = await build({ write: false, bundle: true, external: ['react'], format: 'iife', globalName: 'client',
+  const bundle = await build({ write: false, bundle: true, external: ['react', '@deepseek-ai/dsh-client-ui-primitives/client'], format: 'iife', globalName: 'client',
     loader: { '.css': 'text' }, entryPoints: ['packages/rewind-silicon-based/src/main.js'] })
-  const plugin = vm.runInNewContext(`${bundle.outputFiles[0].text}\nclient.default`, { clearTimeout, require: id => { assert.equal(id, 'react'); return {} } })
-  const names = [], cleanup = []
+  const plugin = vm.runInNewContext(`${bundle.outputFiles[0].text}\nclient.default`, { clearTimeout, require: id => { assert.ok(id === 'react' || id === '@deepseek-ai/dsh-client-ui-primitives/client', id); return {} } })
+  const names = [], cleanup = [], locales = []
   plugin.apply({
     effect: fn => cleanup.push(fn()), inject() {}, configForms: { get: () => ({}) },
-    locale: { register(ns) { assert.equal(ns, NS) } },
+    locale: { register(ns) { locales.push(ns) } },
     slots: { inject: (_, install) => install(), register: options => names.push(options.name) },
   })
-  assert.deepEqual(names, ['conversation.chat.user-actions', 'conversation.chat.assistant-actions', 'shell.overlay'])
+  assert.deepEqual(names, ['plugins.bundle.settings', 'conversation.chat.user-actions', 'conversation.chat.assistant-actions', 'shell.overlay'])
+  assert.deepEqual(locales, [NS, `${NS}-settings`])
   for (const dispose of cleanup) dispose?.()
   assert.deepEqual(Object.keys(dictionaries.zh).sort(), Object.keys(dictionaries.en).sort())
   for (const lang of Object.values(dictionaries)) for (const key of MODES) assert.ok(lang[key])
@@ -882,6 +883,52 @@ test('queued input cannot leak backward across the retained reply', () => {
   }
   assert.equal(locate(events, 'reply-2').turns, 0)
   assert.throws(() => locate(events, 'unknown'), { code: 'not-found' })
+})
+
+test('assistant tool-call messages rewind at their containing step boundary', () => {
+  const events = []
+  const s = { append(type, data, options) { events.push({ type, seq: events.length, data, ...options }) } }
+  s.append('turn/start', { turn: 1 })
+  s.append('step/start', { turn: 1, step: 1 })
+  s.append('user/message', human('input-1'), { surfaceOp: 'append' })
+  const toolOnly = { role: 'assistant', id: 'reply-tool-only', content: [
+    { type: 'tool-call', id: 'call-1', name: 'read', arguments: '{}' },
+  ], source: { kind: 'model', provider: 'test', model: 'local' } }
+  s.append('assistant/message', { turn: 1, step: 1, message: toolOnly, stream: [] }, { surfaceOp: 'append' })
+  s.append('tool/call', { callId: 'call-1', name: 'read', arguments: '{}' })
+  s.append('tool/result', { callId: 'call-1', content: [{ type: 'text', text: 'ok' }] })
+  s.append('step/end', { turn: 1, step: 1 })
+
+  s.append('step/start', { turn: 1, step: 2 })
+  const toolText = { role: 'assistant', id: 'reply-tool-text', content: [
+    { type: 'text', text: '继续检查' },
+    { type: 'tool-call', id: 'call-2', name: 'grep', arguments: '{}' },
+  ], source: { kind: 'model', provider: 'test', model: 'local' } }
+  s.append('assistant/message', { turn: 1, step: 2, message: toolText, stream: [] }, { surfaceOp: 'append' })
+  s.append('tool/result', { callId: 'call-2', content: [{ type: 'text', text: 'ok' }] })
+  s.append('step/end', { turn: 1, step: 2 })
+
+  s.append('step/start', { turn: 1, step: 3 })
+  s.append('assistant/message', { turn: 1, step: 3, message: reply('reply-final'), stream: [] }, { surfaceOp: 'append' })
+  s.append('step/end', { turn: 1, step: 3 })
+  s.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
+
+  for (const id of ['reply-tool-only', 'reply-tool-text']) {
+    const point = locate(events, id)
+    assert.equal(point.role, 'assistant')
+    assert.equal(point.partial, true)
+    assert.ok(point.turns > 0)
+    const seed = retainedSeed(events, point)
+    const keptIds = seed.filter(e => e.type === 'assistant/message').map(e => e.data.message.id)
+    assert.ok(keptIds.includes(id))
+    assert.ok(!keptIds.includes('reply-final'))
+    assert.equal(seed.at(-1).type, 'turn/end')
+    assert.equal(seed.at(-1).data.reason.kind, 'interrupted')
+  }
+  const first = retainedSeed(events, locate(events, 'reply-tool-only'))
+  assert.equal(first.filter(e => e.type === 'tool/result').length, 1)
+  assert.ok(first.some(e => e.type === 'assistant/message' && e.data.message.id === 'reply-tool-only'))
+  assert.ok(!JSON.stringify(first).includes('call-2'))
 })
 
 test('exact owner route rejects invalid writes and sanitizes failure details', async () => {

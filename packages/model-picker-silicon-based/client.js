@@ -42,7 +42,7 @@ var client = (() => {
   __export(main_exports, {
     default: () => main_default
   });
-  var import_react12 = __toESM(__require("react"), 1);
+  var import_react13 = __toESM(__require("react"), 1);
 
   // ../../shared/model-picker/ModelPicker.js
   var import_react10 = __toESM(__require("react"), 1);
@@ -1672,15 +1672,48 @@ var client = (() => {
     void syncModelPickerHost();
   });
 
-  // src/TeamModeButton.js
+  // src/plugin-settings.js
   var import_react11 = __toESM(__require("react"), 1);
   var import_client = __require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+  // src/plugin-settings.css
+  var plugin_settings_default = ".mp-settings-switch {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px 24px;\n  padding: 12px 0;\n}\n\n.mp-settings-text {\n  flex: 1 1 240px;\n  min-width: 0;\n}\n\n.mp-settings-label {\n  display: block;\n  font-size: 13px;\n  font-weight: 500;\n  line-height: 1.5;\n  color: var(--dsw-alias-label-primary);\n}\n\n.mp-settings-hint {\n  margin: 4px 0 0;\n  font-size: 12px;\n  line-height: 1.5;\n  color: var(--dsw-alias-label-tertiary);\n}\n";
+
+  // src/plugin-settings.js
+  var h9 = import_react11.default.createElement;
+  function PluginSettings({ preferences, setShowModelIcons: setShowModelIcons2, t }) {
+    const current = import_react11.default.useSyncExternalStore(preferences.subscribe, preferences.getSnapshot);
+    return h9(
+      import_react11.default.Fragment,
+      null,
+      h9("style", null, plugin_settings_default),
+      h9(
+        "div",
+        { className: "mp-settings-switch" },
+        h9(
+          "div",
+          { className: "mp-settings-text" },
+          h9("span", { className: "mp-settings-label" }, t("showModelIcons")),
+          h9("p", { className: "mp-settings-hint" }, t("modelIconsHint"))
+        ),
+        h9(import_client.Switch, {
+          checked: current.showModelIcons,
+          onChange: (next) => setShowModelIcons2(next),
+          label: t("showModelIcons")
+        })
+      )
+    );
+  }
+
+  // src/TeamModeButton.js
+  var import_react12 = __toESM(__require("react"), 1);
+  var import_client2 = __require("@deepseek-ai/dsh-client-ui-primitives/client");
 
   // src/team-button.css
   var team_button_default = "/* Shares the wand's CSS `order: 1` tier; slot registration order 15 places this\n   before the prompt-optimizer (slot order 20) in DOM so equal CSS order renders\n   [model selector (0), team icon (1), wand (1), coffee cup (2), Send]. */\n.sbt-button {\n  order: 1;\n  flex: none;\n  width: 28px;\n  height: 28px;\n  padding: 0;\n  border-radius: 50%;\n  corner-shape: round;\n  color: var(--dsw-alias-label-secondary);\n}\n\n.sbt-button:focus-visible {\n  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 1px;\n}\n\n.sbt-button[data-on='true']:not(:disabled) {\n  color: var(--dsw-alias-state-business-primary);\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 12%, transparent);\n}\n\n.sbt-dialog {\n  width: min(440px, 100%);\n  max-height: 100%;\n}\n\n.sbt-content {\n  min-height: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n}\n\n.sbt-copy {\n  min-width: 0;\n  overflow-wrap: anywhere;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 14px;\n  line-height: 22px;\n}\n\n.sbt-copy p {\n  margin: 0;\n}\n\n.sbt-copy p + p {\n  margin-top: 12px;\n}\n\n.sbt-error {\n  margin: 12px 0 0;\n  color: var(--dsw-alias-state-error-primary);\n  overflow-wrap: anywhere;\n}\n";
 
   // src/TeamModeButton.js
-  var h9 = import_react11.default.createElement;
+  var h10 = import_react12.default.createElement;
   function errorText(error) {
     return error instanceof Error ? error.message : String(error);
   }
@@ -1693,13 +1726,13 @@ var client = (() => {
     selectTeamMode,
     tTeam
   }) {
-    const [saving, setSaving] = import_react11.default.useState(false);
-    const [confirmOpen, setConfirmOpen] = import_react11.default.useState(false);
-    const [confirmError, setConfirmError] = import_react11.default.useState(null);
-    const [failure, setFailure] = import_react11.default.useState(null);
-    const failureSeq = import_react11.default.useRef(0);
-    const alive = import_react11.default.useRef(true);
-    import_react11.default.useEffect(() => {
+    const [saving, setSaving] = import_react12.default.useState(false);
+    const [confirmOpen, setConfirmOpen] = import_react12.default.useState(false);
+    const [confirmError, setConfirmError] = import_react12.default.useState(null);
+    const [failure, setFailure] = import_react12.default.useState(null);
+    const failureSeq = import_react12.default.useRef(0);
+    const alive = import_react12.default.useRef(true);
+    import_react12.default.useEffect(() => {
       alive.current = true;
       return () => {
         alive.current = false;
@@ -1756,12 +1789,12 @@ var client = (() => {
       setConfirmOpen(false);
       setConfirmError(null);
     };
-    return h9(
-      import_react11.default.Fragment,
+    return h10(
+      import_react12.default.Fragment,
       null,
-      h9("style", { key: "sbt-css" }, team_button_default),
-      h9(
-        import_client.Tooltip,
+      h10("style", { key: "sbt-css" }, team_button_default),
+      h10(
+        import_client2.Tooltip,
         {
           key: "sbt-tip",
           label,
@@ -1770,7 +1803,7 @@ var client = (() => {
           portal: true,
           disabled: confirmOpen
         },
-        h9(import_client.Button, {
+        h10(import_client2.Button, {
           variant: "ghost",
           size: "sm",
           className: "sbt-button",
@@ -1782,16 +1815,16 @@ var client = (() => {
           // Keep the editor's caret on toolbar clicks.
           onMouseDown: (event) => event.preventDefault(),
           onClick: onToggle,
-          icon: h9(import_client.IconAgentsOutlineRegular, { size: 16, "aria-hidden": true })
+          icon: h10(import_client2.IconAgentsOutlineRegular, { size: 16, "aria-hidden": true })
         })
       ),
-      failure !== null && h9(import_client.Toast, {
+      failure !== null && h10(import_client2.Toast, {
         key: `sbt-toast-${failure.key}`,
         text: failure.text,
         onDone: () => setFailure((current) => current?.key === failure.key ? null : current)
       }),
-      h9(
-        import_client.Modal,
+      h10(
+        import_client2.Modal,
         {
           key: "sbt-dialog",
           open: confirmOpen,
@@ -1801,16 +1834,16 @@ var client = (() => {
           onClose: closeConfirm,
           className: "sbt-dialog",
           contentClassName: "sbt-content",
-          footer: h9(
-            import_react11.default.Fragment,
+          footer: h10(
+            import_react12.default.Fragment,
             null,
-            h9(import_client.Button, {
+            h10(import_client2.Button, {
               variant: "outline",
               disabled: saving,
               "data-modal-autofocus": true,
               onClick: closeConfirm
             }, tTeam("disable.cancel")),
-            h9(import_client.Button, {
+            h10(import_client2.Button, {
               variant: "primary",
               disabled: saving,
               onClick: () => {
@@ -1819,46 +1852,33 @@ var client = (() => {
             }, tTeam("disable.confirm"))
           )
         },
-        h9(
+        h10(
           "div",
           { className: "sbt-copy" },
-          h9("p", null, tTeam("disable.description")),
-          h9("p", null, tTeam("disable.warning"))
+          h10("p", null, tTeam("disable.description")),
+          h10("p", null, tTeam("disable.warning"))
         ),
-        confirmError !== null ? h9("p", { className: "sbt-error", role: "alert" }, confirmError) : null
+        confirmError !== null ? h10("p", { className: "sbt-error", role: "alert" }, confirmError) : null
       )
     );
   }
 
   // src/main.js
-  var h10 = import_react12.default.createElement;
+  var h11 = import_react13.default.createElement;
   var MODEL_NS = "model-picker-silicon-based";
-  var OPTIONS_SLOT = "conversation.input.model.options";
   var TEAM_ID = "agent-team";
-  function optionIdsExcept(ctx, excludedId) {
-    if (typeof ctx.slots.entriesOfSlot !== "function") return void 0;
-    const ids = [];
-    const seen = /* @__PURE__ */ new Set();
-    for (const entry of ctx.slots.entriesOfSlot(OPTIONS_SLOT)) {
-      const id = entry.options?.id;
-      if (typeof id !== "string" || id === excludedId || seen.has(id)) continue;
-      seen.add(id);
-      ids.push(id);
-    }
-    return ids;
-  }
-  function createModelSeat(ctx) {
-    const subscribe = (callback) => typeof ctx.slots.subscribe === "function" ? ctx.slots.subscribe(OPTIONS_SLOT, callback) : () => {
-    };
-    const getVersion = () => typeof ctx.slots.getVersion === "function" ? ctx.slots.getVersion(OPTIONS_SLOT) : 0;
+  function createModelSeat() {
     return function ModelSeat(props) {
-      import_react12.default.useSyncExternalStore(subscribe, getVersion);
-      const optionsIds = optionIdsExcept(ctx, TEAM_ID);
-      return props.available ? h10(ModelPicker, { ...props, optionsIds, key: props.sessionId }) : null;
+      return props.available ? h11(ModelPicker, {
+        ...props,
+        optionsIds: void 0,
+        renderSlot: void 0,
+        key: props.sessionId
+      }) : null;
     };
   }
   function registerTeamToolbarButton(ctx) {
-    ctx.inject(["remote", "remote.agentTeams"], (scope) => {
+    ctx.inject(["remote", "remote:agentTeams"], (scope) => {
       const selectTeamMode = async (sessionId, enabled) => {
         const response = await scope.remote.agentTeams.setEnabled(sessionId, enabled);
         return response?.ok ? null : response?.error?.message ?? String(response?.error ?? "unknown");
@@ -1869,7 +1889,7 @@ var client = (() => {
         id: `${MODEL_NS}:${TEAM_ID}`,
         order: 15,
         locale: MODEL_NS
-      }, (props) => h10(TeamModeButton, {
+      }, (props) => h11(TeamModeButton, {
         ...props,
         selectTeamMode: (enabled) => selectTeamMode(props.sessionId, enabled),
         tTeam
@@ -1884,21 +1904,16 @@ var client = (() => {
         () => pctx.locale.register(MODEL_NS, MODEL_DICTIONARIES),
         "model-picker-silicon-based: dictionaries"
       );
-      pctx.inject(["siliconSettings"], (child) => {
-        const t = pctx.locale.bind(MODEL_NS);
-        child.effect(() => child.siliconSettings.registerGeneralSection({
-          id: MODEL_NS,
-          order: 20,
-          title: () => t("settingsTitle"),
-          store: pickerPreferences,
-          rows: [{
-            field: "showModelIcons",
-            label: () => t("showModelIcons"),
-            hint: () => t("modelIconsHint"),
-            onChange: setShowModelIcons
-          }]
-        }));
-      });
+      pctx.slots.inject("plugins.bundle.settings", () => pctx.slots.register({
+        name: "plugins.bundle.settings",
+        id: MODEL_NS,
+        order: 10,
+        locale: MODEL_NS,
+        inject: () => ({
+          preferences: pickerPreferences,
+          setShowModelIcons
+        })
+      }, (props) => props.subject?.kind === "bundle" && props.subject.pkg?.name === MODEL_NS ? h11(PluginSettings, props) : null));
       pctx.slots.inject("conversation.input.model", () => pctx.slots.register({
         name: "conversation.input.model",
         // Lower than the shipped selector's priority 0: a `single` slot
@@ -1906,13 +1921,6 @@ var client = (() => {
         // (the shipped one stays registered and returns if we unload).
         priority: -10,
         locale: MODEL_NS,
-        // Keep the shipped selector's child slots declared so other menu
-        // contributions keep their slot tree when this picker shadows the seat.
-        children: {
-          "conversation.input.model.label": { kind: "single", scope: "session", inline: true },
-          "conversation.input.model.options": { kind: "list", scope: "session" },
-          "conversation.input.model.pane": { kind: "keyed", scope: "session" }
-        },
         inject: (sessionId) => {
           const address = pctx.sessions.subagentAddress(sessionId);
           if (address !== void 0 && address.mode !== "continuable") return { available: false };
@@ -1927,7 +1935,7 @@ var client = (() => {
             select: (selection) => directory.select(selection)
           };
         }
-      }, createModelSeat(pctx)));
+      }, createModelSeat()));
       registerTeamToolbarButton(pctx);
     }
   };

@@ -24,7 +24,7 @@ const cases = [
   },
   {
     dir: 'prompt-optimizer-silicon-based', name: 'prompt-optimizer-silicon-based',
-    slots: ['conversation.input.right'], menus: 0,
+    slots: ['conversation.input.right', 'plugins.bundle.settings'], menus: 0,
   },
   {
     dir: 'wake-lock-silicon-based', name: 'wake-lock-silicon-based',
@@ -32,17 +32,17 @@ const cases = [
   },
   {
     dir: 'composer-predict-silicon-based', name: 'composer-predict-silicon-based',
-    slots: ['conversation.input.dock'], menus: 0,
+    slots: ['conversation.input.dock', 'plugins.bundle.settings'], menus: 0,
   },
   {
     dir: 'rewind-silicon-based', name: 'rewind-silicon-based',
-    slots: ['conversation.chat.user-actions', 'conversation.chat.assistant-actions', 'shell.overlay'],
+    slots: ['conversation.chat.user-actions', 'conversation.chat.assistant-actions', 'shell.overlay', 'plugins.bundle.settings'],
     menus: 0,
   },
   {
     dir: 'gen-ui-silicon-based',
     name: 'gen-ui-silicon-based',
-    slots: ['conversation.chat.markdown.fence', 'conversation.chat.assistant-actions', 'conversation.chat.turnTail'],
+    slots: ['conversation.chat.markdown.fence', 'conversation.chat.assistant-actions', 'conversation.chat.turnTail', 'plugins.bundle.settings'],
     menus: 0,
   },
   {
@@ -60,19 +60,19 @@ const cases = [
   {
     dir: 'model-picker-silicon-based',
     name: 'model-picker-silicon-based',
-    slots: ['conversation.input.model'],
+    slots: ['conversation.input.model', 'plugins.bundle.settings'],
     menus: 0,
   },
   {
     dir: 'composer-effects-silicon-based',
     name: 'composer-effects-silicon-based',
-    slots: ['conversation.input.overlay', 'conversation.input.dock'],
+    slots: ['conversation.input.overlay', 'conversation.input.dock', 'plugins.bundle.config'],
     menus: 0,
   },
   {
     dir: 'notifications-silicon-based',
     name: 'notifications-silicon-based',
-    slots: [],
+    slots: ['plugins.bundle.settings'],
     menus: 0,
   },
 ]
@@ -185,7 +185,9 @@ for (const expected of cases) {
             check('配置主面板复用同一设置页', view.type === 'div' && view.props.className === 'sbc-main')
           }
         }
-        if (expected.name === 'gen-ui-silicon-based') {
+        if (options.name === 'plugins.bundle.settings') {
+          // Ordinary plugin-page settings registration, not a fence key.
+        } else if (expected.name === 'gen-ui-silicon-based') {
           if (options.name === 'conversation.chat.assistant-actions') {
             genUiKeys.push(options.name)
             check('生成式 UI 的手动排版入口注册在助手操作行',
@@ -249,11 +251,11 @@ for (const expected of cases) {
         }
         if (expected.name === 'model-picker-silicon-based') {
           if (options.name === 'conversation.input.model') {
-            const childKinds = Object.fromEntries(Object.entries(options.children ?? {}).map(([key, spec]) => [key, spec.kind]))
-            check('模型选择器声明官方扩展子槽位以保留团队协作入口',
-              childKinds['conversation.input.model.options'] === 'list'
-              && childKinds['conversation.input.model.pane'] === 'keyed'
-              && childKinds['conversation.input.model.label'] === 'single',
+            // DSH 0.4 allows exactly one entry to declare a slot's child keys,
+            // and the shipped model selector already declares these; a
+            // shadowing seat must not redeclare them.
+            check('模型选择器不重复声明官方扩展子槽位（0.4 单一声明约束）',
+              options.children === undefined,
               JSON.stringify(options.children))
           }
         }
@@ -302,7 +304,7 @@ for (const expected of cases) {
 
   check(`${expected.dir}: 只注册自己的槽位`,
     JSON.stringify([...new Set(slots)].sort()) === JSON.stringify([...expected.slots].sort())
-    && (expected.name !== 'gen-ui-silicon-based' || slots.length === 4), JSON.stringify(slots))
+    && (expected.name !== 'gen-ui-silicon-based' || slots.length === 5), JSON.stringify(slots))
   if (expected.name === 'gen-ui-silicon-based') {
     check('生成式 UI 注册 mermaid 与 openui 两个独立 key 及手动排版入口',
       JSON.stringify([...genUiKeys].sort()) === JSON.stringify([

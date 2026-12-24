@@ -24,7 +24,8 @@ const expected = [
   {
     dir: 'prompt-optimizer-silicon-based', name: 'prompt-optimizer-silicon-based',
     zh: '[硅基]提示词优化', en: '[Silicon-based] Prompt optimizer',
-    forbidden: ['ModelPicker', 'ComposerEffects', 'DeleteSession'],
+    // The shared model picker is the sanctioned cross-plugin component.
+    forbidden: ['ComposerEffects', 'DeleteSession'],
   },
   {
     dir: 'wake-lock-silicon-based', name: 'wake-lock-silicon-based',
@@ -34,7 +35,9 @@ const expected = [
   {
     dir: 'composer-predict-silicon-based', name: 'composer-predict-silicon-based',
     zh: '[硅基]输入预测', en: '[Silicon-based] Composer Predict',
-    forbidden: ['ModelPicker', 'ComposerEffects', 'DeleteSession'],
+    // The shared model picker is the sanctioned cross-plugin component; the
+    // bundle check only forbids other feature plugins' private code.
+    forbidden: ['ComposerEffects', 'DeleteSession'],
   },
   {
     dir: 'rewind-silicon-based', name: 'rewind-silicon-based',
@@ -46,7 +49,7 @@ const expected = [
     name: 'gen-ui-silicon-based',
     zh: '[硅基]生成式 UI',
     en: '[Silicon-based] Generative UI',
-    forbidden: ['ModelPicker', 'DeleteSession', 'ComposerEffects'],
+    forbidden: ['DeleteSession', 'ComposerEffects'],
   },
   {
     dir: 'settings-silicon-based',

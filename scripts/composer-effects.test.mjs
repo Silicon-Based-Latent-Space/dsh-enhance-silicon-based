@@ -46,7 +46,7 @@ function walk(node, visit) {
 
 // host.boot 打开宿主偏好桥接（真实页面注入 __DSH_BOOT__ 时才会启用），host.fetch 代替网络。
 function fixture(initial, form = { getSnapshot: () => ({ status: 'ready', value: {} }), subscribe: () => () => {} }, host = {}) {
-  let definition, dictionaries, subscribe, measure, connect, registration
+  let definition, dictionaries, subscribe, measure, registration
   let language = 'zh'
   const events = new Map()
   const saved = new Map(initial === undefined ? [] : [[storageKey, initial]])
@@ -83,38 +83,31 @@ function fixture(initial, form = { getSnapshot: () => ({ status: 'ready', value:
   definition.factory(() => react).apply({
     effect: run => run(),
     configForms: { get: () => form },
-    inject([service], run) {
-      assert.equal(service, 'siliconSettings')
-      connect = () => {
-        const disposers = []
-        run({
-          effect(fn) { disposers.push(fn()) },
-          siliconSettings: { registerGeneralSection(panel) {
-            registration = panel
-            assert.equal(panel.id, 'composer-effects-silicon-based')
-            assert.equal(panel.form, form)
-            assert.deepEqual(Array.from(panel.switches, item => item.label()), ['节日氛围'])
-            assert.equal(panel.switches[0].hint(), '节日出现的彩蛋氛围。')
-            return () => { registration = undefined }
-          } },
-        })
-        return () => disposers.reverse().forEach(dispose => dispose())
-      }
-    },
+    inject() {},
     locale: { register(_, value) { dictionaries = value }, bind: () => key => dictionaries[language][key] },
     slots: {
       inject: (_, run) => run(),
-      register({ name }, render) { slots[name] = render },
+      register(options, render) {
+        slots[options.name] = render
+        if (options.name === 'plugins.bundle.config') registration = { options, component: render }
+      },
     },
   })
   assert.equal(slots['settings.general.item'], undefined)
-  const disconnect = connect()
+  const face = registration?.options.inject?.() ?? {}
+  const environment = face.environment
+  const disconnect = () => {}
   const settings = (lang = 'zh') => {
     language = lang
-    const { store, rows: [row] } = registration
-    return { value: store.getSnapshot()[row.field], onChange: row.onChange,
-      options: row.options.map(({ id, label }) => ({ id, label: label() })),
-      hint: row.hint({ reducedMotion: props.useMediaQuery() }) }
+    const selected = environment.read().id
+    return {
+      value: selected,
+      onChange: id => environment.write(id),
+      options: environment.effects.map(({ id }) => ({ id, label: dictionaries[lang][`option.${id}`] })),
+      hint: environment.isHolidayShowing()
+        ? dictionaries[lang].seasonal
+        : props.useMediaQuery() ? dictionaries[lang].reduced : dictionaries[lang].description,
+    }
   }
   const props = { useMediaQuery: () => false }
   return {

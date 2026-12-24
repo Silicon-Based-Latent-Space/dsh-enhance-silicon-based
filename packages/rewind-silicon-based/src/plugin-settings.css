@@ -1,0 +1,11 @@
+.rs-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 12px 0; }
+.rs-row + .rs-row { border-top: 0.5px solid var(--dsw-alias-border-l2); }
+.rs-text { flex: 1 1 240px; min-width: 0; }
+.rs-label { display: block; font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--dsw-alias-label-primary); }
+.rs-hint { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-label-tertiary); }
+.rs-error { flex: none; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-state-error-primary); }
+.rs-select-wrap { flex: 0 0 200px; width: 200px; max-width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.rs-select { display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; width: 100%; height: 36px; padding: 0 14px; border: none; border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-module-platform); font: inherit; font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-primary); cursor: pointer; }
+.rs-select:disabled { opacity: 0.5; cursor: default; }
+.rs-select svg { flex: none; }
+@media (hover: hover) { .rs-select:enabled:hover { background: var(--dsw-alias-interactive-bg-hover); } }

@@ -2,7 +2,8 @@ import React from 'react'
 import { createFlow, NS } from './flow.js'
 import { dictionaries, successLabel } from './locale.js'
 import { RewindDialog } from './dialog.js'
-import { registerSettings } from './settings.js'
+import { PluginSettings } from './plugin-settings.js'
+import { dictionaries as rewindSettingsDictionaries } from './settings.js'
 import css from './rewind.css'
 
 const h = React.createElement
@@ -12,7 +13,19 @@ export default {
   inject: ['slots', 'locale', 'sessions', 'configForms', 'conversation', 'uiWorkspace'],
   apply(ctx) {
     ctx.effect(() => ctx.locale.register(NS, dictionaries), `${NS}: dictionaries`)
-    const preferences = registerSettings(ctx)
+    ctx.effect(() => ctx.locale.register(`${NS}-settings`, rewindSettingsDictionaries), `${NS}: settings dictionaries`)
+    const rewindForm = ctx.configForms.get(NS)
+    const rewindPending = { enabled: false, showButton: false }
+    const preferences = {
+      getSnapshot: () => rewindForm.getSnapshot().value ?? rewindPending,
+      subscribe: notify => rewindForm.subscribe(notify),
+    }
+    ctx.slots.inject('plugins.bundle.settings', () => ctx.slots.register({
+      name: 'plugins.bundle.settings', id: NS, order: 10, locale: `${NS}-settings`,
+      inject: () => ({ form: ctx.configForms.get(NS) }),
+    }, props => props.subject?.kind === 'bundle' && props.subject.pkg?.name === NS
+      ? h(PluginSettings, props)
+      : null))
     const flow = createFlow(ctx, preferences)
     ctx.effect(flow.start, `${NS}: session synchronization`)
 

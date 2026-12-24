@@ -3,10 +3,18 @@ window.__ModuleLoader__.load({
   id: 'notifications-silicon-based',
   factory(require) {
 var client = (() => {
+  var __create = Object.create;
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
   var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getProtoOf = Object.getPrototypeOf;
   var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
+    get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
+  }) : x)(function(x) {
+    if (typeof require !== "undefined") return require.apply(this, arguments);
+    throw Error('Dynamic require of "' + x + '" is not supported');
+  });
   var __export = (target, all) => {
     for (var name3 in all)
       __defProp(target, name3, { get: all[name3], enumerable: true });
@@ -19,6 +27,14 @@ var client = (() => {
     }
     return to;
   };
+  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+    // If the importer is in node compatibility mode or this is not an ESM
+    // file that has been converted to a CommonJS file using a Babel-
+    // compatible transform (i.e. "__esModule" has not been set), then set
+    // "default" to the CommonJS "module.exports" for node compatibility.
+    isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+    mod
+  ));
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
   // src/main.js
@@ -112,63 +128,110 @@ var client = (() => {
   };
 
   // src/settings.js
-  var name = "notifications-silicon-based";
+  var import_react2 = __toESM(__require("react"), 1);
+
+  // src/plugin-settings.js
+  var import_react = __toESM(__require("react"), 1);
+  var import_client = __require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+  // src/plugin-settings.css
+  var plugin_settings_default = ".nsc-row {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px 24px;\n  padding: 12px 0;\n}\n\n.nsc-row + .nsc-row {\n  border-top: 0.5px solid var(--dsw-alias-border-l2);\n}\n\n.nsc-text {\n  flex: 1 1 240px;\n  min-width: 0;\n}\n\n.nsc-label {\n  display: block;\n  font-size: 13px;\n  font-weight: 500;\n  line-height: 1.5;\n  color: var(--dsw-alias-label-primary);\n}\n\n.nsc-select-wrap {\n  flex: 0 0 200px;\n  width: 200px;\n  max-width: 100%;\n  display: flex;\n  justify-content: flex-end;\n}\n\n.nsc-select {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  box-sizing: border-box;\n  width: 100%;\n  height: 36px;\n  padding: 0 14px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-bg-module-platform);\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n  cursor: pointer;\n}\n\n.nsc-select:disabled { opacity: 0.5; cursor: default; }\n.nsc-select svg { flex: none; }\n@media (hover: hover) { .nsc-select:enabled:hover { background: var(--dsw-alias-interactive-bg-hover); } }\n";
+
+  // src/plugin-settings.js
+  var h = import_react.default.createElement;
   var switches = ["enabled", "completed", "input", "errors", "whenFocused"];
-  var soundOptions = [
-    { id: "off", key: "soundOff" },
-    { id: "system", key: "soundSystem" },
-    { id: "silicon", key: "soundSilicon" }
+  var sounds = [
+    ["off", "soundOff"],
+    ["system", "soundSystem"],
+    ["silicon", "soundSilicon"]
   ];
-  function registerSettings(ctx) {
-    const form = ctx.configForms.get(name);
-    ctx.inject(["siliconSettings"], (child) => {
-      const t = ctx.locale.bind(name);
-      child.effect(() => child.siliconSettings.registerTab({
-        id: name,
-        order: 0,
-        title: () => t("title"),
-        form,
-        switches: switches.map((field) => ({ field, label: () => t(field) })),
-        store: soundStore(form),
-        rows: [{
-          field: "sound",
-          label: () => t("sound"),
-          options: soundOptions.map(({ id, key }) => ({ id, label: () => t(key) })),
-          onChange: async (value) => {
-            try {
-              await form.set("sound", value);
-            } catch {
-            }
-          }
-        }]
-      }));
-    });
+  function PluginSettings({ form, t }) {
+    const subscribe = import_react.default.useCallback((listener) => form.subscribe(listener), [form]);
+    const getSnapshot = import_react.default.useCallback(() => form.getSnapshot(), [form]);
+    const snapshot = import_react.default.useSyncExternalStore(subscribe, getSnapshot);
+    const [soundOpen, setSoundOpen] = import_react.default.useState(false);
+    const value = snapshot.status === "ready" ? snapshot.value : void 0;
+    const disabled = snapshot.status !== "ready" || !snapshot.writable;
+    async function setField(field, next) {
+      try {
+        await form.set(field, next);
+      } catch {
+      }
+    }
+    const sound = value?.sound ?? "system";
+    const soundLabel = t(sounds.find(([id]) => id === sound)?.[1] ?? "soundSystem");
+    return h(
+      import_react.default.Fragment,
+      null,
+      h("style", null, plugin_settings_default),
+      switches.map((field) => h(
+        "div",
+        { className: "nsc-row", "data-control": "switch", key: field },
+        h(
+          "div",
+          { className: "nsc-text" },
+          h("span", { className: "nsc-label" }, t(field))
+        ),
+        h(import_client.Switch, { checked: value?.[field] === true, onChange: (next) => {
+          void setField(field, next);
+        }, label: t(field), disabled })
+      )),
+      h(
+        "div",
+        { className: "nsc-row", "data-control": "choice" },
+        h("div", { className: "nsc-text" }, h("span", { className: "nsc-label" }, t("sound"))),
+        h(
+          "div",
+          { className: "nsc-select-wrap" },
+          h(import_client.Menu, {
+            open: soundOpen,
+            onClose: () => setSoundOpen(false),
+            onSelect: (next) => {
+              setSoundOpen(false);
+              void setField("sound", next);
+            },
+            portal: true,
+            align: "end",
+            selectedId: sound,
+            items: sounds.map(([id, key]) => ({ id, label: t(key) })),
+            anchor: h("button", {
+              type: "button",
+              className: "nsc-select",
+              disabled,
+              "aria-label": `${t("sound")} ${soundLabel}`,
+              "aria-haspopup": "menu",
+              "aria-expanded": soundOpen,
+              onClick: () => setSoundOpen((open) => !open)
+            }, soundLabel, h(import_client.IconChevronDownOutlineRegular, { size: 14 }))
+          })
+        )
+      )
+    );
   }
-  function soundStore(form) {
-    let previousForm;
-    let snapshot;
-    return {
-      getSnapshot() {
-        const current = form.getSnapshot();
-        if (current !== previousForm) {
-          previousForm = current;
-          snapshot = current.status === "ready" ? { sound: current.value?.sound } : void 0;
-        }
-        return snapshot;
-      },
-      subscribe: (notify) => form.subscribe(notify)
-    };
+
+  // src/settings.js
+  var name = "notifications-silicon-based";
+  var h2 = import_react2.default.createElement;
+  function registerPluginSettings(ctx) {
+    const form = ctx.configForms.get(name);
+    ctx.slots.inject("plugins.bundle.settings", () => ctx.slots.register({
+      name: "plugins.bundle.settings",
+      id: name,
+      order: 10,
+      locale: name,
+      inject: () => ({ form })
+    }, (props) => props.subject?.kind === "bundle" && props.subject.pkg?.name === name ? h2(PluginSettings, props) : null));
   }
 
   // src/main.js
   var name2 = "notifications-silicon-based";
   var main_default = {
     name: name2,
-    inject: ["locale", "configForms"],
+    inject: ["slots", "locale", "configForms"],
     apply(ctx) {
       ctx.effect(() => ctx.locale.register(name2, dictionaries), `${name2}: dictionaries`);
       ctx.effect(() => installFocusReporter(), `${name2}: focus reports`);
-      registerSettings(ctx);
+      registerPluginSettings(ctx);
     }
   };
   return __toCommonJS(main_exports);

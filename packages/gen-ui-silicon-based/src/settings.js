@@ -26,6 +26,26 @@ export const settingsLocales = {
     'settings.preview': '启用放大预览',
     'settings.model': '手动排版模型',
     'settings.modelHint': '仅用于手动排版，会把该条回复发送给所选模型；不设置时跟随当前会话模型。',
+    'settings.modelFollow': '跟随当前会话模型',
+    'settings.modelLoadFailed': '无法读取模型列表，请稍后重试。',
+    'settings.picker.title': '选择模型',
+    'settings.picker.search': '搜索模型…',
+    'settings.picker.saving': '正在保存…',
+    'settings.picker.empty': '暂无可用模型',
+    'settings.picker.noResults': '没有匹配的模型',
+    'settings.picker.reasoning': '思考强度',
+    'settings.picker.loading': '正在加载模型…',
+    'settings.picker.retry': '重试',
+    'settings.picker.providerFailure': '请检查以下供应商的配置，修改设置后会自动刷新。',
+    'settings.picker.failed': '无法切换模型',
+    'settings.picker.inUse': '当前会话被其他正在运行的 DSH 占用，请退出其他实例后重试。',
+    'settings.picker.select': '请选择模型',
+    'settings.picker.providerAccount': 'DeepSeek 账号',
+    'settings.picker.providerDefault': '默认',
+    'settings.picker.all': '全部供应商',
+    'settings.picker.resize': '拖动或用左右方向键调整供应商栏宽度',
+    'settings.picker.back': '返回',
+    'settings.picker.paneUnavailable': '此菜单面板暂不可用。',
   },
   en: {
     'settings.title': 'Generative UI',
@@ -42,6 +62,26 @@ export const settingsLocales = {
     'settings.preview': 'Enable enlarged preview',
     'settings.model': 'Manual layout model',
     'settings.modelHint': 'Used only for manual layout and sends that reply to the chosen model. Follows the session model when unset.',
+    'settings.modelFollow': 'Follow the session model',
+    'settings.modelLoadFailed': 'Could not load the model list. Try again later.',
+    'settings.picker.title': 'Models',
+    'settings.picker.search': 'Search models…',
+    'settings.picker.saving': 'Saving…',
+    'settings.picker.empty': 'No models available.',
+    'settings.picker.noResults': 'No matching models.',
+    'settings.picker.reasoning': 'Effort',
+    'settings.picker.loading': 'Loading models…',
+    'settings.picker.retry': 'Retry',
+    'settings.picker.providerFailure': 'Check these providers in Settings. The list refreshes when settings change.',
+    'settings.picker.failed': 'Could not change the model',
+    'settings.picker.inUse': 'This session is in use by another running DSH instance. Quit the others and try again.',
+    'settings.picker.select': 'Select model',
+    'settings.picker.providerAccount': 'DeepSeek Account',
+    'settings.picker.providerDefault': 'Default',
+    'settings.picker.all': 'All providers',
+    'settings.picker.resize': 'Drag or use the arrow keys to resize the provider list',
+    'settings.picker.back': 'Back',
+    'settings.picker.paneUnavailable': 'This menu panel is unavailable.',
   },
 }
 
@@ -164,6 +204,7 @@ export function useSettings() {
 }
 
 export const preferences = { subscribe, getSnapshot }
+export function setPreference(field, value) { update(field, value) }
 
 const modelRow = { field: 'model', control: 'model' }
 

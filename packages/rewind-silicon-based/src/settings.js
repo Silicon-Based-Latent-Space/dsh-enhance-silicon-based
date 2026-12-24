@@ -6,7 +6,7 @@ const choices = {
   maxCheckpoints: [10, 25, 50, 100, 200, 500],
   maxBytes: [128, 256, 512, 1024, 2048, 4096].map(n => n * MiB),
 }
-const dictionaries = {
+export const dictionaries = {
   zh: {
     title: '回溯', enabled: '启用回溯', showButton: '在消息旁显示回溯按钮',
     refill: '将原消息填回输入框', trackFiles: '启用文件检查点',
@@ -103,7 +103,6 @@ export function registerSettings(ctx) {
       ...menuPreferences(form, t),
     }))
   })
-  // Keep message actions hidden until the Host has supplied the actual policy.
   const pending = { enabled: false, showButton: false }
   return {
     getSnapshot: () => form.getSnapshot().value ?? pending,

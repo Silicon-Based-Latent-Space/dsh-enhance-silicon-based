@@ -26,10 +26,10 @@
  *  21. 连续调档合并至最新选择，支持在写入中回到原值，不产生重试定时器
  *  22. 保存失败会撤销预览和排队值，后续允许手动重试
  *  23. 锁定、外部切换模型或修改档位顺序后，旧选择作废
- *  24. 声明官方模型菜单子槽位并透传 renderSlot，支持扩展入口与详情面板往返及重开复位
+ *  24. 模型座位不重复声明官方子槽位，也不透传宿主的子槽渲染器（0.4 单一声明约束）
  *  25. 无 renderSlot 的嵌入场景结构不变，外部 Escape 不关闭弹层也不抢焦点
  *  26. 清理未引用的品牌 SVG 死数据，关键词仍命中现有图标规则
- *  27. Host 配置回写 railWidth 经共享 store 立即更新滑栏且不触发回环 POST，collect 数值已 clamp
+ *  26. Host 配置回写 railWidth 经共享 store 立即更新滑栏且不触发回环 POST，collect 数值已 clamp
  */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -78,7 +78,7 @@ function fixture(overrides = {}, { localStorage, withSettings = false, pickerPro
     addEventListener(name, fn) { listeners.set(name, fn) },
     removeEventListener(name, fn) { if (listeners.get(name) === fn) listeners.delete(name) },
   }
-  let definition, registration, seat, settingsTab, teamRegistration, teamSeat, slotVersion = 0
+  let definition, registration, seat, settingsTab, bundleSettings, teamRegistration, teamSeat, slotVersion = 0
   const teamDisposers = []
   vm.runInNewContext(source, {
     window: { ...events, localStorage, __DSH_BOOT__: boot, __ModuleLoader__: { load(value) { definition = value } } },
@@ -136,7 +136,7 @@ function fixture(overrides = {}, { localStorage, withSettings = false, pickerPro
         })
         return
       }
-      if (services.includes('remote.agentTeams')) {
+      if (services.includes('remote:agentTeams')) {
         if (team === false) return
         run({
           locale: { bind: ns => (key, params) => (params ? `${key}(${params.message})` : key) },
@@ -153,6 +153,7 @@ function fixture(overrides = {}, { localStorage, withSettings = false, pickerPro
       inject: (_, fn) => fn(),
       register(options, component) {
         if (options.name === 'conversation.input.model') { registration = options; seat = component }
+        if (options.name === 'plugins.bundle.settings') bundleSettings = options
         return () => {}
       },
       subscribe: () => () => {},
@@ -162,6 +163,11 @@ function fixture(overrides = {}, { localStorage, withSettings = false, pickerPro
     sessions: { subagentAddress: id => id === 'main' ? undefined : { mode: id } },
     modelDirectories: { directoryFor: () => directory },
   })
+  const bundleInject = bundleSettings?.inject?.()
+  settingsTab = bundleInject === undefined ? undefined : {
+    store: bundleInject.preferences,
+    rows: [{ field: 'showModelIcons', onChange: bundleInject.setShowModelIcons }],
+  }
   const slot = sessionId => seat({ sessionId, ...registration.inject(sessionId) })
   const picker = slot('main')
   const props = {
@@ -745,106 +751,12 @@ test('锁定、外部切换模型或修改档位顺序后，旧选择作废', as
   }
 })
 
-test('声明官方模型菜单子槽位并透传 renderSlot，支持扩展入口与详情面板往返及重开复位', () => {
-  assert.deepEqual(JSON.parse(JSON.stringify(f_registrationProbe())), {
-    'conversation.input.model.label': { kind: 'single', scope: 'session', inline: true },
-    'conversation.input.model.options': { kind: 'list', scope: 'session' },
-    'conversation.input.model.pane': { kind: 'keyed', scope: 'session' },
-  })
-  function f_registrationProbe() {
-    const probe = fixture({}, { pickerProps: { renderSlot: () => null } })
-    const seatNode = probe.seat({
-      sessionId: 'main', ...probe.registration.inject('main'), renderSlot: probe.props.renderSlot,
-    })
-    assert.equal(seatNode.props.renderSlot, probe.props.renderSlot, 'seat 必须把宿主 renderSlot 透传给 ModelPicker')
-    return probe.registration.children
-  }
-
-  const slotCalls = []
-  let paneExists = true
-  const renderSlot = (key, owner, opts) => {
-    slotCalls.push({ key, owner, opts })
-    if (key === 'conversation.input.model.options') {
-      return { type: 'button', props: { className: 'lmp-team-entry', onClick: () => owner.openPane({ key: 'agent-team', title: '团队协作' }) }, children: [] }
-    }
-    if (key === 'conversation.input.model.pane') {
-      return paneExists ? { type: 'div', props: { className: 'lmp-team-pane-body' }, children: [] } : opts?.fallback
-    }
-    return null
-  }
-  const f = fixture({}, { pickerProps: { renderSlot } })
-  const optCall = () => slotCalls.filter(call => call.key === 'conversation.input.model.options').at(-1)
-  const paneCall = () => slotCalls.filter(call => call.key === 'conversation.input.model.pane').at(-1)
-  assert.ok(f.one('extra-options'), '根视图渲染菜单扩展区')
-  assert.ok(f.all('team-entry').length, '扩展区包含宿主 options 内容')
-  assert.equal(paneCall(), undefined)
-  const rootOwner = optCall().owner
-  assert.equal(typeof rootOwner.openPane, 'function')
-  assert.equal(typeof rootOwner.dismiss, 'function')
-  assert.equal(typeof rootOwner.reportFailure, 'function')
-  assert.equal(rootOwner.locked, false)
-
-  // openPane 进入详情页：隐藏搜索、列表与滑条，渲染返回栏与 keyed pane。
-  f.one('team-entry').onClick()
-  f.refresh()
-  assert.ok(f.one('detail-head') && f.one('back') && f.one('detail-body'))
-  assert.equal(f.one('detail-title') && f.all('detail-title')[0].children[0], '团队协作')
-  assert.equal(f.search(), undefined)
-  assert.equal(f.one('body'), undefined)
-  assert.equal(f.one('effort-input'), undefined)
-  assert.equal(f.one('extra-options'), undefined)
-  assert.equal(paneCall().opts.entryKey, 'agent-team')
-  assert.ok(paneCall().opts.fallback, 'keyed 子槽位提供缺失 fallback')
-  assert.equal(typeof paneCall().owner.reportFailure, 'function')
-  assert.ok(f.all('team-pane-body').length)
-
-  // 详情页 reportFailure 显示行内 alert 而不关面板；返回按钮回主面板。
-  paneCall().owner.reportFailure('团队协作切换失败')
-  f.refresh()
-  assert.equal(f.all('error').find(n => n.props.role === 'alert').children[0], '团队协作切换失败')
-  assert.equal(f.one('trigger')['aria-expanded'], true)
-  f.one('back').onClick()
-  f.refresh()
-  assert.equal(f.one('detail-head'), undefined)
-  assert.ok(f.search(), '返回后恢复搜索框')
-
-  // Escape 在详情页只退回主面板（不关闭弹层），在主面板才关闭弹层。
-  f.one('team-entry').onClick()
-  f.refresh()
-  const backFlags = f.escape()
-  assert.equal(backFlags.prevented && backFlags.stopped, true)
-  assert.equal(f.one('detail-head'), undefined)
-  assert.ok(f.search())
-  assert.equal(f.one('trigger')['aria-expanded'], true)
-
-  // 关闭再重开回到主面板，不停留在详情页。
-  f.one('team-entry').onClick()
-  f.refresh()
-  assert.ok(f.one('detail-head'))
-  paneCall().owner.dismiss()
-  f.refresh()
-  assert.equal(f.one('trigger')['aria-expanded'], false)
-  assert.equal(f.one('error'), undefined, 'dismiss 关闭时清理 reportFailure 提示')
-  f.one('trigger').onClick()
-  f.refresh()
-  assert.equal(f.one('detail-head'), undefined)
-  assert.ok(f.search())
-
-  // keyed entry 不存在时渲染 fallback 且保留返回栏；会话切换重置详情页。
-  paneExists = false
-  slotCalls.at(-1)
-  const paneOwnerRef = optCall().owner
-  paneOwnerRef.openPane({ key: 'agent-team', title: '团队协作' })
-  f.refresh()
-  assert.equal(f.all('extra-fallback')[0].children[0], 'paneUnavailable')
-  assert.ok(f.one('back'))
-  f.props.sessionId = 'another-session'
-  f.refresh()
-  assert.equal(f.one('detail-head'), undefined)
-  assert.match(f.css(), /\.lmp-extra-options\s*\{[^}]*0\.5px solid var\(--dsw-alias-/)
-  assert.match(f.css(), /\.lmp-back:hover/) // hover rule present inside media query below
-  assert.match(f.css(), /@media \(hover: hover\)\s*\{\s*\.lmp-back:hover/)
-  f.dispose()
+test('模型座位不重复声明官方子槽位，也不透传宿主的子槽渲染器（0.4 单一声明约束）', () => {
+  const probe = fixture()
+  assert.equal(probe.registration.children, undefined, '0.4 只允许官方座位声明 conversation.input.model.*')
+  const node = probe.seat({ sessionId: 'main', ...probe.registration.inject('main'), renderSlot: () => null })
+  assert.equal(node.props.renderSlot, undefined, '模型座位不渲染未声明的子槽位')
+  assert.equal(node.props.optionsIds, undefined, '模型菜单不再按 only 过滤官方 options')
 })
 
 test('无 renderSlot 的嵌入场景结构不变，外部 Escape 不关闭弹层也不抢焦点', () => {
@@ -919,31 +831,14 @@ test('Host 配置回写 railWidth 经共享 store 立即更新滑栏且不触发
   await runCase(999, 360)
 })
 
-test('团队协作图标按钮在模型菜单中按 only 过滤，无剩余入口时不渲染空分隔区', () => {
-  const slotCalls = []
-  const renderSlot = (key, owner, opts) => {
-    slotCalls.push({ key, opts })
-    return { type: 'button', props: { className: 'custom-opt' }, children: [] }
-  }
+test('模型菜单不再承载官方 options 扩展区，团队入口只走工具栏开关', () => {
   const f = fixture({}, {
     optionEntries: [{ options: { id: 'agent-team' } }, { options: { id: 'other-plugin' } }],
-    pickerProps: { renderSlot },
   })
-  assert.deepEqual([...f.props.optionsIds], ['other-plugin'])
-  const optCalls = slotCalls.filter(call => call.key === 'conversation.input.model.options')
-  assert.equal(optCalls.length, 1)
-  assert.equal(optCalls[0].opts.only, 'other-plugin')
-  assert.ok(!optCalls.some(call => call.opts?.only === 'agent-team'))
-  assert.ok(f.one('extra-options'))
+  assert.equal(f.props.optionsIds, undefined)
+  assert.equal(f.props.renderSlot, undefined)
+  assert.equal(f.one('extra-options'), undefined)
   f.dispose()
-
-  const onlyTeam = fixture({}, {
-    optionEntries: [{ options: { id: 'agent-team' } }],
-    pickerProps: { renderSlot },
-  })
-  assert.deepEqual([...onlyTeam.props.optionsIds], [])
-  assert.equal(onlyTeam.one('extra-options'), undefined, '仅存在被提升的团队入口时不留空 options 包裹层')
-  onlyTeam.dispose()
 })
 
 test('团队协作图标开关：子会话/无投影隐藏、开启切换、已用模型关闭二次确认与失败反馈、排序与样式', async () => {
@@ -997,7 +892,7 @@ test('团队协作图标开关：子会话/无投影隐藏、开启切换、已�
     effect: fn => { fn(); return () => {} },
     slots,
     inject(services, run) {
-      if (!services.includes('remote.agentTeams')) return
+      if (!services.includes('remote:agentTeams')) return
       run({
         locale: { bind: () => (key, params) => (params ? `${key}(${params.message})` : key) },
         effect: fn => { fn(); return () => {} },

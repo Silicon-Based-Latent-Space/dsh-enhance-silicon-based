@@ -15,7 +15,7 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { build } from 'esbuild';
 import { createBundleOptions } from '../build-clients.mjs';
-import { createPanelRegistry } from '../packages/settings-silicon-based/src/registry.js';
+import { clientRequire } from './primitives-stub.mjs';
 import {
   apply, name, inject, ROUTE_PATH, TOKEN_GLOBAL, TOKEN_HEADER, LIMITS,
   buildTranscript, createTextCollector, finalizeSuggestion,
@@ -583,8 +583,7 @@ async function createClientEnv(options = {}) {
   window.__ModuleLoader__ = {
     load(definition) {
       factoryResult = definition.factory((id) => {
-        if (id === 'react') return react.React;
-        throw new Error(`unexpected require(${id})`);
+        return clientRequire(react.React, id);
       });
     },
   };
@@ -616,19 +615,10 @@ async function createClientEnv(options = {}) {
   vm.runInNewContext(source, sandbox, { filename: 'client.js' });
   if (factoryResult === null) throw new Error('client.js did not register a module');
 
-  const panels = createPanelRegistry();
-  let unregister;
   const registered = { locale: null, slots: new Map() };
   const ctx = {
     effect(callback) { return callback(); },
-    inject(services, activate) {
-      if (services[0] !== 'siliconSettings') throw new Error('unexpected optional service');
-      if (options.standalone) return;
-      activate({
-        effect(callback) { unregister = callback(); },
-        siliconSettings: { registerGeneralSection: panels.register },
-      });
-    },
+    inject() {},
     locale: {
       bind() { return key => registered.locale.dictionaries.zh[key]; },
       register(namespace, dictionaries) { registered.locale = { namespace, dictionaries }; return () => {}; },
@@ -643,11 +633,28 @@ async function createClientEnv(options = {}) {
   };
   const dispose = await factoryResult.apply(ctx);
   const dockSlot = registered.slots.get('conversation.input.dock');
-  const [settings] = panels.getSnapshot();
-  if (!dockSlot || registered.slots.size !== 1 || (!options.standalone && !settings)) throw new Error('unexpected registrations');
-
   const dict = registered.locale.dictionaries.zh;
   const t = (key) => dict[key] ?? key;
+  const pluginSettingsSlot = registered.slots.get('plugins.bundle.settings');
+  const preferences = dockSlot?.options.inject().preferences;
+  if (!dockSlot || !pluginSettingsSlot || !preferences || registered.slots.size !== 2) {
+    throw new Error('unexpected registrations');
+  }
+  // Compatibility view over the same preference store used by the new
+  // Plugins-page settings section, so the existing preference tests stay
+  // focused on behavior rather than on DOM shape.
+  const settings = {
+    title: () => dict['settings.section'],
+    store: { subscribe: preferences.subscribe, getSnapshot: preferences.getSnapshot },
+    rows: [
+      { field: 'enabled', onChange: preferences.set },
+      { field: 'model', control: 'model', onChange: preferences.setModel },
+      {
+        field: 'messages', control: 'number', min: 2, max: 50,
+        when: snapshot => snapshot.enabled === true, onChange: preferences.setMessages,
+      },
+    ],
+  };
 
   const inputActions = {
     inserted: [],
@@ -682,6 +689,7 @@ async function createClientEnv(options = {}) {
     get card() { return dom.card; }, get grow() { return dom.grow; }, get editor() { return dom.editor; },
     get placeholder() { return dom.placeholder; }, get button() { return dom.button; },
     registered, module: factoryResult, inputActions, baseProps, requests, mountDock,
+    pluginSettings: pluginSettingsSlot, preferences,
     slotComponent: dockSlot.component,
     t,
 
@@ -749,7 +757,6 @@ async function createClientEnv(options = {}) {
     async unmount() { dock.unmount(); await settleAsync(); },
     async disposeAll() {
       for (const instance of docks) instance.unmount();
-      unregister?.();
       if (typeof dispose === 'function') dispose();
       await settleAsync();
     },
@@ -1396,14 +1403,26 @@ test('a suggestion survives a gap between editor removal and replacement', async
   assert.equal(replacement.style.minHeight, '');
 });
 
-test('predictions work without the optional settings plugin and respect a saved opt-out', async (t) => {
+test('predictions work without the optional settings plugin, with plugin-page settings, and respect a saved opt-out', async (t) => {
   const env = await setup(t, { standalone: true });
-  assert.equal(env.settings, undefined);
+  assert.ok(env.pluginSettings, '插件自身页面的设置项独立于 DSH 硅基配置插件');
   await ready(env);
   const disabled = await setup(t, { standalone: true, enabled: false });
   await disabled.finishTurn();
   await disabled.advance(500);
   assert.equal(disabled.requests.length, 0);
+});
+
+test('plugin page registers its settings section on its own bundle only', async (t) => {
+  const env = await setup(t);
+  assert.equal(env.pluginSettings.options.name, 'plugins.bundle.settings');
+  assert.equal(env.pluginSettings.options.id, 'composer-predict-silicon-based');
+  assert.equal(env.pluginSettings.options.locale, 'composer-predict-silicon-based');
+  assert.equal(env.pluginSettings.options.inject().preferences, env.preferences);
+  assert.equal(env.pluginSettings.component({
+    subject: { kind: 'bundle', pkg: { name: 'another-plugin' } },
+    t: env.t,
+  }), null);
 });
 
 test('the prediction model persists independently and can return to following the session', async (t) => {

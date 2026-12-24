@@ -2,6 +2,7 @@ import React from 'react'
 import { ModelPicker } from '../../../shared/model-picker/ModelPicker.js'
 import { MODEL_DICTIONARIES } from './locale.js'
 import { pickerPreferences, setShowModelIcons } from './preferences.js'
+import { PluginSettings } from './plugin-settings.js'
 import { TeamModeButton } from './TeamModeButton.js'
 
 const h = React.createElement
@@ -26,36 +27,23 @@ const h = React.createElement
  * unavailable), neither the icon nor the menu row exists.
  * ------------------------------------------------------------------ */
 const MODEL_NS = 'model-picker-silicon-based'
-const OPTIONS_SLOT = 'conversation.input.model.options'
 const TEAM_ID = 'agent-team'
 
-function optionIdsExcept(ctx, excludedId) {
-  if (typeof ctx.slots.entriesOfSlot !== 'function') return undefined
-  const ids = []
-  const seen = new Set()
-  for (const entry of ctx.slots.entriesOfSlot(OPTIONS_SLOT)) {
-    const id = entry.options?.id
-    if (typeof id !== 'string' || id === excludedId || seen.has(id)) continue
-    seen.add(id)
-    ids.push(id)
-  }
-  return ids
-}
-
-function createModelSeat(ctx) {
-  const subscribe = callback => typeof ctx.slots.subscribe === 'function'
-    ? ctx.slots.subscribe(OPTIONS_SLOT, callback) : () => {}
-  const getVersion = () => typeof ctx.slots.getVersion === 'function'
-    ? ctx.slots.getVersion(OPTIONS_SLOT) : 0
+function createModelSeat() {
   return function ModelSeat(props) {
-    React.useSyncExternalStore(subscribe, getVersion)
-    const optionsIds = optionIdsExcept(ctx, TEAM_ID)
-    return props.available ? h(ModelPicker, { ...props, optionsIds, key: props.sessionId }) : null
+    // DSH 0.4 allows exactly one entry to declare a slot's child keys. The
+    // shipped model selector already declares conversation.input.model.*;
+    // a shadowing seat cannot redeclare them, so it renders no extra menu
+    // slots. The one option that lived there, agent-team, is provided by this
+    // plugin's own toolbar switch below.
+    return props.available ? h(ModelPicker, {
+      ...props, optionsIds: undefined, renderSlot: undefined, key: props.sessionId,
+    }) : null
   }
 }
 
 function registerTeamToolbarButton(ctx) {
-  ctx.inject(['remote', 'remote.agentTeams'], scope => {
+  ctx.inject(['remote', 'remote:agentTeams'], scope => {
     const selectTeamMode = async (sessionId, enabled) => {
       const response = await scope.remote.agentTeams.setEnabled(sessionId, enabled)
       return response?.ok ? null : response?.error?.message ?? String(response?.error ?? 'unknown')
@@ -80,17 +68,20 @@ export default {
       () => pctx.locale.register(MODEL_NS, MODEL_DICTIONARIES),
       'model-picker-silicon-based: dictionaries',
     )
-    pctx.inject(['siliconSettings'], child => {
-      const t = pctx.locale.bind(MODEL_NS)
-      child.effect(() => child.siliconSettings.registerGeneralSection({
-        id: MODEL_NS, order: 20, title: () => t('settingsTitle'),
-        store: pickerPreferences,
-        rows: [{
-          field: 'showModelIcons', label: () => t('showModelIcons'),
-          hint: () => t('modelIconsHint'), onChange: setShowModelIcons,
-        }],
-      }))
-    })
+    // This bundle's own Plugins page settings. DSH renders this slot on every
+    // bundle page, so the contribution renders only for this package.
+    pctx.slots.inject('plugins.bundle.settings', () => pctx.slots.register({
+      name: 'plugins.bundle.settings',
+      id: MODEL_NS,
+      order: 10,
+      locale: MODEL_NS,
+      inject: () => ({
+        preferences: pickerPreferences,
+        setShowModelIcons,
+      }),
+    }, props => props.subject?.kind === 'bundle' && props.subject.pkg?.name === MODEL_NS
+      ? h(PluginSettings, props)
+      : null))
     pctx.slots.inject('conversation.input.model', () => pctx.slots.register({
       name: 'conversation.input.model',
       // Lower than the shipped selector's priority 0: a `single` slot
@@ -98,13 +89,6 @@ export default {
       // (the shipped one stays registered and returns if we unload).
       priority: -10,
       locale: MODEL_NS,
-      // Keep the shipped selector's child slots declared so other menu
-      // contributions keep their slot tree when this picker shadows the seat.
-      children: {
-        'conversation.input.model.label': { kind: 'single', scope: 'session', inline: true },
-        'conversation.input.model.options': { kind: 'list', scope: 'session' },
-        'conversation.input.model.pane': { kind: 'keyed', scope: 'session' },
-      },
       inject: (sessionId) => {
         const address = pctx.sessions.subagentAddress(sessionId)
         if (address !== undefined && address.mode !== 'continuable') return { available: false }
@@ -117,7 +101,7 @@ export default {
           select: (selection) => directory.select(selection),
         }
       },
-    }, createModelSeat(pctx)))
+    }, createModelSeat()))
     registerTeamToolbarButton(pctx)
   },
 }

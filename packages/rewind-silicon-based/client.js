@@ -16,8 +16,8 @@ var client = (() => {
     throw Error('Dynamic require of "' + x + '" is not supported');
   });
   var __export = (target, all) => {
-    for (var name2 in all)
-      __defProp(target, name2, { get: all[name2], enumerable: true });
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
   };
   var __copyProps = (to, from, except, desc) => {
     if (from && typeof from === "object" || typeof from === "function") {
@@ -42,7 +42,7 @@ var client = (() => {
   __export(main_exports, {
     default: () => main_default
   });
-  var import_react2 = __toESM(__require("react"), 1);
+  var import_react3 = __toESM(__require("react"), 1);
 
   // src/flow.js
   var NS = "rewind-silicon-based";
@@ -673,14 +673,122 @@ ${draft.text}`;
     );
   }
 
-  // src/settings.js
-  var name = "rewind-silicon-based";
+  // src/plugin-settings.js
+  var import_react2 = __toESM(__require("react"), 1);
+  var import_client = __require("@deepseek-ai/dsh-client-ui-primitives/client");
+
+  // src/plugin-settings.css
+  var plugin_settings_default = ".rs-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 12px 0; }\n.rs-row + .rs-row { border-top: 0.5px solid var(--dsw-alias-border-l2); }\n.rs-text { flex: 1 1 240px; min-width: 0; }\n.rs-label { display: block; font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--dsw-alias-label-primary); }\n.rs-hint { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-label-tertiary); }\n.rs-error { flex: none; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-state-error-primary); }\n.rs-select-wrap { flex: 0 0 200px; width: 200px; max-width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }\n.rs-select { display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; width: 100%; height: 36px; padding: 0 14px; border: none; border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-module-platform); font: inherit; font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-primary); cursor: pointer; }\n.rs-select:disabled { opacity: 0.5; cursor: default; }\n.rs-select svg { flex: none; }\n@media (hover: hover) { .rs-select:enabled:hover { background: var(--dsw-alias-interactive-bg-hover); } }\n";
+
+  // src/plugin-settings.js
+  var h2 = import_react2.default.createElement;
   var switches = ["enabled", "showButton", "refill", "trackFiles"];
   var MiB = 1024 ** 2;
   var choices = {
     defaultMode: ["conversation", "both"],
     maxCheckpoints: [10, 25, 50, 100, 200, 500],
     maxBytes: [128, 256, 512, 1024, 2048, 4096].map((n) => n * MiB)
+  };
+  function labelFor(field, value, t) {
+    if (field === "defaultMode") return t(value);
+    if (field === "maxBytes") return value < 1024 * MiB ? `${value / MiB} MB` : `${value / (1024 * MiB)} GB`;
+    return String(value);
+  }
+  function Choice({ field, value, t, disabled, failed, onChange }) {
+    const [open, setOpen] = import_react2.default.useState(false);
+    const options = choices[field].map((id) => ({ id: String(id), label: labelFor(field, id, t) }));
+    const selected = options.find((option) => option.id === String(value));
+    return h2(
+      "div",
+      { className: "rs-select-wrap" },
+      h2(import_client.Menu, {
+        open: open && !disabled,
+        onClose: () => setOpen(false),
+        onSelect: (id) => {
+          setOpen(false);
+          onChange(id);
+        },
+        portal: true,
+        align: "end",
+        selectedId: String(value),
+        items: options,
+        anchor: h2("button", {
+          type: "button",
+          className: "rs-select",
+          disabled,
+          "aria-label": `${t(field)} ${selected?.label ?? ""}`,
+          "aria-haspopup": "menu",
+          "aria-expanded": open,
+          onClick: () => setOpen((current) => !current)
+        }, selected?.label ?? "—", h2(import_client.IconChevronDownOutlineRegular, { size: 14 }))
+      }),
+      failed && h2("span", { className: "rs-error", role: "alert" }, t("failed"))
+    );
+  }
+  function PluginSettings({ form, t }) {
+    const subscribe = import_react2.default.useCallback((listener) => form.subscribe(listener), [form]);
+    const getSnapshot = import_react2.default.useCallback(() => form.getSnapshot(), [form]);
+    const snapshot = import_react2.default.useSyncExternalStore(subscribe, getSnapshot);
+    const [failures, setFailures] = import_react2.default.useState(() => /* @__PURE__ */ new Set());
+    const value = snapshot.status === "ready" ? snapshot.value : void 0;
+    const disabled = snapshot.status !== "ready" || !snapshot.writable;
+    async function setField(field, next) {
+      try {
+        const saved = await form.set(field, next);
+        setFailures((previous) => {
+          const changed = saved ? previous.delete(field) : !previous.has(field) && previous.add(field);
+          return changed ? new Set(previous) : previous;
+        });
+      } catch {
+        setFailures((previous) => previous.has(field) ? previous : new Set(previous).add(field));
+      }
+    }
+    return h2(
+      import_react2.default.Fragment,
+      null,
+      h2("style", null, plugin_settings_default),
+      switches.map((field) => h2(
+        "div",
+        { className: "rs-row", "data-control": "switch", key: field },
+        h2(
+          "div",
+          { className: "rs-text" },
+          h2("span", { className: "rs-label" }, t(field)),
+          field === "trackFiles" && h2("p", { className: "rs-hint" }, t("tracking"))
+        ),
+        h2(import_client.Switch, {
+          checked: value?.[field] === true,
+          onChange: (next) => {
+            void setField(field, next);
+          },
+          label: t(field),
+          disabled
+        })
+      )),
+      Object.keys(choices).map((field) => h2(
+        "div",
+        { className: "rs-row", "data-control": "choice", key: field },
+        h2("div", { className: "rs-text" }, h2("span", { className: "rs-label" }, t(field))),
+        h2(Choice, {
+          field,
+          value: value?.[field],
+          t,
+          disabled,
+          failed: failures.has(field),
+          onChange: (id) => {
+            void setField(field, Number.isFinite(Number(id)) ? Number(id) : id);
+          }
+        })
+      ))
+    );
+  }
+
+  // src/settings.js
+  var MiB2 = 1024 ** 2;
+  var choices2 = {
+    defaultMode: ["conversation", "both"],
+    maxCheckpoints: [10, 25, 50, 100, 200, 500],
+    maxBytes: [128, 256, 512, 1024, 2048, 4096].map((n) => n * MiB2)
   };
   var dictionaries2 = {
     zh: {
@@ -712,123 +820,49 @@ ${draft.text}`;
       failed: "Couldn’t save changes. Try again."
     }
   };
-  function labelFor(field, value, t) {
-    if (field === "defaultMode") return t(value);
-    if (field === "maxBytes") return value < 1024 * MiB ? `${value / MiB} MB` : `${value / (1024 * MiB)} GB`;
-    return String(value);
-  }
-  function menuPreferences(form, t) {
-    const listeners = /* @__PURE__ */ new Set();
-    const failures = /* @__PURE__ */ new Set();
-    let previous, menu;
-    function invalidate() {
-      previous = void 0;
-      for (const notify of listeners) notify();
-    }
-    const store = {
-      getSnapshot() {
-        const current = form.getSnapshot();
-        if (previous !== current) {
-          previous = current;
-          menu = {};
-          if (current.status === "ready" && current.writable) {
-            for (const field of Object.keys(choices)) menu[field] = String(current.value[field]);
-          }
-        }
-        return menu;
-      },
-      subscribe(notify) {
-        listeners.add(notify);
-        const unsubscribe = form.subscribe(notify);
-        return () => {
-          listeners.delete(notify);
-          unsubscribe();
-        };
-      }
-    };
-    const rows = Object.entries(choices).map(([field, values]) => ({
-      field,
-      label: () => t(field),
-      options: values.map((value) => ({ id: String(value), label: () => labelFor(field, value, t) })),
-      hint() {
-        const current = form.getSnapshot();
-        if (current.status === "ready" && !current.writable) return labelFor(field, current.value[field], t);
-        return failures.has(field) ? t("failed") : "";
-      },
-      async onChange(id) {
-        const value = values.find((option) => String(option) === id);
-        const current = form.getSnapshot();
-        if (value === void 0 || current.status !== "ready" || !current.writable) return;
-        let saved = false;
-        try {
-          saved = await form.set(field, value);
-        } catch {
-        }
-        if (saved) {
-          if (failures.delete(field)) invalidate();
-        } else {
-          failures.add(field);
-          invalidate();
-        }
-      }
-    }));
-    return { store, rows };
-  }
-  function registerSettings(ctx) {
-    const form = ctx.configForms.get(name);
-    ctx.inject(["siliconSettings"], (child) => {
-      const ns = `${name}-settings`;
-      child.effect(() => ctx.locale.register(ns, dictionaries2));
-      const t = ctx.locale.bind(ns);
-      child.effect(() => child.siliconSettings.registerTab({
-        id: name,
-        order: 30,
-        title: () => t("title"),
-        form,
-        switches: switches.map((field) => ({
-          field,
-          label: () => t(field),
-          hint: field === "trackFiles" ? () => t("tracking") : void 0
-        })),
-        ...menuPreferences(form, t)
-      }));
-    });
-    const pending = { enabled: false, showButton: false };
-    return {
-      getSnapshot: () => form.getSnapshot().value ?? pending,
-      subscribe: (notify) => form.subscribe(notify)
-    };
-  }
 
   // src/rewind.css
   var rewind_default = ".sbr-action {\n  box-sizing: border-box;\n  display: inline-flex;\n  justify-content: center;\n  align-items: center;\n  flex: none;\n  width: calc(28px + var(--dsh-content-font-delta, 0px));\n  height: calc(28px + var(--dsh-content-font-delta, 0px));\n  padding: 6px;\n  border: 0;\n  border-radius: var(--dsw-radius-sm);\n  color: var(--dsw-alias-label-tertiary, var(--dsw-alias-label-secondary));\n  background: transparent;\n  cursor: pointer;\n}\n.sbr-action svg {\n  flex: none;\n  width: calc(16px + var(--dsh-content-font-delta, 0px));\n  height: calc(16px + var(--dsh-content-font-delta, 0px));\n}\n.sbr-user svg {\n  width: calc(15px + var(--dsh-content-font-delta, 0px));\n  height: calc(15px + var(--dsh-content-font-delta, 0px));\n}\n.sbr-dialog, .sbr-toast {\n  box-sizing: border-box;\n  font: inherit;\n  font-size: 14px;\n  line-height: 22px;\n  color: var(--dsw-alias-label-primary);\n  border-radius: var(--dsw-radius-panel);\n  border: 0;\n  background: var(--dsw-alias-bg-layer-2);\n  box-shadow: var(--dsw-elevation-prominent);\n  overflow-wrap: anywhere;\n}\n.sbr-toast {\n  position: fixed;\n  z-index: 1000;\n  top: max(24px, var(--dsh-frame-overlay-top, 24px));\n  left: 50%;\n  transform: translateX(-50%);\n  width: max-content;\n  max-width: calc(100% - 32px);\n  padding: 10px 16px;\n  pointer-events: none;\n}\n.sbr-dialog {\n  --sbr-gap: clamp(14px, 5vw, 24px);\n  position: fixed;\n  inset: 0;\n  width: min(464px, 100% - 2 * var(--sbr-gap));\n  max-height: calc(100dvh - 2 * max(var(--sbr-gap), var(--dsh-frame-overlay-top, 24px)));\n  margin: auto;\n  padding: 0;\n  pointer-events: auto;\n  overscroll-behavior: contain;\n}\n.sbr-dialog[open] { display: flex; flex-direction: column; overflow-y: auto; }\n.sbr-dialog::backdrop { background: var(--dsw-alias-bg-mask-1); backdrop-filter: var(--dsw-mask-blur); pointer-events: auto; }\n.sbr-head, .sbr-footer { display: flex; align-items: center; gap: 8px; }\n.sbr-head { flex: none; justify-content: space-between; padding: 16px var(--sbr-gap) 8px; }\n.sbr-head h2 { margin: 0; color: inherit; font-size: 16px; font-weight: 500; line-height: 24px; }\n.sbr-content { min-height: 0; padding: 0 var(--sbr-gap); overflow-y: auto; overscroll-behavior: contain; }\n.sbr-bottom { flex: none; padding: 6px var(--sbr-gap) 16px; }\n.sbr-status { padding-bottom: 20px; }\n.sbr-status progress { display: block; width: 100%; height: 6px; margin-top: 12px; }\n.sbr-subject {\n  display: -webkit-box;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 2;\n  overflow: hidden;\n  white-space: pre-wrap;\n  padding-inline-start: 10px;\n  border-inline-start: 2px solid var(--dsw-alias-border-l2);\n  font-size: 13px;\n  line-height: 20px;\n  color: var(--dsw-alias-label-secondary);\n}\n.sbr-dialog fieldset { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; }\n.sbr-dialog p, .sbr-impact { font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary); margin: 6px 0 0; }\n.sbr-dialog input, .sbr-dialog progress { accent-color: var(--dsw-alias-brand-primary); }\n.sbr-dialog input { flex: none; width: 15px; height: 15px; margin: 3px 0 0; cursor: inherit; }\n.sbr-dialog input[type=radio] { appearance: auto; }\n.sbr-dialog input[type=checkbox] { appearance: auto; }\n.sbr-option, .sbr-conflicts {\n  display: flex;\n  gap: 10px;\n  margin: 1px 0;\n  align-items: flex-start;\n  border-radius: var(--dsw-radius-md);\n  cursor: pointer;\n  padding: 7px 10px;\n}\n.sbr-option { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; row-gap: 0; }\n.sbr-option input { margin: 0; }\n.sbr-option small { grid-column: 2; }\n.sbr-option:has(:checked) { background: color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, transparent); }\n.sbr-option[data-disabled] { cursor: help; color: var(--dsw-alias-label-tertiary, var(--dsw-alias-label-secondary)); }\n.sbr-option[data-disabled] input { pointer-events: none; }\n.sbr-conflicts { font-size: 13px; padding-inline: 0; }\n.sbr-dialog small { display: block; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }\n.sbr-dialog textarea {\n  box-sizing: border-box;\n  display: block;\n  width: 100%;\n  resize: vertical;\n  margin: 8px 0 2px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: var(--dsw-radius-md);\n  color: inherit;\n  padding: 8px 10px;\n  background: var(--dsw-alias-bg-layer-1);\n  font: inherit;\n}\n.sbr-changes { margin-top: 10px; border-top: 1px solid var(--dsw-alias-border-l1); font-size: 13px; }\n.sbr-changes summary { display: list-item; cursor: pointer; padding: 6px 0; }\n.sbr-file { margin-inline-start: 10px; color: var(--dsw-alias-label-secondary); }\n.sbr-file bdi { color: var(--dsw-alias-label-primary); }\n.sbr-file pre {\n  max-height: 30dvh;\n  overflow: auto;\n  overscroll-behavior: contain;\n  padding: 8px;\n  margin: 0;\n  background: var(--dsw-alias-bg-layer-1);\n  border-radius: var(--dsw-radius-sm);\n  font-size: 12px;\n  line-height: 18px;\n  white-space: pre;\n  user-select: text;\n}\n.sbr-dialog .sbr-error, .sbr-minus { color: var(--dsw-alias-state-error-primary); }\n.sbr-plus { color: var(--dsw-alias-state-success-primary); }\n.sbr-footer { flex-wrap: wrap; justify-content: flex-end; margin-top: 12px; }\n.sbr-button {\n  font: inherit;\n  min-height: 36px;\n  padding: 0 14px;\n  border: 1px solid var(--dsw-alias-border-l2);\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: inherit;\n  cursor: pointer;\n}\n.sbr-danger {\n  border-color: transparent;\n  color: var(--dsw-alias-label-primary-foreground, var(--dsw-alias-bg-layer-2));\n  background: var(--dsw-alias-state-error-primary);\n}\n.sbr-dialog button:disabled { opacity: .4; cursor: not-allowed; }\n.sbr-action:focus-visible, .sbr-dialog :focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: -2px; }\n.sbr-dialog input:focus-visible { outline-offset: 2px; }\n.sbr-dialog .sbr-button:focus-visible { outline: 2px solid var(--dsw-alias-label-primary); outline-offset: 3px; }\n.sbr-recovery { padding: 12px 0 0 4px; }\n.sbr-recovery .sbr-button { margin: 8px 10px 0 0; }\n.sbr-overwrite { margin-top: 10px; }\n@media (hover: hover) {\n  .sbr-action:enabled:hover, .sbr-option:not([data-disabled]):hover, .sbr-conflicts:hover, .sbr-button:enabled:not(.sbr-danger):hover {\n    background: var(--dsw-alias-interactive-bg-hover, var(--dsw-alias-bg-layer-1));\n    color: var(--dsw-alias-label-primary);\n  }\n  .sbr-button:enabled:hover { filter: brightness(.94); }\n}\n@media (max-height: 470px), (max-width: 360px) and (max-height: 600px) {\n  .sbr-dialog[open] { display: block; overflow-y: auto; }\n  .sbr-content { overflow-y: visible; }\n}\n@media (pointer: coarse) { .sbr-dialog textarea { font-size: 16px; } }\n";
 
   // src/main.js
-  var h2 = import_react2.default.createElement;
+  var h3 = import_react3.default.createElement;
   var main_default = {
     name: NS,
     inject: ["slots", "locale", "sessions", "configForms", "conversation", "uiWorkspace"],
     apply(ctx) {
       ctx.effect(() => ctx.locale.register(NS, dictionaries), `${NS}: dictionaries`);
-      const preferences = registerSettings(ctx);
+      ctx.effect(() => ctx.locale.register(`${NS}-settings`, dictionaries2), `${NS}: settings dictionaries`);
+      const rewindForm = ctx.configForms.get(NS);
+      const rewindPending = { enabled: false, showButton: false };
+      const preferences = {
+        getSnapshot: () => rewindForm.getSnapshot().value ?? rewindPending,
+        subscribe: (notify) => rewindForm.subscribe(notify)
+      };
+      ctx.slots.inject("plugins.bundle.settings", () => ctx.slots.register({
+        name: "plugins.bundle.settings",
+        id: NS,
+        order: 10,
+        locale: `${NS}-settings`,
+        inject: () => ({ form: ctx.configForms.get(NS) })
+      }, (props) => props.subject?.kind === "bundle" && props.subject.pkg?.name === NS ? h3(PluginSettings, props) : null));
       const flow = createFlow(ctx, preferences);
       ctx.effect(flow.start, `${NS}: session synchronization`);
       for (const role of ["user", "assistant"]) {
-        const name2 = `conversation.chat.${role}-actions`;
-        ctx.slots.inject(name2, () => ctx.slots.register(
-          { name: name2, id: NS, locale: NS, order: 20 },
+        const name = `conversation.chat.${role}-actions`;
+        ctx.slots.inject(name, () => ctx.slots.register(
+          { name, id: NS, locale: NS, order: 20 },
           function RewindAction({ messageId, sessionId, inputActions, t }) {
-            const settings = import_react2.default.useSyncExternalStore(preferences.subscribe, preferences.getSnapshot);
+            const settings = import_react3.default.useSyncExternalStore(preferences.subscribe, preferences.getSnapshot);
             if (!settings.enabled || !settings.showButton || !messageId) return null;
             const label = t("action");
-            return h2("button", {
+            return h3("button", {
               type: "button",
               className: `sbr-action sbr-${role}`,
               title: label,
               "aria-label": label,
               "aria-haspopup": "dialog",
               onClick: () => flow.open({ role, sessionId, messageId, inputActions })
-            }, h2(
+            }, h3(
               "svg",
               {
                 viewBox: "0 0 24 24",
@@ -841,7 +875,7 @@ ${draft.text}`;
                 strokeLinejoin: "round",
                 "aria-hidden": true
               },
-              h2("path", { d: "M3 5v5h5 M3.4 10a8.7 8.7 0 1 1 1.7 7.6 M12 7.5V12l3.2 2" })
+              h3("path", { d: "M3 5v5h5 M3.4 10a8.7 8.7 0 1 1 1.7 7.6 M12 7.5V12l3.2 2" })
             ));
           }
         ));
@@ -849,9 +883,9 @@ ${draft.text}`;
       ctx.slots.inject("shell.overlay", () => ctx.slots.register(
         { name: "shell.overlay", id: NS, locale: NS, order: 90 },
         function RewindOverlay({ t }) {
-          const state = import_react2.default.useSyncExternalStore(flow.subscribe, flow.get);
-          const settings = import_react2.default.useSyncExternalStore(preferences.subscribe, preferences.getSnapshot);
-          return h2(import_react2.default.Fragment, null, h2("style", null, rewind_default), state && (state.phase === "toast" ? h2("div", { role: "status", className: "sbr-toast" }, successLabel(t, state)) : h2(RewindDialog, { state, flow, t, settings })));
+          const state = import_react3.default.useSyncExternalStore(flow.subscribe, flow.get);
+          const settings = import_react3.default.useSyncExternalStore(preferences.subscribe, preferences.getSnapshot);
+          return h3(import_react3.default.Fragment, null, h3("style", null, rewind_default), state && (state.phase === "toast" ? h3("div", { role: "status", className: "sbr-toast" }, successLabel(t, state)) : h3(RewindDialog, { state, flow, t, settings })));
         }
       ));
     }

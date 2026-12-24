@@ -1,3 +1,6 @@
+import React from 'react'
+import { PluginSettings } from './plugin-settings.js'
+
 const name = 'notifications-silicon-based'
 const switches = ['enabled', 'completed', 'input', 'errors', 'whenFocused']
 const soundOptions = [
@@ -5,12 +8,23 @@ const soundOptions = [
   { id: 'system', key: 'soundSystem' },
   { id: 'silicon', key: 'soundSilicon' },
 ]
+const h = React.createElement
 
-/**
- * Expose the Host Config form as one switch panel plus a sound dropdown.
- * The switches use the settings plugin's form-backed renderer; the dropdown
- * reads the same form through a small snapshot adapter.
- */
+/** Put the notifications settings on this bundle's own Plugins page. */
+export function registerPluginSettings(ctx) {
+  const form = ctx.configForms.get(name)
+  ctx.slots.inject('plugins.bundle.settings', () => ctx.slots.register({
+    name: 'plugins.bundle.settings',
+    id: name,
+    order: 10,
+    locale: name,
+    inject: () => ({ form }),
+  }, props => props.subject?.kind === 'bundle' && props.subject.pkg?.name === name
+    ? h(PluginSettings, props)
+    : null))
+}
+
+/** Legacy settings-tab registration kept as a unit-test helper. */
 export function registerSettings(ctx) {
   const form = ctx.configForms.get(name)
   ctx.inject(['siliconSettings'], child => {
@@ -30,8 +44,7 @@ export function registerSettings(ctx) {
           try {
             await form.set('sound', value)
           } catch {
-            // The form keeps its last accepted value; a failed write is visible
-            // through the unchanged selection rather than a duplicated toast.
+            // The form keeps its last accepted value.
           }
         },
       }],
