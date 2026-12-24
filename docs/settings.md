@@ -32,7 +32,7 @@ ctx.inject(['siliconSettings'], child => {
 - `when(snapshot)` 可选，只在 `rows` 中使用：返回 `false` 时该行不渲染，适合随开关隐藏从属设置；回调接收 `store` 快照，抛错时按显示处理并记录警告。
 - 设置行文案要克制：`label` 能说明用途时不加 `hint`；`hint` 只写用户从 `label` 或控件状态看不出的约束或影响（范围、读取范围、隐私边界等），不复述默认值、显而易见的后果或实现细节。
 - 面板、行和选项均不接受自定义 UI。注册 `Content`、渲染函数、样式、类名等额外字段会报错。文本函数返回的 React 节点不会渲染。需要新控件时扩展配置插件。
-- 独立标签使用 `registerTab`，可参考[生成式 UI 的设置页](../packages/gen-ui-silicon-based/src/settings.js)。两种位置都按 `order` 升序排列，`id` 在各自列表内唯一。`child.effect` 在插件卸载时移除注册。
+- 各功能插件应在自己的插件页通过官方 `plugins.bundle.settings` 槽位注册设置，并按 `subject.kind === 'bundle'` 与包名过滤。`id` 在各自列表内唯一，`order` 升序排列；`child.effect` 在插件卸载时移除注册。可参考[生成式 UI 的设置页](../packages/gen-ui-silicon-based/src/plugin-settings.js)。
 
 ## 模型选择行
 
@@ -66,7 +66,7 @@ rows: [{
 }]
 ```
 
-参考提示词优化的上下文设置与输入预测的上下文条数。
+参考提示词优化的上下文设置。
 
 ## 宿主配置开关
 
@@ -99,7 +99,7 @@ ctx.inject(['siliconSettings'], child => {
 桥接契约（破坏性更新，旧 `legacyId` 参数已移除、不再支持）：
 
 - 返回值 `{ sync, ready, reload, dispose }`：`ready` 是初始读取完成（或离线失败）后 resolve 的 Promise；`dispose()` 释放跨窗口广播通道。
-- `sync()` 返回 **Promise**：Host 落盘成功后 resolve `{ ok: true, data }`；Host 不可达、配置损坏或冲突重试耗尽时 **reject**。需要向用户确认保存结果的弹窗必须 `await` 它并在失败时保留弹窗显示错误（如工作区编辑）；普通开关类 fire-and-forget 调用必须自行 `.catch(...)` 处理，避免未处理的拒绝。
+- `sync()` 返回 **Promise**：Host 落盘成功后 resolve `{ ok: true, data }`；Host 不可达、配置损坏或冲突重试耗尽时 **reject**。需要向用户确认保存结果的弹窗必须 `await` 它并在失败时保留弹窗显示错误（如工作区外观编辑）；普通开关类 fire-and-forget 调用必须自行 `.catch(...)` 处理，避免未处理的拒绝。
 - 初始 `GET` 与所有 `POST` 在同一条串行队列上执行。初始 `GET` 在途期间发生的本地修改不会被过期响应覆盖，而是基于最新 `revision` 推送落盘。
 - `409 conflict` 不再用远端旧值回滚本地：桥接会把自上次同步以来本地改动的字段合并到最新远端数据上并重试（最多 5 次）；只有未改动的字段采纳远端新值。
 - 同一 Host 配置在多个窗口写入时通过 `BroadcastChannel` 同步最新 `revision` 与数据；没有未提交本地修改的窗口自动应用其他窗口写入的结果。
@@ -109,7 +109,7 @@ ctx.inject(['siliconSettings'], child => {
 
 ## 新控件与 DSH 升级
 
-1. 先查当前安装的 DSH 原生「通用」页。当前基准为 `0.3.0-rc.4`，分组参考 `GeneralSection`，布尔行参考 `DeveloperToolsRow` 和 `Switch`，选择行参考 `DesktopChannelRow` 和 `Menu`，标签参考 `SegmentedTabs`。标准控件直接从 `@deepseek-ai/dsh-client-ui-primitives/client` 导入；只有它没有导出的页面布局（标题、分组、卡片、行）才按 `GeneralSection` 的官方样式自绘。
+1. 先查当前安装的 DSH 原生「通用」页。当前基准为 `0.4.0-alpha.1`，分组参考 `GeneralSection`，布尔行参考 `DeveloperToolsRow` 和 `Switch`，选择行参考 `DesktopChannelRow` 和 `Menu`，标签参考 `SegmentedTabs`。标准控件直接从 `@deepseek-ai/dsh-client-ui-primitives/client` 导入；只有它没有导出的页面布局（标题、分组、卡片、行）才按 `GeneralSection` 的官方样式自绘。
 2. 只在 [配置页](../packages/settings-silicon-based/src/page.js) 和 [公共菜单](../packages/settings-silicon-based/src/menu.js) 或同目录新组件扩展渲染。对齐字号、间距、圆角、选中和禁用状态。颜色、阴影、焦点环使用 DSH 主题变量。
 3. 更新本指南的字段示例，在 [配置测试](../scripts/settings.test.mjs) 覆盖跨插件复用、键盘、写入和卸载。运行 `npm run build`、`npm test`。
 4. 在真实 DSH 的浅色和深色主题下对照原生设置，检查窄屏、长文案、菜单定位、方向键、Esc 和焦点恢复。分清已做的自动化检查和实际界面验收。

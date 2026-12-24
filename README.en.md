@@ -10,7 +10,7 @@
 **English** · [简体中文](./README.md)
 
 ![Version](https://img.shields.io/badge/version-1.12.0-4c6ef5?style=flat-square)
-![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.4-5f3dc4?style=flat-square)
+![DSH](https://img.shields.io/badge/DSH-0.4.0--alpha.1-5f3dc4?style=flat-square)
 
 </div>
 
@@ -28,16 +28,16 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 | <img src="./packages/wake-lock-silicon-based/icon.svg" width="20" height="20" alt="" /> [\[Silicon-based\] Keep awake](./packages/wake-lock-silicon-based/) | Keep the computer or display awake when needed. |
 | <img src="./packages/composer-predict-silicon-based/icon.svg" width="20" height="20" alt="" /> [Composer Predict](./packages/composer-predict-silicon-based/) | Preview a suggested follow-up after a reply when the draft is empty (no attachments). Press `Tab` to edit it. |
 | <img src="./packages/composer-effects-silicon-based/icon.svg" width="20" height="20" alt="" /> [Atmosphere](./packages/composer-effects-silicon-based/) | Add animated snow, frost and other effects to the composer. |
-| <img src="./packages/settings-silicon-based/icon.svg" width="20" height="20" alt="" /> [DSH Silicon-based settings](./packages/settings-silicon-based/) | Manage settings for supported plugins in one place; open it from Settings or the **DSH Silicon-based settings** entry in the main sidebar. The workspace row's **Edit workspace** action is also provided by this plugin. |
+| <img src="./packages/settings-silicon-based/icon.svg" width="20" height="20" alt="" /> [DSH Silicon-based settings](./packages/settings-silicon-based/) | Provides shared settings and workspace appearance editing; each feature plugin manages its own settings on its plugin page. Open it from Settings or the **DSH Silicon-based settings** entry in the main sidebar. |
 | <img src="./packages/delete-session-silicon-based/icon.svg" width="20" height="20" alt="" /> [Delete session](./packages/delete-session-silicon-based/) | Permanently delete local session logs. **This cannot be undone.** |
 | <img src="./packages/notifications-silicon-based/icon.svg" width="20" height="20" alt="" /> [System notifications](./packages/notifications-silicon-based/) | Notify when an agent needs input, completes a task or fails, with configurable switches and sound. |
 
 <details>
 <summary>Rewind behavior and file recovery</summary>
 
-- Click **Rewind to here** beside a message. Selecting your own message removes it and returns its text to the composer by default. Existing drafts take priority. Reattach files manually. Selecting an AI reply keeps it.
+- Click **Rewind to here** beside a message. Selecting your own message removes it and returns its text to the composer by default. Selecting an AI reply (including a tool-calling step) keeps that reply's step and cuts later steps. Existing drafts take priority. Reattach files manually.
 - Rewind changes the session ID and deletes the original log without keeping an archive or branch. Restoring files removes files created after the checkpoint. Review the diff and explicitly skip conflicts to proceed.
-- By default, Rewind keeps 100 file checkpoints per session and up to 1 GiB of snapshots overall. Adjust these limits under **DSH Silicon-based settings → Rewind**.
+- By default, Rewind keeps 100 file checkpoints per session and up to 1 GiB of snapshots overall. Adjust these limits on the Rewind plugin page.
 
 </details>
 
@@ -53,7 +53,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 <summary>System notification behavior and limits</summary>
 
 - Agent-needs-input (approval or question requests) notifies only if the request is still unanswered after about half a second. Task completion means one top-level session turn ended normally and is not reported between automatic goal rounds. Failures, plus a token-limit stop, a blocked user message, or a stopped goal, use the task-failure switch and say "Task stopped".
-- The dedicated **Notifications** tab at the top of **DSH Silicon-based settings** has, in order: enable notifications, agent task completion, agent needs input, task failure, notify when focused, and notification sound (Off / System default / Silicon-based). Notifications are never written to the session log or sent to the model.
+- The **System notifications** plugin page has, in order: enable notifications, agent task completion, agent needs input, task failure, notify when focused, and notification sound (Off / System default / Silicon-based). Notifications are never written to the session log or sent to the model.
 - By default notifications are suppressed while the DSH window is focused; **Notify when focused** enables them then too. The page reports its focus state only to the local Host, with no network traffic.
 - Notifications come from system commands: on macOS the plugin prefers the optional `terminal-notifier` (`brew install terminal-notifier`, then allow it under System Settings → Notifications the first time; clicking a notification returns to DSH) and falls back to `osascript` when it is missing or not allowed (the system may show Script Editor as the sender, and clicking opens it). Windows uses PowerShell and Linux uses `notify-send`. Allow notifications for that application in your OS. System default uses the OS notification sound; Silicon-based plays a short bundled chime (`afplay` on macOS, SoundPlayer on Windows, `paplay` on Linux).
 - The plugin only observes; it never changes an approval or question result. Subagent completions are not announced separately.
@@ -70,14 +70,14 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 | :---: | :---: |
 | <img src="./assets/model-picker.png" alt="Model picker" width="400" /> | <img src="./assets/delete-session.png" alt="Delete session" width="180" /> |
 
-| Workspace editor (DSH Silicon-based settings) |
+| Workspace appearance (DSH Silicon-based settings) |
 | :---: |
-| <img src="./assets/workspace-editor.png" alt="The workspace editor in a light theme, with source folders, workspace name, fifteen workspace icons, fifteen workspace colors, and Cancel and Save actions" width="650" /> |
+| <img src="./assets/workspace-editor.png" alt="The workspace appearance dialog in a light theme, with fifteen workspace icons, fifteen workspace colors, and Cancel and Save actions" width="650" /> |
 
 ## Compatibility
 
-- Rewind requires exactly DSH `0.3.0-rc.4` and relies on its internal session lifecycle. It blocks conversation deletion if the writer or session state cannot be verified.
-- Generative UI, Prompt optimizer, Keep awake, Composer Predict, Better subagents and System notifications require DeepSeek Harness `^0.3.0-rc.4`. DSH Silicon-based settings requires `^0.3.0-rc.3`. The other plugins support `^0.3.0-rc.2`.
+- Rewind relies on DSH's internal session lifecycle and supports `^0.4.0-alpha.1`. It blocks conversation deletion if the writer or session state cannot be verified.
+- All plugins require DeepSeek Harness `^0.4.0-alpha.1`.
 - For DSH's Web interface, including the Web interface inside the desktop app.
 
 ## Installation
@@ -110,13 +110,13 @@ The plugins add no third-party service, account or telemetry. One line per plugi
 - **Rewind**: snapshots stay local under `rewind-silicon-based` and may contain sensitive text, covering regular UTF-8 files up to 4 MiB that DSH file tools changed in the current workspace.
 - **Generative UI**: Mermaid and OpenUI render locally and fall back to native source blocks when a limit is exceeded or parsing fails (OpenUI enforces limits at the entry check rather than silently truncating data: tables up to 100 rows × 12 columns, charts up to 1000 data points × 12 series, HtmlView HTML up to 65,536 characters, Image URLs restricted to credential-free https URLs, and form `pattern` rules capped at 120 characters without backreferences or repeated quantifiers over branches/nested quantifiers). Images and links make no request before you click, and manual layout sends only that reply. Form `@ToAssistant` appends form field values as `field: value` lines to the draft message (fills draft only, never sends); source-view toggles are isolated per block or per reply.
 - **Delete session**: removes local JSONL logs only, keeping `session.lock` per DSH's flock convention rather than unlinking a held lock; DSH has no official deletion API, so other windows, in-memory sessions and search indexes may briefly retain old content. A request unconfirmed after 60s enters an unconfirmed state you can close without auto-resending; refresh the list to verify.
-- **Model picker**: reuses DSH’s model directory and `/model` state, and replaces the built-in model menu while keeping host menu extensions (such as the default-enabled Agent Team toggle and its pane).
+- **Model picker**: reuses DSH’s model directory and `/model` state, and replaces the built-in model menu while keeping host menu extensions (such as the default-enabled Agent Team toggle and its pane). **Automatically match and show model icons** is under **Plugins → [Silicon-based] Model picker → Settings**.
 - **Better subagents**: templates persist to `~/.dsh/silicon-based/config-subagents-silicon-based.json`; the plugin replaces the built-in settings page and takes over delegation tools of the Standard, Cordis and PTC presets. A tool row's own `maxDepth` (including `0` to forbid recursion, or `'provider-managed'`) takes precedence over the global default, and taken-over tools still respect later dynamic tool restrictions. Unsaved drafts survive leaving and returning to the panel.
-- **Prompt optimizer**: sends the draft to the chosen model on click, plus the last few turns of plain text when **Use conversation context** is on (messages over the character budget drop oldest whole messages first and count XML wrapper overhead; only a single newest message exceeding the budget is truncated at full code points with an ellipsis). Before filling the composer, one outer code fence and a brief leading preamble are stripped; the result never overwrites edits made while waiting.
+- **Prompt optimizer**: sends the draft to the chosen model on click, plus the last few turns of plain text when **Use conversation context** is on (messages over the character budget drop oldest whole messages first and count XML wrapper overhead; only a single newest message exceeding the budget is truncated at full code points with an ellipsis). Before filling the composer, one outer code fence and a brief leading preamble are stripped; the result never overwrites edits made while waiting. Optimizer model and context options are under **Plugins → [Silicon-based] Prompt optimizer → Settings**.
 - **Keep awake**: blocks idle sleep or display sleep locally with macOS `caffeinate`. macOS only. Unexpected `caffeinate` exits retry with backoff, pause automatic restarts after repeated rapid crashes with a failure state, and retry when you switch options again. Network failures show a retryable sync error instead of being misreported as unsupported, and mode follows Host state rather than pushing stale local cache on session switches.
-- **Composer Predict**: each prediction sends recent user and assistant text in one extra model call. It follows the session model unless you choose another model and how many recent messages to use as context under **DSH Silicon-based settings → General → Composer Predict**. No prediction runs while the session is running, input is queued, or the draft has attachments; concurrent identical requests across windows are coalesced into one model call on the Host, and stale cached suggestions are dropped once the session advances. Failed predictions are skipped and suggestions are never sent automatically. The collection takes over when standalone 0.2.0 is also enabled. Disable older standalone versions first.
-- **Atmosphere**: local animation only, no network.
-- **DSH Silicon-based settings**: plugin preferences live under `~/.dsh/silicon-based/settings-silicon-based/` with `localStorage` as a cache; **Turn off the Auto review confirmation dialog** is off by default. On-demand font downloads (Source Han Serif / LXGW WenKai) fetch a pinned GitHub release (`2.003R` / `v1.530`) directly first and fall back through the third-party proxy `gh-proxy.com`; both paths verify the pinned SHA-256 and SFNT font header before saving. The settings permission confirmation dialog and permission icons reuse official controls, keeping global shortcut blocking and focus management. Workspace editor icons, colors and extra source folders live in the same unified store (`config-workspace-editor.json`), keyed by workspace id. The primary folder is the session working directory; secondary folders are available to the model and become additional writable roots in `workspace-write` mode.
+- **Composer Predict**: each prediction sends recent user and assistant text in one extra model call. It follows the session model unless you choose another model and how many recent messages to use as context under **Plugins → [Silicon-based] Composer Predict → Settings**. No prediction runs while the session is running, input is queued, or the draft has attachments; concurrent identical requests across windows are coalesced into one model call on the Host, and stale cached suggestions are dropped once the session advances. Failed predictions are skipped and suggestions are never sent automatically. The collection takes over when standalone 0.2.0 is also enabled. Disable older standalone versions first.
+- **Atmosphere**: local animation only, no network. Holiday atmosphere and ambient effect are under **Plugins → [Silicon-based] Atmosphere → Settings**.
+- **DSH Silicon-based settings**: plugin preferences live under `~/.dsh/silicon-based/settings-silicon-based/` with `localStorage` as a cache; **Turn off the Auto review confirmation dialog** is off by default. On-demand font downloads (Source Han Serif / LXGW WenKai) fetch a pinned GitHub release (`2.003R` / `v1.530`) directly first and fall back through the third-party proxy `gh-proxy.com`; both paths verify the pinned SHA-256 and SFNT font header before saving. The settings permission confirmation dialog and permission icons reuse official controls, keeping global shortcut blocking and focus management. Workspace appearance icons and colors live in the same unified store (`config-workspace-editor.json`), keyed by workspace id; workspace names and folders are managed by DSH's own **Edit workspace…** dialog.
 - **System notifications**: reads DSH events and the window focus state locally, then raises notifications through system commands; the body only carries the session title, tool, question or error summary, never the agent's reply text, and is not written to the log, sent to the model, or sent over the network.
 
 ## Project structure
