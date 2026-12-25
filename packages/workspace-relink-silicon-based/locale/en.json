@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "[Silicon-based] Workspace relink",
+    "description": "Find a moved folder, relink its old path, and keep existing sessions usable; tell you when manual migration is needed."
+  }
+}

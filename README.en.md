@@ -31,6 +31,7 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 | <img src="./packages/settings-silicon-based/icon.svg" width="20" height="20" alt="" /> [DSH Silicon-based settings](./packages/settings-silicon-based/) | Provides shared settings and takes over the official **Edit workspace…** dialog for names, folders, icons and colors; each feature plugin manages its own settings on its plugin page. Open it from Settings or the **DSH Silicon-based settings** entry in the main sidebar. |
 | <img src="./packages/delete-session-silicon-based/icon.svg" width="20" height="20" alt="" /> [Delete session](./packages/delete-session-silicon-based/) | Permanently delete local session logs. **This cannot be undone.** |
 | <img src="./packages/notifications-silicon-based/icon.svg" width="20" height="20" alt="" /> [System notifications](./packages/notifications-silicon-based/) | Notify when an agent needs input, completes a task or fails, with configurable switches and sound. |
+| <img src="./packages/workspace-relink-silicon-based/icon.svg" width="20" height="20" alt="" /> [Workspace relink](./packages/workspace-relink-silicon-based/) | Find a moved folder, relink its old path and keep existing sessions usable; tell you when manual migration is needed. |
 
 <details>
 <summary>Rewind behavior and file recovery</summary>
@@ -57,6 +58,15 @@ You can install, enable, or disable each plugin independently in [DeepSeek Harne
 - By default notifications are suppressed while the DSH window is focused; **Notify when focused** enables them then too. The page reports its focus state only to the local Host, with no network traffic.
 - Notifications come from system commands: on macOS the plugin prefers the optional `terminal-notifier` (`brew install terminal-notifier`, then allow it under System Settings → Notifications the first time; clicking a notification returns to DSH) and falls back to `osascript` when it is missing or not allowed (the system may show Script Editor as the sender, and clicking opens it). Windows uses PowerShell and Linux uses `notify-send`. Allow notifications for that application in your OS. System default uses the OS notification sound; Silicon-based plays a short bundled chime (`afplay` on macOS, SoundPlayer on Windows, `paplay` on Linux).
 - The plugin only observes; it never changes an approval or question result. Subagent completions are not announced separately.
+
+</details>
+
+<details>
+<summary>Workspace relink</summary>
+
+- On plugin activation or DSH startup, the plugin checks workspaces whose folder is missing and only looks for same-named direct children of drive or user roots; with exactly one match it creates a directory link at the old path and moves the affected sessions into the new workspace — no new conversation required. Startup never auto-adopts a nested same-named folder, so backups or eval artifacts are not mistaken for the original project. When you continue an old conversation whose original project folder is gone, it also searches common locations, restores the path the same way and updates that session’s working directory to the new location.
+- With several same-named folders, no match, an occupied old path or a failed link, nothing is changed; continuing an old conversation shows a notice to migrate manually.
+- Matching is by folder name only and applies to the session’s original working directory. The directory link stays at the old location (a junction on Windows, a symbolic link elsewhere); removing it does not remove files at the new location.
 
 </details>
 
@@ -96,6 +106,7 @@ Each plugin is a standalone package; install the ones you need. The repository r
    - `packages/settings-silicon-based`
    - `packages/gen-ui-silicon-based`
    - `packages/notifications-silicon-based`
+   - `packages/workspace-relink-silicon-based`
 2. **Plugins are disabled after installation** and do nothing until you opt in. Enable only what you need on the **Plugins** page; each package has its own switch. Install everything first and turn plugins on one at a time, so a new install never conflicts with your existing plugins.
 3. Refresh the interface to see each package's name and description.
 
@@ -119,6 +130,7 @@ The plugins add no third-party service, account or telemetry. One line per plugi
 - **Workspace editing**: takes over the official **Edit workspace…** context-menu action (and the session environment row's Edit workspace button), with no separate appearance menu item. The combined dialog keeps every official capability — renaming, adding/removing folders, setting the main folder, unavailable-folder markers, the official directory picker, access checks and blank-session realignment after folder changes — and adds 15 icons, 14 colors and system defaults. Names and folders are saved through the official Workspace service; icons and colors are stored in `config-workspace-editor.json`.
 - **DSH Silicon-based settings**: plugin preferences live under `~/.dsh/silicon-based/settings-silicon-based/` with `localStorage` as a cache; **Turn off the Auto review confirmation dialog** is off by default. On-demand font downloads (Source Han Serif / LXGW WenKai) fetch a pinned GitHub release (`2.003R` / `v1.530`) directly first and fall back through the third-party proxy `gh-proxy.com`; both paths verify the pinned SHA-256 and SFNT font header before saving. The settings permission confirmation dialog and permission icons reuse official controls, keeping global shortcut blocking and focus management.
 - **System notifications**: reads DSH events and the window focus state locally, then raises notifications through system commands; the body only carries the session title, tool, question or error summary, never the agent's reply text, and is not written to the log, sent to the model, or sent over the network.
+- **Workspace relink**: stores no extra data and uploads nothing; only when the original working directory is missing and exactly one same-named candidate folder is found does it create a directory link at the old path and account the affected sessions in a new Workspace, never rewriting session logs. Several candidates, no candidate, an occupied old path or a failed link only show a notice and change no files. Matching is by folder name and applies to the session’s original working directory; the old-path link remains until you remove it.
 
 ## Project structure
 
@@ -138,7 +150,8 @@ dsh-enhance-silicon-based/
 │   ├── settings-silicon-based/         DSH Silicon-based settings
 │   ├── gen-ui-silicon-based/           Generative UI
 │   ├── composer-effects-silicon-based/ [Silicon-based] Atmosphere
-│   └── notifications-silicon-based/    [Silicon-based] System notifications
+│   ├── notifications-silicon-based/    [Silicon-based] System notifications
+│   └── workspace-relink-silicon-based/ [Silicon-based] Workspace relink
 └── scripts/              client build, package contract checks and plugin tests
 ```
 
