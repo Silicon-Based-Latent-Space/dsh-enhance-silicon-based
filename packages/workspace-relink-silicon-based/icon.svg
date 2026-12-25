@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <title>工作区重连</title>
+  <defs>
+    <linearGradient id="folder" x1="14" y1="19" x2="82" y2="82" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f0f8ff"/>
+      <stop offset=".35" stop-color="#a7d0f2"/>
+      <stop offset=".7" stop-color="#6a9dc9"/>
+      <stop offset="1" stop-color="#375c80"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="12" y1="33" x2="84" y2="48" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#d8ecfc" stop-opacity=".16"/>
+    </linearGradient>
+    <linearGradient id="link" x1="33" y1="42" x2="63" y2="65" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dbeeff"/>
+    </linearGradient>
+  </defs>
+  <path d="M12 28c0-5 4-9 9-9h18l9 9h27c5 0 9 4 9 9v34c0 5-4 9-9 9H21c-5 0-9-4-9-9z" fill="url(#folder)" stroke="#183c5a" stroke-opacity=".5" stroke-width="1.4"/>
+  <path d="M12 35h72v8.5H12z" fill="url(#lip)"/>
+  <path d="M12 28c0-5 4-9 9-9h18l9 9h27c5 0 9 4 9 9v4H12z" fill="url(#lip)" opacity=".65"/>
+  <g fill="none" stroke="url(#link)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(30 35) scale(1.5)">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+  </g>
+</svg>

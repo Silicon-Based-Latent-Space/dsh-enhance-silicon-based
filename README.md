@@ -31,6 +31,7 @@
 | <img src="./packages/settings-silicon-based/icon.svg" width="20" height="20" alt="" /> [DSH 硅基配置](./packages/settings-silicon-based/) | 提供通用设置，并接管官方「编辑工作区…」编辑名称、目录、图标和颜色；各功能插件的设置在自己的插件页管理。可从设置对话框或主界面侧栏「DSH 硅基配置」打开。 |
 | <img src="./packages/delete-session-silicon-based/icon.svg" width="20" height="20" alt="" /> [删除会话](./packages/delete-session-silicon-based/) | 永久删除本地会话记录，**无法撤销**。 |
 | <img src="./packages/notifications-silicon-based/icon.svg" width="20" height="20" alt="" /> [系统通知](./packages/notifications-silicon-based/) | 智能体需要输入、任务完成或出错时发送系统通知，可配置开关与提示音。 |
+| <img src="./packages/workspace-relink-silicon-based/icon.svg" width="20" height="20" alt="" /> [工作区重连](./packages/workspace-relink-silicon-based/) | 文件夹移动后自动找回并重连原路径，让原会话继续使用；无法自动匹配时提示手动迁移。 |
 
 <details>
 <summary>回溯范围与文件恢复</summary>
@@ -57,6 +58,15 @@
 - 默认只在 DSH 窗口未聚焦时提醒；打开「聚焦时通知」后，窗口在前台也会提醒。页面只在本机向 Host 报告聚焦状态，不联网。
 - 通知由系统命令发出：macOS 优先使用可选的 `terminal-notifier`（`brew install terminal-notifier`，首次还需在系统设置 → 通知中允许；点击通知会回到 DSH），未安装或没有通知权限时回退 `osascript`（系统可能显示为「脚本编辑器」，点击会打开它）。Windows 使用 PowerShell，Linux 使用 `notify-send`。请允许对应应用的系统通知。系统默认值使用系统通知音；硅基使用插件内置短音效（macOS 用 `afplay`，Windows 用 SoundPlayer，Linux 需要 `paplay`）。
 - 只观察通知，不改变审批与提问的结果；子智能体的完成不单独提醒。
+
+</details>
+
+<details>
+<summary>工作区重连</summary>
+
+- 插件启用或 DSH 启动时会检查没有对应目录的工作区，只在磁盘或用户根目录的直接子文件夹中按名称查找；确认只有一个后，自动在原路径创建目录链接，并把相关会话归入新位置的工作区，无需新开对话。启动时不会自动采用深层目录中的同名文件夹，避免把备份或评测产物误认成原项目。在旧会话里继续发送消息时，如果原项目文件夹不见了，还会在常见位置查找并执行相同的恢复，并把当前会话的工作目录更新到新位置。
+- 找到多个同名文件夹、找不到匹配、原路径被占用或无法创建链接时，不会改动文件或会话；继续旧会话时会显示提示告知手动迁移。
+- 自动匹配只按文件夹名称，且只处理会话的原始工作目录。目录链接会留在原位置（Windows 使用目录联接，其他系统使用符号链接）；删除链接不会删除新位置里的文件。
 
 </details>
 
@@ -96,6 +106,7 @@
    - `packages/settings-silicon-based`
    - `packages/gen-ui-silicon-based`
    - `packages/notifications-silicon-based`
+   - `packages/workspace-relink-silicon-based`
 2. **插件安装后默认关闭**，不会立即生效。到 **Plugins** 页按需开启要用的插件即可——每个包都有独立的开关。先装好、再按需逐个开启，就不会一安装就与其他插件起冲突。
 3. 刷新界面，即可看到各包独立的名称和说明。
 
@@ -119,6 +130,7 @@
 - **工作区编辑**：直接接管右键菜单中的官方「编辑工作区…」（会话环境行上的「编辑工作区」按钮也走同一弹框），没有额外的「编辑工作区外观」菜单项。弹框保留官方全部能力：修改名称、添加/移除目录、设为主目录、不可用目录提示、目录选择器、权限判断与保存后新建页对齐；并额外提供 15 个图标、14 种颜色及系统默认项。名称与目录通过官方 Workspace 服务保存，图标与颜色写入统一存储的 `config-workspace-editor.json`。
 - **DSH 硅基配置**：各插件偏好统一存到 `~/.dsh/silicon-based/settings-silicon-based/`，`localStorage` 仅作缓存；「关闭自动审查确认弹窗」默认关闭。字体风格（思源宋体 / 霞鹜文楷）按需下载时优先直连 GitHub 固定 Release（`2.003R` / `v1.530`），失败会回退经第三方代理 `gh-proxy.com` 中转下载；两条链路都强制校验固定 SHA-256 与字体文件头后才落盘。设置里的权限确认弹窗与权限图标复用官方组件，保留全局快捷键屏蔽与焦点管理。
 - **系统通知**：只在本机读取 DSH 事件和窗口聚焦状态，并调用系统命令发出通知；正文只含会话标题、工具、问题或错误摘要，不包含智能体的具体回复，不写入日志、不发给模型、不联网。
+- **工作区重连**：不保存额外数据，也不上传信息；只在原工作目录缺失且只找到唯一同名候选文件夹时，在原位置创建目录链接并把相关会话记入新位置的 Workspace，不改写会话日志。找不到或有多个候选、原路径被占用或链接失败时只显示提示，不修改文件。自动匹配只看文件夹名，且只处理会话的原始工作目录；原位置的链接会一直保留，直到用户自行删除。
 
 ## 项目结构
 
@@ -138,7 +150,8 @@ dsh-enhance-silicon-based/
 │   ├── settings-silicon-based/         DSH 硅基配置
 │   ├── gen-ui-silicon-based/           生成式 UI
 │   ├── composer-effects-silicon-based/ [硅基]氛围
-│   └── notifications-silicon-based/    [硅基]系统通知
+│   ├── notifications-silicon-based/    [硅基]系统通知
+│   └── workspace-relink-silicon-based/ [硅基]工作区重连
 └── scripts/              客户端构建、包契约检查与各插件测试
 ```
 

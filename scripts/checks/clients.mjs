@@ -75,6 +75,12 @@ const cases = [
     slots: ['plugins.bundle.settings'],
     menus: 0,
   },
+  {
+    dir: 'workspace-relink-silicon-based',
+    name: 'workspace-relink-silicon-based',
+    slots: ['shell.overlay'],
+    menus: 0,
+  },
 ]
 
 for (const expected of cases) {
