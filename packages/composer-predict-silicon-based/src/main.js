@@ -26,6 +26,7 @@ const ROUTE = '/composer-predict-silicon-based/predict';
 const TOKEN_GLOBAL = '__DSH_SILICON_COMPOSER_PREDICT_TOKEN__';
 const TOKEN_HEADER = 'x-composer-predict-token';
 const PREF_KEY = 'dsh.composer-predict.enabled';
+const PENDING_DISABLE_KEY = 'dsh.composer-predict.pendingDisable';
 const MODEL_KEY = 'dsh.silicon-based.composer-predict.model';
 const CONTEXT_KEY = 'dsh.silicon-based.composer-predict.contextMessages';
 const DEBUG_KEY = 'dsh.composer-predict.debug';
@@ -43,6 +44,8 @@ const zh = {
   'prediction.pressTabToAccept': '按 Tab 接受',
   'settings.section': '输入预测',
   'settings.title': '开启输入预测',
+  'settings.notSynced': '输入预测仅在本地关闭，尚未同步到宿主。',
+  'settings.retry': '重试',
   'settings.description': '开启后每次预测会额外调用一次模型。按 Tab 填入草稿。',
   'settings.model': '输入预测使用的模型',
   'settings.modelHint': '默认跟随当前会话。指定模型后，近期对话文本会发送给该模型，仅用于预测。',
@@ -69,6 +72,8 @@ const en = {
   'prediction.pressTabToAccept': 'Press Tab to accept',
   'settings.section': 'Composer Predict',
   'settings.title': 'Enable input predictions',
+  'settings.notSynced': 'Predictions are off locally. This change has not synced to the Host.',
+  'settings.retry': 'Retry',
   'settings.description': 'When enabled, each prediction uses one extra model call. Press Tab to insert the draft.',
   'settings.model': 'Model for input predictions',
   'settings.modelHint': 'Defaults to the session model. Selecting another model sends recent conversation text to it for predictions.',
@@ -174,12 +179,71 @@ function readContextMessages() {
 }
 
 function createPreferences(discardPredictions) {
+  // A cached "off" may be stale. Only an unacknowledged user action
+  // takes precedence over the Host when a fresh page reads preferences.
+  let pendingDisable = readFlag(PENDING_DISABLE_KEY);
+  // A quick off/on returns to the previous baseline. Keep the explicit
+  // re-enable through a conflicting write, but never persist it as pending.
+  let reopening = null;
+  let disposed = false;
+  const retryNeeded = createAtom(false);
   const atom = createAtom({
-    enabled: readFlag(PREF_KEY) !== '0',
+    enabled: !pendingDisable && readFlag(PREF_KEY) !== '0',
     model: readModel(),
     messages: readContextMessages(),
   });
   let host = null;
+
+  function markDisable(token) {
+    pendingDisable = token;
+    retryNeeded.set(false);
+    try {
+      if (token) window.localStorage.setItem(PENDING_DISABLE_KEY, token);
+      else window.localStorage.removeItem(PENDING_DISABLE_KEY);
+    } catch { /* memory only */ }
+  }
+
+  function acknowledge(token, result) {
+    if (!token || disposed || token !== pendingDisable) return;
+    if (result?.ok && result.data?.enabled === false) {
+      // A different window may already have issued a newer disable.
+      const stored = readFlag(PENDING_DISABLE_KEY);
+      if (stored && stored !== token) return;
+      if (stored === token) {
+        // Readers see the switch before they see the pending marker go away.
+        try { window.localStorage.setItem(PREF_KEY, '0'); } catch { /* memory only */ }
+      }
+      markDisable(null);
+    } else {
+      retryNeeded.set(true);
+    }
+  }
+
+  async function persist() {
+    const token = pendingDisable;
+    const attempt = reopening;
+    try {
+      const result = await host.sync();
+      acknowledge(token, result);
+      return result;
+    } catch (error) {
+      acknowledge(token, null);
+      throw error;
+    } finally {
+      if (reopening === attempt) reopening = null;
+    }
+  }
+
+  // Read the latest revision and unrelated preferences before retrying.
+  // An absent configuration may already have been seeded by the bridge.
+  async function resume(read) {
+    const token = pendingDisable;
+    retryNeeded.set(false);
+    const result = await read;
+    if (disposed || !token || token !== pendingDisable || result.deferredToQueuedPush) return;
+    if (!result.ok || result.data) acknowledge(token, result);
+    else await persist().catch(() => {});
+  }
 
   const writeCache = (next) => {
     try {
@@ -193,31 +257,36 @@ function createPreferences(discardPredictions) {
     }
   };
 
-  const commit = (next, push) => {
+  const commit = (next, source) => {
     const previous = atom.get();
     const modelChanged = previous.model?.provider !== next.model?.provider || previous.model?.model !== next.model?.model;
     const changed = modelChanged || previous.messages !== next.messages;
     if (!changed && next.enabled === previous.enabled) return false;
-    writeCache(next);
+    if (source !== 'storage') writeCache(next);
     atom.set(next);
     if (changed || !next.enabled) discardPredictions();
-    if (push) void host?.sync()?.catch(() => { /* local cache remains usable on sync failure */ });
+    if (source === 'user') void persist().catch(() => {});
     return true;
   };
 
   const onStorage = (event) => {
-    if (event.key !== PREF_KEY && event.key !== MODEL_KEY && event.key !== CONTEXT_KEY && event.key !== null) return;
+    if (event.key !== null && ![PREF_KEY, PENDING_DISABLE_KEY, MODEL_KEY, CONTEXT_KEY].includes(event.key)) return;
     try {
       if (event.storageArea !== window.localStorage) return;
     } catch {
       return;
     }
-    const current = atom.get();
+    const token = readFlag(PENDING_DISABLE_KEY);
+    if (token !== pendingDisable) {
+      pendingDisable = token;
+      if (token) reopening = null;
+      retryNeeded.set(false);
+    }
     commit({
-      enabled: event.key === MODEL_KEY || event.key === CONTEXT_KEY ? current.enabled : readFlag(PREF_KEY) !== '0',
-      model: event.key === PREF_KEY || event.key === CONTEXT_KEY ? current.model : readModel(),
-      messages: event.key === PREF_KEY || event.key === MODEL_KEY ? current.messages : readContextMessages(),
-    }, false);
+      enabled: !pendingDisable && readFlag(PREF_KEY) !== '0',
+      model: readModel(),
+      messages: readContextMessages(),
+    }, 'storage');
   };
   window.addEventListener?.('storage', onStorage);
 
@@ -227,34 +296,46 @@ function createPreferences(discardPredictions) {
     collect: () => atom.get(),
     apply: (data) => {
       commit({
-        enabled: data?.enabled !== false,
+        enabled: !pendingDisable && !readFlag(PENDING_DISABLE_KEY) && (reopening !== null || data?.enabled !== false),
         model: normalizeModel(data?.model) ?? null,
         messages: normalizeContextMessages(data?.messages) ?? DEFAULT_CONTEXT_MESSAGES,
-      }, false);
+      }, 'host');
     },
   });
 
+  if (pendingDisable && window.__DSH_BOOT__) void resume(host.ready);
+
   return {
-    get: () => atom.get().enabled,
+    get: () => atom.get().enabled && !readFlag(PENDING_DISABLE_KEY),
     getSnapshot: atom.get,
     subscribe: atom.subscribe,
     set(value) {
-      commit({ ...atom.get(), enabled: value === true }, true);
+      const enabled = value === true;
+      if (enabled === atom.get().enabled) return;
+      reopening = enabled ? Symbol() : null;
+      if (enabled) markDisable(null);
+      else if (window.__DSH_BOOT__) markDisable(Math.random().toString(36).slice(2));
+      commit({ ...atom.get(), enabled }, 'user');
     },
     setModel(value) {
       const model = normalizeModel(value);
       if (model === undefined) return false;
-      commit({ ...atom.get(), model }, true);
+      commit({ ...atom.get(), model }, 'user');
       return true;
     },
     setMessages(value) {
       const messages = normalizeContextMessages(value);
       if (messages === undefined) return false;
-      commit({ ...atom.get(), messages }, true);
+      commit({ ...atom.get(), messages }, 'user');
       return true;
     },
-    persist: () => host?.sync() ?? Promise.resolve(),
+    persist,
+    retryNeeded,
+    retry() {
+      if (retryNeeded.get()) void resume(host.reload());
+    },
     dispose() {
+      disposed = true;
       window.removeEventListener?.('storage', onStorage);
       host.dispose();
     },

@@ -320,6 +320,7 @@ function createDOM() {
       setItem: (key, value) => { data[key] = String(value); },
       removeItem: (key) => { delete data[key]; },
       _seed(entries) { data = { ...entries }; },
+      _snapshot() { return { ...data }; },
     };
   })();
 
@@ -693,6 +694,15 @@ async function createClientEnv(options = {}) {
     get placeholder() { return dom.placeholder; }, get button() { return dom.button; },
     registered, module: factoryResult, inputActions, baseProps, requests, mountDock,
     pluginSettings: pluginSettingsSlot, preferences,
+    mountSettings() {
+      const page = pluginSettingsSlot.component({
+        ...pluginSettingsSlot.options.inject(), t,
+        subject: { kind: 'bundle', pkg: { name: 'composer-predict-silicon-based' } },
+      });
+      const view = react.mount(page.type, page.props, dom.dockContainer);
+      docks.add(view);
+      return view;
+    },
     slotComponent: dockSlot.component,
     t,
 
@@ -802,6 +812,175 @@ test('unloading prediction closes its preferences channel and removes storage ob
   await env.disposeAll();
   assert.equal(closed, 1);
   assert.equal(env.window._listeners.get('storage').length, 0);
+});
+
+const withHost = { BroadcastChannel: class { close() {} } };
+const pendingDisableKey = 'dsh.composer-predict.pendingDisable';
+
+test('#50: a failed disable survives a new page, rebases other fields and never predicts', async (t) => {
+  const first = await createClientEnv(withHost);
+  await first.resolve(0, { ok: true, revision: 1, data: { enabled: true } });
+  await first.toggle();
+  assert.equal(JSON.parse(first.requests[1].init.body).data.enabled, false);
+  first.requests[1].respond(503, { ok: false });
+  await first.flush();
+  assert.equal(first.preferences.get(), false);
+  const storage = first.window.localStorage._snapshot();
+  await first.disposeAll();
+
+  const next = await setup(t, { ...withHost, storage });
+  const model = { provider: 'other', model: 'small' };
+  await next.resolve(0, { ok: true, revision: 2, data: { enabled: true, model, messages: 9 } });
+  await next.finishTurn();
+  await next.advance(500);
+  assert.equal(next.requests.filter(req => req.url.endsWith('/predict')).length, 0);
+  assert.equal(next.preferences.get(), false);
+  const saved = JSON.parse(next.requests[1].init.body);
+  assert.equal(saved.revision, 2);
+  assert.deepEqual(saved.data, { enabled: false, model, messages: 9 });
+
+  next.requests[1].respond(409, { ok: false, code: 'conflict' });
+  await next.flush();
+  await next.resolve(2, { ok: true, revision: 3, data: { enabled: true, model, messages: 14 } });
+  const retry = JSON.parse(next.requests[3].init.body);
+  assert.equal(retry.revision, 3);
+  assert.deepEqual(retry.data, { enabled: false, model, messages: 14 });
+  await next.resolve(3, { ok: true, revision: 4, data: retry.data });
+  assert.equal(next.window.localStorage.getItem(pendingDisableKey), null);
+
+  const last = await setup(t, { ...withHost, storage: next.window.localStorage._snapshot() });
+  await last.resolve(0, { ok: true, revision: 4, data: retry.data });
+  await last.finishTurn();
+  await last.advance(500);
+  assert.equal(last.preferences.get(), false);
+  assert.equal(last.requests.length, 1, 'only the initial configuration read');
+});
+
+test('#50: the plugin page offers a retry after a failed save or initial read', async (t) => {
+  const first = await setup(t, withHost);
+  const page = first.mountSettings();
+  const status = view => findNode(view.tree, node => node.props?.role === 'status');
+  const button = view => findNode(view.tree, node => node.props?.children === '重试');
+  await first.resolve(0, { ok: true, revision: 1, data: {} });
+  await first.toggle();
+  await first.reject(1);
+  assert.match(status(page).props.children, /尚未同步/);
+  const storage = first.window.localStorage._snapshot();
+  assert.ok(storage[pendingDisableKey]);
+
+  const env = await setup(t, { ...withHost, storage });
+  const settings = env.mountSettings();
+  await env.reject(0);
+  assert.equal(env.requests.length, 1, 'avoid pushing stale preferences after a failed read');
+  assert.match(status(settings).props.children, /尚未同步/);
+  button(settings).props.onClick();
+  await env.flush();
+  await env.resolve(1, { ok: true, revision: 7, data: { enabled: true, messages: 19 } });
+  const post = JSON.parse(env.requests[2].init.body);
+  assert.equal(post.revision, 7);
+  assert.deepEqual(post.data, { enabled: false, model: null, messages: 19 });
+  await env.resolve(2, { ok: true, data: post.data, revision: 8 });
+  assert.ok(!status(settings));
+  assert.equal(env.window.localStorage.getItem(pendingDisableKey), null);
+});
+
+test('#50: an earlier acknowledgement cannot clear a newer disable', async (t) => {
+  const env = await setup(t, withHost);
+  const pending = () => env.window.localStorage.getItem(pendingDisableKey);
+  await env.resolve(0, { ok: true, revision: 1, data: {} });
+  await env.toggle();
+  const first = pending();
+  assert.ok(first);
+  await env.toggle();
+  assert.equal(pending(), null);
+  await env.toggle();
+  const latest = pending();
+  assert.ok(latest && latest !== first);
+  await env.resolve(1, { ok: true, revision: 2, data: { enabled: false } });
+  await env.reject(2);
+  assert.equal(pending(), latest);
+  await env.storageChange(PREF_KEY, '1');
+  assert.equal(env.preferences.get(), false);
+  await env.toggle();
+  assert.equal(env.preferences.get(), true);
+  assert.equal(pending(), null);
+  assert.equal(JSON.parse(env.requests[3].init.body).data.enabled, true);
+  await env.resolve(3, { ok: true, revision: 3, data: { enabled: true } });
+});
+
+test('#50: absent Host preferences seed once, a local-only save never acknowledges a pending write', async (t) => {
+  const storage = { [pendingDisableKey]: 'pending', [PREF_KEY]: '0' };
+  const local = await setup(t, { storage });
+  await local.preferences.persist();
+  assert.equal(local.window.localStorage.getItem(pendingDisableKey), 'pending');
+  assert.equal(local.requests.length, 0);
+
+  const env = await setup(t, { ...withHost, storage });
+  await env.resolve(0, { ok: true, absent: true, revision: 0 });
+  const saved = JSON.parse(env.requests[1].init.body);
+  assert.equal(saved.data.enabled, false);
+  await env.resolve(1, { ok: true, revision: 1, data: saved.data });
+  assert.equal(env.window.localStorage.getItem(pendingDisableKey), null);
+  assert.equal(env.requests.length, 2);
+});
+
+test('#50: a confirmed disable repairs a stale cache before other windows see the marker disappear', async (t) => {
+  const writer = await setup(t, withHost);
+  await writer.resolve(0, { ok: true, revision: 1, data: {} });
+  await writer.toggle();
+  const cache = writer.window.localStorage;
+  const peer = await setup(t);
+  await peer.storageChange(pendingDisableKey, cache.getItem(pendingDisableKey));
+  await writer.storageChange(PREF_KEY, '1');
+  const messages = 'dsh.silicon-based.composer-predict.contextMessages';
+  cache.setItem(messages, '16');
+  await writer.resolve(1, { ok: true, revision: 2, data: { enabled: false } });
+  assert.equal(cache.getItem(PREF_KEY), '0');
+  assert.equal(cache.getItem(messages), '16', 'the acknowledgement only repairs the switch');
+  assert.equal(cache.getItem(pendingDisableKey), null);
+  peer.window.localStorage._seed(cache._snapshot());
+  await peer.storageChange(pendingDisableKey, null);
+  await peer.finishTurn();
+  await peer.advance(500);
+  assert.equal(peer.requests.length, 0);
+});
+
+test('#50: only the live owner may acknowledge a disable, and plain cached off stays overridable', async (t) => {
+  const env = await setup(t, { ...withHost, enabled: false });
+  await env.resolve(0, { ok: true, revision: 1, data: { enabled: true } });
+  assert.equal(env.preferences.get(), true);
+  await env.toggle();
+  const cache = env.window.localStorage;
+  cache.setItem(pendingDisableKey, 'another-window');
+  await env.resolve(1, { ok: true, revision: 2, data: { enabled: false } });
+  assert.equal(cache.getItem(pendingDisableKey), 'another-window');
+
+  const old = await createClientEnv(withHost);
+  await old.resolve(0, { ok: true, revision: 1, data: {} });
+  await old.toggle();
+  const token = old.window.localStorage.getItem(pendingDisableKey);
+  await old.disposeAll();
+  await old.resolve(1, { ok: true, revision: 2, data: { enabled: false } });
+  assert.ok(token);
+  assert.equal(old.window.localStorage.getItem(pendingDisableKey), token);
+});
+
+test('#50: reopening while the disable conflicts keeps the explicit choice and fresh fields', async (t) => {
+  const env = await setup(t, withHost);
+  await env.resolve(0, { ok: true, revision: 1, data: { enabled: true } });
+  await env.toggle();
+  await env.toggle();
+  env.requests[1].respond(409, { ok: false, code: 'conflict' });
+  await env.flush();
+  await env.resolve(2, { ok: true, revision: 2, data: { enabled: false, messages: 11 } });
+  const retry = JSON.parse(env.requests[3].init.body);
+  assert.deepEqual(retry.data, { enabled: true, model: null, messages: 11 });
+  await env.resolve(3, { ok: true, revision: 3, data: retry.data });
+  const latest = JSON.parse(env.requests[4].init.body);
+  assert.equal(latest.data.enabled, true);
+  await env.resolve(4, { ok: true, revision: 4, data: latest.data });
+  assert.equal(env.preferences.get(), true);
+  assert.equal(env.window.localStorage.getItem(pendingDisableKey), null);
 });
 
 test('a running -> idle transition predicts once after the settle delay', async (t) => {
