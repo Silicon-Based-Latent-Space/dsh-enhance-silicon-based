@@ -1,5 +1,5 @@
 import React from 'react'
-import { Input, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Button, Input, Switch } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { ModelPreference } from '../../../shared/model-preference.js'
 import styles from './plugin-settings.css'
 
@@ -44,6 +44,8 @@ function NumberControl({ value, onChange, t }) {
 /** The plugin's own page settings: left label and hint, right-aligned control. */
 export function PluginSettings({ preferences, catalog, t, useDocumentPortal, useDocumentViewport, useMobile }) {
   const snapshot = React.useSyncExternalStore(preferences.subscribe, preferences.getSnapshot)
+  const retry = preferences.retryNeeded
+  const retryNeeded = React.useSyncExternalStore(retry.subscribe, retry.get)
   return h(React.Fragment, null,
     h('style', null, styles),
     h('div', { className: 'cp-row', 'data-control': 'switch' },
@@ -55,6 +57,9 @@ export function PluginSettings({ preferences, catalog, t, useDocumentPortal, use
         onChange: next => preferences.set(next),
         label: t('settings.title'),
       })),
+    retryNeeded && h('div', { className: 'cp-row' },
+      h('p', { className: 'cp-hint', role: 'status' }, t('settings.notSynced')),
+      h(Button, { type: 'button', variant: 'ghost', size: 'sm', onClick: preferences.retry }, t('settings.retry'))),
     h('div', { className: 'cp-row', 'data-control': 'model' },
       h('div', { className: 'cp-text' },
         h('span', { className: 'cp-label' }, t('settings.model')),
