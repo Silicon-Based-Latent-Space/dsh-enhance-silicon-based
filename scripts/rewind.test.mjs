@@ -307,6 +307,23 @@ test('预览后修改草稿或添加附件时停止写入', async t => {
   assert.equal(f.calls.length, 1)
 })
 
+test('#51 上次恢复未完成与本次已回溯但清理未完使用不同提示', async t => {
+  let attempts = 0
+  const f = fixture(t, { respond: body => {
+    if (body.action === 'apply') return { ok: true, sessionId: 'target', notice: 'cleanup' }
+    return ++attempts === 1 ? { ok: false, code: 'recoveryPending' } : { ok: true, preview }
+  } })
+  await f.open()
+  assert.equal(f.flow.get().code, 'recoveryPending')
+  assert.deepEqual(f.opened, [])
+  f.flow.dismiss()
+  await f.open()
+  await f.flow.apply(f.flow.get(), { mode: 'conversation' })
+  assert.equal(f.flow.get().phase, 'notice')
+  assert.deepEqual(f.flow.get().notices, ['cleanup'])
+  assert.deepEqual(f.calls.map(call => call.body.action), ['preview', 'preview', 'apply'])
+})
+
 test('过期预览和丢失的写入响应均不得重试写入', async t => {
   const f = fixture(t, { respond: async body => {
     if (body.action === 'preview') return { ok: true, preview }
@@ -1423,7 +1440,10 @@ function simpleFs(cwd) {
   }
 }
 
-function rewindUnitFixture(t, { autoSettle = true } = {}) {
+function rewindUnitFixture(t, { autoSettle = true, beforeStartup } = {}) {
+  // t.after runs in registration order. Close SQLite before removing the folder on Windows.
+  let closeHistory
+  t.after(async () => { await closeHistory?.() })
   const base = tempFolder(t, 'rewind-pf-')
   const cwd = join(base, 'work')
   mkdirSync(cwd)
@@ -1478,7 +1498,6 @@ function rewindUnitFixture(t, { autoSettle = true } = {}) {
     },
   }
   const counters = { stopJobsCalls: 0 }
-  let closeHistory
   const ctx = {
     fs,
     sessions: services.sessions,
@@ -1492,10 +1511,10 @@ function rewindUnitFixture(t, { autoSettle = true } = {}) {
       return [...(running.length ? [{ kind: 'job', items: running.map(job => ({ id: job.id, label: job.label })) }] : []), ...rest]
     },
   }
-  t.after(async () => { await closeHistory?.() })
   const settings = () => ({ enabled: true, showButton: true, refill: true, trackFiles: true })
   const files = createFileHistory(ctx, { root: join(base, 'private'), settings })
   const historyReplaceSession = { calls: [] }
+  beforeStartup?.(join(base, 'swaps'), services)
   const run = createRewind(ctx, {
     settings, files, root: join(base, 'swaps'),
     ops: {
@@ -1709,6 +1728,59 @@ test('#11 后台任务 30s 超时后仍在运行则报 busy 而不是继续回�
   t.mock.timers.tick(30_000)
   await pending
   assert.equal(waited, 1)
+})
+
+function pendingRecovery(t, failures) {
+  const target = `rewind-tmp-${randomUUID()}`
+  const stats = { attempts: 0, unpinned: [] }
+  const f = rewindUnitFixture(t, { beforeStartup(root, services) {
+    mkdirSync(root)
+    writeFileSync(join(root, `swap-${target}.json`), JSON.stringify({
+      ...journalBase(1000, target, Date.now(), 0), state: 'reserved', seedLength: 0, seedFingerprint: eventHash([]),
+    }))
+    services.workspaceRegistry.unpinSession = async id => { stats.unpinned.push(id) }
+    services.sessionPersistence = { async stat(id) {
+      if (id === target) return
+      assert.equal(id, 'source')
+      if (++stats.attempts <= failures) throw Error('temporary I/O failure')
+      return { header: { id, createdAt: 1000 } }
+    } }
+  } })
+  const input = { action: 'preview', sessionId: 'main', messageId: 'input-1' }
+  return { ...f, input, stats, target }
+}
+
+test('#51 首次恢复失败单独提示，重开预览只重试一次，成功后不重复恢复', async t => {
+  const f = pendingRecovery(t, 1)
+  const response = await route(f.run).fetch(new Request('http://localhost/api/rewind-silicon-based', {
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-dsh-rewind': '1' }, body: JSON.stringify(f.input),
+  }))
+  assert.equal(response.status, 409)
+  assert.deepEqual(await response.json(), { ok: false, code: 'recoveryPending' })
+  assert.equal(f.stats.attempts, 1)
+  await assert.rejects(f.run(f.input, AbortSignal.abort()), { name: 'AbortError' })
+  assert.equal(f.stats.attempts, 1)
+  const retry = f.run(f.input)
+  await assert.rejects(f.run(f.input), { code: 'busy' })
+  assert.ok((await retry).preview.token)
+  assert.ok((await f.run(f.input)).preview.token)
+  assert.deepEqual(f.stats, { attempts: 2, unpinned: [f.target] })
+  assert.equal(f.counters.stopJobsCalls, 0)
+  assert.equal(f.historyReplaceSession.calls.length, 0)
+})
+
+test('#51 持续故障阻止预览，保留恢复记录，不执行回溯', async t => {
+  const f = pendingRecovery(t, Infinity)
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    await assert.rejects(f.run(f.input), { code: 'recoveryPending' })
+    assert.equal(f.stats.attempts, attempt)
+  }
+  delete f.services.sessionPersistence
+  await assert.rejects(f.run(f.input), { code: 'recoveryPending' })
+  assert.deepEqual(readdirSync(join(f.base, 'swaps')), [`swap-${f.target}.json`])
+  assert.deepEqual(f.stats.unpinned, [])
+  assert.equal(f.counters.stopJobsCalls, 0)
+  assert.equal(f.historyReplaceSession.calls.length, 0)
 })
 
 function unitRecoverCtx({ snapshots = {}, sessions = new Map(), agents = new Map() } = {}) {

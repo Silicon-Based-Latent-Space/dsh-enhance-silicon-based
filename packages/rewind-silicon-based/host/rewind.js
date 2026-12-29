@@ -3,7 +3,7 @@ import { locate, requireState } from './boundary.js'
 import { canReplace, checkActivity, checkIdle, recover, replaceSession, stopJobs } from './session.js'
 
 const modes = ['conversation', 'both']
-const errors = new Set(['invalid', 'disabled', 'busy', 'stale', 'not-found', 'unsupported', 'cleanup',
+const errors = new Set(['invalid', 'disabled', 'busy', 'stale', 'not-found', 'unsupported', 'cleanup', 'recoveryPending',
   'files-stale', 'files-conflict', 'files-unavailable', 'files-failed', 'files-rollback'])
 
 function validate(input) {
@@ -18,7 +18,8 @@ export function createRewind(ctx, { settings, files, root, ops = {} }) {
   const sessionOps = { canReplace, checkActivity, stopJobs, replaceSession, ...ops }
   const previews = new Map()
   let working = false
-  const startup = recover(ctx, files, root).then(() => true, () => false)
+  const startRecovery = () => recover(ctx, files, root).then(() => true, () => false)
+  let startup = startRecovery()
   const run = async (input, signal = new AbortController().signal) => {
     validate(input)
     const { sessionId, messageId, mode, token } = input
@@ -31,7 +32,16 @@ export function createRewind(ctx, { settings, files, root, ops = {} }) {
       requireState(ticket?.id === sessionId && ticket.messageId === messageId && ticket.expires > Date.now() &&
         ticket.config === JSON.stringify(config))
     }
-    requireState(await startup, 'cleanup')
+    // The working lock covers recovery too. Report a failed attempt once and
+    // retry only on the next preview, never by replaying an apply request.
+    if (!startup) {
+      signal.throwIfAborted()
+      requireState(preview && ctx.get('sessionPersistence'), 'recoveryPending')
+      startup = startRecovery()
+    }
+    const recovered = await startup
+    if (!recovered) startup = undefined
+    requireState(recovered, 'recoveryPending')
     signal.throwIfAborted()
     const live = ctx.get('agents').get(sessionId)
     const header = live?.session.header ?? (await ctx.get('sessionPersistence')?.stat(sessionId))?.header
