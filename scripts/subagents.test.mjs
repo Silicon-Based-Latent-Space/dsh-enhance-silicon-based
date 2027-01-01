@@ -1248,3 +1248,75 @@ test('实际子会话启动、权限、模型、日志和续聊', { skip, timeou
   } finally { process.env.DSH_HOME = prevHome }
 }))
 }
+
+const jsonResponse = data => ({ ok: data.ok, json: async () => data })
+
+test('template store reconciles unconfirmed remove via GET without retrying POST', async () => {
+  const item = { id: 'custom-1', name: 'A' }
+  const methods = []
+  const queue = [
+    () => jsonResponse({ ok: true, items: [item] }),
+    () => { throw new Error('response lost after host delete') },
+    () => jsonResponse({ ok: true, items: [] }),
+  ]
+  const store = createTemplateStore(async (_url, options) => {
+    methods.push(options?.method ?? 'GET')
+    return queue.shift()()
+  })
+  await store.load()
+  const result = await store.remove('custom-1')
+  assert.deepEqual(result, { reconciled: 'removed' })
+  assert.deepEqual(store.getSnapshot(), { status: 'ready', items: [], saving: false })
+  assert.deepEqual(methods, ['GET', 'POST', 'GET'])
+  store.dispose()
+})
+
+test('template store keeps item and rethrows when unconfirmed remove still exists on host', async () => {
+  const item = { id: 'custom-1', name: 'A' }
+  const queue = [
+    () => jsonResponse({ ok: true, items: [item] }),
+    () => { throw new Error('network error before host delete') },
+    () => jsonResponse({ ok: true, items: [item] }),
+  ]
+  const store = createTemplateStore(async () => queue.shift()())
+  await store.load()
+  await assert.rejects(store.remove('custom-1'), /network error/)
+  assert.deepEqual(store.getSnapshot(), { status: 'ready', items: [item], saving: false })
+  store.dispose()
+})
+
+test('template store reports recheck-failed when both remove response and GET verification fail, then verifyRemoved recovers', async () => {
+  const item = { id: 'custom-1', name: 'A' }
+  const queue = [
+    () => jsonResponse({ ok: true, items: [item] }),
+    () => { throw new Error('remove response lost') },
+    () => { throw new Error('recheck GET failed') },
+    () => jsonResponse({ ok: true, items: [] }),
+  ]
+  const store = createTemplateStore(async () => queue.shift()())
+  await store.load()
+  await assert.rejects(store.remove('custom-1'), { code: 'recheck-failed' })
+  assert.deepEqual(store.getSnapshot(), { status: 'ready', items: [item], saving: false })
+  const verified = await store.verifyRemoved('custom-1')
+  assert.deepEqual(verified, { removed: true })
+  assert.deepEqual(store.getSnapshot(), { status: 'ready', items: [], saving: false })
+  store.dispose()
+})
+
+test('template store preserves previous list and rejects when create response is lost', async () => {
+  const existing = { id: 'custom-1', name: 'A' }
+  const methods = []
+  const queue = [
+    () => jsonResponse({ ok: true, items: [existing] }),
+    () => { throw new Error('create response lost') },
+  ]
+  const store = createTemplateStore(async (_url, options) => {
+    methods.push(options?.method ?? 'GET')
+    return queue.shift()()
+  })
+  await store.load()
+  await assert.rejects(store.create({ name: 'A' }), /create response lost/)
+  assert.deepEqual(store.getSnapshot(), { status: 'ready', items: [existing], saving: false })
+  assert.deepEqual(methods, ['GET', 'POST'])
+  store.dispose()
+})

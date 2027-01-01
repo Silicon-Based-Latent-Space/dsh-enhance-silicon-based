@@ -50,6 +50,7 @@ export function TemplatesManager({ store, t, controller, draftStore, ...hooks })
   const submitting = React.useRef(false)
   const [deleting, setDeleting] = React.useState(null)
   const [error, setError] = React.useState(null)
+  const [notice, setNotice] = React.useState(null)
   const id = React.useId()
   const dialog = React.useRef(null)
   const confirmDialog = React.useRef(null)
@@ -101,6 +102,7 @@ export function TemplatesManager({ store, t, controller, draftStore, ...hooks })
 
   const startEdit = item => {
     setError(null)
+    setNotice(null)
     setDeleting(null)
     returnId.current = item.id ?? ''
     setEditing(item.id === DEFAULT_ID
@@ -150,13 +152,31 @@ export function TemplatesManager({ store, t, controller, draftStore, ...hooks })
   const remove = async item => {
     if (item.id === DEFAULT_ID || store.getSnapshot().saving) return
     setError(null)
+    setNotice(null)
     returnId.current = item.id
     try {
-      await store.remove(item.id)
+      const result = await store.remove(item.id)
       setDeleting(null)
-    } catch {
+      if (result?.reconciled === 'removed') setNotice('tplAlreadyRemoved')
+    } catch (e) {
       // Keep the confirmation open so the failure is visible in context.
-      setError('tplDeleteFailed')
+      setError(e?.code === 'recheck-failed' ? 'tplDeleteUnconfirmed' : 'tplDeleteFailed')
+    }
+  }
+  const recheckDelete = async item => {
+    if (store.getSnapshot().saving) return
+    setError(null)
+    setNotice(null)
+    try {
+      const { removed } = await store.verifyRemoved(item.id)
+      if (removed) {
+        setDeleting(null)
+        setNotice('tplAlreadyRemoved')
+      } else {
+        setError('tplDeleteFailed')
+      }
+    } catch {
+      setError('tplDeleteUnconfirmed')
     }
   }
   const dismissDelete = () => {
@@ -260,8 +280,10 @@ export function TemplatesManager({ store, t, controller, draftStore, ...hooks })
     h('footer', { className: 'sbs-actions' },
       error && h('p', { className: 'sbs-invalid', role: 'alert' }, t(error)),
       h(Button, { size: 'sm', ref: confirmCancel, disabled: busy, onClick: dismissDelete }, t('tplCancel')),
-      h(Button, { variant: 'primary', size: 'sm', disabled: busy, onClick: () => remove(deletingItem) },
-        busy ? t('saving') : t('tplConfirmDelete'))))
+      h(Button, {
+        variant: 'primary', size: 'sm', disabled: busy,
+        onClick: () => error === 'tplDeleteUnconfirmed' ? recheckDelete(deletingItem) : remove(deletingItem),
+      }, busy ? t('saving') : t(error === 'tplDeleteUnconfirmed' ? 'tplReloadCheck' : 'tplConfirmDelete'))))
   }
 
   return h('div', { className: 'sbs-tpl', ref: list, 'aria-busy': busy },
@@ -270,6 +292,7 @@ export function TemplatesManager({ store, t, controller, draftStore, ...hooks })
       h(Button, { variant: 'primary', size: 'sm', 'data-template-action': '', 'aria-haspopup': 'dialog', disabled: busy, onClick: startCreate }, t('tplCreate'))),
     editor,
     confirm,
+    notice ? h('p', { className: 'sbs-notice', role: 'status' }, t(notice)) : null,
     state.status === 'loading' && state.items.length === 0
       ? h('p', { className: 'sbs-notice', role: 'status' }, t('tplLoading')) : null,
     state.status === 'error'
@@ -290,5 +313,5 @@ export function TemplatesManager({ store, t, controller, draftStore, ...hooks })
           unauthorized(item.model) && h('p', { className: 'sbs-invalid' }, t('tplUnauthorized'))),
         h('div', { className: 'sbs-tpl-card-actions' },
           h(Button, { variant: 'ghost', size: 'sm', 'data-template-action': item.id, 'aria-haspopup': 'dialog', 'aria-label': `${t('tplEdit')} ${displayName(item)}`, disabled: busy, onClick: () => startEdit(item) }, t('tplEdit')),
-          item.id !== DEFAULT_ID && h(Button, { variant: 'ghost', size: 'sm', 'aria-haspopup': 'dialog', 'aria-label': `${t('tplDelete')} ${item.name}`, disabled: busy, onClick: () => { setError(null); returnId.current = item.id; setDeleting(item.id) } }, t('tplDelete')))))))
+          item.id !== DEFAULT_ID && h(Button, { variant: 'ghost', size: 'sm', 'aria-haspopup': 'dialog', 'aria-label': `${t('tplDelete')} ${item.name}`, disabled: busy, onClick: () => { setError(null); setNotice(null); returnId.current = item.id; setDeleting(item.id) } }, t('tplDelete')))))))
 }

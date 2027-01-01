@@ -33,7 +33,10 @@ export function createTemplateStore(request = (...args) => fetch(...args)) {
     } : { method: 'GET' })
     const data = await response.json()
     if (!response.ok || data?.ok !== true) {
-      throw Object.assign(new Error('Template request failed'), { code: data?.code })
+      throw Object.assign(new Error('Template request failed'), {
+        code: data?.code,
+        rejected: Boolean(data?.code),
+      })
     }
     return data
   }
@@ -51,6 +54,23 @@ export function createTemplateStore(request = (...args) => fetch(...args)) {
     }
   }
 
+  async function verifyRemoved(id) {
+    if (snapshot.saving) throw new Error('Template write already pending')
+    const current = ++generation
+    const previous = snapshot
+    publish({ ...snapshot, saving: true })
+    try {
+      const { items } = await call()
+      if (!Array.isArray(items)) throw new Error('Invalid template list')
+      if (current !== generation) return { removed: false }
+      publish({ status: 'ready', items, saving: false })
+      return { removed: !items.some(entry => entry.id === id) }
+    } catch (error) {
+      if (current === generation) publish(previous)
+      throw Object.assign(new Error('Template delete could not be confirmed'), { code: 'recheck-failed', cause: error })
+    }
+  }
+
   async function write(body) {
     if (snapshot.saving) throw new Error('Template write already pending')
     // A slower GET must never roll back a completed POST. Use the returned
@@ -58,6 +78,7 @@ export function createTemplateStore(request = (...args) => fetch(...args)) {
     const current = ++generation
     const previous = snapshot
     publish({ ...snapshot, saving: true })
+    let reconciled = false
     try {
       const { item } = await call(body)
       if (current !== generation) return
@@ -68,10 +89,26 @@ export function createTemplateStore(request = (...args) => fetch(...args)) {
       }
       publish({ status: 'ready', items, saving: false })
     } catch (error) {
-      if (current === generation) publish(previous)
+      if (current !== generation) throw error
+      if (body.action === 'remove' && !error?.rejected) {
+        try {
+          const { items } = await call()
+          if (!Array.isArray(items)) throw new Error('Invalid template list')
+          if (current !== generation) return
+          publish({ status: 'ready', items, saving: false })
+          reconciled = true
+          if (!items.some(entry => entry.id === body.id)) return { reconciled: 'removed' }
+          throw error
+        } catch (recheckError) {
+          if (reconciled) throw recheckError
+          if (current === generation) publish(previous)
+          throw Object.assign(new Error('Template delete could not be confirmed'), { code: 'recheck-failed', cause: recheckError })
+        }
+      }
+      publish(previous)
       throw error
     } finally {
-      if (current === generation && previous.status !== 'ready') void load()
+      if (current === generation && !reconciled && previous.status !== 'ready') void load()
     }
   }
 
@@ -79,6 +116,7 @@ export function createTemplateStore(request = (...args) => fetch(...args)) {
     getSnapshot: () => snapshot,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) },
     load,
+    verifyRemoved,
     reset() { generation++; publish(initial) },
     dispose() { generation++; listeners.clear() },
     create: input => write({ action: 'create', input }),

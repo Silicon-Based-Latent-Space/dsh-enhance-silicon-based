@@ -73,6 +73,9 @@ var client = (() => {
       tplDeleteTitle: "删除子智能体",
       tplDeleteWarning: "删除后无法恢复。已存在的子会话不受影响，但不能再选用该模板。",
       tplDeleteFailed: "删除失败，请重试。",
+      tplAlreadyRemoved: "该子智能体已被删除，列表已更新。",
+      tplDeleteUnconfirmed: "删除结果尚未确认，请重新加载核对。",
+      tplReloadCheck: "重新加载核对",
       tplLoading: "正在加载自定义子智能体…",
       tplCancel: "取消",
       tplAvatar: "头像",
@@ -138,6 +141,9 @@ var client = (() => {
       tplDeleteTitle: "Delete subagent",
       tplDeleteWarning: "This cannot be undone. Existing child sessions are unaffected, but the template can no longer be chosen.",
       tplDeleteFailed: "Could not delete the subagent. Try again.",
+      tplAlreadyRemoved: "This subagent was already removed. The list has been updated.",
+      tplDeleteUnconfirmed: "Could not confirm whether the subagent was deleted. Reload to verify.",
+      tplReloadCheck: "Reload to verify",
       tplLoading: "Loading custom subagents…",
       tplCancel: "Cancel",
       tplAvatar: "Avatar",
@@ -1360,7 +1366,10 @@ var client = (() => {
       } : { method: "GET" });
       const data = await response.json();
       if (!response.ok || data?.ok !== true) {
-        throw Object.assign(new Error("Template request failed"), { code: data?.code });
+        throw Object.assign(new Error("Template request failed"), {
+          code: data?.code,
+          rejected: Boolean(data?.code)
+        });
       }
       return data;
     }
@@ -1376,11 +1385,28 @@ var client = (() => {
         if (current === generation) publish2({ ...snapshot2, status: "error" });
       }
     }
+    async function verifyRemoved(id) {
+      if (snapshot2.saving) throw new Error("Template write already pending");
+      const current = ++generation;
+      const previous = snapshot2;
+      publish2({ ...snapshot2, saving: true });
+      try {
+        const { items } = await call();
+        if (!Array.isArray(items)) throw new Error("Invalid template list");
+        if (current !== generation) return { removed: false };
+        publish2({ status: "ready", items, saving: false });
+        return { removed: !items.some((entry) => entry.id === id) };
+      } catch (error) {
+        if (current === generation) publish2(previous);
+        throw Object.assign(new Error("Template delete could not be confirmed"), { code: "recheck-failed", cause: error });
+      }
+    }
     async function write(body) {
       if (snapshot2.saving) throw new Error("Template write already pending");
       const current = ++generation;
       const previous = snapshot2;
       publish2({ ...snapshot2, saving: true });
+      let reconciled = false;
       try {
         const { item } = await call(body);
         if (current !== generation) return;
@@ -1391,10 +1417,26 @@ var client = (() => {
         }
         publish2({ status: "ready", items, saving: false });
       } catch (error) {
-        if (current === generation) publish2(previous);
+        if (current !== generation) throw error;
+        if (body.action === "remove" && !error?.rejected) {
+          try {
+            const { items } = await call();
+            if (!Array.isArray(items)) throw new Error("Invalid template list");
+            if (current !== generation) return;
+            publish2({ status: "ready", items, saving: false });
+            reconciled = true;
+            if (!items.some((entry) => entry.id === body.id)) return { reconciled: "removed" };
+            throw error;
+          } catch (recheckError) {
+            if (reconciled) throw recheckError;
+            if (current === generation) publish2(previous);
+            throw Object.assign(new Error("Template delete could not be confirmed"), { code: "recheck-failed", cause: recheckError });
+          }
+        }
+        publish2(previous);
         throw error;
       } finally {
-        if (current === generation && previous.status !== "ready") void load();
+        if (current === generation && !reconciled && previous.status !== "ready") void load();
       }
     }
     return {
@@ -1404,6 +1446,7 @@ var client = (() => {
         return () => listeners2.delete(fn);
       },
       load,
+      verifyRemoved,
       reset() {
         generation++;
         publish2(initial);
@@ -1608,6 +1651,7 @@ var client = (() => {
     const submitting = import_react11.default.useRef(false);
     const [deleting, setDeleting] = import_react11.default.useState(null);
     const [error, setError] = import_react11.default.useState(null);
+    const [notice, setNotice] = import_react11.default.useState(null);
     const id = import_react11.default.useId();
     const dialog = import_react11.default.useRef(null);
     const confirmDialog = import_react11.default.useRef(null);
@@ -1660,6 +1704,7 @@ var client = (() => {
     }, [editing, busy, deleting]);
     const startEdit = (item) => {
       setError(null);
+      setNotice(null);
       setDeleting(null);
       returnId.current = item.id ?? "";
       setEditing(item.id === DEFAULT_ID ? { ...item, name: displayName(item), description: displayDescription(item), originalName: item.name } : { ...item });
@@ -1716,12 +1761,30 @@ var client = (() => {
     const remove = async (item) => {
       if (item.id === DEFAULT_ID || store.getSnapshot().saving) return;
       setError(null);
+      setNotice(null);
       returnId.current = item.id;
       try {
-        await store.remove(item.id);
+        const result = await store.remove(item.id);
         setDeleting(null);
+        if (result?.reconciled === "removed") setNotice("tplAlreadyRemoved");
+      } catch (e) {
+        setError(e?.code === "recheck-failed" ? "tplDeleteUnconfirmed" : "tplDeleteFailed");
+      }
+    };
+    const recheckDelete = async (item) => {
+      if (store.getSnapshot().saving) return;
+      setError(null);
+      setNotice(null);
+      try {
+        const { removed } = await store.verifyRemoved(item.id);
+        if (removed) {
+          setDeleting(null);
+          setNotice("tplAlreadyRemoved");
+        } else {
+          setError("tplDeleteFailed");
+        }
       } catch {
-        setError("tplDeleteFailed");
+        setError("tplDeleteUnconfirmed");
       }
     };
     const dismissDelete = () => {
@@ -1909,11 +1972,12 @@ var client = (() => {
           { className: "sbs-actions" },
           error && h9("p", { className: "sbs-invalid", role: "alert" }, t(error)),
           h9(import_client6.Button, { size: "sm", ref: confirmCancel, disabled: busy, onClick: dismissDelete }, t("tplCancel")),
-          h9(
-            import_client6.Button,
-            { variant: "primary", size: "sm", disabled: busy, onClick: () => remove(deletingItem) },
-            busy ? t("saving") : t("tplConfirmDelete")
-          )
+          h9(import_client6.Button, {
+            variant: "primary",
+            size: "sm",
+            disabled: busy,
+            onClick: () => error === "tplDeleteUnconfirmed" ? recheckDelete(deletingItem) : remove(deletingItem)
+          }, busy ? t("saving") : t(error === "tplDeleteUnconfirmed" ? "tplReloadCheck" : "tplConfirmDelete"))
         )
       );
     }
@@ -1928,6 +1992,7 @@ var client = (() => {
       ),
       editor,
       confirm,
+      notice ? h9("p", { className: "sbs-notice", role: "status" }, t(notice)) : null,
       state.status === "loading" && state.items.length === 0 ? h9("p", { className: "sbs-notice", role: "status" }, t("tplLoading")) : null,
       state.status === "error" ? h9(
         "div",
@@ -1968,6 +2033,7 @@ var client = (() => {
             h9(import_client6.Button, { variant: "ghost", size: "sm", "data-template-action": item.id, "aria-haspopup": "dialog", "aria-label": `${t("tplEdit")} ${displayName(item)}`, disabled: busy, onClick: () => startEdit(item) }, t("tplEdit")),
             item.id !== DEFAULT_ID && h9(import_client6.Button, { variant: "ghost", size: "sm", "aria-haspopup": "dialog", "aria-label": `${t("tplDelete")} ${item.name}`, disabled: busy, onClick: () => {
               setError(null);
+              setNotice(null);
               returnId.current = item.id;
               setDeleting(item.id);
             } }, t("tplDelete"))
